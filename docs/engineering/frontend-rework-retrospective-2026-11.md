@@ -502,8 +502,8 @@
 #### 验证记录（2026-12-01 首次跑通）
 
 - git：`main` 首提 `60a32d9`，448 files；`openspec/`、`.claude/`、`.agents/` 已入库；无 `node_modules`/`dist`/`test-results`/`__pycache__`。
-- `npm run status`：15 个 active change / 170/233 任务 / 63 open / 14 个真实联调未完成；11 个已归档 / 2 个未完成任务；原始 hex 150 次（token 定义 58；组件/样式绕过 92 次 / 18 文件 / 68 色）；token 不一致 0；2 个 complete 未归档。
-- `npm run gate:full`：`tsc -b`、`lint`、`build`、`openspec validate --all` 全部通过；静态检查 3 个 warning（归档未完成、complete 未归档、绕过色值；无 error）。
+- `npm run status`：13 个 active change / 126/189 任务 / 63 open / 14 个真实联调未完成；13 个已归档 / 2 个未完成任务；原始 hex 150 次（token 定义 58；组件/样式绕过 92 次 / 18 文件 / 68 色）；token 不一致 0；无 complete 未归档（billing/membership 已于 2026-12-01 归档）。
+- `npm run gate:full`：`tsc -b`、`lint`、`build`、`openspec validate --all` 全部通过；静态检查 2 个 warning（归档未完成、绕过色值；无 error）。
 - `npm run smoke:all`：14/14 套件通过（437s，含 Edge headless）。首次运行暴露 4 个**测试漂移**，已修选择器而非改应用代码：`gen_params`（旧 `.cr-composer` → `.cr-dock`）、`asset_optimization`（`编辑 Shot` → `编辑镜头`，并按场景限定，避免同名镜头 strict violation）、`local_workbench`（保存版本/导出/清理缓存已收进「更多操作」；列表页「导入项目」→「导入」）、`harness`（同名摘要文本 strict violation）。两处 antd 模态框紧邻关闭的 flaky 等待改为按标题过滤。这组修复本身即 F-RC8 类“测试/工具未跟随 UI 演进、修复局部化”的证据。
 - `node tests/visual_audit.mjs`：18/18 截图（9 路由 × 桌面/移动）；`--full` 54/54（27 路由 × 2），manifest 分别在 `test-results/visual/manifest.json`、`test-results/visual-full/manifest.json`；0 pageerror，仅 2 条 antd 弃用 warning。
 - 视觉脚本增加路由合法性校验：Windows Git Bash 会把 `--routes /create` 经 MSYS 转成 `D:/Git/create`；现在会还原为 `/create`，无法还原则直接报错，避免截到错误页面仍显示 PASS。
