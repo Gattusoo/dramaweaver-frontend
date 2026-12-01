@@ -531,9 +531,9 @@ function main() {
   checkTaskLineEndings(changes)
   checkChange(opts.change)
 
-  if (opts.status) {
+  if (opts.status && !opts.json) {
     printStatus(changes, archiveInfo, completeNotArchived, colorInfo, tokenMismatches)
-  } else {
+  } else if (!opts.json) {
     const active = changes
     const totalDone = active.reduce((s, c) => s + c.completed, 0)
     const totalAll = active.reduce((s, c) => s + c.total, 0)
