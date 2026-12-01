@@ -501,6 +501,7 @@
 
 #### 验证记录（2026-12-01 首次跑通）
 
+- git：`main` 首提 `60a32d9`，448 files；`openspec/`、`.claude/`、`.agents/` 已入库；无 `node_modules`/`dist`/`test-results`/`__pycache__`。
 - `npm run status`：15 个 active change / 170/233 任务 / 63 open / 14 个真实联调未完成；11 个已归档 / 2 个未完成任务；原始 hex 150 次（token 定义 58；组件/样式绕过 92 次 / 18 文件 / 68 色）；token 不一致 0；2 个 complete 未归档。
 - `npm run gate:full`：`tsc -b`、`lint`、`build`、`openspec validate --all` 全部通过；静态检查 3 个 warning（归档未完成、complete 未归档、绕过色值；无 error）。
 - `npm run smoke:all`：14/14 套件通过（437s，含 Edge headless）。首次运行暴露 4 个**测试漂移**，已修选择器而非改应用代码：`gen_params`（旧 `.cr-composer` → `.cr-dock`）、`asset_optimization`（`编辑 Shot` → `编辑镜头`，并按场景限定，避免同名镜头 strict violation）、`local_workbench`（保存版本/导出/清理缓存已收进「更多操作」；列表页「导入项目」→「导入」）、`harness`（同名摘要文本 strict violation）。两处 antd 模态框紧邻关闭的 flaky 等待改为按标题过滤。这组修复本身即 F-RC8 类“测试/工具未跟随 UI 演进、修复局部化”的证据。
@@ -517,8 +518,8 @@
 
 ### 7.4 仍未自动化、需要拍板的事项
 
-1. **前端 `git init`**：当前不是 git 仓库。建议初始化并把 `openspec/`、`.claude/` 纳入版本库；一个 change 一个 commit；归档 tag。本次未执行（涉及仓库级决策，且不能在未获授权时提交）。
-2. **CI / pre-commit**：门禁脚本已可本地跑；接入 Git hook/CI 需要先有 git。
+1. ~~**前端 `git init`**~~：已完成 2026-12-01。`main` 首提 `60a32d9`（448 files），`openspec/`、`.claude/`、`.agents/` 已入库，无远程推送；后续按一个 change 一个 commit。
+2. **CI / pre-commit**：门禁脚本已可本地跑，git 已就绪；下一步接 Git hook/CI。
 3. **真实后端契约 canary**：建议每次后端归档后跑 top 端点 smoke；当前只在功能完成时手动跑。
 4. **视觉基线**：首次基线已生成（`test-results/visual` 9 路由、`test-results/visual-full` 27 路由），仍需要人工确认后作为 diff 基线；当前只做空白/pageerror 检查，未做像素 diff。
 5. **`--strict-colors` 清零**：当前组件/样式绕过 92 次（token 定义 58 次不计），先保持 warning，逐步收敛到 0。已删除未使用的 `--lp-cyan`（与主色 hover 同值但无消费方），token 不一致降为 0。
@@ -530,7 +531,7 @@
 
 | 周 | 动作 | 验收 |
 |---|---|---|
-| W1 | 采用 `CLAUDE.md`；决定并执行 git init（或明确替代方案）；建立首提；把 `openspec/`、`.claude/` 入库；跑 `npm run status` 作为进度基线 | `npm run gate` 0 error；git log 可按 change 追溯；状态脚本输出与 openspec 一致 |
+| W1 | 采用 `CLAUDE.md`；已完成 git init + 首提 `60a32d9`；`openspec/`、`.claude/`、`.agents/` 已入库；跑 `npm run status` 作为进度基线 | `npm run gate` 0 error；git log 可按 change 追溯；状态脚本输出与 openspec 一致 |
 | W2 | 契约冲刺：关闭 14 个真实联调项中的 8 个；为 top 端点补真实后端 smoke；mock 字段按序列化器校正；4 个 spec 漂移同步 | 真实联调项 ≤6；mock 被真实后端推翻的缺陷 = 0；`openspec validate --all` 通过 |
 | W3 | UI 收敛：按“一页一确认”推进；用 `visual_audit` 建立桌面/移动基线；组件/样式绕过色值从 92 降到 <20；三套 token 同步自动化 | 设计返工轮次 ≤1/页；绕过色值下降 ≥75%；所有视觉声明有截图 |
 | W4 | 流程固化：门禁接入提交前；统计设计返工率、false-done、真实联调债、零产出扫描会话；复访本报告 | 指标有基线；下一月对比；零产出进度会话 = 0 |

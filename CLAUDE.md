@@ -94,8 +94,8 @@ npm run smoke              # 核心 mock 冒烟（或相关单测）
 
 ### R8 一个 change 一个 commit；单写者
 
-- 一旦仓库初始化 git：一个 change 对应一个 commit（或按任务组多个小 commit）；commit message 必须包含 change 名；归档时打 tag；禁止用 squash/amend 抹掉回滚边界。
-- `openspec/`、`.claude/` 必须进版本库（当前前端尚未 git init，这是待拍板项）。
+- 仓库已初始化 git（2026-12-01 首提 `60a32d9`）：一个 change 对应一个 commit（或按任务组多个小 commit）；commit message 必须包含 change 名；归档时打 tag；禁止用 squash/amend 抹掉回滚边界。
+- `openspec/`、`.claude/`、`.agents/` 必须留在版本库；不要新增忽略规则。
 - 同一仓库同一时间只允许一个写会话；并行只读审查可以，但 findings 写到一个文件去重。
 - 单会话出现 300+ 次编辑时，必须拆分 change/提交边界，并确认没有并发写者。
 
