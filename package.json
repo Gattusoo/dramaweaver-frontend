@@ -1,0 +1,39 @@
+{
+  "name": "shortplayweb",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint src",
+    "preview": "vite preview",
+    "status": "node scripts/quality_gate.mjs --status",
+    "gate": "node scripts/quality_gate.mjs",
+    "gate:full": "node scripts/quality_gate.mjs --runtime",
+    "smoke": "node scripts/smoke_mock.mjs",
+    "smoke:all": "node scripts/smoke_mock.mjs --all",
+    "visual": "node tests/visual_audit.mjs",
+    "visual:full": "node tests/visual_audit.mjs --full --out test-results/visual-full"
+  },
+  "dependencies": {
+    "@ant-design/icons": "6.3.4",
+    "antd": "6.6.8",
+    "axios": "1.21.0",
+    "dayjs": "1.11.23",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-router-dom": "7.18.5",
+    "zustand": "5.0.16"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.3",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "@vitejs/plugin-react": "^6.1.1",
+    "oxlint": "^1.81.0",
+    "playwright-core": "^1.65.0",
+    "typescript": "~6.0.2",
+    "vite": "^8.3.0"
+  }
+}

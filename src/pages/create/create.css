@@ -1,0 +1,395 @@
+/* 创作首页：shadcn/ui 结构对齐（保留 --sp-* 琥珀 token）
+ *
+ * 参考自 shadcn/ui v4 new-york 实际源码：
+ * - Button:  h-9 px-4 rounded-md text-sm font-medium, hover 用 /90 透明度
+ * - Card:    rounded-xl border bg-card py-6 shadow-sm，子组件 px-6 / gap-6
+ * - Input:   rounded-md border-input bg-transparent px-3 py-1 shadow-xs,
+ *            focus-visible:ring-[3px] ring-ring/50
+ * - Tabs:    轨道 bg-muted rounded-lg p-[3px]，trigger data-[state=active]:bg-background
+ * - Badge:   rounded-full px-2 py-0.5 text-xs font-medium
+ * - Empty:   border-dashed 虚线容器 + 居中
+ */
+
+.cr { max-width: 100%; margin: 0; padding: 0; }
+
+/* ---- 创作舞台 ---- */
+.cr-stage {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center;
+  gap: 20px; padding: 44px 24px 40px;
+}
+.cr-stage__greet {
+  margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.025em;
+  color: var(--sp-color-fg);
+}
+
+/* ---- 起点 chips：紧贴输入框下方，轻量快速开始 ---- */
+.cr-starters {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  width: 100%; max-width: 920px;
+}
+.cr-starters__label {
+  flex: none; font-size: 12px; color: var(--sp-color-muted-fg);
+}
+.cr-chip {
+  display: inline-flex; align-items: center;
+  height: 28px; padding: 0 12px;
+  border: 1px solid var(--sp-color-border); border-radius: 999px;
+  background: transparent; color: var(--sp-color-muted-fg);
+  font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap;
+  transition: color 140ms var(--sp-ease), border-color 140ms var(--sp-ease), background 140ms var(--sp-ease);
+}
+.cr-chip:hover {
+  color: var(--sp-color-fg);
+  border-color: color-mix(in srgb, var(--sp-color-fg) 25%, var(--sp-color-border));
+  background: var(--sp-color-muted);
+}
+.cr-chip:focus-visible {
+  outline: none;
+  border-color: var(--sp-color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sp-color-primary) 40%, transparent);
+}
+
+/* ---- 创作输入框：首屏主角 ---- */
+.cr-dock {
+  width: 100%; max-width: 920px;
+  border: 1px solid var(--sp-color-border); border-radius: 14px;
+  background: var(--sp-color-card);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+  transition: border-color 150ms var(--sp-ease), box-shadow 150ms var(--sp-ease);
+}
+.cr-dock:focus-within {
+  border-color: var(--sp-color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sp-color-primary) 30%, transparent);
+}
+.cr-dock__input {
+  display: block; width: 100%; min-height: 120px; max-height: 240px; resize: vertical;
+  padding: 20px 20px 12px; border: 0; background: transparent; color: var(--sp-color-fg);
+  font: inherit; font-size: 15px; line-height: 1.7; outline: 0;
+}
+.cr-dock__input::placeholder { color: var(--sp-color-muted-fg); }
+.cr-dock__input:disabled { opacity: 0.5; }
+.cr-dock__bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 8px 8px 8px 12px;
+  border-top: 1px solid var(--sp-color-border);
+}
+.cr-dock__params { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; }
+
+/* 参数标签 + 控件 */
+.cr-param-field {
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.cr-param-field__label {
+  font-size: 12px; font-weight: 500; color: var(--sp-color-muted-fg);
+  white-space: nowrap; flex: none;
+}
+
+/* ---- ToggleGroup（对齐 shadcn TabsList：bg-muted rounded-lg p-[3px]）---- */
+.cr-toggle-group {
+  display: inline-flex; align-items: center; gap: 0;
+  padding: 3px; border-radius: 10px;
+  background: var(--sp-color-muted);
+}
+.cr-toggle {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  height: 28px; padding: 0 10px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--sp-color-muted-fg);
+  font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap;
+  transition: color 150ms var(--sp-ease), background 150ms var(--sp-ease);
+}
+.cr-toggle:hover { color: var(--sp-color-fg); }
+.cr-toggle:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sp-color-primary) 40%, transparent);
+}
+.cr-toggle:disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+/* shadcn data-state=on: bg-background text-foreground shadow-sm */
+.cr-toggle[data-state='on'] {
+  background: var(--sp-color-card); color: var(--sp-color-fg);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+}
+
+/* ---- 选项弹出的 chip（对齐 shadcn Button variant=outline size=sm）---- */
+.cr-seg {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 32px; padding: 0 10px;
+  border: 1px solid var(--sp-color-border); border-radius: 8px;
+  background: transparent; color: var(--sp-color-fg);
+  font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap;
+  transition: background 150ms var(--sp-ease), border-color 150ms var(--sp-ease);
+}
+.cr-seg .anticon { font-size: 12px; color: var(--sp-color-muted-fg); }
+.cr-seg__caret { font-size: 8px; opacity: 0.5; }
+.cr-seg:hover { background: var(--sp-color-muted); }
+.cr-seg:focus-visible {
+  outline: none; border-color: var(--sp-color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sp-color-primary) 40%, transparent);
+}
+.cr-seg:disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+
+/* ---- 弹出参数列表（shadcn DropdownMenu 结构）---- */
+.cr-param-list { display: flex; flex-direction: column; gap: 2px; min-width: 148px; padding: 4px; }
+.cr-param-opt {
+  text-align: left; padding: 6px 8px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--sp-color-fg); font-size: 13px; cursor: pointer;
+  transition: background 100ms;
+}
+.cr-param-opt:hover { background: var(--sp-color-muted); }
+.cr-param-opt.is-active {
+  background: var(--sp-color-primary-soft); color: var(--sp-color-primary); font-weight: 500;
+}
+
+/* ---- 提交按钮（shadcn Button default：h-9 px-4 rounded-md font-medium，hover /90）---- */
+.cr-dock__submit.ant-btn {
+  flex: none; height: 36px; padding: 0 16px;
+  border-radius: 8px; font-size: 14px; font-weight: 500;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+.cr-dock__submit.ant-btn:not(:disabled):hover { opacity: 0.9; }
+
+/* ---- 高级设置（shadcn Collapsible 结构）---- */
+.cr-advanced {
+  width: 100%; max-width: 920px;
+  margin-top: -8px;
+}
+.cr-advanced__toggle {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; padding: 8px 12px;
+  border: 1px solid var(--sp-color-border); border-radius: 8px;
+  background: transparent; color: var(--sp-color-muted-fg);
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  transition: color 140ms var(--sp-ease), border-color 140ms var(--sp-ease);
+}
+.cr-advanced__toggle:hover { color: var(--sp-color-fg); border-color: color-mix(in srgb, var(--sp-color-fg) 20%, var(--sp-color-border)); }
+.cr-advanced__toggle:focus-visible {
+  outline: none;
+  border-color: var(--sp-color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sp-color-primary) 40%, transparent);
+}
+.cr-advanced__toggle .anticon { font-size: 11px; margin-left: auto; }
+.cr-advanced__hint {
+  font-size: 12px; font-weight: 400; color: var(--sp-color-muted-fg);
+}
+.cr-advanced__panel {
+  margin-top: 8px;
+  padding: 16px;
+  border: 1px solid var(--sp-color-border); border-radius: 10px;
+  background: var(--sp-color-card);
+  display: flex; flex-direction: column; gap: 14px;
+}
+.cr-advanced__row {
+  display: grid; grid-template-columns: 2fr 1fr; gap: 12px;
+}
+.cr-advanced__row:last-child { grid-template-columns: 1fr 1fr; }
+.cr-advanced__field {
+  display: flex; flex-direction: column; gap: 6px;
+}
+.cr-advanced__field--number { max-width: 140px; }
+.cr-advanced__label {
+  font-size: 12px; font-weight: 500;
+  color: var(--sp-color-muted-fg);
+}
+@media (max-width: 760px) {
+  .cr-stage { padding: 32px 16px; }
+  .cr-stage__greet { font-size: 24px; }
+  .cr-dock__input { min-height: 112px; padding: 16px; }
+}
+@media (max-width: 640px) {
+  .cr-advanced__row, .cr-advanced__row:last-child { grid-template-columns: 1fr; }
+  .cr-advanced__field--number { max-width: none; }
+}
+
+/* ---- 模型高级参数（schema 驱动，shadcn Collapsible 结构）---- */
+.cr-adv {
+  width: 100%; max-width: 760px;
+  border-top: 1px solid var(--sp-color-border);
+}
+.cr-adv__toggle {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; padding: 8px 12px;
+  border: 0; border-radius: 0;
+  background: transparent; color: var(--sp-color-muted-fg);
+  font-size: 12px; font-weight: 500; cursor: pointer;
+  transition: color 140ms var(--sp-ease);
+}
+.cr-adv__toggle:hover { color: var(--sp-color-fg); }
+.cr-adv__toggle:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sp-color-primary) 40%, transparent);
+}
+.cr-adv__toggle .anticon { font-size: 10px; margin-left: auto; }
+.cr-adv__hint {
+  font-size: 11px; font-weight: 400; color: var(--sp-color-muted-fg);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.cr-adv__panel {
+  padding: 12px 12px 16px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.cr-adv__field {
+  display: flex; align-items: center; gap: 12px;
+}
+.cr-adv__label {
+  flex: none; width: 80px; text-align: right;
+  font-size: 12px; font-weight: 500; color: var(--sp-color-muted-fg);
+}
+.cr-adv__slider {
+  flex: 1; display: flex; align-items: center; gap: 12px;
+}
+.cr-adv__slider .ant-slider { flex: 1; margin: 0; }
+.cr-adv__value {
+  flex: none; min-width: 36px; text-align: center;
+  font-size: 12px; font-weight: 500; color: var(--sp-color-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 筛选 Tabs（对齐 shadcn TabsList + TabsTrigger）---- */
+.cr-feed { max-width: 1200px; margin: 0 auto; padding: 0 24px 64px; }
+.cr-filters {
+  display: inline-flex; align-items: center; gap: 0; margin-bottom: 20px;
+  padding: 3px; border-radius: 10px;
+  background: var(--sp-color-muted);
+  width: fit-content;
+  overflow-x: auto; scrollbar-width: none;
+}
+.cr-filters::-webkit-scrollbar { display: none; }
+.cr-filters button {
+  flex: none; height: 28px; padding: 0 12px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--sp-color-muted-fg);
+  font: inherit; font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: color 150ms var(--sp-ease), background 150ms var(--sp-ease);
+}
+/* shadcn TabsTrigger data-[state=active]: bg-background text-foreground shadow-sm */
+.cr-filters button[aria-pressed='true'] {
+  color: var(--sp-color-fg);
+  background: var(--sp-color-card);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+}
+.cr-filters button span { margin-left: 5px; font-size: 11px; opacity: 0.6; }
+.cr-filters button:hover { color: var(--sp-color-fg); }
+.cr-filters button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sp-color-primary) 40%, transparent);
+}
+
+/* ---- 媒体流 ---- */
+.cr-grid { columns: 3 280px; column-gap: 16px; }
+.cr-media {
+  position: relative; display: block; width: 100%; margin: 0 0 16px; padding: 0;
+  border: 1px solid var(--sp-color-border); border-radius: 12px; overflow: hidden;
+  background: var(--sp-color-card); color: inherit; text-align: left; cursor: pointer;
+  break-inside: avoid;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+  transition: border-color 150ms var(--sp-ease);
+}
+.cr-media:hover { border-color: color-mix(in srgb, var(--sp-color-fg) 20%, var(--sp-color-border)); }
+.cr-media__image { display: block; width: 100%; height: auto; }
+.cr-media:focus-visible {
+  outline: none; border-color: var(--sp-color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sp-color-primary) 40%, transparent);
+}
+.cr-media__info {
+  position: absolute; right: 0; bottom: 0; left: 0;
+  display: flex; flex-direction: column; gap: 2px; padding: 32px 12px 10px;
+  background: linear-gradient(to top, rgba(0,0,0,0.85), transparent);
+  opacity: 0; transition: opacity 150ms ease;
+}
+.cr-media:hover .cr-media__info, .cr-media:focus-visible .cr-media__info { opacity: 1; }
+.cr-media__info strong { overflow: hidden; color: #fff; font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.cr-media__info span { overflow: hidden; color: rgba(255,255,255,0.65); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+
+/* shadcn Badge 结构：rounded-full px-2 py-0.5 text-xs font-medium */
+.cr-media__flag {
+  position: absolute; top: 8px; right: 8px;
+  padding: 2px 8px; border-radius: 999px;
+  background: rgba(0,0,0,0.72); color: #fff;
+  font-size: 12px; font-weight: 500;
+  backdrop-filter: blur(4px);
+}
+
+/* 无封面作品的"档案条"：bg-muted 文字卡 */
+.cr-media.no-cover { background: var(--sp-color-card); }
+.cr-media__paper {
+  display: flex; min-height: 180px; flex-direction: column;
+  justify-content: space-between; gap: 12px; padding: 16px;
+}
+.cr-media__paper > span {
+  color: var(--sp-color-muted-fg); font-size: 11px;
+  letter-spacing: 0.05em; text-transform: uppercase; font-weight: 500;
+}
+.cr-media__paper strong { font-family: 'Songti SC', SimSun, serif; font-size: 17px; line-height: 1.5; font-weight: 500; }
+.cr-media__paper small { color: var(--sp-color-muted-fg); font-size: 12px; }
+
+/* 视觉参考：hover 出 prompt 文字 + "使用" 白底小按钮（shadcn secondary button 尺寸） */
+.cr-reference__prompt {
+  position: absolute; top: 10px; right: 10px; left: 10px;
+  display: -webkit-box; overflow: hidden; margin: 0;
+  color: rgba(255,255,255,0.92); font-size: 12px; line-height: 1.55;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.5); opacity: 0;
+  -webkit-box-orient: vertical; -webkit-line-clamp: 3; transition: opacity 150ms ease;
+}
+.cr-reference__use {
+  position: absolute; bottom: 10px; left: 10px;
+  height: 28px; padding: 0 10px;
+  display: inline-flex; align-items: center;
+  border-radius: 8px; background: #fff; color: #000;
+  font-size: 12px; font-weight: 500;
+  opacity: 0; transform: translateY(2px);
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+.cr-reference:hover .cr-reference__prompt, .cr-reference:focus-visible .cr-reference__prompt { opacity: 1; }
+.cr-reference:hover .cr-reference__use, .cr-reference:focus-visible .cr-reference__use { opacity: 1; transform: none; }
+.cr-reference:hover .cr-media__info, .cr-reference:focus-visible .cr-media__info { padding-bottom: 40px; }
+
+/* 故事摘录 */
+.cr-story { display: flex; min-height: 260px; flex-direction: column; justify-content: flex-end; padding: 0; border: 1px solid var(--sp-color-border); text-align: left; }
+.cr-story__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.4) saturate(0.85); }
+.cr-story__overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.4) 55%, rgba(0,0,0,0.15) 100%); }
+.cr-story__kicker {
+  position: relative; z-index: 1; align-self: flex-start; margin: 12px 12px 0;
+  padding: 2px 8px; border: 1px solid rgba(255,255,255,0.2); border-radius: 999px;
+  color: rgba(255,255,255,0.85); font-size: 11px; font-weight: 500;
+}
+.cr-story blockquote {
+  position: relative; z-index: 1; display: -webkit-box; overflow: hidden; margin: auto 14px 6px;
+  color: rgba(255,255,255,0.95); font-family: 'Songti SC', SimSun, serif; font-size: 15px; line-height: 1.7;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.6); -webkit-box-orient: vertical; -webkit-line-clamp: 4;
+}
+.cr-story__foot { position: relative; z-index: 1; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 14px 12px; }
+.cr-story__foot strong { overflow: hidden; color: #fff; font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.cr-story__foot span { flex: none; color: rgba(255,255,255,0.5); font-size: 12px; }
+
+/* 空态：shadcn Empty 结构（border-dashed） */
+.cr-empty {
+  grid-column: 1 / -1; margin: 0; padding: 48px 24px;
+  color: var(--sp-color-muted-fg); font-size: 13px; text-align: center;
+  border: 1px dashed var(--sp-color-border); border-radius: 12px;
+}
+
+/* antd Popover 适配 shadcn Popover 视觉 */
+.cr-param-pop .ant-popover-inner {
+  background: var(--sp-color-elevated); border: 1px solid var(--sp-color-border);
+  border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.3), 0 12px 32px rgba(0,0,0,0.25);
+  padding: 0;
+}
+
+@media (hover: none) {
+  .cr-media__info, .cr-reference__prompt { opacity: 1; }
+  .cr-reference__use { opacity: 1; transform: none; }
+  .cr-reference .cr-media__info { padding-bottom: 40px; }
+}
+@media (max-width: 640px) {
+  .cr-stage { min-height: 460px; padding: 32px 16px; gap: 24px; }
+  .cr-stage__greet { font-size: 22px; }
+  .cr-dock { max-width: none; }
+  .cr-dock__input { min-height: 56px; font-size: 14px; padding: 14px 12px 4px; }
+  .cr-seg { font-size: 12px; height: 30px; padding: 0 8px; }
+  .cr-toggle { font-size: 12px; height: 26px; padding: 0 8px; }
+  .cr-feed { padding: 0 16px 96px; }
+  .cr-grid { columns: 2 0; column-gap: 8px; }
+  .cr-media { margin-bottom: 8px; border-radius: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cr-media__info, .cr-reference__prompt, .cr-reference__use { transition: none; }
+}

@@ -1,0 +1,599 @@
+#!/usr/bin/env node
+/**
+ * shortplayweb delivery gate.
+ *
+ * 用法：
+ *   node scripts/quality_gate.mjs                 静态检查（状态/归档/色值/token/.gitignore）
+ *   node scripts/quality_gate.mjs --status        只输出进度面板
+ *   node scripts/quality_gate.mjs --change <name> --require-complete
+ *   node scripts/quality_gate.mjs --runtime       追加 tsc -b / lint / build / openspec validate
+ *   node scripts/quality_gate.mjs --strict        把 warning 升级为 error
+ *   node scripts/quality_gate.mjs --strict-colors 组件/样式绕过 token 的色值从 warning 升为 error
+ *
+ * 设计目标（来自 2026-12-01 复盘）：
+ * - 替代手工“扫进度”：状态从 openspec list --json + tasks + archive 生成
+ * - 归档 gate：未完成任务、complete 未归档、未完成真实联调项可见
+ * - 令牌 gate：--sp-* / --sk-* / --lp-* / tokens.ts 不一致时告警
+ * - 色值 gate：统计 src/** 中绕过 token 的原始十六进制
+ * - 运行时 gate：类型检查、lint、build、openspec validate
+ */
+import { spawnSync } from 'node:child_process'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { join, relative } from 'node:path'
+
+const ROOT = process.cwd()
+const argv = process.argv.slice(2)
+
+const has = (name) => argv.includes(name)
+const valueOf = (name, fallback = null) => {
+  const i = argv.indexOf(name)
+  return i >= 0 ? (argv[i + 1] ?? fallback) : fallback
+}
+
+const opts = {
+  status: has('--status'),
+  json: has('--json'),
+  runtime: has('--runtime') || has('--full'),
+  strict: has('--strict'),
+  strictColors: has('--strict-colors'),
+  requireComplete: has('--require-complete'),
+  requireEvidence: has('--require-evidence'),
+  change: valueOf('--change'),
+}
+
+const useColor = Boolean(process.stdout.isTTY) && !process.env.NO_COLOR
+const color = useColor
+  ? {
+      red: (s) => `\x1b[31m${s}\x1b[0m`,
+      green: (s) => `\x1b[32m${s}\x1b[0m`,
+      yellow: (s) => `\x1b[33m${s}\x1b[0m`,
+      cyan: (s) => `\x1b[36m${s}\x1b[0m`,
+      dim: (s) => `\x1b[2m${s}\x1b[0m`,
+      bold: (s) => `\x1b[1m${s}\x1b[0m`,
+    }
+  : { red: (s) => s, green: (s) => s, yellow: (s) => s, cyan: (s) => s, dim: (s) => s, bold: (s) => s }
+
+const problems = []
+const warnings = []
+const notes = []
+const addProblem = (msg) => problems.push(msg)
+const addWarning = (msg) => warnings.push(msg)
+const addNote = (msg) => notes.push(msg)
+
+function run(command, timeout = 180000) {
+  const started = Date.now()
+  const result = spawnSync(command, {
+    cwd: ROOT,
+    encoding: 'utf8',
+    shell: true,
+    timeout,
+    env: { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1' },
+  })
+  return {
+    command,
+    status: result.status,
+    signal: result.signal,
+    error: result.error,
+    stdout: result.stdout ?? '',
+    stderr: result.stderr ?? '',
+    ms: Date.now() - started,
+  }
+}
+
+function out(res) {
+  return `${res.stdout}\n${res.stderr}`.trim()
+}
+
+function tail(text, lines = 18) {
+  const arr = text.split(/\r?\n/).filter(Boolean)
+  return arr.slice(-lines).join('\n')
+}
+
+function countTaskMarks(text) {
+  const total = (text.match(/^- \[[ xX]\]/gm) ?? []).length
+  const done = (text.match(/^- \[[xX]\]/gm) ?? []).length
+  return { total, done, open: total - done }
+}
+
+function readTasks(path) {
+  if (!existsSync(path)) return null
+  const text = readFileSync(path, 'utf8')
+  return { text, ...countTaskMarks(text) }
+}
+
+function listChangeDirs() {
+  const dir = join(ROOT, 'openspec', 'changes')
+  if (!existsSync(dir)) return []
+  return readdirSync(dir)
+    .filter((name) => !name.startsWith('.'))
+    .map((name) => ({ name, dir: join(dir, name) }))
+    .filter((x) => statSync(x.dir).isDirectory())
+}
+
+function listArchiveDirs() {
+  const dir = join(ROOT, 'openspec', 'changes', 'archive')
+  if (!existsSync(dir)) return []
+  return readdirSync(dir)
+    .map((name) => ({ name, dir: join(dir, name) }))
+    .filter((x) => statSync(x.dir).isDirectory())
+}
+
+function getOpenspecList() {
+  const res = run('openspec list --json', 60000)
+  if (res.status !== 0) {
+    addWarning(`openspec list --json 失败，状态退化为本地 tasks 统计（${res.error?.message ?? 'exit ' + res.status}）`)
+    return null
+  }
+  const text = out(res)
+  const start = text.indexOf('{')
+  const end = text.lastIndexOf('}')
+  if (start < 0 || end <= start) {
+    addWarning('openspec list --json 输出中没有 JSON，状态退化为本地 tasks 统计')
+    return null
+  }
+  try {
+    return JSON.parse(text.slice(start, end + 1))
+  } catch (error) {
+    addWarning(`openspec list --json 解析失败：${error.message}`)
+    return null
+  }
+}
+
+function classifyIntegration(line) {
+  return /联调|真实后端|真实验收|真实环境|真实\s*local|真实验证|待后端接线|待后端序列化/.test(line)
+}
+
+function collectChangeStatus() {
+  const openspec = getOpenspecList()
+  const dirs = listChangeDirs()
+  const byName = new Map(dirs.map((x) => [x.name, x]))
+  const changes = []
+
+  if (openspec?.changes?.length) {
+    for (const c of openspec.changes) {
+      const dir = byName.get(c.name)?.dir ?? join(ROOT, 'openspec', 'changes', c.name)
+      const tasks = readTasks(join(dir, 'tasks.md'))
+      const integrationLines = tasks
+        ? tasks.text
+            .split(/\r?\n/)
+            .filter((line) => /^- \[ \]/.test(line) && classifyIntegration(line))
+        : []
+      changes.push({
+        name: c.name,
+        completed: c.completedTasks ?? tasks?.done ?? 0,
+        total: c.totalTasks ?? tasks?.total ?? 0,
+        status: c.status ?? 'unknown',
+        dir,
+        integration: integrationLines,
+      })
+    }
+  } else {
+    for (const { name, dir } of dirs) {
+      const tasks = readTasks(join(dir, 'tasks.md'))
+      if (!tasks) continue
+      const integrationLines = tasks.text
+        .split(/\r?\n/)
+        .filter((line) => /^- \[ \]/.test(line) && classifyIntegration(line))
+      changes.push({
+        name,
+        completed: tasks.done,
+        total: tasks.total,
+        status: tasks.open === 0 ? 'complete' : 'in-progress',
+        dir,
+        integration: integrationLines,
+      })
+    }
+  }
+
+  return changes.sort((a, b) => a.name.localeCompare(b.name))
+}
+
+function checkArchives() {
+  const archived = listArchiveDirs()
+  let totalOpen = 0
+  const offenders = []
+  for (const { name, dir } of archived) {
+    const tasks = readTasks(join(dir, 'tasks.md'))
+    if (!tasks || tasks.open === 0) continue
+    totalOpen += tasks.open
+    offenders.push({ name, open: tasks.open })
+  }
+  if (offenders.length) {
+    addWarning(
+      `已归档 change 仍有未完成任务（${totalOpen}）：` +
+        offenders.map((x) => `${x.name}(${x.open})`).join('、'),
+    )
+  }
+  return { archivedCount: archived.length, totalOpen, offenders }
+}
+
+function checkCompleteNotArchived(changes, archivedCount) {
+  const archivedNames = new Set(
+    listArchiveDirs().map((x) => x.name.replace(/^\d{4}-\d{2}-\d{2}-/, '')),
+  )
+  const offenders = changes.filter(
+    (c) => !archivedNames.has(c.name) && (c.status === 'complete' || (c.total > 0 && c.completed === c.total)),
+  )
+  if (offenders.length) {
+    addWarning(
+      `change 任务已完成但未归档：` + offenders.map((c) => c.name).join('、'),
+    )
+  }
+  return offenders
+}
+
+function checkGitignore() {
+  const path = join(ROOT, '.gitignore')
+  if (!existsSync(path)) {
+    addWarning('.gitignore 不存在')
+    return
+  }
+  const text = readFileSync(path, 'utf8')
+  for (const [label, re] of [
+    ['openspec', /^\s*\/?openspec\/?\s*$/m],
+    ['.claude', /^\s*\/?\.claude\/?\s*$/m],
+    ['.agents', /^\s*\/?\.agents\/?\s*$/m],
+  ]) {
+    if (re.test(text)) addWarning(`.gitignore 忽略了 ${label}；规划/技能事实源应进版本库`)
+  }
+  if (!existsSync(join(ROOT, '.git'))) {
+    addNote('当前目录不是 git 仓库：无法按 change 回滚/归因。建议初始化 git（见复盘报告 §7.4）')
+  }
+}
+
+function walkFiles(dir, extensions) {
+  const out = []
+  if (!existsSync(dir)) return out
+  for (const name of readdirSync(dir)) {
+    const full = join(dir, name)
+    const st = statSync(full)
+    if (st.isDirectory()) {
+      if (name === 'node_modules' || name === 'dist' || name.startsWith('.')) continue
+      out.push(...walkFiles(full, extensions))
+    } else if (extensions.some((ext) => name.endsWith(ext))) {
+      out.push(full)
+    }
+  }
+  return out
+}
+
+function stripComments(text) {
+  return text
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/(^|[^:])\/\/[^\n]*/g, '$1')
+}
+
+/** token 定义行：CSS 自定义属性，或 tokens.ts 的 'key: #hex' */
+function isTokenDefinitionLine(line, file) {
+  if (/^\s*--[\w-]+\s*:/.test(line)) return true
+  if (file.endsWith('tokens.ts') && /^\s*\w+\s*:\s*'#?[0-9a-fA-F]{6}'/.test(line)) return true
+  return false
+}
+
+/** var(--token, #fallback) 里的 fallback 不算硬编码绕过 */
+function hexOutsideFallback(line) {
+  const withoutFallback = line.replace(/var\([^)]*#[0-9a-fA-F]{6}[^)]*\)/g, 'var(...)')
+  return withoutFallback.match(/#[0-9a-fA-F]{6}\b/g) ?? []
+}
+
+function checkRawColors() {
+  const files = walkFiles(join(ROOT, 'src'), ['.ts', '.tsx', '.css'])
+  const perFile = []
+  const distinct = new Set()
+  let total = 0
+  let definitionCount = 0
+  let bypass = 0
+  for (const file of files) {
+    const text = stripComments(readFileSync(file, 'utf8'))
+    let fileTotal = 0
+    let fileBypass = 0
+    for (const line of text.split(/\r?\n/)) {
+      const all = line.match(/#[0-9a-fA-F]{6}\b/g) ?? []
+      if (!all.length) continue
+      fileTotal += all.length
+      for (const m of all) distinct.add(m.toLowerCase())
+      if (isTokenDefinitionLine(line, file)) {
+        definitionCount += all.length
+      } else {
+        const outside = hexOutsideFallback(line)
+        if (outside.length) {
+          fileBypass += outside.length
+          bypass += outside.length
+        } else {
+          definitionCount += all.length // fallback 值，计入定义/防御性重复
+        }
+      }
+    }
+    total += fileTotal
+    if (fileBypass) perFile.push({ file: relative(ROOT, file).replace(/\\/g, '/'), count: fileBypass })
+  }
+  perFile.sort((a, b) => b.count - a.count)
+  const msg =
+    `原始十六进制颜色 ${total} 次（token 定义 ${definitionCount}；组件/样式绕过 ${bypass} 次 / ${perFile.length} 文件，目标 0）`
+  if (opts.strictColors && bypass > 0) addProblem(msg)
+  else addWarning(msg)
+  if (perFile.length) {
+    addNote('绕过 token 的色值 Top: ' + perFile.slice(0, 8).map((x) => `${x.file}(${x.count})`).join('、'))
+  }
+  return { total, definitionCount, bypass, files: perFile.length, distinct: distinct.size, perFile }
+}
+
+const normHex = (value) => value?.replace(/^#/, '').toLowerCase() ?? null
+
+function readVar(text, name) {
+  const re = new RegExp(`${name}\\s*:\\s*#?([0-9a-fA-F]{6})`)
+  return normHex(re.exec(text)?.[1])
+}
+
+function readTsColor(text, key) {
+  const re = new RegExp(`${key}\\s*:\\s*'#?([0-9a-fA-F]{6})'`)
+  return normHex(re.exec(text)?.[1])
+}
+
+function checkTokenSync() {
+  const paths = {
+    index: join(ROOT, 'src', 'index.css'),
+    tokens: join(ROOT, 'src', 'theme', 'tokens.ts'),
+    auth: join(ROOT, 'src', 'components', 'auth', 'auth.css'),
+    public: join(ROOT, 'src', 'pages', 'public', 'public.css'),
+  }
+  for (const [label, p] of Object.entries(paths)) {
+    if (!existsSync(p)) addWarning(`token 检查缺少文件：${label} (${p})`)
+  }
+  const texts = {}
+  for (const [label, p] of Object.entries(paths)) {
+    if (existsSync(p)) texts[label] = readFileSync(p, 'utf8')
+  }
+  const rows = [
+    {
+      name: 'primary/accent',
+      values: [
+        ['tokens.ts primary', readTsColor(texts.tokens ?? '', 'primary')],
+        ['--sp-color-primary', readVar(texts.index ?? '', '--sp-color-primary')],
+        ['--sk-accent', readVar(texts.auth ?? '', '--sk-accent')],
+      ],
+    },
+    {
+      name: 'primary hover',
+      values: [
+        ['tokens.ts primaryHover', readTsColor(texts.tokens ?? '', 'primaryHover')],
+        ['--lp-cyan', readVar(texts.public ?? '', '--lp-cyan')],
+      ],
+    },
+    {
+      name: 'background',
+      values: [
+        ['tokens.ts background', readTsColor(texts.tokens ?? '', 'background')],
+        ['--sp-color-bg', readVar(texts.index ?? '', '--sp-color-bg')],
+        ['--lp-bg', readVar(texts.public ?? '', '--lp-bg')],
+      ],
+    },
+    {
+      name: 'card',
+      values: [
+        ['tokens.ts card', readTsColor(texts.tokens ?? '', 'card')],
+        ['--sp-color-card', readVar(texts.index ?? '', '--sp-color-card')],
+        ['--sk-bg', readVar(texts.auth ?? '', '--sk-bg')],
+        ['--lp-bg-2', readVar(texts.public ?? '', '--lp-bg-2')],
+      ],
+    },
+    {
+      name: 'elevated',
+      values: [
+        ['tokens.ts elevated', readTsColor(texts.tokens ?? '', 'elevated')],
+        ['--sp-color-elevated', readVar(texts.index ?? '', '--sp-color-elevated')],
+        ['--sk-card', readVar(texts.auth ?? '', '--sk-card')],
+      ],
+    },
+    {
+      name: 'border',
+      values: [
+        ['tokens.ts border', readTsColor(texts.tokens ?? '', 'border')],
+        ['--sp-color-border', readVar(texts.index ?? '', '--sp-color-border')],
+        ['--sk-line', readVar(texts.auth ?? '', '--sk-line')],
+      ],
+    },
+    {
+      name: 'foreground',
+      values: [
+        ['tokens.ts foreground', readTsColor(texts.tokens ?? '', 'foreground')],
+        ['--sp-color-fg', readVar(texts.index ?? '', '--sp-color-fg')],
+        ['--sk-fg', readVar(texts.auth ?? '', '--sk-fg')],
+      ],
+    },
+    {
+      name: 'mutedForeground',
+      values: [
+        ['tokens.ts mutedForeground', readTsColor(texts.tokens ?? '', 'mutedForeground')],
+        ['--sp-color-muted-fg', readVar(texts.index ?? '', '--sp-color-muted-fg')],
+        ['--sk-muted', readVar(texts.auth ?? '', '--sk-muted')],
+      ],
+    },
+  ]
+  const mismatches = []
+  for (const row of rows) {
+    const present = row.values.filter(([, v]) => v)
+    if (present.length < 2) continue
+    const uniq = new Set(present.map(([, v]) => v))
+    if (uniq.size > 1) {
+      mismatches.push(`${row.name}: ` + present.map(([label, v]) => `${label}=#${v}`).join(' / '))
+    }
+  }
+  if (mismatches.length) {
+    const msg = '设计 token 不一致：\n  ' + mismatches.join('\n  ')
+    if (opts.strict) addProblem(msg)
+    else addWarning(msg)
+  } else {
+    addNote('设计 token 同步：primary/background/card/elevated/border/foreground/muted 全部一致')
+  }
+  return mismatches
+}
+
+function checkTaskLineEndings(changes) {
+  const crlf = []
+  for (const c of changes) {
+    const p = join(c.dir, 'tasks.md')
+    if (!existsSync(p)) continue
+    if (readFileSync(p, 'utf8').includes('\r\n')) crlf.push(c.name)
+  }
+  if (crlf.length) addWarning(`tasks.md 使用 CRLF：${crlf.join('、')}`)
+}
+
+function checkChange(name) {
+  if (!name) return
+  const active = join(ROOT, 'openspec', 'changes', name)
+  const archived = listArchiveDirs().find((x) => x.name.endsWith(`-${name}`))
+  const dir = existsSync(active) ? active : archived?.dir
+  if (!dir) {
+    addProblem(`找不到 change：${name}`)
+    return
+  }
+  const tasks = readTasks(join(dir, 'tasks.md'))
+  if (!tasks) {
+    addProblem(`change ${name} 缺少 tasks.md`)
+    return
+  }
+  addNote(`change ${name}: ${tasks.done}/${tasks.total}（未完成 ${tasks.open}）`)
+  if (opts.requireComplete && tasks.open > 0) {
+    addProblem(`change ${name} 仍有 ${tasks.open} 个未完成任务，禁止归档/标记完成`)
+  }
+  if (opts.requireEvidence && !existsSync(join(dir, 'evidence.md')) && !existsSync(join(dir, 'verification.md'))) {
+    addProblem(`change ${name} 缺少 evidence.md / verification.md（任务勾选需可追溯证据）`)
+  }
+  if (tasks.text.includes('\r\n')) addWarning(`change ${name} 的 tasks.md 使用 CRLF`)
+}
+
+function runRuntime() {
+  const commands = [
+    ['类型检查', 'npx tsc -b --force', 180000],
+    ['lint', 'npm run lint', 180000],
+    ['build', 'npm run build', 240000],
+    ['openspec validate', 'openspec validate --all', 120000],
+  ]
+  for (const [label, command, timeout] of commands) {
+    process.stdout.write(color.cyan(`\n▸ ${label}: ${command}\n`))
+    const res = run(command, timeout)
+    const text = out(res)
+    if (res.status === 0) {
+      process.stdout.write(color.green(`  ✓ ${label} (${res.ms}ms)\n`))
+      if (label === 'openspec validate') {
+        const last = text.split(/\r?\n/).filter(Boolean).slice(-3).join('\n')
+        if (last) process.stdout.write(color.dim(`  ${last.replace(/\n/g, '\n  ')}\n`))
+      }
+    } else {
+      addProblem(`${label} 失败（exit ${res.status ?? res.signal ?? '?'}）`)
+      process.stdout.write(color.red(`  ✗ ${label} (${res.ms}ms)\n`))
+      if (text) process.stdout.write(color.dim(tail(text) + '\n'))
+    }
+  }
+}
+
+function printStatus(changes, archiveInfo, completeNotArchived, colorInfo, tokenMismatches) {
+  const active = changes
+  const totalDone = active.reduce((s, c) => s + c.completed, 0)
+  const totalAll = active.reduce((s, c) => s + c.total, 0)
+  const integration = active.reduce((s, c) => s + c.integration.length, 0)
+  process.stdout.write(color.bold('\nshortplayweb status\n'))
+  process.stdout.write(`  specs/capabilities: ${existsSync(join(ROOT, 'openspec', 'specs', 'frontend')) ? readdirSync(join(ROOT, 'openspec', 'specs', 'frontend')).filter((n) => statSync(join(ROOT, 'openspec', 'specs', 'frontend', n)).isDirectory()).length : '?'}\n`)
+  process.stdout.write(`  archived changes: ${archiveInfo.archivedCount}（未完成任务 ${archiveInfo.totalOpen}）\n`)
+  process.stdout.write(`  active changes: ${active.length}；tasks ${totalDone}/${totalAll}；open ${totalAll - totalDone}\n`)
+  process.stdout.write(`  真实联调未完成项: ${integration}\n`)
+  process.stdout.write(`  原始色值: ${colorInfo.total} 次（token 定义 ${colorInfo.definitionCount} / 绕过 ${colorInfo.bypass} / ${colorInfo.files} 文件 / ${colorInfo.distinct} 色）\n`)
+  process.stdout.write(`  token 不一致: ${tokenMismatches.length}\n`)
+  if (completeNotArchived.length) {
+    process.stdout.write(color.yellow(`  complete 未归档: ${completeNotArchived.map((c) => c.name).join('、')}\n`))
+  }
+  process.stdout.write('\n')
+  for (const c of active) {
+    const open = Math.max(0, c.total - c.completed)
+    const flag = open === 0 ? color.green('done') : color.yellow(`open ${open}`)
+    const integrationText = c.integration.length ? color.yellow(`，真实联调 ${c.integration.length}`) : ''
+    process.stdout.write(`  ${c.name}: ${c.completed}/${c.total} ${flag}${integrationText}\n`)
+    for (const line of c.integration.slice(0, 3)) {
+      process.stdout.write(color.dim(`      ${line.replace(/^- \[ \]\s*/, '').slice(0, 150)}\n`))
+    }
+  }
+  if (archiveInfo.offenders.length) {
+    process.stdout.write(color.yellow('\n归档但未完成：\n'))
+    for (const x of archiveInfo.offenders) process.stdout.write(`  ${x.name}: ${x.open}\n`)
+  }
+  process.stdout.write('\n')
+}
+
+function main() {
+  const changes = collectChangeStatus()
+  const archiveInfo = checkArchives()
+  const completeNotArchived = checkCompleteNotArchived(changes, archiveInfo.archivedCount)
+  checkGitignore()
+  const colorInfo = checkRawColors()
+  const tokenMismatches = checkTokenSync()
+  checkTaskLineEndings(changes)
+  checkChange(opts.change)
+
+  if (opts.status) {
+    printStatus(changes, archiveInfo, completeNotArchived, colorInfo, tokenMismatches)
+  } else {
+    const active = changes
+    const totalDone = active.reduce((s, c) => s + c.completed, 0)
+    const totalAll = active.reduce((s, c) => s + c.total, 0)
+    const integration = active.reduce((s, c) => s + c.integration.length, 0)
+    process.stdout.write(color.bold('shortplayweb quality gate\n'))
+    process.stdout.write(`  active changes: ${active.length}；tasks ${totalDone}/${totalAll}；真实联调未完成 ${integration}\n`)
+    process.stdout.write(`  archived: ${archiveInfo.archivedCount}（未完成任务 ${archiveInfo.totalOpen}）\n`)
+    process.stdout.write(`  raw colors: ${colorInfo.total} total / ${colorInfo.bypass} bypass / ${colorInfo.files} files\n`)
+    process.stdout.write(`  token mismatches: ${tokenMismatches.length}\n`)
+  }
+
+  if (opts.runtime) runRuntime()
+
+  if (opts.strict && warnings.length) {
+    problems.push(...warnings)
+    warnings.length = 0
+  }
+
+  const status = problems.length ? 'FAIL' : warnings.length ? 'WARN' : 'PASS'
+  if (!opts.json) {
+    if (notes.length) {
+      process.stdout.write(color.dim('\nnotes:\n'))
+      for (const n of notes) process.stdout.write(color.dim(`  - ${n}\n`))
+    }
+    if (warnings.length) {
+      process.stdout.write(color.yellow(`\nwarnings (${warnings.length}):\n`))
+      for (const w of warnings) process.stdout.write(color.yellow(`  - ${w}\n`))
+    }
+    if (problems.length) {
+      process.stdout.write(color.red(`\nerrors (${problems.length}):\n`))
+      for (const p of problems) process.stdout.write(color.red(`  - ${p}\n`))
+    }
+    process.stdout.write(`\n${status === 'FAIL' ? color.red(status) : status === 'WARN' ? color.yellow(status) : color.green(status)}\n`)
+  } else {
+    process.stdout.write(
+      JSON.stringify(
+        {
+          status,
+          problems,
+          warnings,
+          notes,
+          changes,
+          archiveInfo,
+          completeNotArchived: completeNotArchived.map((c) => c.name),
+          colors: {
+            total: colorInfo.total,
+            definitionCount: colorInfo.definitionCount,
+            bypass: colorInfo.bypass,
+            files: colorInfo.files,
+            distinct: colorInfo.distinct,
+          },
+          tokenMismatches,
+        },
+        null,
+        2,
+      ) + '\n',
+    )
+  }
+
+  process.exit(problems.length ? 1 : 0)
+}
+
+main()

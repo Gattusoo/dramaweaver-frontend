@@ -1,0 +1,129 @@
+/* 分集卡片网格（作品详情 · 剧集 Tab） */
+.pd-ep-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pd-ep {
+  display: flex;
+  min-width: 0;
+}
+.pd-ep__card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 168px;
+  padding: 14px;
+  border: 1px solid var(--sp-color-border);
+  border-radius: 12px;
+  background: var(--sp-color-card);
+  color: var(--sp-color-fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 150ms var(--sp-ease),
+    background 150ms var(--sp-ease);
+}
+.pd-ep__card:hover {
+  border-color: color-mix(in srgb, var(--sp-color-fg) 18%, var(--sp-color-border));
+  background: var(--sp-color-elevated);
+}
+.pd-ep__card:focus-visible {
+  outline: 2px solid var(--sp-color-primary);
+  outline-offset: 2px;
+}
+.pd-ep__card:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.pd-ep__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pd-ep__num {
+  color: var(--sp-color-muted-fg);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.pd-ep__title {
+  margin-top: 10px;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pd-ep__synopsis {
+  display: -webkit-box;
+  min-height: 36px;
+  margin-top: 6px;
+  overflow: hidden;
+  color: var(--sp-color-muted-fg);
+  font-size: 12px;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.pd-ep__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 10px;
+  color: var(--sp-color-muted-fg);
+  font-size: 11px;
+}
+.pd-ep__meta b {
+  color: var(--sp-color-fg);
+  font-weight: 600;
+}
+.pd-ep__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 12px;
+  color: var(--sp-color-primary);
+  font-size: 12px;
+}
+.pd-ep__card--add {
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-style: dashed;
+  background: transparent;
+  color: var(--sp-color-muted-fg);
+}
+.pd-ep__card--add:hover {
+  border-color: var(--sp-color-primary);
+  background: transparent;
+  color: var(--sp-color-primary);
+}
+.pd-ep__card--add .anticon {
+  font-size: 18px;
+}
+.pd-ep__add-label {
+  font-size: 13px;
+}
+.pd-ep__empty {
+  margin: 0;
+  color: var(--sp-color-muted-fg);
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .pd-ep-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 10px;
+  }
+  .pd-ep__card {
+    min-height: 150px;
+    padding: 12px;
+  }
+}

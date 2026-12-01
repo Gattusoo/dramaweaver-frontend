@@ -1,0 +1,110 @@
+/* 短剧设置抽屉（详情页内编辑，替代独立编辑页 /plays/:id/edit）
+ *
+ * 详情页 /plays/:id 的紧凑项目头、剧集/素材 Tab 样式在 play-detail.css；
+ * 这里只负责抽屉：分组编辑（作品信息 / 生产规则）+ 真实变更摘要 + 创作后续动作选择。
+ */
+
+/* ---------- 设置抽屉 ---------- */
+.ps-drawer .ant-drawer-body {
+  padding: 20px 24px;
+}
+.ps-drawer .ant-drawer-footer {
+  padding: 14px 24px;
+  border-top: 1px solid var(--sp-color-border);
+}
+.ps-drawer__footer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ps-drawer__summary {
+  font-size: 12px;
+  color: var(--sp-color-muted-fg);
+  line-height: 1.5;
+}
+.ps-drawer__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.ps-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.ps-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ps-field__label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sp-color-fg);
+}
+.ps-field__hint {
+  font-size: 12px;
+  color: var(--sp-color-muted-fg);
+  line-height: 1.5;
+}
+.ps-field__hint--warn { color: var(--sp-color-warning); }
+
+/* 已有内容时的选择（仅修改 vs 重新生成） */
+.ps-choice {
+  padding: 12px 14px;
+  border: 1px solid var(--sp-color-border);
+  border-radius: 10px;
+  background: var(--sp-color-muted);
+}
+.ps-choice__title {
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sp-color-fg);
+}
+.ps-choice .ant-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ps-choice .ant-radio-wrapper {
+  font-size: 13px;
+  color: var(--sp-color-fg);
+}
+.ps-choice__note {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--sp-color-muted-fg);
+  line-height: 1.55;
+}
+
+.ps-subtoggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 1px solid var(--sp-color-border);
+  background: transparent;
+  color: var(--sp-color-muted-fg);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.ps-subtoggle:hover { color: var(--sp-color-fg); }
+
+.ps-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--sp-color-primary);
+  font-size: 13px;
+  cursor: pointer;
+}
+.ps-link:hover { opacity: 0.85; }

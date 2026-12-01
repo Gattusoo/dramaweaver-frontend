@@ -1,0 +1,106 @@
+/* ========== 数据看板（.dw-*），沿用 --sp-* token ========== */
+
+/* ---- 页签：下划线式 ---- */
+.dw-tabs { display: flex; gap: 4px; margin-top: var(--sp-space-4); border-bottom: 1px solid var(--sp-color-border); overflow: auto hidden; scrollbar-width: none; }
+.dw-tabs::-webkit-scrollbar { display: none; }
+.dw-tabs a {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px;
+  font-size: 14px; font-weight: 500; color: var(--sp-color-muted-fg); white-space: nowrap; transition: color 150ms var(--sp-ease);
+}
+.dw-tabs a:hover { color: var(--sp-color-fg); }
+.dw-tabs a.is-active { color: var(--sp-color-primary); font-weight: 600; }
+.dw-tabs a.is-active::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 0; height: 2px; border-radius: 2px; background: var(--sp-color-primary); }
+
+/* ---- KPI 横带：一条卡片，内部细分隔 ---- */
+.dw-kpis {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin: 0;
+  background: var(--sp-color-card); border: 1px solid var(--sp-color-border); border-radius: var(--sp-radius-lg); overflow: hidden;
+}
+.dw-kpis > div { min-width: 0; padding: 18px 20px; box-shadow: -1px 0 0 var(--sp-color-border); }
+.dw-kpis > div.is-hero { grid-column: span 2; background: linear-gradient(135deg, var(--sp-color-primary-soft), transparent 70%); }
+.dw-kpis dt { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--sp-color-muted-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dw-kpis dt i { width: 8px; height: 8px; flex: none; border-radius: 50%; }
+.dw-kpis dd { display: flex; align-items: baseline; gap: 4px; margin: 8px 0 0; min-height: 36px; }
+.dw-kpis__value { font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; color: var(--sp-color-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dw-kpis > div.is-hero .dw-kpis__value { font-size: 36px; }
+.dw-kpis__unit { font-size: 13px; color: var(--sp-color-muted-fg); }
+.dw-kpis__note { margin-top: 4px; font-size: 12px; color: var(--sp-color-muted-fg); }
+@media (max-width: 560px) { .dw-kpis > div.is-hero { grid-column: auto; } }
+
+/* ---- 面板 ---- */
+.dw-grid { display: grid; gap: var(--sp-space-4); margin-top: var(--sp-space-4); }
+.dw-grid--2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.dw-grid--main { grid-template-columns: minmax(0, 1fr) 360px; }
+.dw-grid--wide { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+@media (max-width: 1200px) { .dw-grid--main, .dw-grid--wide { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .dw-grid--2 { grid-template-columns: 1fr; } }
+.dw-panel { min-width: 0; background: var(--sp-color-card); border: 1px solid var(--sp-color-border); border-radius: var(--sp-radius-lg); }
+.dw-panel__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 20px; border-bottom: 1px solid var(--sp-color-border); }
+.dw-panel__head h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.dw-panel__extra { font-size: 12px; color: var(--sp-color-muted-fg); }
+.dw-panel__body { padding: 20px; }
+.dw-panel.is-flush .dw-panel__body { padding: 0; }
+.dw-mt { margin-top: var(--sp-space-4); }
+
+/* 圆环 + 旁注（生产完成率 / 发布过审率） */
+.pd-ring { display: flex; align-items: center; gap: 32px; flex-wrap: wrap; }
+.pd-ring dl { flex: 1; min-width: 200px; margin: 0; display: grid; gap: 14px; }
+.pd-ring dt { font-size: 13px; color: var(--sp-color-muted-fg); }
+.pd-ring dd { margin: 2px 0 0; font-size: 24px; font-weight: 700; line-height: 1.2; }
+.pd-ring dd small { font-size: 13px; font-weight: 400; color: var(--sp-color-muted-fg); }
+.pd-ring [role='img'] .sp-num { font-size: 28px; font-weight: 700; color: var(--sp-color-fg); }
+
+.dw-empty { margin: 0; padding: 24px 0; text-align: center; color: var(--sp-color-muted-fg); font-size: 13px; }
+.dw-foot { margin: 14px 0 0; font-size: 12px; color: var(--sp-color-muted-fg); }
+
+/* ---- 排名条 ---- */
+.dw-rank { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.dw-rank li { display: flex; gap: 12px; }
+.dw-rank__no { flex: none; width: 24px; padding-top: 1px; font-size: 13px; font-weight: 700; color: var(--sp-color-muted-fg); }
+.dw-rank li:first-child .dw-rank__no { color: var(--sp-color-primary); }
+.dw-rank__main { flex: 1; min-width: 0; }
+.dw-rank__row { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.dw-rank__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.dw-rank__value { flex: none; font-weight: 700; }
+.dw-rank__track { height: 8px; margin: 6px 0 4px; border-radius: 4px; background: var(--sp-color-muted); overflow: hidden; }
+.dw-rank__track span { display: block; height: 100%; border-radius: 4px; transition: width 400ms var(--sp-ease); }
+.dw-rank__sub { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--sp-color-muted-fg); }
+
+/* ---- 阶段流 ---- */
+.dw-flow { list-style: none; margin: 0; padding: 0; display: flex; align-items: stretch; }
+.dw-flow__stage {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 16px; border-radius: var(--sp-radius);
+  background: color-mix(in srgb, var(--dw-c) 8%, var(--sp-color-card)); border: 1px solid color-mix(in srgb, var(--dw-c) 28%, var(--sp-color-border)); border-top: 3px solid var(--dw-c);
+}
+.dw-flow__label { font-size: 13px; color: var(--sp-color-muted-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dw-flow__value { margin-top: 6px; font-size: 30px; line-height: 1.1; font-weight: 700; color: var(--sp-color-fg); }
+.dw-flow__value small { margin-left: 4px; font-size: 13px; font-weight: 400; color: var(--sp-color-muted-fg); }
+.dw-flow__bar { height: 4px; margin: 12px 0 6px; border-radius: 2px; background: color-mix(in srgb, var(--dw-c) 18%, var(--sp-color-card)); overflow: hidden; }
+.dw-flow__bar i { display: block; height: 100%; background: var(--dw-c); }
+.dw-flow__pct { font-size: 12px; font-weight: 600; color: var(--sp-color-fg); }
+.dw-flow__hint { margin-top: 2px; font-size: 12px; color: var(--sp-color-muted-fg); }
+.dw-flow__arrow { flex: none; width: 24px; align-self: center; height: 2px; position: relative; background: var(--sp-color-border); }
+.dw-flow__arrow::after { content: ''; position: absolute; right: 0; top: -4px; border: 5px solid transparent; border-left: 6px solid #5b5772; border-right: 0; }
+@media (max-width: 760px) {
+  .dw-flow { flex-direction: column; }
+  .dw-flow__arrow { width: 2px; height: 16px; margin-left: 24px; align-self: flex-start; }
+  .dw-flow__arrow::after { right: -4px; top: auto; bottom: -2px; border: 5px solid transparent; border-top: 6px solid #5b5772; border-bottom: 0; }
+}
+
+/* ---- 粗占比条 ---- */
+.dw-share__bar { display: flex; gap: 3px; height: 28px; border-radius: 8px; overflow: hidden; background: var(--sp-color-muted); }
+.dw-share__bar span { min-width: 4px; transition: flex-grow 400ms var(--sp-ease); }
+/* 图例做成小指标格：名称 / 金额或数量（大）/ 占比 */
+.dw-share__legend { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+.dw-share__legend li { display: grid; grid-template-columns: 10px minmax(0, 1fr); align-items: center; column-gap: 8px; row-gap: 4px; padding: 12px 14px; border-radius: var(--sp-radius); background: var(--sp-color-elevated); font-size: 13px; color: var(--sp-color-muted-fg); }
+.dw-share__legend li > span:first-of-type { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dw-share__legend i { width: 10px; height: 10px; border-radius: 3px; }
+.dw-share__abs { grid-column: 1 / -1; grid-row: 2; font-size: 20px; font-weight: 700; color: var(--sp-color-fg); white-space: nowrap; }
+.dw-share__legend b { grid-column: 1 / -1; font-size: 12px; font-weight: 600; color: var(--sp-color-muted-fg); }
+
+/* ---- 小型计量条（供应商卡片内） ---- */
+.sp-meter { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sp-meter__track { flex: 1; height: 6px; border-radius: 3px; background: var(--sp-color-muted); overflow: hidden; }
+.sp-meter__fill { display: block; height: 100%; border-radius: 3px; transition: width 0.3s var(--sp-ease); }
+.sp-meter__text { min-width: 52px; text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sp-dash-meta { display: inline-flex; align-items: center; gap: 8px; color: var(--sp-color-muted-fg); font-size: 13px; }

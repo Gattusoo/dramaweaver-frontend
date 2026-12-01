@@ -1,0 +1,94 @@
+/* ========== AI 供应商：类型概览 + 降级链 + 降级记录 ========== */
+.sp-prov-types { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--sp-space-3); margin-bottom: var(--sp-space-4); }
+.sp-prov-type {
+  --sp-type: var(--sp-color-primary);
+  position: relative; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: var(--sp-space-3); align-items: center;
+  padding: var(--sp-space-3) var(--sp-space-4); border: 1px solid var(--sp-color-border); border-radius: var(--sp-radius-lg);
+  background: var(--sp-color-card); text-align: left; cursor: pointer; color: var(--sp-color-fg);
+  transition: border-color 150ms var(--sp-ease), box-shadow 150ms var(--sp-ease);
+}
+.sp-prov-type:hover { border-color: var(--sp-type); }
+.sp-prov-type.is-active { border-color: var(--sp-type); box-shadow: 0 0 0 1px var(--sp-type), var(--sp-shadow-sm); }
+.sp-prov-type__code {
+  grid-row: span 2; display: grid; place-items: center; min-width: 48px; height: 40px; padding: 0 8px; border-radius: 10px;
+  background: color-mix(in srgb, var(--sp-type) 12%, transparent); color: var(--sp-type); font-weight: 700; font-size: 13px; letter-spacing: 0.02em;
+}
+.sp-prov-type__label { font-weight: 600; }
+.sp-prov-type__stat { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--sp-color-muted-fg); }
+.sp-prov-type__stat strong { color: var(--sp-color-fg); }
+.sp-prov-type__alert { color: var(--sp-color-error); font-weight: 500; }
+.sp-prov-type:focus-visible { outline: 2px solid var(--sp-color-primary); outline-offset: 2px; }
+
+.sp-prov-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--sp-space-4); align-items: start; }
+.sp-prov-layout.is-single { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 1199px) { .sp-prov-layout { grid-template-columns: 1fr; } }
+.sp-prov-section__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-space-3); margin-bottom: var(--sp-space-3); }
+.sp-prov-section__head h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.sp-prov-section__head .sp-muted { font-size: 12px; }
+
+/* ---- 降级链 ---- */
+.sp-prov-chain { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.sp-prov-chain__arrow { display: flex; align-items: center; gap: 6px; height: 28px; padding-left: 14px; font-size: 12px; color: var(--sp-color-muted-fg); }
+.sp-prov-chain__divider {
+  margin: var(--sp-space-4) 0 var(--sp-space-2); padding-top: var(--sp-space-3); border-top: 1px dashed var(--sp-color-border);
+  font-size: 12px; color: var(--sp-color-muted-fg);
+}
+/* 停用的供应商之间没有箭头，留出间距 */
+.sp-prov-chain > li + li > .sp-prov:first-child { margin-top: var(--sp-space-2); }
+
+.sp-prov {
+  display: grid; grid-template-columns: 40px 1fr; gap: var(--sp-space-3); padding: var(--sp-space-4);
+  border: 1px solid var(--sp-color-border); border-radius: var(--sp-radius-lg); background: var(--sp-color-card);
+  transition: border-color 150ms var(--sp-ease), box-shadow 150ms var(--sp-ease);
+}
+.sp-prov:hover { box-shadow: var(--sp-shadow-sm); }
+/* presence-card 语义：首选（降级链第一且启用）用 1.5px 品牌青描边标出「当前主用」，不靠变底色 */
+.sp-prov.is-primary { border-color: transparent; box-shadow: 0 0 0 1.5px var(--sp-color-primary); }
+.sp-prov.is-off { background: var(--sp-color-bg); }
+.sp-prov.is-off .sp-prov__main > *:not(.sp-prov__head):not(.sp-prov__foot) { opacity: 0.6; }
+.sp-prov__rank span {
+  display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+  background: var(--sp-color-muted); color: var(--sp-color-primary); font-weight: 700;
+}
+.sp-prov-chain > li:first-child .sp-prov__rank span { background: var(--sp-color-primary); color: #fff; }
+.sp-prov.is-off .sp-prov__rank span { background: var(--sp-color-border); color: var(--sp-color-muted-fg); }
+.sp-prov__main { min-width: 0; display: flex; flex-direction: column; gap: var(--sp-space-2); }
+.sp-prov__head { display: flex; align-items: center; gap: var(--sp-space-3); }
+.sp-prov__title { flex: 1; min-width: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--sp-space-2); }
+.sp-prov__title h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.sp-prov__adapter { font-size: 12px; color: var(--sp-color-muted-fg); }
+.sp-prov__primary { padding: 0 6px; border-radius: 4px; font-size: 11px; line-height: 18px; background: color-mix(in srgb, var(--sp-color-primary) 12%, transparent); color: var(--sp-color-primary); font-weight: 600; }
+.sp-prov__url { font-size: 12px; color: var(--sp-color-muted-fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.sp-prov__metrics { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--sp-color-border); border-radius: var(--sp-radius); }
+.sp-prov__metrics > div { padding: 6px var(--sp-space-3); }
+.sp-prov__metrics > div + div { border-left: 1px solid var(--sp-color-border); }
+.sp-prov__metrics dt { font-size: 11px; color: var(--sp-color-muted-fg); }
+.sp-prov__metrics dd { margin: 0; font-size: 15px; font-weight: 600; }
+.sp-prov__metrics .is-warn dd { color: var(--sp-color-warning); }
+@media (max-width: 640px) {
+  .sp-prov__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sp-prov__metrics > div:nth-child(3) { border-left: 0; }
+  .sp-prov__metrics > div:nth-child(n + 3) { border-top: 1px solid var(--sp-color-border); }
+}
+
+.sp-prov__row { display: flex; align-items: center; gap: var(--sp-space-2); font-size: 12px; min-width: 0; }
+.sp-prov__key { flex: none; width: 32px; color: var(--sp-color-muted-fg); }
+.sp-prov__models { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.sp-prov__model { padding: 0 8px; border-radius: 4px; background: var(--sp-color-muted); line-height: 22px; }
+.sp-prov__model.is-off { text-decoration: line-through; color: var(--sp-color-muted-fg); }
+.sp-prov__limits { color: var(--sp-color-fg); }
+.sp-prov__load { flex: none; width: 72px; height: 6px; border-radius: 999px; background: var(--sp-color-muted); overflow: hidden; }
+/* minibar：从左生长 1.3s（presence-card 同款），近满载转琥珀提示 */
+.sp-prov__load span { display: block; height: 100%; border-radius: 999px; background: var(--sp-color-accent); transform-origin: left center; animation: sp-grow 1.3s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both; }
+.sp-prov__load.is-hot span { background: var(--sp-color-warning); }
+@media (prefers-reduced-motion: reduce) { .sp-prov__load span { animation: none; } }
+.sp-prov__foot { display: flex; gap: var(--sp-space-2); padding-top: var(--sp-space-1); }
+
+/* ---- 降级记录 ---- */
+.sp-prov-events { position: sticky; top: calc(56px + var(--sp-space-4)); }
+.sp-prov-events__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-space-3); max-height: 560px; overflow-y: auto; }
+.sp-prov-events__list li { display: grid; grid-template-columns: 24px 1fr; gap: var(--sp-space-2); font-size: 13px; }
+.sp-prov-events__icon { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: color-mix(in srgb, var(--sp-color-warning) 14%, transparent); color: #B45309; font-size: 12px; }
+.sp-prov-events__route { font-weight: 500; }
+.sp-prov-events__meta { font-size: 12px; color: var(--sp-color-muted-fg); }

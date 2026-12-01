@@ -1,0 +1,316 @@
+/**
+ * 全路由视觉审计：桌面 1440×900 + 移动 390×844 截图，输出 manifest.json。
+ *
+ * 用法：
+ *   node tests/visual_audit.mjs
+ *   node tests/visual_audit.mjs http://127.0.0.1:5199 test-results/visual
+ *   node tests/visual_audit.mjs --base http://127.0.0.1:5199 --out test-results/visual
+ *   node tests/visual_audit.mjs --full          # 追加详情页/管理页
+ *   node tests/visual_audit.mjs --routes create,plays   # Windows/MSYS 下不要写前导 /
+ *   node tests/visual_audit.mjs --serve         # 自动起 mock Vite
+ *
+ * 说明：
+ * - 默认注入 mock 登录态（admin + platform admin），避免被 ProtectedRoute 重定向。
+ * - 地址不可达且是默认地址时自动起 mock Vite；显式传入其它地址不可达则报错。
+ * - 截图前等待动画 ≥500ms（默认 1000ms）。
+ * - 空白页 / pageerror 记为失败；console error 只记录，--fail-on-console 时升级为失败。
+ */
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { chromium } from 'playwright-core'
+import { isReachable, startVite } from '../scripts/lib/dev_server.mjs'
+
+const argv = process.argv.slice(2)
+const has = (name) => argv.includes(name)
+const valuesOf = (name) => {
+  const out = []
+  for (let i = 0; i < argv.length; i += 1) {
+    if (argv[i] === name && argv[i + 1] && !argv[i + 1].startsWith('--')) out.push(argv[i + 1])
+  }
+  return out
+}
+const valueOf = (name, fallback = null) => valuesOf(name)[0] ?? fallback
+
+const flagValues = new Set(['--base', '--out', '--routes', '--wait', '--edge', '--timeout'])
+const positional = argv.filter((a, i) => !a.startsWith('--') && !flagValues.has(argv[i - 1]))
+
+const DEFAULT_BASE = 'http://127.0.0.1:5199'
+const base = valueOf('--base') ?? positional[0] ?? DEFAULT_BASE
+const outDir = resolve(valueOf('--out') ?? positional[1] ?? 'test-results/visual')
+const waitMs = Number(valueOf('--wait', '1000'))
+const timeoutMs = Number(valueOf('--timeout', '30000'))
+const failOnConsole = has('--fail-on-console')
+
+const DEFAULT_ROUTES = [
+  '/create',
+  '/plays',
+  '/studio',
+  '/console',
+  '/asset-library',
+  '/wallet',
+  '/settings',
+  '/ai-providers',
+  '/dashboard/cost',
+]
+
+const FULL_ROUTES = [
+  ...DEFAULT_ROUTES,
+  '/',
+  '/plays/1',
+  '/studio/1',
+  '/console/4',
+  '/settings/credentials',
+  '/publications',
+  '/distribution-channels',
+  '/voice-profiles',
+  '/agent-configs',
+  '/assistant/tools',
+  '/assistant/tools/marketplace',
+  '/assistant/tools/reviews',
+  '/dashboard/provider',
+  '/dashboard/production',
+  '/dashboard/publication',
+  '/admin/review',
+  '/admin/wallets',
+  '/dev/components',
+]
+
+/** Windows Git Bash/MSYS 会把裸 /create 转成 D:/Git/create；尽量还原，再拒绝非法路由 */
+function normalizeRoute(raw) {
+  let route = raw.trim().replace(/\\/g, '/')
+  const msys = /^[A-Za-z]:[\\/](?:Program Files[\\/]Git|Git)(\/.*)$/i.exec(route)
+  if (msys) route = msys[1]
+  if (!route.startsWith('/')) route = `/${route}`
+  return route
+}
+
+const routeArgs = valuesOf('--routes').flatMap((x) => x.split(',')).map((x) => x.trim()).filter(Boolean)
+const routes = routeArgs.length
+  ? routeArgs.map(normalizeRoute)
+  : has('--full')
+    ? FULL_ROUTES
+    : DEFAULT_ROUTES
+const invalidRoutes = routes.filter((r) => !/^\/[A-Za-z0-9/_-]*$/.test(r))
+if (invalidRoutes.length) {
+  throw new Error(
+    `非法路由：${invalidRoutes.join(', ')}。Windows Git Bash 下请用 --routes create,plays（不写前导 /），或设置 MSYS_NO_PATHCONV=1。`,
+  )
+}
+
+const EDGE_CANDIDATES = [
+  process.env.EDGE_PATH,
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+  process.env.CHROME_PATH,
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+].filter(Boolean)
+const executablePath = valueOf('--edge') ?? EDGE_CANDIDATES.find((p) => existsSync(p))
+
+const AUTH_STATE = {
+  state: {
+    token: 'mock-access',
+    refreshToken: 'mock-refresh',
+    user: {
+      id: 1,
+      username: 'admin',
+      email: 'admin@example.com',
+      role: 'admin',
+      is_platform_admin: true,
+    },
+  },
+  version: 0,
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+function routeSlug(route) {
+  const slug = route.replace(/^\//, '').replace(/[/?=&#]+/g, '_').replace(/[^\w-]/g, '')
+  return slug || 'root'
+}
+
+async function createContext(browser, viewport) {
+  const context = await browser.newContext({
+    viewport,
+    locale: 'zh-CN',
+    deviceScaleFactor: 1,
+    isMobile: viewport.width <= 430,
+    hasTouch: viewport.width <= 430,
+  })
+  await context.addInitScript((state) => {
+    localStorage.setItem('shortplay-auth', JSON.stringify(state))
+  }, AUTH_STATE)
+  return context
+}
+
+async function capture(context, route, viewportName, targetBase) {
+  const page = await context.newPage()
+  const consoleErrors = []
+  const pageErrors = []
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') consoleErrors.push(msg.text().slice(0, 400))
+  })
+  page.on('pageerror', (err) => pageErrors.push(String(err.message).slice(0, 400)))
+
+  const file = join(outDir, `${viewportName}__${routeSlug(route)}.png`)
+  const result = {
+    route,
+    viewport: viewportName,
+    file,
+    url: `${targetBase}${route}`,
+    title: '',
+    httpStatus: null,
+    bodyLength: 0,
+    blank: false,
+    consoleErrors,
+    pageErrors,
+    ok: true,
+    error: null,
+  }
+
+  try {
+    const response = await page.goto(`${targetBase}${route}`, { waitUntil: 'domcontentloaded', timeout: timeoutMs })
+    result.httpStatus = response?.status() ?? null
+    try {
+      await page.waitForSelector('#root > *', { timeout: 15000 })
+    } catch {
+      // 应用可能仍渲染了内容；下面用 body 文本判断空白
+    }
+    await page.waitForTimeout(Math.max(500, waitMs))
+    result.title = await page.title().catch(() => '')
+    const bodyText = await page.locator('body').innerText().catch(() => '')
+    result.bodyLength = bodyText.trim().length
+    result.blank = result.bodyLength < 20
+    await page.screenshot({ path: file, animations: 'disabled' })
+    if (result.blank) {
+      result.ok = false
+      result.error = '页面接近空白'
+    }
+    if (result.pageErrors.length) {
+      result.ok = false
+      result.error = result.error ? `${result.error}；pageerror` : 'pageerror'
+    }
+    if (failOnConsole && result.consoleErrors.length) {
+      result.ok = false
+      result.error = result.error ? `${result.error}；console error` : 'console error'
+    }
+  } catch (error) {
+    result.ok = false
+    result.error = String(error.message ?? error).slice(0, 500)
+    try {
+      await page.screenshot({ path: file, animations: 'disabled' })
+    } catch {
+      // ignore
+    }
+  } finally {
+    await page.close().catch(() => {})
+  }
+  return result
+}
+
+const useColor = Boolean(process.stdout.isTTY) && !process.env.NO_COLOR
+function statusTag(ok) {
+  if (!useColor) return ok ? '✓' : '✗'
+  return ok ? '\x1b[32m✓\x1b[0m' : '\x1b[31m✗\x1b[0m'
+}
+
+async function main() {
+  if (!executablePath) {
+    throw new Error(
+      '找不到 Edge/Chrome。设置 EDGE_PATH 或传入 --edge <path>。候选：\n  ' + EDGE_CANDIDATES.join('\n  '),
+    )
+  }
+  const playwrightDirs = [
+    join(process.cwd(), 'node_modules', 'playwright-core'),
+    join(process.cwd(), 'tests', 'node_modules', 'playwright-core'),
+  ]
+  if (!playwrightDirs.some((p) => existsSync(p))) {
+    throw new Error('缺少 playwright-core，请先 npm install（已在 devDependencies）')
+  }
+  mkdirSync(outDir, { recursive: true })
+
+  let server = null
+  let actualBase = base
+  if (await isReachable(base)) {
+    console.log(`复用服务：${base}`)
+  } else if (base === DEFAULT_BASE && !has('--no-serve')) {
+    console.log('默认地址不可达，自动启动 mock Vite …')
+    server = await startVite()
+    actualBase = server.base
+    console.log(`Vite 就绪：${actualBase}`)
+  } else if (has('--serve')) {
+    console.log('启动 mock Vite …')
+    server = await startVite()
+    actualBase = server.base
+    console.log(`Vite 就绪：${actualBase}`)
+  } else {
+    throw new Error(`服务不可达：${base}（加 --serve 自动启动，或先运行 npm run dev）`)
+  }
+
+  const browser = await chromium.launch({ executablePath, headless: true })
+  const viewports = [
+    { name: 'desktop', size: { width: 1440, height: 900 } },
+    { name: 'mobile', size: { width: 390, height: 844 } },
+  ]
+  const results = []
+  try {
+    const contexts = {}
+    for (const vp of viewports) {
+      contexts[vp.name] = await createContext(browser, vp.size)
+    }
+    for (const route of routes) {
+      for (const vp of viewports) {
+        const result = await capture(contexts[vp.name], route, vp.name, actualBase)
+        results.push(result)
+        const suffix = result.error ? ` — ${result.error}` : ''
+        console.log(`${statusTag(result.ok)} ${vp.name.padEnd(7)} ${route}${suffix}`)
+      }
+    }
+    for (const vp of viewports) await contexts[vp.name].close()
+  } finally {
+    await browser.close()
+    if (server) {
+      server.stop()
+      await sleep(300)
+    }
+  }
+
+  const manifest = {
+    generatedAt: new Date().toISOString(),
+    base: actualBase,
+    executablePath,
+    waitMs: Math.max(500, waitMs),
+    viewports: viewports.map((v) => ({ name: v.name, ...v.size })),
+    routes,
+    summary: {
+      total: results.length,
+      failed: results.filter((r) => !r.ok).length,
+      blank: results.filter((r) => r.blank).length,
+      pageErrors: results.filter((r) => r.pageErrors.length).length,
+      consoleErrors: results.filter((r) => r.consoleErrors.length).length,
+    },
+    results,
+  }
+  const manifestPath = join(outDir, 'manifest.json')
+  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n', 'utf8')
+
+  const failed = manifest.summary.failed
+  const verdict = failed ? 'FAIL' : 'PASS'
+  console.log(
+    `\n${useColor ? (failed ? `\x1b[31m${verdict}\x1b[0m` : `\x1b[32m${verdict}\x1b[0m`) : verdict} ` +
+      `${manifest.summary.total - failed}/${manifest.summary.total} 张截图；manifest：${manifestPath}`,
+  )
+  if (failed) {
+    for (const r of results.filter((x) => !x.ok)) {
+      console.log(`  ✗ ${r.viewport} ${r.route}: ${r.error}`)
+    }
+    process.exitCode = 1
+  }
+}
+
+main().catch((error) => {
+  const message = String(error.stack ?? error.message)
+  console.error(useColor ? `\x1b[31m${message}\x1b[0m` : message)
+  process.exit(1)
+})

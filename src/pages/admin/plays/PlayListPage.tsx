@@ -1,0 +1,243 @@
+import { DownOutlined, ImportOutlined, PlusOutlined, SearchOutlined, VideoCameraOutlined } from '@ant-design/icons'
+import { Button, Checkbox, Dropdown, Input, Space } from 'antd'
+import { useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { playsApi } from '@/api/plays'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { WorkCard, WorkCardSkeleton } from '@/components/work/WorkCard'
+import { useRequest } from '@/hooks/useRequest'
+import { getStatusMeta, isPausedStatus } from '@/utils/statusMap'
+import { ImportPlayModal } from './ImportPlayModal'
+import { MyInvitationsCard } from './MyInvitationsCard'
+
+const STATUS_FILTERS = [
+  'DRAFT',
+  'OUTLINING',
+  'SCRIPTING',
+  'STORYBOARDING',
+  'ASSET_GEN',
+  'COMPOSING',
+  'PAUSED_AT_OUTLINE',
+  'PAUSED_AT_SCRIPT',
+  'PAUSED_AT_ASSETS',
+  'COMPLETED',
+  'PUBLISHED',
+].map((s) => ({ value: s, label: getStatusMeta(s).label }))
+
+type SortKey = 'updated' | 'created' | 'title'
+const SORT_OPTIONS: { value: SortKey; label: string }[] = [
+  { value: 'updated', label: '最近更新' },
+  { value: 'created', label: '最近创建' },
+  { value: 'title', label: '按标题' },
+]
+
+/** 全文搜索：标题、简介、类型都参与匹配 */
+function matchesSearch(p: { title: string; synopsis?: string; genre?: string }, q: string): boolean {
+  const lower = q.toLowerCase()
+  return (
+    p.title.toLowerCase().includes(lower) ||
+    (p.synopsis ?? '').toLowerCase().includes(lower) ||
+    (p.genre ?? '').toLowerCase().includes(lower)
+  )
+}
+
+/** 作品墙：3:4 作品卡片流（与创作首页「最近作品」同一组件），按最近更新排序 */
+export default function PlayListPage() {
+  const navigate = useNavigate()
+  const [keyword, setKeyword] = useState('')
+  const [statusFilter, setStatusFilter] = useState<string[]>([])
+  const [genreFilter, setGenreFilter] = useState<string[]>([])
+  const [sort, setSort] = useState<SortKey>('updated')
+  const [importOpen, setImportOpen] = useState(false)
+  const [filterOpen, setFilterOpen] = useState(false)
+
+  // 搜索防抖 300ms
+  const [searchQuery, setSearchQuery] = useState('')
+  useEffect(() => {
+    const t = window.setTimeout(() => setSearchQuery(keyword.trim()), 300)
+    return () => window.clearTimeout(t)
+  }, [keyword])
+
+  const { data, loading } = useRequest(() => playsApi.list())
+
+  // 类型选项：从用户实际作品的 genre 动态聚合 + 计数（不用预设 GENRES 常量，避免漏掉用户自定义类型）
+  const genreOptions = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const p of data ?? []) {
+      if (p.genre) counts.set(p.genre, (counts.get(p.genre) ?? 0) + 1)
+    }
+    return Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .map(([genre, count]) => ({ value: genre, label: `${genre} (${count})` }))
+  }, [data])
+
+  // 全文搜索 + 多选筛选 + 排序（前端完成，后端列表接口不支持过滤参数）
+  const plays = useMemo(() => {
+    let result = data ?? []
+    if (searchQuery) result = result.filter((p) => matchesSearch(p, searchQuery))
+    if (statusFilter.length > 0) result = result.filter((p) => statusFilter.includes(p.status))
+    if (genreFilter.length > 0) result = result.filter((p) => p.genre && genreFilter.includes(p.genre))
+
+    const sorted = [...result]
+    if (sort === 'updated') sorted.sort((a, b) => +new Date(b.updated_at) - +new Date(a.updated_at))
+    else if (sort === 'created') sorted.sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at))
+    else if (sort === 'title') sorted.sort((a, b) => a.title.localeCompare(b.title, 'zh-CN'))
+    return sorted
+  }, [data, searchQuery, statusFilter, genreFilter, sort])
+
+  const totalCount = data?.length ?? 0
+  const pendingCount = useMemo(() => (data ?? []).filter((p) => isPausedStatus(p.status)).length, [data])
+  const hasFilter = Boolean(searchQuery || statusFilter.length > 0 || genreFilter.length > 0)
+  const activeFilterCount = statusFilter.length + genreFilter.length + (sort !== 'updated' ? 1 : 0)
+
+  const filterContent = (
+    <div className="sp-filter-panel" onClick={(e) => e.stopPropagation()}>
+      <div className="sp-filter-panel__section">
+        <div className="sp-filter-panel__label">状态</div>
+        <Checkbox.Group
+          value={statusFilter}
+          onChange={(values) => setStatusFilter(values as string[])}
+          className="sp-filter-panel__group"
+        >
+          {STATUS_FILTERS.map((s) => (
+            <Checkbox key={s.value} value={s.value}>{s.label}</Checkbox>
+          ))}
+        </Checkbox.Group>
+      </div>
+      <div className="sp-filter-panel__section">
+        <div className="sp-filter-panel__label">类型（按你的作品聚合）</div>
+        {genreOptions.length === 0 ? (
+          <p className="sp-filter-panel__empty">暂无类型数据</p>
+        ) : (
+          <Checkbox.Group
+            value={genreFilter}
+            onChange={(values) => setGenreFilter(values as string[])}
+            className="sp-filter-panel__group"
+          >
+            {genreOptions.map((g) => (
+              <Checkbox key={g.value} value={g.value}>{g.label}</Checkbox>
+            ))}
+          </Checkbox.Group>
+        )}
+      </div>
+      <div className="sp-filter-panel__section">
+        <div className="sp-filter-panel__label">排序</div>
+        <Checkbox.Group
+          value={[sort]}
+          onChange={(values) => {
+            const next = (values as SortKey[]).filter((v) => v !== sort)
+            if (next[0]) setSort(next[0])
+          }}
+          className="sp-filter-panel__group"
+        >
+          {SORT_OPTIONS.map((s) => (
+            <Checkbox key={s.value} value={s.value} checked={sort === s.value}>{s.label}</Checkbox>
+          ))}
+        </Checkbox.Group>
+      </div>
+      {(statusFilter.length > 0 || genreFilter.length > 0 || sort !== 'updated') && (
+        <div className="sp-filter-panel__footer">
+          <Button
+            type="link"
+            size="small"
+            onClick={() => {
+              setStatusFilter([])
+              setGenreFilter([])
+              setSort('updated')
+            }}
+          >
+            清空筛选
+          </Button>
+        </div>
+      )}
+    </div>
+  )
+
+  return (
+    <>
+      <PageHeader
+        title="我的作品"
+        subtitle={
+          loading
+            ? '加载中…'
+            : hasFilter
+              ? `筛选出 ${plays.length} / ${totalCount} 部`
+              : `${totalCount} 部${pendingCount > 0 ? ` · ${pendingCount} 部待处理` : ''}`
+        }
+        extra={
+          <Space>
+            <Button icon={<ImportOutlined />} onClick={() => setImportOpen(true)}>
+              导入
+            </Button>
+            <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/create')}>
+              新建短剧
+            </Button>
+          </Space>
+        }
+      >
+        <div className="sp-toolbar sp-toolbar--search" role="search">
+          <Input
+            allowClear
+            prefix={<SearchOutlined aria-hidden="true" />}
+            placeholder="搜索标题、简介、类型..."
+            aria-label="搜索短剧"
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+            className="sp-toolbar__search"
+          />
+          <Dropdown
+            open={filterOpen}
+            onOpenChange={setFilterOpen}
+            trigger={['click']}
+            dropdownRender={() => filterContent}
+            placement="bottomRight"
+          >
+            <Button icon={<DownOutlined />} iconPosition="end">
+              筛选{activeFilterCount > 0 ? ` · ${activeFilterCount}` : ''}
+            </Button>
+          </Dropdown>
+        </div>
+      </PageHeader>
+
+      <MyInvitationsCard />
+
+      {loading && !data ? (
+        <div className="sp-work-grid" aria-busy="true">
+          {Array.from({ length: 12 }, (_, i) => (
+            <WorkCardSkeleton key={i} />
+          ))}
+        </div>
+      ) : plays.length === 0 ? (
+        hasFilter ? (
+          <EmptyState title="没有符合条件的短剧" description="试试调整搜索词或筛选条件" icon={<SearchOutlined />} />
+        ) : (
+          <EmptyState
+            title="暂无短剧"
+            description="创建第一部短剧，交给智能体完成大纲、剧本到成片的全流程"
+            icon={<VideoCameraOutlined />}
+            actionText="去创作"
+            onAction={() => navigate('/create')}
+          />
+        )
+      ) : (
+        <ul className="sp-work-grid">
+          {plays.map((p) => (
+            <li key={p.id}>
+              <WorkCard play={p} />
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <ImportPlayModal
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+        onImported={(res) => {
+          setImportOpen(false)
+          navigate(`/plays/${res.play_id}`, { state: { imported: true, importedRemote: res.assets_remote } })
+        }}
+      />
+    </>
+  )
+}

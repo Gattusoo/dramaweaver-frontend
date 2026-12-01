@@ -1,0 +1,32 @@
+/* 供应商健康：卡片矩阵（.pv-*） */
+.pv-live { width: 8px; height: 8px; border-radius: 50%; background: var(--sp-color-success); box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.5); animation: pv-pulse 2s infinite; }
+@keyframes pv-pulse { 70% { box-shadow: 0 0 0 6px rgba(22, 163, 74, 0); } 100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); } }
+@media (prefers-reduced-motion: reduce) { .pv-live { animation: none; } }
+
+.pv-matrix { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.pv-tile {
+  display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 16px; border-radius: var(--sp-radius);
+  border: 1px solid var(--sp-color-border); background: var(--sp-color-card); border-left: 3px solid var(--sp-color-success);
+}
+.pv-tile.is-half_open { border-left-color: var(--sp-color-warning); }
+.pv-tile.is-open { border-left-color: var(--sp-color-error); background: var(--sp-color-danger-soft); border-color: rgba(248, 113, 113, 0.35); }
+.pv-tile__head { display: flex; align-items: center; gap: 8px; }
+.pv-tile__head strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+.pv-tile__alert { margin: -4px 0 0; font-size: 12px; font-weight: 600; color: var(--sp-color-error); }
+
+.pv-tile__rate { display: grid; grid-template-columns: auto 1fr; align-items: end; column-gap: 10px; row-gap: 6px; }
+.pv-tile__rate > .sp-num { font-size: 32px; line-height: 1; font-weight: 700; letter-spacing: -0.02em; }
+.pv-tile__rate small { margin-left: 2px; font-size: 14px; font-weight: 600; }
+.pv-tile__rate-label { padding-bottom: 3px; font-size: 12px; color: var(--sp-color-muted-fg); }
+.pv-tile__rate-bar { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--sp-color-muted); overflow: hidden; }
+.pv-tile__rate-bar i { display: block; height: 100%; border-radius: 3px; }
+.pv-tile__idle { grid-column: 1 / -1; padding: 8px 0; font-size: 13px; color: var(--sp-color-muted-fg); }
+
+.pv-tile__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 10px 0; border-block: 1px dashed var(--sp-color-border); }
+.pv-tile__stats div { min-width: 0; }
+.pv-tile__stats div + div { padding-left: 10px; border-left: 1px solid var(--sp-color-border); }
+.pv-tile__stats dt { font-size: 12px; color: var(--sp-color-muted-fg); }
+.pv-tile__stats dd { margin: 2px 0 0; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.pv-tile__meters { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 6px 8px; font-size: 12px; color: var(--sp-color-muted-fg); }
+.pv-tile__nolimit { font-size: 12px; color: var(--sp-color-fg); }

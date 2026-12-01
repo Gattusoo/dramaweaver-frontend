@@ -1,0 +1,178 @@
+/* 作品卡片（对齐 shadcn Card / Empty 结构）
+ *
+ * 布局：
+ *   .sp-work (整卡容器)
+ *   ├── .sp-work__cover-link (3:4 封面链接)
+ *   │   ├── 有封面: .sp-work__cover (背景图) + .sp-work__info (底部渐变信息条)
+ *   │   └── 无封面: .sp-work__paper (muted 平色 + 题材徽章 + 标题 + 简介)
+ *   └── .sp-work__foot (卡片下方：进度条 + hover 快捷操作)
+ */
+
+.sp-work-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 20px 14px;
+  margin: 0; padding: 0; list-style: none;
+}
+@media (max-width: 560px) {
+  .sp-work-grid { grid-template-columns: repeat(2, 1fr); gap: 16px 10px; }
+}
+
+.sp-work { display: block; min-width: 0; color: inherit; }
+
+/* ---------- 封面链接容器（3:4） ---------- */
+.sp-work__cover-link {
+  display: block; position: relative;
+  aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden;
+  border: 1px solid var(--sp-color-border);
+  background: var(--sp-color-card);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: border-color 150ms var(--sp-ease);
+  color: inherit;
+}
+.sp-work__cover-link:hover { border-color: color-mix(in srgb, var(--sp-color-fg) 20%, var(--sp-color-border)); }
+.sp-work__cover-link:focus-visible {
+  outline: none;
+  border-color: var(--sp-color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sp-color-primary) 40%, transparent);
+}
+
+/* 待处理高亮：琥珀描边 + 3px 半透 ring */
+.sp-work.is-paused .sp-work__cover-link {
+  border-color: var(--sp-color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sp-color-primary) 20%, transparent),
+              0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+/* ---------- 有封面：背景图 + 底部渐变信息条 ---------- */
+.sp-work__cover {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  background-size: cover; background-position: center;
+}
+.sp-work__glyph {
+  font-size: clamp(56px, 6vw, 84px);
+  font-weight: 900; color: #fff; opacity: 0.18;
+}
+
+/* 状态角标（shadcn Badge 尺寸） */
+.sp-work__status { position: absolute; top: 8px; left: 8px; }
+.sp-work__status .ant-tag {
+  margin: 0; padding: 2px 8px;
+  border-radius: 999px; border: 0;
+  font-size: 11px; font-weight: 500; line-height: 1.4;
+  background: rgba(0, 0, 0, 0.6); color: #fff;
+  backdrop-filter: blur(6px);
+}
+
+/* 封面底部渐变信息条（标题压封面 + metadata） */
+.sp-work__info {
+  position: absolute; inset: auto 0 0 0;
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 32px 12px 12px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent);
+  color: #fff;
+}
+.sp-work__title {
+  font-size: 14px; font-weight: 600; letter-spacing: -0.01em;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sp-work__meta-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 12px; color: rgba(255, 255, 255, 0.78);
+}
+.sp-work__meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.sp-work__state {
+  flex: none; padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--sp-color-primary); color: #16171a;
+  font-size: 11px; font-weight: 600;
+}
+
+/* ---------- 无封面：muted 平色 + 题材徽章 + 标题 + 简介 ---------- */
+.sp-work__paper {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 16px 14px 12px;
+  background: var(--sp-color-muted);
+}
+.sp-work__badge {
+  align-self: flex-start;
+  padding: 3px 8px; border-radius: 999px;
+  background: var(--sp-color-card);
+  border: 1px solid var(--sp-color-border);
+  color: var(--sp-color-muted-fg);
+  font-size: 11px; font-weight: 500; letter-spacing: 0.02em;
+}
+.sp-work__paper-title {
+  font-size: 15px; font-weight: 600; line-height: 1.4; letter-spacing: -0.01em;
+  color: var(--sp-color-fg);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.sp-work__paper-desc {
+  flex: 1;
+  margin: 0; font-size: 12px; line-height: 1.55;
+  color: var(--sp-color-muted-fg);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+/* ---------- 卡片下方：进度条 + 快捷操作 ---------- */
+.sp-work__foot {
+  position: relative;
+  margin-top: 8px; padding: 0 2px;
+  display: flex; flex-direction: column; gap: 6px;
+  min-height: 32px; /* 给 hover 操作留位 */
+}
+/* 进度条：5px 粗、默认可见 */
+.sp-work__bar {
+  height: 5px; border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.sp-work__bar i {
+  display: block; height: 100%; border-radius: 3px;
+  background: var(--sp-color-primary);
+  transition: width 200ms var(--sp-ease);
+}
+
+/* 快捷操作：默认隐藏，hover 卡片出现 */
+.sp-work__actions {
+  position: absolute; top: 14px; left: 2px; right: 2px;
+  display: flex; align-items: center; gap: 4px;
+  opacity: 0; transform: translateY(-2px);
+  transition: opacity 140ms var(--sp-ease), transform 140ms var(--sp-ease);
+  pointer-events: none;
+}
+.sp-work:hover .sp-work__actions,
+.sp-work:focus-within .sp-work__actions {
+  opacity: 1; transform: none; pointer-events: auto;
+}
+.sp-work__action {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 24px; padding: 0 7px;
+  border: 0; border-radius: 6px;
+  background: transparent;
+  color: var(--sp-color-muted-fg);
+  font-size: 12px; font-weight: 500;
+  cursor: pointer; text-decoration: none;
+  transition: color 120ms var(--sp-ease), background 120ms var(--sp-ease);
+}
+.sp-work__action:hover { background: var(--sp-color-muted); color: var(--sp-color-fg); }
+.sp-work__action:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sp-color-primary) 40%, transparent);
+}
+.sp-work__action .anticon { font-size: 11px; }
+
+@media (hover: none) {
+  .sp-work__actions { display: none; }
+}
+
+/* ---------- 骨架 ---------- */
+.sp-work.is-skeleton .sp-work__cover-link { border-color: var(--sp-color-border); box-shadow: none; }
+.sp-work.is-skeleton .sp-work__cover { background: var(--sp-color-muted); }
+.sp-work.is-skeleton .sp-work__bar { background: var(--sp-color-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-work__cover-link, .sp-work__bar i, .sp-work__actions { transition: none; }
+}

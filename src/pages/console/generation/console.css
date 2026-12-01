@@ -1,0 +1,39 @@
+/* ========== 生成控制台入口：KPI + 看板 + 明细 ========== */
+.sp-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: var(--sp-space-4); margin-bottom: var(--sp-space-4); }
+.sp-board__col { min-width: 0; }
+.sp-board__title { display: flex; align-items: center; gap: var(--sp-space-2); margin: 0 0 var(--sp-space-3); font-size: 15px; font-weight: 600; }
+.sp-board__title .sp-num { padding: 0 8px; border-radius: 999px; background: var(--sp-color-muted); font-size: 12px; line-height: 20px; color: var(--sp-color-muted-fg); }
+.sp-board__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--sp-space-3); }
+
+.sp-board-card {
+  display: flex; flex-direction: column; height: 100%; padding: 0; overflow: hidden;
+  border: 1px solid var(--sp-color-border); border-radius: var(--sp-radius-lg); background: var(--sp-color-card);
+}
+.sp-board-card.is-review { border-color: color-mix(in srgb, var(--sp-color-primary) 35%, var(--sp-color-border)); box-shadow: inset 3px 0 0 var(--sp-color-primary); }
+.sp-board-card__cover {
+  position: relative; aspect-ratio: 16 / 9; flex-shrink: 0;
+  display: grid; place-items: center; overflow: hidden;
+  background-size: cover; background-position: center; background-color: var(--sp-color-muted);
+}
+.sp-board-card__glyph { font-size: clamp(36px, 4vw, 52px); font-weight: 900; color: #fff; opacity: 0.22; }
+.sp-board-card__status { position: absolute; top: var(--sp-space-2); right: var(--sp-space-2); }
+.sp-board-card__status .ant-tag { margin: 0; backdrop-filter: blur(6px); background: rgba(10, 10, 15, 0.6); }
+.sp-board-card__body { display: flex; flex-direction: column; gap: var(--sp-space-3); padding: var(--sp-space-4); flex: 1; }
+.sp-board-card__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-space-2); }
+.sp-board-card__head h3 { margin: 0; font-size: 15px; font-weight: 600; line-height: 22px; }
+.sp-board-card__meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--sp-color-muted-fg); }
+
+/* ---- 7 步迷你流水线：颜色 + 文字（标签）双重表达，当前步加粗 ---- */
+.sp-mini-pipe { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.sp-mini-pipe__step { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.sp-mini-pipe__bar { height: 4px; border-radius: 2px; background: var(--sp-color-muted); }
+.sp-mini-pipe__label { font-size: 11px; line-height: 1.2; color: var(--sp-color-muted-fg); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-mini-pipe__step.is-done .sp-mini-pipe__bar { background: var(--sp-color-success); }
+.sp-mini-pipe__step.is-active .sp-mini-pipe__bar { background: var(--sp-color-info); }
+.sp-mini-pipe__step.is-paused .sp-mini-pipe__bar { background: var(--sp-color-primary); }
+.sp-mini-pipe__step.is-active .sp-mini-pipe__label,
+.sp-mini-pipe__step.is-paused .sp-mini-pipe__label { color: var(--sp-color-fg); font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) {
+  .sp-mini-pipe__step.is-active .sp-mini-pipe__bar { animation: sp-pipe-pulse 1.6s ease-in-out infinite; }
+}
+@keyframes sp-pipe-pulse { 50% { opacity: 0.45; } }

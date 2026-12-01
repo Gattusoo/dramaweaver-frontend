@@ -1,0 +1,134 @@
+/* 作品详情：紧凑项目头 + 剧集/素材 Tab（头部只放身份与唯一主动作，配置进抽屉） */
+
+.pd-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--sp-color-border);
+}
+.pd-head__back.ant-btn {
+  flex: none;
+  margin-left: -8px;
+  color: var(--sp-color-muted-fg);
+}
+.pd-head__back.ant-btn:hover { color: var(--sp-color-fg); }
+
+.pd-head__cover {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border: 1px solid var(--sp-color-border);
+  border-radius: 8px;
+  background-color: var(--sp-color-muted);
+  background-position: center;
+  background-size: cover;
+}
+.pd-head__glyph {
+  color: #fff;
+  font-size: 22px;
+  font-weight: 900;
+  opacity: 0.22;
+}
+
+.pd-head__id {
+  flex: 1;
+  min-width: 0;
+}
+.pd-head__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+.pd-head__title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.pd-head__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.pd-head__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 260px;
+  height: 22px;
+  padding: 0 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--sp-color-muted);
+  color: var(--sp-color-muted-fg);
+  font-size: 12px;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pd-head__chip b {
+  color: var(--sp-color-fg);
+  font-weight: 600;
+}
+
+.pd-head__actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.pd-tabs { margin-top: 8px; }
+.pd-tabs .ant-tabs-nav { margin: 0 0 16px; }
+.pd-tabs .ant-tabs-tab { padding: 10px 0; font-size: 14px; }
+.pd-tabs .ant-tabs-ink-bar {
+  height: 2px;
+  border-radius: 999px;
+}
+.pd-tab-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pd-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--sp-color-muted);
+  color: var(--sp-color-muted-fg);
+  font-size: 11px;
+  line-height: 1;
+}
+
+/* 中等宽度（内容区被侧栏挤压）时，动作另起一行，避免标题/配方被挤成窄列 */
+@media (max-width: 900px) {
+  .pd-head { align-items: flex-start; }
+  .pd-head__actions {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 720px) {
+  .pd-head__cover { width: 48px; }
+  .pd-head__title { font-size: 20px; }
+  .pd-head__chip { max-width: 200px; }
+  .pd-tabs .ant-tabs-tab { padding: 8px 0; }
+}

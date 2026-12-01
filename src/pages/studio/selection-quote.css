@@ -1,0 +1,52 @@
+/* 划选引用条：正文选中文字后浮出的「让 AI 改这段」（fixed 定位跟随选区） */
+.sp-selq {
+  position: fixed;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 320px;
+  padding: 5px 6px 5px 12px;
+  border: 1px solid var(--sp-color-border);
+  border-radius: 999px;
+  background: var(--sp-color-elevated, var(--sp-color-card));
+  box-shadow: var(--sp-shadow-md, 0 4px 16px rgba(0, 0, 0, 0.4));
+  transform: translateX(-50%);
+  animation: sp-selq-in 120ms var(--sp-ease);
+}
+@keyframes sp-selq-in {
+  from { opacity: 0; transform: translate(-50%, 4px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+.sp-selq__preview {
+  overflow: hidden;
+  min-width: 0;
+  max-width: 150px;
+  color: var(--sp-color-muted-fg);
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sp-selq__btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sp-color-primary);
+  color: #16171a;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.sp-selq__btn:hover { opacity: 0.88; }
+.sp-selq__btn:focus-visible {
+  outline: 2px solid var(--sp-color-primary);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-selq { animation: none; }
+}

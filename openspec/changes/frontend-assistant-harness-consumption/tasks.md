@@ -1,0 +1,46 @@
+# Tasks
+
+## 1. 契约、类型与 API
+
+- [x] 1.1 为 `span`、`tool_error`、`compaction`、`reflection`、`eval` 替换 `Record<string, unknown>` 占位类型；保留开放事件流的容错与现有 `done` 终止语义。
+- [x] 1.2 定义 TurnTrace/Span/Eval、SessionTree/Entry、PlanResponse 类型；实现 trace、tree、tree/navigate、tree/fork、compact、plan、plan/cancel API 封装，路径与后端 views.py 一致。
+- [x] 1.3 保存本轮发送响应中的 task_record_id，并在切换会话、续接运行中轮次时正确关联；不以 tool_use_id 代替 TaskRecord id。
+
+## 2. 执行摘要与轮次 trace
+
+- [x] 2.1 在 useAssistantSession 中按 trace_id/span_id 归并 span，记录终止型 tool_error、压缩、反思和 eval；切换会话清空，避免跨剧泄漏。
+- [x] 2.2 在消息流/活动工具摘要中展示已完成的重试、修复、fallback 和工具终止原因；不宣称收到实时“重试中”事件，不把单个工具终止误报为整轮失败。
+- [x] 2.3 在对应用户轮次提供 trace 入口，展示调用时序、耗时、token/费用归因和 eval 摘要；空 trace 显示轮次状态，失败可重试。
+- [x] 2.4 长轮询结束或刷新后可加载对应轮次完整 trace，避免只依赖易失的事件流。
+
+## 3. 会话树、压缩与计划操作
+
+- [x] 3.1 工作台提供只读历史树，标注活动条目及 compaction/reflection/branch_summary，复用现有树组件并保证键盘可浏览。
+- [x] 3.2 提供导航与 fork；明确导航会改变后续模型上下文，运行中禁用，403/409/失败时不错误更新本地分支。fork 不冒充已创建新会话。
+- [x] 3.3 提供手动压缩与聚焦说明；成功后刷新树和摘要，不伪造消息持久化。
+- [x] 3.4 进入/刷新会话时恢复活跃计划，支持取消；活跃计划、完成计划和放弃计划的状态不得混淆。
+- [x] 3.5 展示压缩与反思摘要；eval 只作为诊断结果，不包装为业务质量评分。
+
+## 4. Mock 与自动验证
+
+- [x] 4.1 mock 补齐事件、trace、树、压缩和计划端点，覆盖成功重试、参数修复、fallback、工具终止、空 trace 和活跃计划恢复。
+- [x] 4.2 增加 mock 浏览器回归：事件幂等、跨会话/跨轮次隔离、trace 加载重试、分支操作失败、计划取消与压缩刷新。`tests/harness_smoke.mjs` 23/23 通过。
+- [x] 4.3 `npm run build`、`npm run lint` 与 `npx openspec validate --all` 通过；新增 warning 需说明，不隐藏失败。
+  - lint 新增 1 处 `TurnTraceModal` 的 `react(set-state-in-effect)` warning，与既有 `ProposalPreviewModal` 同类（effect 内加载后置 loading/error），保留并记录，不隐藏。
+
+## 5. 真实后端验收（不得由 mock 代替）
+
+- [ ] 5.1 后端 Phase 1 修复落地后，验证 trace 刷新恢复、计划恢复/取消、手动压缩与历史树；检查 403/409 权限与运行中语义。
+  - 2026-11-25 真实验收（`tests/smoke_harness.py` + `tests/harness_backend_smoke.mjs`，隔离 Django）：trace 刷新恢复、计划恢复/取消、手动压缩、tree/fork/navigate、navigate 403/409、compact 409 均通过。
+  - **阻塞**：`POST /compact/` 对已降级为 viewer 的会话归属者返回 200（未校验 `can_write_play`，并真实执行摘要/写树）；已按惯例在后端仓库立项 `2026-11-25-backend-assistant-compact-write-permission`。2026-11-25 复核：该后端 change 的 tasks 全部未勾选，`assistant/views.py::compact` 仍无 `can_write_play` 校验，尚未实现；修复落地并复测 403 后再勾选。
+- [x] 5.2 真实后端验证“工具终止但轮次降级完成”与完整 trace；未复现的故障场景记录为未验证，不用脚本事件冒充。
+  - `tests/smoke_harness.py` 注入真实 `ToolError`（`get_play_overview` 永久错误）与 `OperationalError`（`get_episode_script` 首次瞬时错误）：轮次 `outcome=done`，trace 8 spans（4 model / 3 tool），tool_retries=1，终止工具可见；前端摘要、trace 与刷新后查询均通过。
+- [x] 5.3 待后端 harness 预算接线变更完成后，再为 AgentConfig 增加 `max_tool_attempts`、`max_total_tool_attempts`、`tool_retry_backoff_ms` 并验证保存/读回；不在此前交付无效表单。
+  - 前端三字段与校验已随本变更实现（类型、表单、默认值）；真实后端 PATCH/GET 读回一致：`max_tool_attempts=4`、`max_total_tool_attempts=21`、`tool_retry_backoff_ms=120`（隔离 Django `agent-configs/1/`）。
+- [ ] 5.4 与 P1 多 Agent 消费联调时验证协作轮次的 harness 摘要；`2026-11-15-phase2-multi-agent-budget-remediation` 未完成前不宣称协作预算已可靠生效。
+  - 后端该变更已归档；本变更未开启 `ENABLE_MULTI_AGENT` 联调，故仍不勾选。
+
+## Dependencies / Boundaries
+
+- 后端已归档 harness 基础、tree/plan/compact API，但部分缺陷已有待实施修复规划；按任务逐项记录阻塞。
+- 多 Agent 角色可视化、多方案对比继续由 `frontend-assistant-p1-p2-consumption` 跟踪，WebSocket 实时协作不提前开工。

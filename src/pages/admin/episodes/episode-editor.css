@@ -1,0 +1,307 @@
+/* 分集编辑页：紧凑头 + 场景分段 + 分镜卡网格（方案 A）
+ * 镜头是创作主单位：卡片让 prompt/台词完整可见；场景是分组导航而非平铺 Tab。
+ */
+
+/* ---------- 页头 ---------- */
+.ee-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--sp-color-border);
+}
+.ee-head__back.ant-btn {
+  flex: none;
+  margin-left: -8px;
+  color: var(--sp-color-muted-fg);
+}
+.ee-head__back.ant-btn:hover { color: var(--sp-color-fg); }
+.ee-head__id { flex: 1; min-width: 0; }
+.ee-head__crumb {
+  font-size: 12px;
+  color: var(--sp-color-muted-fg);
+}
+.ee-head__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 2px;
+}
+.ee-head__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.ee-head__actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* ---------- 分集信息条 ---------- */
+.ee-info {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--sp-color-border);
+  border-radius: 10px;
+  background: var(--sp-color-card);
+}
+.ee-info__label {
+  flex: none;
+  font-size: 12px;
+  color: var(--sp-color-muted-fg);
+}
+.ee-info__synopsis {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--sp-color-fg);
+  font-size: 13px;
+  line-height: 1.6;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ee-info__synopsis.is-empty { color: var(--sp-color-muted-fg); }
+
+/* ---------- 场景分段导航 ---------- */
+/* 顶栏 56px 是 sticky 的，导航必须贴在它下方，否则会钻到顶栏背后 */
+.ee-scenes {
+  position: sticky;
+  top: 56px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 8px 0;
+  overflow-x: auto;
+  background: var(--sp-color-bg);
+  scrollbar-width: thin;
+}
+.ee-scenes__chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--sp-color-border);
+  border-radius: 999px;
+  background: var(--sp-color-card);
+  color: var(--sp-color-muted-fg);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 140ms var(--sp-ease),
+    background 140ms var(--sp-ease),
+    color 140ms var(--sp-ease);
+}
+.ee-scenes__chip:hover {
+  border-color: color-mix(in srgb, var(--sp-color-fg) 20%, var(--sp-color-border));
+  color: var(--sp-color-fg);
+}
+.ee-scenes__chip.is-active {
+  border-color: var(--sp-color-primary);
+  background: var(--sp-color-primary-soft);
+  color: var(--sp-color-fg);
+}
+.ee-scenes__loc {
+  max-width: 120px;
+  overflow: hidden;
+  color: var(--sp-color-fg);
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+.ee-scenes__time,
+.ee-scenes__shots { font-size: 11px; opacity: 0.85; }
+
+/* ---------- 场景分段 ---------- */
+/* 滚动停在顶栏 + 场景导航之下，避免标题被 sticky 层盖住 */
+.ee-scene { scroll-margin-top: 112px; padding-top: 8px; }
+.ee-scene__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 12px;
+}
+.ee-scene__no {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sp-color-muted-fg);
+  letter-spacing: 0.02em;
+}
+.ee-scene__loc {
+  font-size: 15px;
+  font-weight: 600;
+}
+.ee-scene__meta {
+  font-size: 12px;
+  color: var(--sp-color-muted-fg);
+}
+.ee-scene__meta + .ee-scene__meta::before {
+  content: '·';
+  margin-right: 12px;
+  opacity: 0.6;
+}
+.ee-scene__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+.ee-scene__desc {
+  margin: 6px 0 0;
+  overflow: hidden;
+  color: var(--sp-color-muted-fg);
+  font-size: 13px;
+  line-height: 1.6;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 分镜卡网格 ---------- */
+.ee-shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ee-shots__empty {
+  margin: 12px 0 0;
+  color: var(--sp-color-muted-fg);
+  font-size: 13px;
+}
+.ee-shot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-height: 128px;
+  padding: 12px 14px;
+  border: 1px solid var(--sp-color-border);
+  border-radius: 12px;
+  background: var(--sp-color-card);
+  color: var(--sp-color-fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 150ms var(--sp-ease),
+    background 150ms var(--sp-ease);
+}
+.ee-shot:hover {
+  border-color: color-mix(in srgb, var(--sp-color-fg) 18%, var(--sp-color-border));
+  background: var(--sp-color-elevated);
+}
+.ee-shot:focus-visible {
+  outline: 2px solid var(--sp-color-primary);
+  outline-offset: 2px;
+}
+.ee-shot__top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ee-shot__num {
+  color: var(--sp-color-muted-fg);
+  font-size: 12px;
+}
+.ee-shot__type {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--sp-color-muted);
+  color: var(--sp-color-muted-fg);
+  font-size: 11px;
+  line-height: 18px;
+}
+.ee-shot__top .ant-tag { margin-left: auto; }
+.ee-shot__prompt {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.55;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.ee-shot__dialogue {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--sp-color-muted-fg);
+  font-size: 12px;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+.ee-shot__dialogue b { color: var(--sp-color-fg); font-weight: 500; }
+.ee-shot__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  color: var(--sp-color-muted-fg);
+  font-size: 12px;
+}
+.ee-shot__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--sp-color-primary);
+  opacity: 0;
+  transition: opacity 140ms var(--sp-ease);
+}
+.ee-shot:hover .ee-shot__go,
+.ee-shot:focus-visible .ee-shot__go { opacity: 1; }
+@media (hover: none) {
+  .ee-shot__go { opacity: 1; }
+}
+
+/* ---------- 底部节奏预览 ---------- */
+.ee-rhythm {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--sp-color-border);
+}
+.ee-rhythm__title {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sp-color-muted-fg);
+}
+/* 节奏预览收窄：镜头按真实时宽比例，数量多时整体滚动而非压扁 */
+.ee-rhythm .sp-timeline__track {
+  min-width: max-content;
+}
+.ee-rhythm .sp-timeline__shot {
+  flex-basis: 34px;
+  min-width: 34px;
+}
+
+@media (max-width: 720px) {
+  .ee-head { align-items: flex-start; }
+  .ee-head__title { font-size: 18px; }
+  .ee-head__actions {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-start;
+  }
+  .ee-info__synopsis { white-space: normal; -webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; }
+  .ee-shots { grid-template-columns: 1fr; }
+  .ee-scene__actions { width: 100%; margin-left: 0; }
+}
