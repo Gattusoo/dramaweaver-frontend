@@ -9,9 +9,9 @@
 | --- | --- |
 | 主 specs（capability） | **20** |
 | 主 spec 中的 requirement | **57** |
-| 已归档变更 | **11** |
-| 待办变更 | **14**（p0 10/11、p1-p2 0/3、harness 17/19（5.1 卡后端 compact 403、5.4 待协作联调）、**billing 22/22 ✓**、**membership 22/22 ✓**、credentials 22/23（6.3 source/price_points 仍待后端暴露）、workbench-expansion 0/26、**learning-evaluation 16/18（5.4 待后端返回冲突路径、6.3 待真联调）、asset-optimization 14/15（6.3 待真联调）、local-workbench 15/16（6.3 待真联调）、tool-registry 14/15（5.4 待真联调）、realtime-trust 13/14（5.3 待真联调）**，及 11-24 新立 7 个消费 change 详见 §2.8；play-assistant 21/21 ✓ 已归档） |
-| `openspec validate --all` | **34 passed / 0 failed**（20 specs + 14 待办 changes，2026-11-25 play-assistant 归档后复跑） |
+| 已归档变更 | **13** |
+| 待办变更 | **12**（p0 10/11、p1-p2 0/3、harness 17/19（5.1 卡后端 compact 403、5.4 待协作联调）、credentials 22/23（6.3 source/price_points 仍待后端暴露）、workbench-expansion 0/26、**learning-evaluation 16/18（5.4 待后端返回冲突路径、6.3 待真联调）、asset-optimization 14/15（6.3 待真联调）、local-workbench 15/16（6.3 待真联调）、tool-registry 14/15（5.4 待真联调）、realtime-trust 13/14（5.3 待真联调）**，及 11-24 新立 7 个消费 change 详见 §2.8；play-assistant 21/21 ✓ 已归档；billing 22/22 ✓、membership 22/22 ✓ 已于 2026-12-01 归档） |
+| `openspec validate --all` | **33 passed / 0 failed**（20 specs + 13 待办 changes，2026-12-01 billing/membership 归档后复跑） |
 | 11-24 起消费 change | 7 项中 **5 项完成 mock 消费**：learning-evaluation 16/18、asset-optimization 14/15、local-workbench 15/16、tool-registry 14/15、realtime-trust 13/14；待开工 feedback-inspiration 0、cost-optimization 0；另 `frontend-creative-workbench-expansion` 0/26 |
 | 后端对账 | **2026-11-25 复测**：后端 4 个已完成变更（assistant_models 接线、成员重新加入、计费错误契约、凭证消费缺口）通过前端隔离验收（credentials 57/57、billing 48/48、membership 45/45，后端目标测试 129 passed）；`compact` 写权限变更仍未实现，见 §2.14 |
 | 后端已完成待前端消费 | billing / play-membership / user-credentials 三项 change 已建（11-17）；11-24 新增 7 项消费 change（反馈灵感/工具市场/实时信任/学习评估/资产优化/本地工作台/成本优化）；11-25 membership（22/22）、billing（22/22）与 credentials（22/23，6.3 仅剩 source/price_points）均已实施并做真实后端验收；同日 learning-evaluation、asset-optimization、local-workbench、tool-registry 与 realtime-trust 的 mock 消费完成（16/18、14/15、15/16、14/15、13/14，均余真实后端联调）；仅剩 feedback-inspiration 与 cost-optimization 未开工 |
@@ -58,6 +58,15 @@
 | frontend-play-assistant | `2026-11-25-frontend-play-assistant` | 新建 `frontend/play-assistant`，+3 requirements；`agent-config` 的「AgentConfig 编辑器」~1 modified、+1 added（助手模型与预算） |
 
 结果：主 specs 从 19 增至 **20**，requirements 从 53 增至 **57**（归档合并 +4）。
+
+### 1.5 第四轮归档（2 个，2026-12-01）
+
+| 变更 | 归档目录 | 合并结果 |
+| --- | --- | --- |
+| frontend-billing-wallet-consumption | `2026-12-01-frontend-billing-wallet-consumption` | `skip-specs`，不改主 spec；mock 31/31、真实后端 48/48 |
+| frontend-play-membership-consumption | `2026-12-01-frontend-play-membership-consumption` | `skip-specs`，不改主 spec；mock 19/19 + 45/45、真实后端 45/45 |
+
+结果：已归档 **13**，待办 **12**；主 specs 仍 **20**。
 
 ## 2. 已完成的变更明细
 
