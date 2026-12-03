@@ -30,6 +30,7 @@ export function ShotCards({ shots, characters, onEdit }: ShotCardsProps) {
           <li key={shot.id}>
             <button
               type="button"
+              id={`ee-shot-${shot.id}`}
               className="ee-shot"
               aria-label={`编辑镜头 ${shot.shot_number}：${SHOT_TYPE_LABEL[shot.shot_type]}`}
               onClick={() => onEdit(shot)}

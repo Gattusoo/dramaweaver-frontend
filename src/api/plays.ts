@@ -31,11 +31,19 @@ export interface PlayPayload {
   genre: string
   total_episodes: number
   agent_config_id?: number | null
-  audit_mode: AuditMode
+  /** 后端模型有默认值；creator_flow=true 时省略由后端落 NONE */
+  audit_mode?: AuditMode
   redo_granularity: RedoGranularity
   consistency_mode: ConsistencyMode
   /** 创作参数（后端 Play.gen_params 可写）；不传时后端缺省 {} */
   gen_params?: PlayGenParams
+  /**
+   * 创作者五步流程（creator-mvp-flow）：只写字段，不落模型、不在响应回显。
+   * true 时后端默认单集 / Episode 1 / auto_advance=false / audit_mode=NONE，
+   * 显式 total_episodes/audit_mode/gen_params 优先。不传或 false 保持旧自动流程。
+   * 注意：该字段不在 gen_params 内，禁止写入 gen_params。
+   */
+  creator_flow?: boolean
   /** 编辑简介时显式要求重新生成大纲（后端待支持，见 openspec backend-play-editing-ux）；不传则保留当前大纲 */
   regenerate_outline?: boolean
 }

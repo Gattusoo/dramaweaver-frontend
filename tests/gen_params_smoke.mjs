@@ -77,7 +77,10 @@ try {
   record('api: 不带 gen_params 缺省为 {}', JSON.stringify(noParams) === '{}', JSON.stringify(noParams))
 
   // ---- 4. 真实点击「开始生成」，读取 UI 创建的短剧 ----
+  // 2026-12 起首页默认五步向导（跳详情流程 Tab）；本用例验证旧自动推进链，先显式切回。
   // mock 适配器不产生真实网络请求 → 直接调 UI，再经 axios 实例读 mock 最新作品。
+  await page.locator('.cr-advanced__toggle').click()
+  await page.getByRole('radio', { name: '自动推进' }).click()
   const beforeIds = await page.evaluate(async () => {
     const { http } = await import('/src/api/client.ts')
     const l = await http.get('/plays/', { params: { page: 1 } })
@@ -106,6 +109,8 @@ try {
   await page.getByLabel('故事梗概').fill('项目设置与创作参数合并')
   await page.locator('.cr-advanced__toggle').click()
   await page.locator('.cr-advanced__panel').waitFor({ state: 'visible', timeout: 10000 })
+  // 同样显式切回自动推进：首页默认五步向导
+  await page.getByRole('radio', { name: '自动推进' }).click()
   await page.locator('.cr-advanced__field').filter({ hasText: '标题' }).locator('input').fill('自定义标题冒烟')
   await page.locator('.cr-advanced__field--number input').fill('2')
   const beforeProject = await page.evaluate(async () => {

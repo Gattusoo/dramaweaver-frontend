@@ -100,7 +100,14 @@ export default function CreateHomePage() {
   // 项目设置（可选）：默认收起，点开可自定义标题/集数/配方
   const [projectOpen, setProjectOpen] = useState(false)
   const [customTitle, setCustomTitle] = useState('')
-  const [totalEpisodes, setTotalEpisodes] = useState<number>(PLAY_DEFAULTS.total_episodes)
+  const [totalEpisodes, setTotalEpisodes] = useState<number>(1)
+  // 创作方式：五步向导（creator_flow=true，默认）或旧自动推进。
+  // 切换时集数跟随默认值（五步=单集；自动=PLAY_DEFAULTS），用户仍可手动覆盖。
+  const [creatorFlow, setCreatorFlow] = useState(true)
+  const pickMode = (isCreator: boolean) => {
+    setCreatorFlow(isCreator)
+    setTotalEpisodes(isCreator ? 1 : PLAY_DEFAULTS.total_episodes)
+  }
   const [agentConfigId, setAgentConfigId] = useState<number | null>(null)
   const [genre, setGenre] = useState<string>(GENRES[0])
   // 模型高级参数：由当前模型 schema 驱动，模型切换时重置为默认值
@@ -152,6 +159,8 @@ export default function CreateHomePage() {
       genre,
       ...PLAY_DEFAULTS,
       total_episodes: totalEpisodes,
+      // 五步向导不发送审核模式：由后端缺省 NONE（显式审核模式仅在自动流程使用）
+      audit_mode: creatorFlow ? undefined : PLAY_DEFAULTS.audit_mode,
       agent_config_id: agentConfigId,
       gen_params: model
         ? {
@@ -163,11 +172,18 @@ export default function CreateHomePage() {
             ...advMerged,
           }
         : undefined,
+      creator_flow: creatorFlow,
     }
     let created = null as (Awaited<ReturnType<typeof playsApi.create>> | null)
     try {
       setBusy('正在创建…')
       created = await playsApi.create(payload)
+      if (creatorFlow) {
+        // 后端同事务建单集 Episode 1；不依赖前端 ensureEpisodes，也不启动自动流水线
+        message.success('短剧已创建，进入五步创作流程')
+        navigate(`/plays/${created.id}`, { state: { openFlow: true } })
+        return
+      }
       setBusy('正在建立分集…')
       await ensureEpisodes(created)
       setBusy('正在启动流水线…')
@@ -336,7 +352,7 @@ export default function CreateHomePage() {
           >
             <span>项目设置</span>
             <span className="cr-advanced__hint">
-              {projectOpen ? '' : '自定义标题、集数、类型、配方'}
+              {projectOpen ? '' : '自定义标题、集数、类型、创作方式、配方'}
             </span>
             {projectOpen ? <UpOutlined /> : <DownOutlined />}
           </button>
@@ -365,6 +381,32 @@ export default function CreateHomePage() {
                     style={{ width: '100%' }}
                   />
                 </label>
+              </div>
+              <div className="cr-advanced__row cr-advanced__row--full">
+                <div className="cr-advanced__field cr-advanced__field--mode">
+                  <span className="cr-advanced__label">创作方式</span>
+                  <div className="cr-toggle-group" role="group" aria-label="创作方式">
+                    <button
+                      type="button" role="radio" aria-checked={creatorFlow}
+                      data-state={creatorFlow ? 'on' : 'off'}
+                      className="cr-toggle"
+                      onClick={() => pickMode(true)}
+                      disabled={!!busy}
+                    >五步向导</button>
+                    <button
+                      type="button" role="radio" aria-checked={!creatorFlow}
+                      data-state={!creatorFlow ? 'on' : 'off'}
+                      className="cr-toggle"
+                      onClick={() => pickMode(false)}
+                      disabled={!!busy}
+                    >自动推进</button>
+                  </div>
+                  <span className="cr-advanced__hint cr-advanced__hint--inline">
+                    {creatorFlow
+                      ? '单集起步：剧本 → 角色 → 分镜 → 素材 → 合成，每步手动运行'
+                      : '创建后自动生成并推进，可在控制台查看进度'}
+                  </span>
+                </div>
               </div>
               <div className="cr-advanced__row">
                 <label className="cr-advanced__field">

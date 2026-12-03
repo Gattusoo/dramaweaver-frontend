@@ -1,7 +1,7 @@
 import { ArrowLeftOutlined, BranchesOutlined, EditOutlined, ThunderboltOutlined } from '@ant-design/icons'
 import { App, Button, Form, Input, Modal, Result, Skeleton, Tooltip } from 'antd'
-import { useEffect, useMemo, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { getErrorMessage } from '@/api/client'
 import { episodeApi, playsApi } from '@/api/plays'
 import { ShotTimeline } from '@/components/tree/Timeline'
@@ -30,6 +30,7 @@ export default function EpisodeEditorPage() {
   const playId = Number(params.id)
   const episodeId = Number(params.episodeId)
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const { message } = App.useApp()
   const { data: play, setData, loading } = useRequest(() => playsApi.get(playId), [playId])
   const [infoOpen, setInfoOpen] = useState(false)
@@ -39,6 +40,8 @@ export default function EpisodeEditorPage() {
   const [versionsOpen, setVersionsOpen] = useState(false)
   const [batchTarget, setBatchTarget] = useState<{ scope: 'scene' | 'episode'; targetId: number; label: string } | null>(null)
   const [activeSceneId, setActiveSceneId] = useState<number>()
+  // 流程 blocker / warning 深链定位：?shot=<shotId> 或 ?scene=<sceneId>，每个目标只滚一次
+  const focusDoneRef = useRef('')
   const user = useAuthStore((s) => s.user)
 
   const episode = play?.episodes.find((e) => e.id === episodeId)
@@ -90,6 +93,24 @@ export default function EpisodeEditorPage() {
       window.removeEventListener('resize', onScroll)
     }
   }, [episode])
+
+  // 从创作流程的 blocker / warning 深链进入：定位镜头或场景并短暂高亮。
+  // 必须放在条件 return 之前，保持 hook 调用顺序稳定。
+  const focusShotId = Number(searchParams.get('shot')) || undefined
+  const focusSceneId = Number(searchParams.get('scene')) || undefined
+  useEffect(() => {
+    if (!episode) return
+    const targetId = focusShotId ? `ee-shot-${focusShotId}` : focusSceneId ? `ee-scene-${focusSceneId}` : ''
+    if (!targetId) return
+    const key = `${episode.id}:${targetId}`
+    if (focusDoneRef.current === key) return
+    const el = document.getElementById(targetId)
+    if (!el) return
+    focusDoneRef.current = key
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    el.classList.add('is-deep-linked')
+    window.setTimeout(() => el.classList.remove('is-deep-linked'), 1600)
+  }, [episode, focusShotId, focusSceneId])
 
   if (loading && !play) return <Skeleton active paragraph={{ rows: 12 }} />
   if (!play || !episode) {

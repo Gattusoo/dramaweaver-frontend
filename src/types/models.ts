@@ -40,8 +40,13 @@ export interface PlayGenParams {
   aspect_ratio?: string
   duration?: string
   count?: number
-  /** 高级参数：key 由模型 schema 决定（cfg_scale / seed / motion 等） */
-  [key: string]: string | number | undefined
+  /** creator-mvp-flow：false 关闭自动推进（后端写入布尔值） */
+  auto_advance?: boolean
+  /** creator-mvp-flow D-020：false 关闭配音（不派发 TTS，静音合成）；缺省 true */
+  tts_enabled?: boolean
+  /** 高级参数：key 由模型 schema 决定（cfg_scale / seed / motion 等）；
+   *  后端 JSON 里也存布尔开关（如 fallback_on_limit），不能只允许 string | number */
+  [key: string]: string | number | boolean | undefined
 }
 
 /**

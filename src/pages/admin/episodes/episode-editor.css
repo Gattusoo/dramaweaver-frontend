@@ -305,3 +305,11 @@
   .ee-shots { grid-template-columns: 1fr; }
   .ee-scene__actions { width: 100%; margin-left: 0; }
 }
+
+/* 从创作流程 blocker/warning 深链定位：短暂描边，滚动后自动消失 */
+.ee-shot.is-deep-linked,
+.ee-scene.is-deep-linked {
+  outline: 2px solid var(--sp-color-primary);
+  outline-offset: 2px;
+  transition: outline-color 300ms var(--sp-ease);
+}

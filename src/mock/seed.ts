@@ -10,6 +10,7 @@ import type {
   EpisodeStatus,
   LibraryAsset,
   Play,
+  PlayGenParams,
   PlayStatus,
   Scene,
   Shot,
@@ -260,14 +261,14 @@ export function mkEpisodes(playId: number, total: number, status: PlayStatus, do
   })
 }
 
-function mkPlay(id: number, title: string, genre: string, total: number, done: number, status: PlayStatus, cfg = 1): Play {
+function mkPlay(id: number, title: string, genre: string, total: number, done: number, status: PlayStatus, cfg = 1, genParams: PlayGenParams = {}): Play {
   const characters = status === 'DRAFT' ? [] : mkCharacters(id)
   return {
     id, title, genre, total_episodes: total, status,
     synopsis: `${title}——一部${genre}题材的竖屏短剧，节奏紧凑、反转密集，每集 60-90 秒。`,
     audit_mode: 'KEY_CHECKPOINTS', redo_granularity: 'SHOT', consistency_mode: 'REFERENCE_IMAGE',
-    // 种子作品没有创作参数（后端缺省 {}），创作首页新建的才会带
-    gen_params: {},
+    // 种子作品默认没有创作参数（后端缺省 {}），创作首页新建的才会带
+    gen_params: genParams,
     agent_config: { id: cfg, name: agentConfigs[cfg - 1].name, description: agentConfigs[cfg - 1].description },
     created_by: 1,
     // 剧内 active 成员（后端 PlaySerializer.get_members）：owner 行是 created_by 的镜像
@@ -281,11 +282,12 @@ function mkPlay(id: number, title: string, genre: string, total: number, done: n
 export const plays: Play[] = [
   mkPlay(1, '隐婚霸总：契约到期', '霸总', 10, 10, 'COMPLETED'),
   mkPlay(2, '穿越成王府弃妃', '穿越', 8, 2, 'ASSET_GEN', 2),
-  mkPlay(3, '重生之千金归来', '重生', 12, 0, 'DRAFT'),
+  // 模拟通过五步向导创建的草稿：auto_advance=false，流程 Tab 可逐步运行
+  mkPlay(3, '重生之千金归来', '重生', 12, 0, 'DRAFT', 1, { auto_advance: false }),
   mkPlay(4, '战神赘婿', '逆袭', 10, 0, 'PAUSED_AT_OUTLINE'),
   mkPlay(5, '闪婚后被大佬宠上天', '甜宠', 6, 6, 'PUBLISHED'),
   mkPlay(6, '真假千金：豪门风云', '豪门', 6, 0, 'PAUSED_AT_SCRIPT'),
-  mkPlay(7, '我在古代开超市', '穿越', 8, 1, 'STORYBOARDING', 2),
+  mkPlay(7, '我在古代开超市', '穿越', 8, 1, 'STORYBOARDING', 2, { auto_advance: false }),
 ]
 
 // ---- 资产与任务（按短剧生成） ----

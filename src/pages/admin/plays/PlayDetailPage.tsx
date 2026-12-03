@@ -18,15 +18,17 @@ import { Alert, App, Button, Card, Descriptions, Dropdown, Modal, Result, Skelet
 import type { MenuProps } from 'antd'
 import { isAxiosError } from 'axios'
 import { useState } from 'react'
-import { useNavigate, useParams, useLocation } from 'react-router-dom'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { getErrorMessage } from '@/api/client'
 import { ensureEpisodes, playsApi } from '@/api/plays'
 import { workbenchApi } from '@/api/workbench'
 import { BillingErrorContent } from '@/components/billing/BillingErrorContent'
 import { AssistantEntry } from '@/components/assistant/AssistantEntry'
+import { CreatorFlowPanel } from '@/components/creator-flow/CreatorFlowPanel'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { useRequest } from '@/hooks/useRequest'
+import { RedoModal } from '@/pages/console/generation/RedoModal'
 import { CoverGlyph } from '@/pages/public/CoverGlyph'
 import { coverStyle } from '@/pages/public/publicTheme'
 import { useAuthStore } from '@/stores/authStore'
@@ -71,17 +73,26 @@ export default function PlayDetailPage() {
   const playId = invalidId ? 0 : rawId
   const navigate = useNavigate()
   const location = useLocation()
+  const [searchParams] = useSearchParams()
   const { message } = App.useApp()
   const user = useAuthStore((s) => s.user)
-  const importedState = (location.state as { imported?: boolean; importedRemote?: number } | null) ?? {}
+  const importedState = (location.state as { imported?: boolean; importedRemote?: number; openFlow?: boolean } | null) ?? {}
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [confirmCache, setConfirmCache] = useState(false)
+  const [redoOpen, setRedoOpen] = useState(false)
   const [busy, setBusy] = useState<'start' | 'publish' | 'save' | 'export' | 'cache' | 'episode' | null>(null)
-  const [tab, setTab] = useState<'episodes' | 'assets'>('episodes')
+  // 新建页 creator_flow=true 后带 state.openFlow 跳转；?tab=flow|assets 支持深链与截图
+  const [tab, setTab] = useState<'flow' | 'episodes' | 'assets'>(() => {
+    const queryTab = searchParams.get('tab')
+    if (queryTab === 'flow' || queryTab === 'assets' || queryTab === 'episodes') return queryTab
+    return importedState.openFlow ? 'flow' : 'episodes'
+  })
   const [saveResult, setSaveResult] = useState<SaveResult>()
   const [exportInfo, setExportInfo] = useState<{ filename: string; size: number; summary: ExportSummary }>()
   const [cacheResult, setCacheResult] = useState<ClearCacheResult>()
   const [settingsSection, setSettingsSection] = useState<PlaySettingsSection | null>(null)
+  // 设置抽屉保存后让 CreatorFlowPanel 立即重拉 flow（TTS 开关会改变顶栏与步骤告警/CTA）
+  const [flowRefreshToken, setFlowRefreshToken] = useState(0)
   const { data, loading, error, refresh } = useRequest(
     () => (invalidId ? Promise.reject(new Error('无效作品')) : playsApi.get(playId)),
     [playId],
@@ -125,7 +136,14 @@ export default function PlayDetailPage() {
   const canPublish = play.status === 'COMPLETED'
   const canWrite = canWritePlay(user, play)
   const canManage = canManagePlay(user, play)
-  const editorOf = (episodeId: number) => navigate(`/plays/${play.id}/episodes/${episodeId}`)
+  /** 分集编辑器深链；?shot= 用于从流程 blocker 直接定位镜头 */
+  const editorOf = (episodeId: number, target?: { scene?: number; shot?: number }) => {
+    const query = new URLSearchParams()
+    if (target?.scene != null) query.set('scene', String(target.scene))
+    if (target?.shot != null) query.set('shot', String(target.shot))
+    const qs = query.toString()
+    navigate(`/plays/${play.id}/episodes/${episodeId}${qs ? `?${qs}` : ''}`)
+  }
   const reviewPoint = REVIEW_POINT_OF[play.status]
   const reviewLabel = reviewPoint ? REVIEW_POINT_LABEL[reviewPoint] : '当前节点'
 
@@ -383,8 +401,27 @@ export default function PlayDetailPage() {
       <Tabs
         className="pd-tabs"
         activeKey={tab}
-        onChange={(key) => setTab(key as 'episodes' | 'assets')}
+        onChange={(key) => setTab(key as 'flow' | 'episodes' | 'assets')}
         items={[
+          {
+            key: 'flow',
+            label: <span className="pd-tab-label">创作流程</span>,
+            children: (
+              <CreatorFlowPanel
+                playId={play.id}
+                episodes={play.episodes}
+                canWrite={canWrite}
+                active={tab === 'flow'}
+                refreshToken={flowRefreshToken}
+                onOpenEpisode={editorOf}
+                onOpenCharacters={() => setTab('assets')}
+                onOpenConsole={() => navigate(`/console/${play.id}`)}
+                onOpenSettings={() => setSettingsSection('production')}
+                onOpenRedo={() => setRedoOpen(true)}
+                onChanged={() => void refresh(true)}
+              />
+            ),
+          },
           {
             key: 'episodes',
             label: (
@@ -417,7 +454,19 @@ export default function PlayDetailPage() {
         play={play}
         section={settingsSection}
         onClose={() => setSettingsSection(null)}
-        onSaved={() => void refresh(true)}
+        onSaved={() => {
+          void refresh(true)
+          if (settingsSection === 'production') setFlowRefreshToken((v) => v + 1)
+        }}
+        canWrite={canWrite}
+      />
+
+      {/* 单镜重做复用控制台同一弹窗：SHOT 粒度走既有 redo，不调用 flow 整步 run */}
+      <RedoModal
+        open={redoOpen}
+        play={play}
+        onClose={() => setRedoOpen(false)}
+        onDone={() => { setRedoOpen(false); void refresh(true) }}
       />
 
       <ConfirmDialog

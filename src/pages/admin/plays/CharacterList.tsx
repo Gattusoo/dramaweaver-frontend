@@ -50,8 +50,8 @@ export function CharacterList({ playId, characters, onChanged }: CharacterListPr
   const [form] = Form.useForm<FormValues>()
   const [editing, setEditing] = useState<Character | 'new' | null>(null)
   const [saving, setSaving] = useState(false)
-  // 声线接口仅平台管理员可用：普通用户静默降级为空列表，不触发全局 403 toast
-  const { data: voices = [] } = useRequest(() => voiceProfileApi.list({ optionalEndpoint: true }).catch(() => []))
+  // 声线目录对已认证创作者只读开放（后端 VoiceProfileViewSet.list），写仍限平台管理员
+  const { data: voices = [] } = useRequest(() => voiceProfileApi.list())
 
   const open = (c: Character | 'new') => {
     setEditing(c)
@@ -139,7 +139,15 @@ export function CharacterList({ playId, characters, onChanged }: CharacterListPr
           <Form.Item label="外貌 Prompt" name="appearance_prompt" extra="用于生成定妆照，保证各镜头人物形象一致">
             <Input.TextArea autoSize={{ minRows: 2, maxRows: 5 }} maxLength={1000} />
           </Form.Item>
-          <Form.Item label="配音声线" name="voice_profile_id" extra={voices.length ? undefined : '暂无可选声线（声线由管理员在「声线管理」中维护）'}>
+          <Form.Item
+            label="配音声线"
+            name="voice_profile_id"
+            extra={
+              voices.length
+                ? 'cast 会按剧本性别提示自动分配同性别默认声线；这里可手动覆盖，留空则保持未分配'
+                : '暂无可选声线（声线由管理员在「声线管理」中维护）'
+            }
+          >
             <Select allowClear placeholder="选择声线" options={voices.map((v) => ({ value: v.id, label: v.name }))} />
           </Form.Item>
         </Form>

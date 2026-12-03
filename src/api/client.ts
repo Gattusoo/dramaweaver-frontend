@@ -336,6 +336,74 @@ export function isFrozenError(err: unknown): boolean {
   return body?.code === 4003 || body?.reason === 'play_frozen'
 }
 
+// ─── flow 错误（creator-mvp-flow）───────────────────────────────────────────
+// 后端 FlowError 统一信封：HTTP 非 2xx + 顶层 reason/blockers；normalizeEnvelopeError
+// 已把顶层 extras 合并到 error.data。这里提供类型化读取，禁止只取 detail 丢掉
+// reason/blockers。计费（4001/4029/quota_exceeded）与冻结（4003/play_frozen）已
+// 分别由 billingErrorOf / isFrozenError 识别，本 helper 只管 flow 业务 reason。
+
+/** flow 业务错误的稳定 reason（与后端 FlowError 一致）。 */
+export type FlowErrorReason =
+  | 'no_episode'
+  | 'step_unknown'
+  | 'flow_blocked'
+  | 'compose_incomplete'
+  | 'active_task'
+  | 'version_conflict'
+  | 'scene_removal_conflict'
+  | 'invalid_script'
+  | 'invalid_draft'
+  | 'no_script'
+  | 'play_frozen'
+  | 'insufficient_points'
+  | 'daily_render_exhausted'
+  | 'quota_exceeded'
+  | 'not_ready'
+
+export interface FlowBlockerInfo {
+  code: string
+  message: string
+  /** 形状随 code 变化（镜头/角色/场号数组等），调用方按 code 收窄 */
+  refs?: unknown
+}
+
+export interface FlowErrorInfo {
+  /** 稳定 reason；非 flow 错误或无 reason 时为 null */
+  reason: string | null
+  /** 顶层 blockers[]；无则空数组 */
+  blockers: FlowBlockerInfo[]
+  /** 信封 msg（规整后 detail） */
+  detail: string
+  /** 业务码（4003/4001/4029 等） */
+  code?: number
+}
+
+/** 从规整后的错误体读取 flow reason + blockers。非 flow 错误 reason 为 null。 */
+export function flowErrorOf(err: unknown): FlowErrorInfo {
+  if (!(err instanceof AxiosError)) return { reason: null, blockers: [], detail: '' }
+  const body = (err.response?.data ?? {}) as Record<string, unknown>
+  const reason = typeof body.reason === 'string' ? body.reason : null
+  const detail = typeof body.detail === 'string' ? body.detail : ''
+  const code = typeof body.code === 'number' && Number.isSafeInteger(body.code) ? body.code : undefined
+  const blockers: FlowBlockerInfo[] = Array.isArray(body.blockers)
+    ? (body.blockers as unknown[]).filter(
+        (b): b is FlowBlockerInfo =>
+          typeof b === 'object' && b !== null &&
+          typeof (b as FlowBlockerInfo).code === 'string' &&
+          typeof (b as FlowBlockerInfo).message === 'string',
+      )
+    : []
+  return { reason, blockers, detail, code }
+}
+
+/** flow 错误文案：优先 blocker 第一条 message，回退 detail，再回退 fallback。 */
+export function flowErrorMessage(err: unknown, fallback = '操作失败'): string {
+  const info = flowErrorOf(err)
+  if (info.blockers.length > 0) return info.blockers[0].message
+  if (info.detail) return info.detail
+  return fallback
+}
+
 // ─── 计费错误（backend-billing-wallet）─────────────────────────────────────
 // 后端契约（2026-11-25 复测，backend-billing-error-contract-alignment 已实现）：
 // - 助手发送/start 预检余额不足 → HTTP 402 + code=4001 + reason="insufficient_points"，

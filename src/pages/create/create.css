@@ -182,6 +182,8 @@
   display: grid; grid-template-columns: 2fr 1fr; gap: 12px;
 }
 .cr-advanced__row:last-child { grid-template-columns: 1fr 1fr; }
+.cr-advanced__row--full { grid-template-columns: 1fr; }
+.cr-advanced__hint--inline { margin-top: 2px; line-height: 1.5; }
 .cr-advanced__field {
   display: flex; flex-direction: column; gap: 6px;
 }

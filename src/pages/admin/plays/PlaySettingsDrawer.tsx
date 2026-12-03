@@ -1,5 +1,5 @@
 import { ArrowRightOutlined } from '@ant-design/icons'
-import { App, AutoComplete, Button, Drawer, Input, InputNumber, Radio, Select } from 'antd'
+import { App, AutoComplete, Button, Drawer, Input, InputNumber, Radio, Select, Switch } from 'antd'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getErrorMessage } from '@/api/client'
@@ -29,6 +29,7 @@ interface SettingsValues {
   audit_mode: AuditMode
   redo_granularity: RedoGranularity
   consistency_mode: ConsistencyMode
+  tts_enabled: boolean
 }
 
 function diffSummary(play: Play, values: SettingsValues, section: PlaySettingsSection): string[] {
@@ -43,6 +44,7 @@ function diffSummary(play: Play, values: SettingsValues, section: PlaySettingsSe
     if (values.audit_mode !== play.audit_mode) out.push(`审核模式 → ${AUDIT_MODE_LABEL[values.audit_mode]}`)
     if (values.redo_granularity !== play.redo_granularity) out.push('重做粒度')
     if (values.consistency_mode !== play.consistency_mode) out.push('一致性方案')
+    if (values.tts_enabled !== (play.gen_params?.tts_enabled !== false)) out.push('配音开关')
   }
   return out
 }
@@ -52,6 +54,8 @@ interface Props {
   section: PlaySettingsSection | null
   onClose: () => void
   onSaved: () => void
+  /** 当前用户是否可写；只读成员仍可查看设置，但不能切换配音开关。 */
+  canWrite?: boolean
 }
 
 /**
@@ -60,7 +64,7 @@ interface Props {
  * - 底部变更摘要：只显示真实变化的字段
  * - 创作后续动作由用户显式选择（保存并重新生成 / 仅修改），不静默触发流水线
  */
-export function PlaySettingsDrawer({ play, section, onClose, onSaved }: Props) {
+export function PlaySettingsDrawer({ play, section, onClose, onSaved, canWrite = true }: Props) {
   const { message } = App.useApp()
   const navigate = useNavigate()
   const token = useAuthStore((s) => s.token)
@@ -94,6 +98,7 @@ export function PlaySettingsDrawer({ play, section, onClose, onSaved }: Props) {
   const episodesDelta = values.total_episodes - play.total_episodes
   const synopsisChanged = section === 'info' && values.synopsis !== play.synopsis
   const hasOutline = play.status !== 'DRAFT'
+  const ttsChanged = values.tts_enabled !== (play.gen_params?.tts_enabled !== false)
   // 保存并重新生成大纲：仅当改了简介且已有大纲时出现
   const showOutlineAction = synopsisChanged && hasOutline
 
@@ -116,6 +121,10 @@ export function PlaySettingsDrawer({ play, section, onClose, onSaved }: Props) {
             audit_mode: values.audit_mode,
             redo_granularity: values.redo_granularity,
             consistency_mode: values.consistency_mode,
+            // gen_params 是整体替换：只在开关变化时发送，且必须保留 auto_advance 等已有键。
+            ...(ttsChanged
+              ? { gen_params: { ...(play.gen_params ?? {}), tts_enabled: values.tts_enabled } }
+              : {}),
           }
       const saved = await playsApi.update(play.id, payload)
       // 集数增加：补齐缺失分集
@@ -231,6 +240,20 @@ export function PlaySettingsDrawer({ play, section, onClose, onSaved }: Props) {
             {episodesDelta < 0 && <span className="ps-field__hint ps-field__hint--warn">减少集数将移除末尾 {Math.abs(episodesDelta)} 集及其内容</span>}
           </label>
 
+          <label className="ps-field">
+            <span className="ps-field__label">启用配音</span>
+            <span className="ps-switch-row">
+              <Switch
+                checked={values.tts_enabled}
+                onChange={(v) => set('tts_enabled', v)}
+                disabled={!canWrite || saving}
+              />
+              <span className="ps-field__hint">
+                关闭后不派发配音任务，素材与合成输出静音视频；缺声线 / 缺 TTS 模型只提醒，不影响出片。
+              </span>
+            </span>
+          </label>
+
           <button type="button" className="ps-subtoggle" onClick={() => setAdvancedOpen((v) => !v)} aria-expanded={advancedOpen}>
             审核与重做 <span>{advancedOpen ? '−' : '+'}</span>
           </button>
@@ -270,5 +293,6 @@ function initialValues(play: Play): SettingsValues {
     audit_mode: play.audit_mode,
     redo_granularity: play.redo_granularity,
     consistency_mode: play.consistency_mode,
+    tts_enabled: play.gen_params?.tts_enabled !== false,
   }
 }

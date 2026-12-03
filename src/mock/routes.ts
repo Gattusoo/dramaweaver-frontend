@@ -1,5 +1,5 @@
 // Mock 路由表：路径与 ShortPlayGenerating/shortplay/urls.py 一致
-import type { Asset, Play, PlayInvitation, TaskRecord } from '@/types/models'
+import type { Asset, Episode, Play, PlayInvitation, TaskRecord } from '@/types/models'
 import { state as S } from './adapter'
 import { assistantRoutes } from './assistant'
 import { billingMock, billingReject, billingRoutes } from './billing'
@@ -7,6 +7,7 @@ import { credentialRoutes } from './credentials'
 import { distributionRoutes } from './distribution'
 import { learningRoutes } from './learning'
 import { toolRoutes } from './tools'
+import { clearFlowForPlay, flowRoutes } from './creatorFlow'
 import * as seed from './seed'
 
 type Ctx = { params: string[]; body: any; query: Record<string, any> }
@@ -31,8 +32,9 @@ let invitations: PlayInvitation[] = []
 const MEMBER_LIMIT = 20
 
 /** 冻结原因登记表（play id → reason；空 = 未冻结）。后端 PlaySerializer 不回显 frozen_reason，
- * 业务侧只通过 403 code=4003 感知，管理员审核快照里可见——mock 同构。 */
-const frozen: Record<number, string> = {}
+ * 业务侧只通过 403 code=4003 感知，管理员审核快照里可见——mock 同构。
+ * 放在 adapter db 中，供 creatorFlow mock 共用。 */
+const frozen = S.db.frozen
 
 const ACTIVE_TASK = ['PENDING', 'RUNNING', 'RETRYING']
 
@@ -217,15 +219,33 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   },
   'POST /plays/': ({ body }) => {
     const cfg = S.db.agentConfigs.find((a) => a.id === body.agent_config_id)
+    // 创作者五步流程（creator-mvp-flow）：creator_flow 为只写字段，不落模型、不回显。
+    // true 时默认单集 / audit_mode=NONE / auto_advance=false，并在同一事务建 Episode 1。
+    const creatorFlow = Boolean(body.creator_flow)
+    const totalEpisodes = creatorFlow ? (body.total_episodes ?? 1) : (body.total_episodes ?? 10)
+    const auditMode = creatorFlow ? (body.audit_mode ?? 'NONE') : body.audit_mode
+    const genParams = creatorFlow
+      ? { auto_advance: false, ...(body.gen_params ?? {}) }
+      : (body.gen_params ?? {})
+    const firstEpisode: Episode | null = creatorFlow
+      ? {
+          id: S.nextId(), play: 0, episode_number: 1, title: '第1集', synopsis: '',
+          status: 'PENDING', duration_seconds: 0, video_url: '', current_video_asset: null,
+          scenes: [], subtitle_tracks: [], created_at: S.nowIso(), updated_at: S.nowIso(),
+        }
+      : null
+    const playId = S.nextId()
+    if (firstEpisode) firstEpisode.play = playId
     const play: Play = {
-      id: S.nextId(), title: body.title, synopsis: body.synopsis ?? '', genre: body.genre ?? '', total_episodes: body.total_episodes ?? 10,
-      status: 'DRAFT', audit_mode: body.audit_mode, redo_granularity: body.redo_granularity, consistency_mode: body.consistency_mode,
+      id: playId, title: body.title, synopsis: body.synopsis ?? '', genre: body.genre ?? '', total_episodes: totalEpisodes,
+      status: 'DRAFT', audit_mode: auditMode, redo_granularity: body.redo_granularity, consistency_mode: body.consistency_mode,
       // 与后端一致：不带时缺省 {}，带了原样落库
-      gen_params: body.gen_params ?? {},
+      gen_params: genParams,
       agent_config: cfg ? { id: cfg.id, name: cfg.name, description: cfg.description } : null,
       created_by: 1,
       members: [{ user: 1, username: me.username, role: 'owner', accepted_at: S.nowIso() }],
-      thumbnail_url: '', episodes: [], characters: [], created_at: S.nowIso(), updated_at: S.nowIso(),
+      thumbnail_url: '', episodes: firstEpisode ? [firstEpisode] : [], characters: [],
+      created_at: S.nowIso(), updated_at: S.nowIso(),
     }
     S.db.plays.unshift(play)
     return play
@@ -242,6 +262,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     return p
   },
   'DELETE /plays/(\\d+)/': ({ params }) => {
+    clearFlowForPlay(+params[0])
     S.db.plays = S.db.plays.filter((p) => p.id !== +params[0])
     return null
   },
@@ -969,6 +990,8 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   ...assistantRoutes,
   // ---- 工具注册表 / 市场 / 审核 ----
   ...toolRoutes,
+  // ---- 创作者五步流程（creator-mvp-flow）----
+  ...flowRoutes,
 }
 
 // ---- 冻结闸（4003）+ 计费闸：包装生成/重做/发布等写操作路由 ----
