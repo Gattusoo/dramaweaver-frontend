@@ -8,6 +8,7 @@ import { PageLoading } from '@/components/ui/PageLoading'
 import { useRequest } from '@/hooks/useRequest'
 import type { ProviderModelOption } from '@/types/api'
 import type { AIProvider } from '@/types/models'
+import { modelBadges } from '@/utils/modelBadges'
 
 export interface ModelDiscoveryModalProps {
   provider: AIProvider
@@ -17,7 +18,7 @@ export interface ModelDiscoveryModalProps {
 }
 
 const MODEL_TYPE_LABEL: Record<string, string> = {
-  llm: '文本', image: '图像', video: '视频', tts: '配音', bgm: '音乐',
+  LLM: '文本', IMAGE: '图像', VIDEO: '视频', TTS: '语音', BGM: '音乐',
 }
 
 /**
@@ -49,7 +50,27 @@ export function ModelDiscoveryModal({ provider, onClose, onImported }: ModelDisc
   const columns: ColumnsType<ProviderModelOption> = [
     { title: '模型标识', dataIndex: 'model_name', render: (v: string) => <span className="sp-mono">{v}</span> },
     { title: '显示名称', dataIndex: 'display_name' },
-    { title: '类型', dataIndex: 'model_type', width: 100, render: (v: string) => MODEL_TYPE_LABEL[v] ?? v },
+    { title: '类型', dataIndex: 'model_type', width: 80, render: (v: string) => MODEL_TYPE_LABEL[v] ?? v },
+    {
+      title: '标签', width: 200,
+      render: (_, record) => {
+        const badges = modelBadges(record, { showType: false })
+        if (!badges.length) return <span className="sp-muted">—</span>
+        return (
+          <Space size={4} wrap>
+            {badges.map((badge) => (
+              <span
+                key={badge.kind}
+                className={`sp-prov__badge is-${badge.kind}`}
+                title={badge.kind === 'free' ? '供应商侧不收费' : undefined}
+              >
+                {badge.label}
+              </span>
+            ))}
+          </Space>
+        )
+      },
+    },
     {
       title: '状态', width: 110,
       render: (_, record) => existingSet.has(record.model_name)
@@ -86,7 +107,7 @@ export function ModelDiscoveryModal({ provider, onClose, onImported }: ModelDisc
       onOk={doImport}
       onCancel={onClose}
       cancelText="取消"
-      width={640}
+      width={760}
     >
       {request.loading && !data ? (
         <PageLoading />

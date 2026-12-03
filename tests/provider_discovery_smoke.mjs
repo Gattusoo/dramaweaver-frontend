@@ -57,6 +57,8 @@ try {
   record('4.1 LLM 列出后端返回的模型',
     llmText.includes('fake-gpt-4o-mini') && llmText.includes('fake-deepseek-v3'))
   record('4.1 已导入项标记「已导入」', llmText.includes('已导入'))
+  // 4.6 缺省元数据不误标：后端 live 发现当前只返回 name/type，不得推断免费/上下文
+  record('4.6 无元数据不显示免费/上下文', !llmText.includes('免费') && !llmText.includes('上下文'))
 
   // ---------- 4.3 / 4.4 导入 ----------
   // 默认全选未导入项；直接点「导入所选」。后端若已被前一次运行导入过，按钮会禁用 → 跳过点击（幂等）
@@ -109,6 +111,7 @@ try {
   record('4.2 可灵显示「内置清单」', klingText.includes('内置清单'), klingText.slice(0, 80).replace(/\n/g, ' '))
   record('4.2 可灵列出 kling-v1 等',
     klingText.includes('kling-v1') && klingText.includes('kling-v2'))
+  record('4.6 可灵无元数据不显示免费/上下文', !klingText.includes('免费') && !klingText.includes('上下文'))
 
   // 导入可灵全部（后端可能已被前一次运行导入过 → 按钮禁用时跳过）
   const klingOk = klingModal.getByRole('button', { name: /导入所选/ })

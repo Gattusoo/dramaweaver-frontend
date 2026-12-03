@@ -31,6 +31,8 @@ with tempfile.TemporaryDirectory(prefix="shortplay-discovery-") as temp:
         "DATABASE_ENGINE": "django.db.backends.sqlite3",
         "DATABASE_NAME": str(Path(temp) / "smoke.sqlite3"),
         "AI_GATEWAY_STORE": "memory",
+        "AI_GATEWAY_ALLOW_LOCAL_BASE_URL": "true",
+        "SAFE_FETCH_ALLOWED_HOSTS": "127.0.0.1",
         "CELERY_BROKER_URL": "memory://",
         "CELERY_RESULT_BACKEND": "cache+memory://",
         "CELERY_TASK_ALWAYS_EAGER": "0",
@@ -54,7 +56,8 @@ with tempfile.TemporaryDirectory(prefix="shortplay-discovery-") as temp:
     dispatcher.send_task = lambda *a, **kw: type("T", (), {"id": "smoke-discovery"})()
 
     User = get_user_model()
-    admin = User.objects.create_user(username="smoke_admin", password="Local-Smoke-2026!", role="admin")
+    admin = User.objects.create_user(username="smoke_admin", password="Local-Smoke-2026!", role="admin",
+                                     is_platform_admin=True)
 
     # LLM：base_url 指向本机假端点 → 实时拉取走 live
     llm = AIProvider.objects.create(

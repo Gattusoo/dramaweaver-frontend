@@ -75,7 +75,21 @@
 .sp-prov__row { display: flex; align-items: center; gap: var(--sp-space-2); font-size: 12px; min-width: 0; }
 .sp-prov__key { flex: none; width: 32px; color: var(--sp-color-muted-fg); }
 .sp-prov__models { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
-.sp-prov__model { padding: 0 8px; border-radius: 4px; background: var(--sp-color-muted); line-height: 22px; }
+.sp-prov__model { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; border-radius: 4px; background: var(--sp-color-muted); line-height: 22px; }
+.sp-prov__model-name { white-space: nowrap; }
+.sp-prov__badge {
+  flex: none; padding: 0 5px; border-radius: 4px; font-size: 10px; line-height: 16px; white-space: nowrap;
+  color: var(--sp-color-muted-fg); background: var(--sp-color-bg); border: 1px solid var(--sp-color-border);
+}
+.sp-prov__badge.is-multimodal {
+  color: var(--sp-color-primary); border-color: color-mix(in srgb, var(--sp-color-primary) 35%, transparent);
+  background: var(--sp-color-primary-soft);
+}
+.sp-prov__badge.is-free {
+  color: var(--sp-color-success); border-color: color-mix(in srgb, var(--sp-color-success) 35%, transparent);
+  background: color-mix(in srgb, var(--sp-color-success) 12%, transparent);
+}
+.sp-prov__badge.is-context { color: var(--sp-color-fg); }
 .sp-prov__model.is-off { text-decoration: line-through; color: var(--sp-color-muted-fg); }
 .sp-prov__limits { color: var(--sp-color-fg); }
 .sp-prov__load { flex: none; width: 72px; height: 6px; border-radius: 999px; background: var(--sp-color-muted); overflow: hidden; }

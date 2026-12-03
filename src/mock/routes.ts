@@ -158,6 +158,24 @@ const MODEL_CATALOG: Record<string, string[]> = {
   BGM: ['BGM-Base'],
 }
 
+/** 发现结果的元数据（mock 演示用）：只使用真实序列化器已有的 capabilities / cost_config。 */
+const MODEL_CATALOG_META: Record<string, { capabilities?: Record<string, unknown>; cost_config?: Record<string, unknown> }> = {
+  'deepseek-v3': { capabilities: { context_window: 128000 } },
+  'deepseek-r1': { capabilities: { context_window: 128000 } },
+  'gpt-4o': { capabilities: { supports_vision: true, context_window: 128000 } },
+  'gpt-4o-mini': { capabilities: { context_window: 128000 } },
+  'qwen-max': { capabilities: { context_window: 32768 } },
+  'qwen-plus': { capabilities: { context_window: 131072 } },
+  'sd-xl': { capabilities: { is_free: true }, cost_config: { cost_per_image: 0 } },
+  'sd-3.5': { cost_config: { cost_per_image: 0.02 } },
+  'flux.1-dev': { cost_config: { cost_per_image: 0.03 } },
+  'flux.1-schnell': { cost_config: { cost_per_image: 0.01 } },
+  'kling-1.6': { cost_config: { cost_per_second: 0.1 } },
+  'kling-2.0': { cost_config: { cost_per_second: 0.15 } },
+  'hailuo-02': { cost_config: { cost_per_second: 0.12 } },
+  'minimax-speech-02': { cost_config: { cost_per_second: 0.01 } },
+}
+
 export const routes: Record<string, (ctx: Ctx) => unknown> = {
   // ---- 认证 ----
   'POST /auth/login/': ({ body }) => {
@@ -912,7 +930,10 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
       source: isLive ? 'live' : 'static',
       models: candidates
         .filter((name) => !existing.includes(name.toLowerCase()))
-        .map((name) => ({ model_name: name.toLowerCase(), display_name: name, model_type: p.provider_type })),
+        .map((name) => {
+          const key = name.toLowerCase()
+          return { model_name: key, display_name: name, model_type: p.provider_type, ...(MODEL_CATALOG_META[key] ?? {}) }
+        }),
       existing,
     }
   },
@@ -926,10 +947,11 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     for (const raw of requested) {
       const name = String(raw).toLowerCase()
       if (p.models.some((m) => m.model_name === name)) { skipped.push(name); continue }
+      const meta = MODEL_CATALOG_META[name] ?? {}
       p.models = [...p.models, {
         id: S.nextId(), provider: p.id, model_name: name,
         display_name: String(raw), model_type: p.provider_type,
-        capabilities: {}, cost_config: {}, is_active: true, created_at: S.nowIso(),
+        capabilities: meta.capabilities ?? {}, cost_config: meta.cost_config ?? {}, is_active: true, created_at: S.nowIso(),
       }]
       imported.push(name)
     }

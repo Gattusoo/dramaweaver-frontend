@@ -5,6 +5,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge'
 import type { ProviderStatus } from '@/types/api'
 import type { AIProvider } from '@/types/models'
 import { formatMoney } from '@/utils/labels'
+import { modelBadges } from '@/utils/modelBadges'
 
 export interface ProviderCardProps {
   provider: AIProvider
@@ -78,11 +79,23 @@ export function ProviderCard({ provider: p, rank, circuit, live, canManage, hasC
           <span className="sp-prov__key">模型</span>
           <span className="sp-prov__models">
             {p.models.length ? (
-              p.models.map((m) => (
-                <span key={m.id} className={`sp-prov__model${m.is_active === false ? ' is-off' : ''}`}>
-                  {m.display_name || m.model_name}
-                </span>
-              ))
+              p.models.map((m) => {
+                const badges = modelBadges(m, { showType: m.model_type !== p.provider_type })
+                return (
+                  <span key={m.id} className={`sp-prov__model${m.is_active === false ? ' is-off' : ''}`}>
+                    <span className="sp-prov__model-name">{m.display_name || m.model_name}</span>
+                    {badges.map((badge) => (
+                      <span
+                        key={badge.kind}
+                        className={`sp-prov__badge is-${badge.kind}`}
+                        title={badge.kind === 'free' ? '供应商侧不收费' : undefined}
+                      >
+                        {badge.label}
+                      </span>
+                    ))}
+                  </span>
+                )
+              })
             ) : (
               <span className="sp-muted">未配置模型</span>
             )}

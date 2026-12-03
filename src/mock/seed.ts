@@ -26,14 +26,15 @@ function mkModel(id: number, provider: number, name: string, type: AIModel['mode
   return { id, provider, model_name: name.toLowerCase(), display_name: name, model_type: type, capabilities: {}, cost_config: {}, is_active: true, created_at: ago(9000) }
 }
 export const aiModels: AIModel[] = [
-  { ...mkModel(1, 1, 'DeepSeek-V3', 'LLM'), capabilities: { supports_tools: true } },
-  { ...mkModel(2, 2, 'GPT-4o', 'LLM'), capabilities: { supports_tools: true } },
-  mkModel(3, 3, 'Qwen-Max', 'LLM'),
+  { ...mkModel(1, 1, 'DeepSeek-V3', 'LLM'), capabilities: { supports_tools: true, context_window: 128000 } },
+  { ...mkModel(2, 2, 'GPT-4o', 'LLM'), capabilities: { supports_tools: true, supports_vision: true, context_window: 128000 } },
+  { ...mkModel(3, 3, 'Qwen-Max', 'LLM'), capabilities: { context_window: 32768 } },
   mkModel(4, 4, 'CosyVoice-2', 'TTS'),
   // IMAGE / VIDEO 模型带 capabilities.gen_params：前端创作首页据此渲染可选项（选项由模型决定）
   {
     ...mkModel(5, 5, 'SD-XL', 'IMAGE'),
     capabilities: {
+      is_free: true,
       gen_params: {
         create_types: ['文生短剧', '图生短剧'],
         styles: ['写实', '3D'],
@@ -45,6 +46,7 @@ export const aiModels: AIModel[] = [
   },
   {
     ...mkModel(6, 6, 'Flux.1-dev', 'IMAGE'),
+    cost_config: { cost_per_image: 0.03 },
     capabilities: {
       gen_params: {
         create_types: ['文生短剧', '图生短剧', '小说转短剧'],
@@ -63,6 +65,7 @@ export const aiModels: AIModel[] = [
   },
   {
     ...mkModel(7, 7, 'Kling-1.6', 'VIDEO'),
+    cost_config: { cost_per_second: 0.1 },
     capabilities: {
       gen_params: {
         create_types: ['文生短剧', '图生短剧'],
