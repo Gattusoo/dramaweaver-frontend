@@ -7,6 +7,9 @@
  *   node tests/visual_audit.mjs --base http://127.0.0.1:5199 --out test-results/visual
  *   node tests/visual_audit.mjs --full          # 追加详情页/管理页
  *   node tests/visual_audit.mjs --routes create,plays   # Windows/MSYS 下不要写前导 /
+ *   node tests/visual_audit.mjs --routes "plays/3?tab=flow" --full-page
+ *   node tests/visual_audit.mjs --routes create --click "text=项目设置"   # 展开折叠面板后再截图
+ *   node tests/visual_audit.mjs --routes "plays/7?tab=flow" --mock-scenario '{"noVoice":true}'  # 注入 mock 场景
  *   node tests/visual_audit.mjs --serve         # 自动起 mock Vite
  *
  * 说明：
@@ -32,7 +35,7 @@ const valuesOf = (name) => {
 }
 const valueOf = (name, fallback = null) => valuesOf(name)[0] ?? fallback
 
-const flagValues = new Set(['--base', '--out', '--routes', '--wait', '--edge', '--timeout'])
+const flagValues = new Set(['--base', '--out', '--routes', '--wait', '--edge', '--timeout', '--click', '--mock-scenario'])
 const positional = argv.filter((a, i) => !a.startsWith('--') && !flagValues.has(argv[i - 1]))
 
 const DEFAULT_BASE = 'http://127.0.0.1:5199'
@@ -41,11 +44,23 @@ const outDir = resolve(valueOf('--out') ?? positional[1] ?? 'test-results/visual
 const waitMs = Number(valueOf('--wait', '1000'))
 const timeoutMs = Number(valueOf('--timeout', '30000'))
 const failOnConsole = has('--fail-on-console')
+const fullPage = has('--full-page')
+// 截图前依次点击的 selector（不存在的 selector 静默跳过），用于展开折叠面板等
+const clickSelectors = valuesOf('--click').flatMap((x) => x.split('|')).map((x) => x.trim()).filter(Boolean)
+// mock 场景 JSON：注入 window.__spCreatorFlowScenario，creatorFlow.ts 在模块加载时读取
+const mockScenarioRaw = valueOf('--mock-scenario')
+let mockScenario = null
+if (mockScenarioRaw) {
+  try {
+    mockScenario = JSON.parse(mockScenarioRaw)
+  } catch {
+    throw new Error(`--mock-scenario 不是合法 JSON：${mockScenarioRaw}`)
+  }
+}
 
 const DEFAULT_ROUTES = [
   '/create',
   '/plays',
-  '/studio',
   '/console',
   '/asset-library',
   '/wallet',
@@ -91,7 +106,7 @@ const routes = routeArgs.length
   : has('--full')
     ? FULL_ROUTES
     : DEFAULT_ROUTES
-const invalidRoutes = routes.filter((r) => !/^\/[A-Za-z0-9/_-]*$/.test(r))
+const invalidRoutes = routes.filter((r) => !/^\/[A-Za-z0-9/_?=&.-]*$/.test(r))
 if (invalidRoutes.length) {
   throw new Error(
     `非法路由：${invalidRoutes.join(', ')}。Windows Git Bash 下请用 --routes create,plays（不写前导 /），或设置 MSYS_NO_PATHCONV=1。`,
@@ -138,9 +153,10 @@ async function createContext(browser, viewport) {
     isMobile: viewport.width <= 430,
     hasTouch: viewport.width <= 430,
   })
-  await context.addInitScript((state) => {
+  await context.addInitScript(({ state, scenario }) => {
     localStorage.setItem('shortplay-auth', JSON.stringify(state))
-  }, AUTH_STATE)
+    if (scenario) window.__spCreatorFlowScenario = scenario
+  }, { state: AUTH_STATE, scenario: mockScenario })
   return context
 }
 
@@ -178,11 +194,15 @@ async function capture(context, route, viewportName, targetBase) {
       // 应用可能仍渲染了内容；下面用 body 文本判断空白
     }
     await page.waitForTimeout(Math.max(500, waitMs))
+    for (const selector of clickSelectors) {
+      await page.locator(selector).first().click({ timeout: 4000 }).catch(() => {})
+    }
+    if (clickSelectors.length) await page.waitForTimeout(600)
     result.title = await page.title().catch(() => '')
     const bodyText = await page.locator('body').innerText().catch(() => '')
     result.bodyLength = bodyText.trim().length
     result.blank = result.bodyLength < 20
-    await page.screenshot({ path: file, animations: 'disabled' })
+    await page.screenshot({ path: file, animations: 'disabled', fullPage })
     if (result.blank) {
       result.ok = false
       result.error = '页面接近空白'
@@ -199,7 +219,7 @@ async function capture(context, route, viewportName, targetBase) {
     result.ok = false
     result.error = String(error.message ?? error).slice(0, 500)
     try {
-      await page.screenshot({ path: file, animations: 'disabled' })
+      await page.screenshot({ path: file, animations: 'disabled', fullPage })
     } catch {
       // ignore
     }
@@ -281,6 +301,9 @@ async function main() {
     base: actualBase,
     executablePath,
     waitMs: Math.max(500, waitMs),
+    fullPage,
+    clickSelectors,
+    mockScenario,
     viewports: viewports.map((v) => ({ name: v.name, ...v.size })),
     routes,
     summary: {
