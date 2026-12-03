@@ -1,4 +1,4 @@
-import { MessageOutlined, RightOutlined } from '@ant-design/icons'
+import { CheckOutlined, MessageOutlined, RightOutlined } from '@ant-design/icons'
 import { Link, useNavigate } from 'react-router-dom'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { coverStyle } from '@/pages/public/publicTheme'
@@ -8,14 +8,20 @@ import { completedEpisodes, episodeProgress, timeAgo } from '@/utils/labels'
 import { getStatusMeta, isPausedStatus } from '@/utils/statusMap'
 import './work.css'
 
+export interface WorkCardProps {
+  play: Play
+  /** 待拍板时 hover 操作区追加「去审核」入口；仅 /plays 传入，默认不渲染 */
+  reviewTo?: string
+}
+
 /**
  * 作品卡片（shadcn 结构对齐）：
  * - 3:4 封面 + 底部渐变信息条（题材 · X/Y 集 · 时间 / 状态文字）
  * - 卡片下方固定 5px 进度条 + 标题（默认可见，不依赖 hover）
  * - 无封面时退回 muted 平色卡 + 题材徽章 + 标题 + 简介片段
- * - hover 浮层提供快捷操作：打开详情 / 创作助手（与详情页头部入口同名同址）
+ * - hover 浮层提供快捷操作：打开详情 / 创作助手（与详情页头部入口同名同址）；传入 reviewTo 且待拍板时追加「去审核」
  */
-export function WorkCard({ play }: { play: Play }) {
+export function WorkCard({ play, reviewTo }: WorkCardProps) {
   const navigate = useNavigate()
   const done = completedEpisodes(play)
   const pct = episodeProgress(play)
@@ -76,6 +82,11 @@ export function WorkCard({ play }: { play: Play }) {
           <i style={{ width: `${pct}%` }} />
         </div>
         <div className="sp-work__actions">
+          {reviewTo && paused && (
+            <Link to={reviewTo} className="sp-work__action" aria-label="去审核">
+              <CheckOutlined /> 去审核
+            </Link>
+          )}
           <Link to={`/plays/${play.id}`} className="sp-work__action" aria-label="打开详情">
             <RightOutlined /> 打开
           </Link>

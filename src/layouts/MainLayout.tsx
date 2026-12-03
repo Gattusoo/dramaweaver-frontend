@@ -15,7 +15,6 @@ import {
   LineChartOutlined,
   LoginOutlined,
   LogoutOutlined,
-  MessageOutlined,
   ReadOutlined,
   RightOutlined,
   SafetyCertificateOutlined,
@@ -42,7 +41,6 @@ import type { Play } from '@/types/models'
 const RAIL = [
   { to: '/create', icon: <ThunderboltOutlined />, label: '创作' },
   { to: '/plays', icon: <AppstoreOutlined />, label: '作品' },
-  { to: '/studio', icon: <MessageOutlined />, label: '助手' },
   { to: '/asset-library', icon: <FolderOpenOutlined />, label: '素材' },
   { to: '/voice-profiles', icon: <AudioOutlined />, label: '声线' },
   { to: '/console', icon: <ControlOutlined />, label: '队列' },

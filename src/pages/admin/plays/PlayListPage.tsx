@@ -42,7 +42,8 @@ function matchesSearch(p: { title: string; synopsis?: string; genre?: string }, 
   )
 }
 
-/** 作品墙：3:4 作品卡片流（与创作首页「最近作品」同一组件），按最近更新排序 */
+/** 作品墙：3:4 作品卡片流（与创作首页「最近作品」同一组件）。
+ *  待拍板（审核暂停）的卡排在网格最前，组内仍按当前排序键排序。 */
 export default function PlayListPage() {
   const navigate = useNavigate()
   const [keyword, setKeyword] = useState('')
@@ -79,11 +80,13 @@ export default function PlayListPage() {
     if (statusFilter.length > 0) result = result.filter((p) => statusFilter.includes(p.status))
     if (genreFilter.length > 0) result = result.filter((p) => p.genre && genreFilter.includes(p.genre))
 
-    const sorted = [...result]
-    if (sort === 'updated') sorted.sort((a, b) => +new Date(b.updated_at) - +new Date(a.updated_at))
-    else if (sort === 'created') sorted.sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at))
-    else if (sort === 'title') sorted.sort((a, b) => a.title.localeCompare(b.title, 'zh-CN'))
-    return sorted
+    const compare = (a: (typeof result)[number], b: (typeof result)[number]) => {
+      if (sort === 'created') return +new Date(b.created_at) - +new Date(a.created_at)
+      if (sort === 'title') return a.title.localeCompare(b.title, 'zh-CN')
+      return +new Date(b.updated_at) - +new Date(a.updated_at)
+    }
+    // 待拍板优先；同一分组内沿用当前排序键
+    return [...result].sort((a, b) => Number(isPausedStatus(b.status)) - Number(isPausedStatus(a.status)) || compare(a, b))
   }, [data, searchQuery, statusFilter, genreFilter, sort])
 
   const totalCount = data?.length ?? 0
@@ -224,7 +227,7 @@ export default function PlayListPage() {
         <ul className="sp-work-grid">
           {plays.map((p) => (
             <li key={p.id}>
-              <WorkCard play={p} />
+              <WorkCard play={p} reviewTo={isPausedStatus(p.status) ? `/console/${p.id}?action=review` : undefined} />
             </li>
           ))}
         </ul>

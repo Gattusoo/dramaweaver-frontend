@@ -43,7 +43,6 @@ const ToolReview = lazy(() => import('@/pages/console/assistant/ToolReviewPage')
 const AIProviders = lazy(() => import('@/pages/console/ai-providers/AIProviderPage'))
 const ConsoleIndex = lazy(() => import('@/pages/console/generation/ConsoleIndexPage'))
 const GenerationConsole = lazy(() => import('@/pages/console/generation/GenerationConsolePage'))
-const StudioIndex = lazy(() => import('@/pages/studio/StudioIndexPage'))
 const Studio = lazy(() => import('@/pages/studio/StudioPage'))
 
 const ProviderDashboard = lazy(() => import('@/pages/dashboard/provider/ProviderDashboardPage'))
@@ -94,7 +93,6 @@ export const router = createBrowserRouter([
           { path: 'wallet', element: <Wallet /> },
           { path: 'console', element: <ConsoleIndex /> },
           { path: 'console/:playId', element: <GenerationConsole /> },
-          { path: 'studio', element: <StudioIndex /> },
           { path: 'studio/:playId', element: <Studio /> },
 
           { path: 'dashboard', element: <Navigate to="/dashboard/provider" replace /> },
