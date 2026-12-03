@@ -14,6 +14,8 @@ const db = {
   providers: structuredClone(seed.aiProviders),
   voices: structuredClone(seed.voiceProfiles),
   library: structuredClone(seed.libraryAssets),
+  /** 冻结原因登记表（play id → reason）；flow 与 plays 路由共用 */
+  frozen: {} as Record<number, string>,
 }
 let nextId = 5000
 const nowIso = () => new Date().toISOString()
