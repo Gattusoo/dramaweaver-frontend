@@ -56,6 +56,66 @@ function normalizeEnvelopeError(body: unknown): { code: number; detail: string; 
   return { ...dataFields, ...topLevelExtras, code: body.code, detail: body.msg }
 }
 
+// ─── 后端英文错误文案兜底 ───────────────────────────────────────────────────
+// 后端 LANGUAGE_CODE=en-us，DRF / SimpleJWT 的默认错误是英文；前端不能把原文直接展示给
+// 中文界面。这里只翻译「已知默认文案」；未知英文统一回退到调用方的中文 fallback，
+// 避免英文泄漏。包含中文的消息（包括 TTS、AI 等英文缩写）原样保留。
+const CJK_RE = /[㐀-鿿]/
+const LATIN_RE = /[A-Za-z]/
+
+type BackendMessageTranslation = string | ((match: RegExpMatchArray) => string)
+
+const BACKEND_MESSAGE_ZH: Array<[RegExp, BackendMessageTranslation]> = [
+  [/^No active account found with the given credentials\.?$/i, '用户名或密码错误'],
+  [/^No active account found for the given token\.?$/i, '账号不存在或已失效'],
+  [/^Authentication credentials were not provided\.?$/i, '请先登录'],
+  [/^You do not have permission to perform this action\.?$/i, '无权限执行此操作'],
+  [/^(Token is invalid( or expired)?|Given token not valid for any token type|Invalid token)\.?$/i, '登录已过期，请重新登录'],
+  [/^Not found\.?$/i, '请求的资源不存在'],
+  [/^Method "[^"]+" not allowed\.?$/i, '请求方式不支持'],
+  [/^This field is required\.?$/i, '此项必填'],
+  [/^This field may not be (blank|null)\.?$/i, '此项不能为空'],
+  [/^Ensure this value is not (blank|null)\.?$/i, '此项不能为空'],
+  [/^Ensure this value is greater than or equal to (.+)\.?$/i, (m) => `不能小于 ${m[1]}`],
+  [/^Ensure this value is less than or equal to (.+)\.?$/i, (m) => `不能大于 ${m[1]}`],
+  [/^Ensure this (field|value) has (no more than|at most) (\d+) characters?\.?$/i, (m) => `长度不能超过 ${m[3]} 个字符`],
+  [/^Ensure this (field|value) has at least (\d+) characters?\.?$/i, (m) => `长度不能少于 ${m[2]} 个字符`],
+  [/^Request was throttled\.?.*$/i, '请求过于频繁，请稍后重试'],
+  [/^Enter a valid email address\.?$/i, '请输入有效的邮箱地址'],
+  [/^Enter a valid URL\.?$/i, '请输入有效的链接'],
+  [/^(Enter a (whole )?number|A valid (integer|number) is required)\.?$/i, '请输入数字'],
+  [/^Date has wrong format.*$/i, '日期格式不正确'],
+  [/^Not a valid string\.?$/i, '内容格式不正确'],
+  [/^Unsupported media type.*$/i, '不支持的文件类型'],
+  [/^JSON parse error.*$/i, '请求数据格式错误'],
+  [/^CSRF Failed.*$/i, '请求已过期，请刷新后重试'],
+  [/^Incorrect authentication credentials\.?$/i, '用户名或密码错误'],
+  [/^Invalid password\.?$/i, '密码错误'],
+  [/^This password is too short.*$/i, '密码太短'],
+  [/^This password is too common.*$/i, '密码过于简单'],
+  [/^This password is entirely numeric.*$/i, '密码不能全为数字'],
+  [/^The two password fields didn.t match\.?$/i, '两次输入的密码不一致'],
+  [/^User not found\.?$/i, '用户不存在'],
+  [/^(Internal server error|Server Error)\.?$/i, '服务器错误，请稍后重试'],
+  [/^(Service unavailable|Bad Gateway)\.?$/i, '服务暂不可用，请稍后重试'],
+]
+
+/** 把后端英文默认错误翻译成中文；未知英文回退到 fallback，含中文的消息原样返回。 */
+export function localizeBackendMessage(text: unknown, fallback = '操作失败'): string {
+  if (typeof text !== 'string') return fallback
+  const message = text.trim()
+  if (!message) return fallback
+  // 含中文的消息已经是本地化文案（可能夹带 TTS / AI 等缩写），不要改写
+  if (CJK_RE.test(message)) return message
+  if (!LATIN_RE.test(message)) return message
+  for (const [pattern, translation] of BACKEND_MESSAGE_ZH) {
+    const match = message.match(pattern)
+    if (match) return typeof translation === 'function' ? translation(match) : translation
+  }
+  return fallback
+}
+
+
 // 按需加载 mock 适配器，生产构建关闭 mock 时不会进入请求链路
 const mockAdapterFn = async (config: InternalAxiosRequestConfig) => {
   const { mockAdapter } = await import('@/mock/adapter')
@@ -399,8 +459,8 @@ export function flowErrorOf(err: unknown): FlowErrorInfo {
 /** flow 错误文案：优先 blocker 第一条 message，回退 detail，再回退 fallback。 */
 export function flowErrorMessage(err: unknown, fallback = '操作失败'): string {
   const info = flowErrorOf(err)
-  if (info.blockers.length > 0) return info.blockers[0].message
-  if (info.detail) return info.detail
+  if (info.blockers.length > 0) return localizeBackendMessage(info.blockers[0].message, fallback)
+  if (info.detail) return localizeBackendMessage(info.detail, fallback)
   return fallback
 }
 
@@ -461,12 +521,12 @@ export function billingErrorMessage(info: BillingErrorInfo): string {
     if (info.balance != null) parts.push(`当前余额 ${info.balance} 分`)
     return parts.length > 1
       ? `${parts.join('，')}，请充值后重试`
-      : info.detail || '积分余额不足，请充值后重试'
+      : localizeBackendMessage(info.detail, '积分余额不足，请充值后重试')
   }
   if (info.kind === 'daily_render') {
     return '今日渲染时长额度已用完，请明日再试或联系平台管理员调整额度'
   }
-  return info.detail || '并发任务已达上限，请稍后重试'
+  return localizeBackendMessage(info.detail, '并发任务已达上限，请稍后重试')
 }
 
 /**
@@ -500,13 +560,13 @@ export function getErrorMessage(err: unknown, fallback = '操作失败'): string
       const errors = data.errors
       if (errors && typeof errors === 'object') {
         const first = Object.values(errors as Record<string, unknown>)[0]
-        if (Array.isArray(first) && typeof first[0] === 'string') return first[0]
-        if (typeof first === 'string') return first
+        if (Array.isArray(first) && typeof first[0] === 'string') return localizeBackendMessage(first[0], fallback)
+        if (typeof first === 'string') return localizeBackendMessage(first, fallback)
       }
       // 信封规整后为 {detail, ...}
-      if (typeof data.detail === 'string' && data.detail) return data.detail
+      if (typeof data.detail === 'string' && data.detail) return localizeBackendMessage(data.detail, fallback)
       // 未规整的裸信封：取 msg
-      if (typeof data.msg === 'string' && data.msg) return data.msg
+      if (typeof data.msg === 'string' && data.msg) return localizeBackendMessage(data.msg, fallback)
     }
   }
   return fallback

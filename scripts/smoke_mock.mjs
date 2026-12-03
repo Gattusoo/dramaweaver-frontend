@@ -33,6 +33,7 @@ const valueOf = (name, fallback = null) => valuesOf(name)[0] ?? fallback
 
 const CORE_TESTS = [
   'correctness_smoke.mjs',
+  'error_message_smoke.mjs',
   'gen_params_smoke.mjs',
   'membership_smoke.mjs',
   'billing_smoke.mjs',

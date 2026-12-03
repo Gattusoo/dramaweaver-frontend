@@ -1,7 +1,7 @@
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons'
 import { Alert, App, Button, Input, Modal, Select, Tag } from 'antd'
 import { useEffect, useState } from 'react'
-import { flowErrorOf, type FlowBlockerInfo } from '@/api/client'
+import { flowErrorOf, flowErrorMessage, localizeBackendMessage, type FlowBlockerInfo } from '@/api/client'
 import type {
   ScriptBeat,
   ScriptDraft,
@@ -147,15 +147,15 @@ export function ScriptDraftModal({
     } catch (e) {
       const info = flowErrorOf(e)
       if (info.reason === 'version_conflict') {
-        setConflict({ kind: 'version', detail: info.detail || '剧本已被其他窗口修改' })
+        setConflict({ kind: 'version', detail: localizeBackendMessage(info.detail, '剧本已被其他窗口修改') })
       } else if (info.reason === 'scene_removal_conflict') {
         setConflict({
           kind: 'removal',
-          detail: info.detail || '删除场景将同时删除关联镜头 / 素材',
+          detail: localizeBackendMessage(info.detail, '删除场景将同时删除关联镜头 / 素材'),
           scenes: sceneRefNumbers(info.blockers),
         })
       } else {
-        setError(info.blockers[0]?.message || info.detail || '保存失败')
+        setError(flowErrorMessage(e, '保存失败'))
       }
     } finally {
       setSaving(false)
@@ -369,11 +369,11 @@ export function ScriptImportModal({
       const info = flowErrorOf(e)
       if (info.reason === 'scene_removal_conflict') {
         setRemoval({
-          detail: info.detail || '删除场景将同时删除关联镜头 / 素材',
+          detail: localizeBackendMessage(info.detail, '删除场景将同时删除关联镜头 / 素材'),
           scenes: sceneRefNumbers(info.blockers),
         })
       } else {
-        setError(info.detail || '导入失败')
+        setError(flowErrorMessage(e, '导入失败'))
         setBlockers(info.blockers)
       }
     } finally {
