@@ -104,7 +104,7 @@ export function useCreatorFlow(playId: number, initialEpisodeId?: number | null)
 
   const run = useCallback(
     async (step: FlowStepId, payload: FlowRunPayload = {}) => {
-      const seq = seqRef.current
+      const seq = seqRef.current // 捕获调用时刻的序号：await 后判旧响应不得写入新视图
       setBusy(true)
       try {
         const res = await flowApi.run(ctxRef.current.playId, step, {
@@ -115,14 +115,16 @@ export function useCreatorFlow(playId: number, initialEpisodeId?: number | null)
         if (isCurrent(seq) && res.flow) setFlow(res.flow)
         return res as FlowRunResponse
       } finally {
-        if (isCurrent(seq)) setBusy(false)
+        // busy 只表达"有请求在途"：即使请求被切集/卸载 abort，也必须复位，
+        // 否则运行按钮永久 loading（R10 identity 类缺陷）。
+        setBusy(false)
       }
     },
     [],
   )
 
   const importScript = useCallback(async (payload: ScriptImportPayload) => {
-    const seq = seqRef.current
+    const seq = seqRef.current // 捕获调用时刻的序号：await 后判旧响应不得写入新视图
     setBusy(true)
     try {
       const res = await flowApi.importScript(ctxRef.current.playId, {
@@ -133,12 +135,12 @@ export function useCreatorFlow(playId: number, initialEpisodeId?: number | null)
       if (isCurrent(seq)) await load(true)
       return res as ScriptImportResponse
     } finally {
-      if (isCurrent(seq)) setBusy(false)
+      setBusy(false) // 同 run：abort 也复位
     }
   }, [load])
 
   const saveDraft = useCallback(async (payload: ScriptDraftSavePayload) => {
-    const seq = seqRef.current
+    const seq = seqRef.current // 捕获调用时刻的序号：await 后判旧响应不得写入新视图
     setBusy(true)
     try {
       const res = await flowApi.saveDraft(ctxRef.current.playId, {
@@ -149,7 +151,7 @@ export function useCreatorFlow(playId: number, initialEpisodeId?: number | null)
       if (isCurrent(seq)) await load(true)
       return res as ScriptDraftSaveResponse
     } finally {
-      if (isCurrent(seq)) setBusy(false)
+      setBusy(false) // 同 run：abort 也复位
     }
   }, [load])
 

@@ -624,6 +624,40 @@ try {
     episodeSwitch.ep1Episode !== episodeSwitch.ep2Episode,
     JSON.stringify(episodeSwitch))
 
+  // ── 17a. 切集时在途 run 的 busy 复位（R10 identity 类回归）─────────────
+  // 缺陷：run 的 finally 曾以 isCurrent(捕获 seq) 门控 setBusy(false)，
+  // 切集使 seqRef++ 后旧请求的 finally 不复位 busy → 运行按钮永久 loading。
+  // 修复后 busy 无条件复位。用 hook 真实实例：发起 run → 立即换集使请求作废 → busy 必须回 false。
+  const busyReset = await run(async (id) => {
+    const { useCreatorFlow } = await import('/src/hooks/useCreatorFlow.ts')
+    const { React } = await import('/node_modules/.vite/deps/react.js') // vite 预打包 react
+    const { createRoot } = await import('/node_modules/.vite/deps/react-dom_client.js')
+    const { state } = await import('/src/mock/adapter.ts')
+    const play = state.db.plays.find((p) => p.id === id)
+    const ep2 = play.episodes.find((e) => e.episode_number === 2)
+    // 最小宿主：hook 值落到 window，供断言读取
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    const captured = {}
+    function Probe() {
+      const h = useCreatorFlow(id)
+      Object.assign(captured, { busy: h.busy, episodeId: h.episodeId, setEpisodeId: h.setEpisodeId, run: h.run })
+      return null
+    }
+    createRoot(host).render(React.createElement(Probe))
+    await new Promise((r) => setTimeout(r, 600)) // 等首次 load 完成
+    // 发起 run（不 await），立即切集使旧 seq 失效；旧 run 的 finally 必须仍复位 busy
+    const runPromise = captured.run('script').catch(() => {}) // mock run 若因切集抛错也吞掉，只关心 busy
+    captured.setEpisodeId(ep2.id)
+    await runPromise
+    await new Promise((r) => setTimeout(r, 400))
+    const busyAfterSwitch = captured.busy
+    host.remove()
+    return { busyAfterSwitch }
+  }, playA.id)
+  record('episode-switch-inflight-run-resets-busy', busyReset.busyAfterSwitch === false,
+    JSON.stringify(busyReset))
+
   // ── 18. 错误信封 helper：reason/blockers/code 保留 ────────────────────
   const helper = await run(async () => {
     const { flowErrorOf, flowErrorMessage } = await import('/src/api/client.ts')
