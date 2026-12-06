@@ -1,0 +1,30 @@
+---
+paths:
+  - "src/api/**/*.ts"
+  - "src/types/**/*.ts"
+  - "src/mock/**/*.ts"
+  - "src/mock/**/*.tsx"
+  - "tests/*_backend_smoke.mjs"
+---
+
+# 前端契约规则（触达 API / 类型 / mock 时加载）
+
+- 写代码前按顺序读：后端 `models` → `serializers` → `views` → `urls` → 相关 tests；前端 `src/types` → `src/api` → `src/mock` → 目标页面；以及对应 OpenSpec change 的四件套。
+- 改完类型/mock 后跑 `npm run contract:check`（静态字段对照，后端仓库不可用时 SKIP）；它只发现字段漂移，**不替代**下面的隔离真实后端 smoke。
+- 先写契约矩阵：端点 / 方法 / 请求字段 / 响应字段 / 信封 / 错误码 / 权限 / mock 形状。
+- mock 只能出现真实序列化器返回的字段；禁止“看起来应该有”的字段。历史事故：`is_active` 导致真实后端下列表永远为空。
+- dvadmin 双层信封：外层 `{code,msg,data}` 解包后，内层可能仍是 `{data:[...]}`。
+- HTTP 2xx + 业务错误码、顶层附加字段、4001/4029/4003 都必须按错误处理；mock 裸 `{detail}` 也要兼容。
+- 权限至少覆盖 owner / editor / viewer / 非成员 / 平台管理员；403/404 必须与后端一致；可选端点静默降级，不能让全局拦截器误弹 toast。
+- `consumption` 或权限 / 计费 / 成员 / 凭证 / 信封相关改动，必须有隔离真实后端 smoke；无法执行时写 `blocked + 原因 + owner + 下次验收条件`，不得勾完成。
+- antd 表单 `onFinish` 只返回已注册字段；额外 payload 用独立 state 并入，不要依赖表单隐式携带。
+
+## 后端 API 行为约定（2026-11 核实，2026-12-06 固化）
+
+写新页面前先知道这些后端行为，不要假设“标准 Django 后端”该有的都有：
+
+- **列表端点无 filter backend**：后端不提供 `?search=` / `?status=` 之类服务端过滤；`PAGE_SIZE=20`，前端用 `fetchAll` 全量拉取后**在客户端自过滤**（`src/api/list.ts`）。不要给列表端点加后端不存在的 query 参数。
+- **后端不自动创建分集**：新建短剧无默认 episode，由前端 `ensureEpisodes` 补齐（`src/api/plays.ts`）。
+- **启动流水线走 `POST /plays/{id}/start/`**（自定义 action），不是 PATCH status；**没有暂停/恢复端点**，不要在 UI 里做暂停按钮接假端点。
+- **创作模型用 `/ai-models/creation/`**（轻量字段，**无 `is_active`**——历史事故：mock 加了该字段导致真实后端列表永远为空）；创作参数由选中模型的 `capabilities.gen_params` 驱动，不是静态数组。
+- 真实联调踩坑（隔离后端端口、curl 中文 GBK、antd 两字按钮插空格、mock 与真实 409 双路径等）见 `docs/engineering/reference/isolated-backend-smoke.md`，跑 `*_backend_smoke.mjs` 前必读。

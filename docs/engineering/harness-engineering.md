@@ -1,0 +1,136 @@
+# Harness Engineering 参考与项目落地建议
+
+> 定位：研究参考 + 迭代路线，不自动加载。日常任务只需要 CLAUDE.md / `.claude/rules/` / skills；评估 harness 改造时再读本文件。
+> 调研日期：2026-12-05。
+
+## 0. 执行摘要
+
+本项目已经不是“缺规则”，而是“规则大多有了，但部分还靠自觉”。当前最有价值的投入不是再写一份长文档，而是三件事：
+
+1. **把门禁接入 CI / pre-commit**：让 `gate` / `index:check` 不依赖模型记忆。
+2. **补确定性反馈**：rgba 色值、文档链接、mock 与 serializer 字段对照、视觉 diff。
+3. **补长任务与评审闭环**：session-notes 交接、只读 reviewer subagent、每周指标快照。
+
+## 1. 什么是 harness engineering
+
+Harness engineering 指围绕模型设计“能稳定产出正确结果”的工作环境：指令分层、工具接口、任务状态、反馈回路（测试 / lint / 截图）、权限与边界、人工确认点。核心不是写更多提示词，而是让 agent 在可验证、可回滚、可逐步展开的工程系统里工作。
+
+OpenAI 的表述是 **“Humans steer. Agents execute.”**：人负责方向与验收，agent 负责实现；仓库本身必须包含 agent 可用的上下文，且“给 agent 一张地图，不是一本 1000 页说明书”。
+
+## 2. 外部参考与可借鉴点
+
+| 来源 | 关键实践 | 对本项目的意义 |
+|---|---|---|
+| [OpenAI — Harness engineering](https://openai.com/index/harness-engineering/) | 约 100 行 `AGENTS.md` 作索引；结构化 `docs/` 树；用 linter / 结构测试强制架构边界；每个 worktree 可启动隔离应用；agent 自审 + 修复 CI；后台 agent 做持续清理 | 与本项目 `CLAUDE.md` + `docs/engineering/` + codebase index 方向一致；CI / 文档新鲜度已补（2026-12-05），下一步补边界 lint |
+| [Anthropic — Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) | 用 `claude-progress.txt`、`init.sh`、JSON 功能清单（只改 status 字段）跨上下文交接；每次会话先跑 smoke；功能必须端到端验证后才标通过；结束时提交并留下干净状态 | 本项目的 `tasks.md` 已承担功能清单；缺的是长任务的会话交接文件与“开始前先跑 smoke”的固定动作 |
+| [Anthropic — Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) | 上下文是稀缺注意力预算；最小高信号 token；渐进披露；外部化记忆；用 subagent 做并行探索并只返回摘要 | 支撑本次把 CLAUDE.md 拆成 rules / skills / docs 的结构；后续应避免把大段证据塞进常驻文件 |
+| [Anthropic — Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) | 优先最简单架构；workflow 与 agent 分清；工具定义与提示词同等重要；用真实执行结果做 ground truth；设置停止条件与人工检查点 | 本项目大部分流程适合 workflow + gate，而不是全自动 agent；真实后端 smoke 就是 ground truth |
+| [Anthropic — Writing tools for agents](https://www.anthropic.com/engineering/writing-tools-for-agents) | 工具按任务命名而非端点命名；小而清晰；输入输出 schema 固定；错误要可行动；大输出要分页/截断并提示如何缩小请求；用真实任务评估 | 适用于 `npm run gate` / `status` / `index` 等脚本的输出设计与错误提示 |
+| [12-Factor Agents](https://github.com/humanlayer/12-factor-agents) | 拥有自己的 prompt / context / control flow；工具是结构化输出；小而专注的 agent；错误压缩进上下文；stateless reducer 便于重放与恢复 | 本项目“一个 change 一个 commit”“单写者”“gate 脚本确定性控制流”与之一致 |
+| [SWE-agent](https://github.com/SWE-agent/SWE-agent) | 强调 Agent–Computer Interface（ACI）；保持最小、可 hack 的 harness；mini-SWE-agent 用约 100 行 Python 达到相近基准，说明“最小循环”本身就是优势 | 提醒不要为 harness 加过多框架层；本项目优先用简单 npm 脚本 + 现有测试 |
+| [Aider](https://github.com/Aider-AI/aider) | 全仓 repo map 帮助模型定位；每次修改后自动 lint/test；自动提交、diff 与回滚 | 与本项目 codebase index + gate + 一 change 一 commit 对应；可补“修改后自动验证”闭环 |
+| [OpenHands](https://github.com/All-Hands-AI/OpenHands) | 控制面 / 执行面 / 自动化面分离；本地、单容器、多容器多级 sandbox；状态与工作区持久化；支持 ACP 兼容 agent | 长期可参考其隔离执行模型；当前项目用隔离 Django + mock Vite 已满足大部分需求 |
+| [Claude Code — Best practices](https://code.claude.com/docs/en/best-practices) | `CLAUDE.md` 保持短小；路径规则放 `.claude/rules/`；团队流程放 skills；零例外规则用 hooks / deny；能脚本化的检查不要靠提示词 | 已落地：`.claude/rules/` + 更薄的 CLAUDE.md；Git hook / CI / hooks 已于 2026-12-05 接入 |
+| [Claude Code — Memory](https://code.claude.com/docs/en/memory) | `CLAUDE.md` 目标 <200 行；imports 不降低上下文成本；`.claude/rules/` 按 `paths` 加载；定期审计过期/冲突指令 | 解释了为什么“拆文件”比“加 import”更有效 |
+| [Claude Code — Skills](https://code.claude.com/docs/en/skills) | `SKILL.md` <500 行；支持 `reference.md` / examples 按需读取；frontmatter description 控制在 1536 字符内 | 现有 skill 241 行可接受；后续把大表格/长模板移到同目录 reference 文件 |
+| [Claude Code — Hooks](https://code.claude.com/docs/en/hooks-guide) | `PreToolUse` 可阻断危险操作；`PostToolUse` 做格式化 / 快速检查；`Stop` 可在完成前跑验证；退出码 2 把理由反馈给模型 | 适合把“改完要 lint / 不能改 .env”从提示词变成确定性行为 |
+| [Claude Code — Subagents](https://code.claude.com/docs/en/sub-agents) | 独立上下文；只读 reviewer 用 `Read, Grep, Glob` + `permissionMode: plan`；适合把测试日志 / 搜索噪音隔离 | 可直接新增 `.claude/agents/code-reviewer.md`，作为固定 review 步骤 |
+| [Claude Code — GitHub Actions](https://code.claude.com/docs/en/github-actions) | 在 CI 中运行 `@claude` / review workflow；权限最小化、secrets 管理、`--max-turns` 控制成本 | 若仓库托管 GitHub，可作为自动 review / 修 CI 的落地点；本地可先用 git hook |
+| [Claude Code — Security](https://code.claude.com/docs/en/security) | 权限模式、sandbox、prompt injection、凭据保护；不可信内容不要直接喂给 agent | 项目有真实后端凭据 / .env；建议 deny `.env`、沙箱执行、保持单写者 |
+
+## 3. 本项目现状对照
+
+| Harness 能力 | 现状 | 入口 / 证据 | 判断 |
+|---|---|---|---|
+| 常驻指令 | 精简后的 `CLAUDE.md`；细则在 `.claude/rules/` | `CLAUDE.md`、`.claude/rules/*.md` | 已对齐“地图而非手册” |
+| 流程知识 | 交付 gate skill、spec review skill | `.claude/skills/**` | 已有，按需加载 |
+| 仓库可读性 | 静态代码索引：路由 / API / 反向依赖 / 测试 | `docs/engineering/codebase-index.md`、`npm run index` | 领先于多数项目，保持新鲜度即可 |
+| 任务状态 | OpenSpec `tasks.md` + `npm run status` | `openspec/changes/**`、`scripts/quality_gate.mjs --status` | 已替代手工进度；`PROGRESS.md` 已缩为快照 |
+| 确定性反馈 | tsc / lint / build / mock smoke / visual audit / gate；已接 CI + pre-commit | `scripts/*`、`tests/*`、`.github/workflows/quality-gate.yml`、`.githooks/pre-commit` | 已从“靠自觉”变为强制 |
+| 真实环境验证 | 隔离 Django + 临时 sqlite + 真实 HTTP；2026-12-06 起有统一 runner `npm run smoke:backend` | `tests/smoke_backend.py`、`tests/*_backend_smoke.mjs`、`scripts/smoke_backend_runner.mjs` | 已有；runner 已把“手工拼 3 个命令”变成一条命令 |
+| 边界与架构 | 颜色/rgba、文档链接、PROGRESS 预算、serializer↔类型已机械检查；依赖方向仍靠规则 | `scripts/quality_gate.mjs`、`scripts/contract_canary.mjs` | 主要剩余缺口：依赖方向 / 文件大小 |
+| 长任务交接 | `docs/engineering/session-notes/TEMPLATE.md` | `docs/engineering/session-notes/` | 跨会话 change 按模板记录决策与验证 |
+| 评审闭环 | 只读 reviewer agent（2026-12-06 已接入 delivery gate §5.0） | `.claude/agents/code-reviewer.md`、`.claude/skills/spec-review-checklist`、`.claude/skills/frontend-delivery-quality-gate/SKILL.md` | 实现后先 review，再进 gate；实现者自查不算数 |
+| 度量与趋势 | `status` 有当前数字，无历史趋势 | `npm run status` | 低优先级，但可记录周基线 |
+
+### 3.1 实践适配度评估
+
+| 实践 | 参考来源 | 本项目现状 | 落地成本 | 预期收益 | 建议 |
+|---|---|---|---|---|---|
+| 仓库地图 / 代码索引 | OpenAI、Aider | 已有 `codebase-index.md` + `index_smoke` | 低（维护） | 高 | 保持 `index:check` |
+| 薄入口 + 路径规则 + skills | Anthropic、Claude Code | 已落地 `CLAUDE.md` / `.claude/rules/` / skills | 低 | 高 | 保持每次归档时审计 |
+| 确定性 gate（build/lint/test/截图） | OpenAI、Anthropic | `gate` / `gate:full` / `smoke` / `visual` + CI / pre-commit | 中 | 高 | 已落地（2026-12-05） |
+| 自动格式化 / 变更后检查 | Claude Code hooks、Aider | `PostToolUse` 对编辑文件跑 oxlint；PreToolUse 保护敏感文件 | 低–中 | 高 | 已落地（2026-12-05） |
+| 长任务进度 / 交接文件 | Anthropic long-running | session-notes 模板 | 低 | 中 | 已落地，按需使用 |
+| 契约 canary | OpenAI、Anthropic | `npm run contract:check` 覆盖 play / asset / model / assistant | 中 | 高 | 已落地；仍需真实后端 smoke |
+| 视觉回归 diff | Anthropic、Aider | `npm run visual:diff` 对比 52 张截图（SHA + 灰度签名，容忍渲染噪声） | 中 | 高 | 已落地，基线 `tests/visual-baseline.json` |
+| 只读 reviewer subagent | Claude Code subagents | `.claude/agents/code-reviewer.md` | 低 | 中 | 已落地 |
+| 依赖方向 / 架构边界 lint | OpenAI harness engineering | 主要靠文档规则 | 中 | 高 | P2：先检查循环依赖与页面→API 边界 |
+| sandbox / devcontainer | OpenHands、Claude Code security | 隔离 Django + mock Vite；无统一开发容器 | 中–高 | 中（安全收益高） | P3：按部署方式决定 |
+| 度量趋势 | OpenAI、Anthropic | `status` 有当前值；无历史 | 低 | 中 | P2：每周归档一份快照 |
+
+## 4. 建议路线（按投入产出排序）
+
+> 状态：P0/P1 已于 2026-12-05 落地，P2/P3 待办。
+
+### P0：把已有门禁变成不可绕过（已完成）
+
+1. **接 CI / pre-commit**：`.github/workflows/quality-gate.yml` 在 push/PR 跑 `gate` + `index:check`，PR/nightly 跑 `gate:full`；`.githooks/pre-commit` 用 `npm run hooks:install` 启用，提交前跑 `gate`（含索引新鲜度）并阻断敏感文件。
+2. **扩展 `quality_gate.mjs` 的确定性检查**：
+   - hex + rgba 颜色字面量都统计；`--strict-colors` 同样作用于 rgba。
+   - 文档相对链接存在性（`docs/**`、`.claude/skills|rules|agents`、`CLAUDE.md`、`README.md`、`PROGRESS.md`）。
+   - `PROGRESS.md` >60 行告警。
+   - `CLAUDE.md` >100 行直接 FAIL（2026-12-06 增：「地图不给说明书」原则机制化——目录页超预算即错误级，防止常驻上下文膨胀）。
+
+### P1：补两类高价值反馈（已完成）
+
+3. **契约 canary**：`npm run contract:check` 只读解析后端 serializers，对照前端类型；覆盖 Play / Asset / LibraryAsset / TaskRecord / CreationModel / AIProvider / AssistantMessage。后端仓库不可用时 SKIP；**不替代**隔离真实后端 smoke。
+4. **视觉回归基线**：`npm run visual:diff` 对比 `tests/visual-baseline.json`（SHA-256 + 32×32 灰度签名；亚像素噪声不失败）；`-- --update` 显式接受新基线，manifest 有失败/空白时拒绝更新。视觉审计自动启动确定性 mock（冻结时间、关闭随机推进/抖动），两次连续运行可复现。
+5. **长任务会话交接模板**：`docs/engineering/session-notes/TEMPLATE.md`，只写上下文、决策、验证与阻塞，不复制 tasks 状态。
+
+### P2：优化 agent 工作方式
+
+6. **固定 review 步骤**（已于 2026-12-06 落地）：实现完成后先跑只读 review（`/code-review` 或 subagent），findings 写一个文件去重，再进 gate。避免“自己改自己审”的盲区。已写入 delivery-quality-gate skill §5.0 与 CLAUDE.md「边界」（“干活的人和检查的人分开”），reviewer 判断进入 Gate 报告。
+7. **文档 / 索引 gardening**：每周或每轮归档后跑一次 `npm run index:check` + 文档链接检查；结构变化必须 `npm run index`。
+8. **度量趋势**：在 `npm run status` 输出中保留每周快照（仅归档到 `docs/engineering/metrics/`），观察 rework / false-done / 真实联调债是否下降。
+
+### 2026-12-06 追加（验证手段 + context anxiety）
+
+9. **真实后端统一 runner**（已落地）：`npm run smoke:backend`（`scripts/smoke_backend_runner.mjs`）自动起停隔离 Django + 非 mock Vite、串行跑 6 套真实后端套件、端口避让 8000/5199、环境缺口前置报错（`BACKEND_ROOT`/`BACKEND_PYTHON` 可覆盖）。修 runner 过程中顺带修复两处真实断裂：`tests/smoke_backend.py` 种子还在用已废弃的 `Play.authorized_users`（改为 `PlayMember`），以及后端 Django 5.2 需要 `DEPLOYMENT_MODE=shared` 才允许非回环 ALLOWED_HOSTS。
+10. **context anxiety 对策**（已落地）：delivery-quality-gate skill §6 —— 跳过验证必须显式声明“未验证 + 原因”，上下文接近上限的固定动作是写 session-note 交接并停在干净边界，禁止“匆忙收尾 + 简化方案 + 静默降级”。
+
+## 5. 可直接落地的文件清单
+
+| 文件 | 作用 | 参考来源 |
+|---|---|---|
+| `.github/workflows/quality-gate.yml` | CI 跑 `npm run gate` + `npm run index:check`；`gate:full` 放 PR / nightly | OpenAI harness engineering、Claude Code GitHub Actions |
+| `.claude/settings.json` | 权限 deny `.env` 等敏感文件；`PostToolUse` 对 `Edit\|Write` 跑快速 lint；按需加 `Stop` 验证 hook | Claude Code hooks / security |
+| `.claude/agents/code-reviewer.md` | 只读 reviewer：`tools: Read, Grep, Glob`，`permissionMode: plan`，输出分级 findings | Claude Code subagents |
+| `scripts/quality_gate.mjs`（扩展） | 文档相对链接检查合并进 gate，未单独建 `check_docs_links.mjs` | OpenAI docs freshness |
+| `scripts/contract_canary.mjs` | 只读解析后端 serializers，对照前端类型字段；覆盖 play / asset / model / assistant | Anthropic 契约闭环、OpenAI 结构测试 |
+| `tests/visual_diff.mjs` | 对比 `visual_audit` manifest / 截图 SHA + 灰度签名，标记关键页面变化 | Aider / Anthropic 端到端验证 |
+| `docs/engineering/session-notes/TEMPLATE.md` | 跨会话长任务：目标 / 决策 / 验证 / 下一步 / 阻塞 | Anthropic long-running harness |
+| `docs/engineering/metrics/README.md` | 每周记录 rework / false-done / 真实联调债趋势 | OpenAI / Anthropic 度量实践 |
+
+**最小 P0 组合**：CI(pre-commit) + `gate` 的 rgba/文档链接扩展 + 仓库索引新鲜度。这三项不需要改业务代码，先把“靠自觉”的部分变成 harness 强制。
+
+> 除 `docs/engineering/metrics/README.md`（P2）外，上表文件已于 2026-12-05 落地。
+
+### 5.1 建议的 harness 度量
+
+| 指标 | 定义 | 采集方式 |
+|---|---|---|
+| gate 首次通过率 | 第一次 `gate` / `gate:full` 即通过的比例 | CI 日志或本地记录 |
+| 索引新鲜度 | `index:check` 通过率 | `npm run index:check` |
+| 真实联调债 | `status` 中真实联调未完成项数量 | `npm run status` |
+| 虚假完成事件 | 用户明确说“没改/没修/为什么说已改”的次数 | 会话复盘 / 周报 |
+| 视觉证据覆盖率 | UI 改动附带截图/manifest 的比例 | tasks / PR 记录 |
+| 评审前发现率 | review 在 gate 前发现的缺陷数 | findings 文件 |
+| 变更周期 | change 从开始到归档的中位时间 | OpenSpec / git |
+
+## 6. 不建议照搬
+
+- **“0 行手写代码、agent 自动合并”**：OpenAI 的案例依赖深厚的测试、隔离环境和长期投资；本项目还在补真实联调债，贸然放权会放大错误。
+- **再造一套功能清单**：OpenSpec `tasks.md` 已经是任务账本，额外 JSON feature list 会变成第二事实源。
+- **把所有规范塞进一个 AGENTS.md**：常驻上下文越长，遵守率越差；继续维持“CLAUDE.md 地图 + rules 按路径 + skills 按任务 + docs 按需”。
+- **为每个页面写单独规则文件**：规则应按文件类型/领域分组（API、UI、lifecycle），不是按页面复制；否则维护成本高于收益。

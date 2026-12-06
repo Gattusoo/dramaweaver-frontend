@@ -7,7 +7,7 @@ license: MIT
 
 # Frontend Delivery Quality Gate
 
-本 skill 用于 shortplayweb 前端的**开始实现 / 标记完成 / 归档**三个时刻。它把 `CLAUDE.md` 的 10 条规则变成可执行步骤，专门防止 2026-10/11 复盘中的重复成本：设计方向反复、mock 全绿但真实后端坏、全局改动只改一页、虚假完成、进度空转。
+本 skill 用于 shortplayweb 前端的**开始实现 / 标记完成 / 归档**三个时刻，是行为规则（R1–R10）与门禁流程的权威来源（`CLAUDE.md` 只做地图与指针）。专门防止 2026-10/11 复盘中的重复成本：设计方向反复、mock 全绿但真实后端坏、全局改动只改一页、虚假完成、进度空转。
 
 **不适用**：纯只读问答、不产生代码改动的调研。调研结束后若进入实现，再回来走本 skill。
 
@@ -15,12 +15,30 @@ license: MIT
 
 ## 0. 先判断任务类型
 
-先读：
+### 0a. 需求澄清 gate（写 change 之前，硬门禁）
 
-1. `CLAUDE.md`（根目录）
-2. 对应 `openspec/changes/<change>/proposal.md`、`design.md`、`specs/**/spec.md`、`tasks.md`
-3. 涉及 API 时，读后端 `models` → `serializers` → `views` → `urls` → tests
-4. 涉及 UI 时，读 `docs/engineering/frontend-rework-retrospective-2026-11.md` 的 F-RC1/F-RC4/F-RC5
+模糊需求只能靠猜，猜错返工比先问多花几倍时间。**需求没问清楚之前：不建 change、不写代码、不写 spec。**
+
+1. **先复述底层需求**，判断用户的问题定义是否正确：这是症状、根因、手段还是目标？不要默认用户的问题定义就是正确的；存在更值得解决的问题时直接指出，给"做 / 不做 / 推迟"选项。
+2. **需求模糊时先追问**（用 AskUserQuestion 逐项确认）。任何任务类型（UI / 契约 / 流程 / 产品结构）都过这道 gate。六个维度：
+   - **对象**：操作/查询的目标是什么？（"加个搜索"→ 搜什么？剧本/资产/会话/全局？）
+   - **范围**：全量还是结构化查询？哪些页面/模块受影响？
+   - **结果形态**：要不要分页、高亮、排序、空态？展示成什么？
+   - **约束**：性能、权限（谁能搜到谁的内容）、计费、兼容。
+   - **边界情况**：无结果、超时、并发、权限不足时的行为。
+   - **完成判据**：用户拿什么判断"这就是我要的"？
+3. **澄清结果必须写进 change**（proposal 的 What/Why 或 design 的需求定义），供 spec-review 与后续会话核对。
+4. 用户拒绝回答只想快速原型时：在 change 里记录"需求未澄清，范围仅限 X"，不得当作已澄清。
+
+### 0b. 判断任务类型
+
+按文件类型的细则在 `.claude/rules/`（`frontend-contracts` / `frontend-ui` / `frontend-lifecycle`），读写匹配文件时自动加载，不需要手动读。先读：
+
+1. `CLAUDE.md`（项目地图：技术栈 / 架构约定 / 验证命令 / 规则指针）
+2. `docs/engineering/codebase-index.md`；需要精确入口时用 `node scripts/index_codebase.mjs --route/--file/--endpoint`
+3. 对应 `openspec/changes/<change>/proposal.md`、`design.md`、`specs/**/spec.md`、`tasks.md`
+4. 涉及 API 时，读后端 `models` → `serializers` → `views` → `urls` → tests
+5. 涉及 UI 时，读 `docs/engineering/rework-lessons.md` 的 F-RC1/F-RC4/F-RC5；需要原始证据再查完整复盘
 
 然后标记任务类型（可多选）：
 
@@ -38,8 +56,7 @@ license: MIT
 
 **硬门禁：未得到用户明确选择前，不要编辑 UI 文件。**
 
-1. **复述底层问题**  
-   用 2~3 句话写清：用户说的现象是什么、底层需求是什么、可能是症状还是根因。若用户的问题定义可能有误，直接指出，并给“做 / 不做 / 推迟”三种选项。
+1. **复述底层问题**（已由 §0a 需求澄清 gate 覆盖：复述底层需求 + 追问六维度 + 完成判据；UI 任务在进入方案前确认已过 0a）
 
 2. **调研同品类参考**  
    必须联网检索/抓取同品类 AI 短剧/视频生成平台（即梦、可灵、海螺、LibTV 等），记录：
@@ -68,6 +85,7 @@ license: MIT
    node tests/visual_audit.mjs http://127.0.0.1:5199 test-results/visual-<change>
    ```
    产出桌面 1440×900 + 移动 390×844 全路由截图和 `manifest.json`；把路径写进 tasks/回复。
+   需要判断“是否真的改了”时，跑 `npm run visual:diff` 与 `tests/visual-baseline.json` 对比；截图在自定义目录时加 `-- --current test-results/visual-<change> --subset`。确认变化后用 `-- --update` 接受基线。
 
 ---
 
@@ -101,7 +119,8 @@ license: MIT
 2. 再改 `src/mock`（只返真实字段；权限/错误与后端同构）。
 3. 再改页面/组件。
 4. 补 mock smoke。
-5. 补真实后端 smoke（`tests/smoke_*.py` + `tests/*_backend_smoke.mjs`）。
+5. 跑 `npm run contract:check`（静态 serializer↔类型对照；后端仓库不可用时 SKIP，**不替代**下一步）。
+6. 补真实后端 smoke（`tests/smoke_*.py` + `tests/*_backend_smoke.mjs`）。
 6. 标记完成前，真实后端 smoke 必须通过；否则标 blocked。
 
 ### 2.4 真实后端验收最低要求
@@ -124,7 +143,8 @@ license: MIT
 - [ ] `grep -rnE "#[0-9a-fA-F]{6}" src --include="*.ts" --include="*.tsx" --include="*.css"` 无新增/遗漏
 - [ ] 所有受影响路由已列入清单
 - [ ] `node tests/visual_audit.mjs` 覆盖全部路由 + 桌面/移动
-- [ ] `npm run gate` 的原始色值统计没有回升
+- [ ] `npm run visual:diff` 的差异与预期一致，并已更新基线
+- [ ] `npm run gate` 的 hex/rgba 统计没有回升
 - [ ] 已检查 token 名与值是否名不副实（如 `--sp-text-violet` 已是中性色）
 
 **只有全部路由都截图验证，才能说“全站已改”。**
@@ -151,13 +171,23 @@ license: MIT
 
 ## 5. 完成 / 归档 gate
 
+### 5.0 独立 review（实现者自查不算数）
+
+标记任务完成**之前**，先把改动交给只读 reviewer（`.claude/agents/code-reviewer.md`，或 `/code-review`）独立审查。实现者会自信地夸赞自己的工作——自查与自评不构成验收证据。
+
+- review 覆盖：契约漂移、权限/信封、生命周期回归、虚假完成、同类遗漏。
+- findings 写到一个文件去重（`test-results/review-<change-name>.md` 或会话内单点文件），不要散在聊天里。
+- 有阻断级 finding：先修复 + 补类级回归，再重新 review 该项；修完不自动视为通过。
+- reviewer 判断为「通过」才继续 5.1；并行只读 review 可以，findings 必须汇总。
+
 ### 5.1 命令
 
 ```bash
 npm run gate -- --change <change-name> --require-complete
-npm run gate:full
-npm run smoke                 # 核心 mock 冒烟
-# UI：node tests/visual_audit.mjs ...
+npm run gate:full              # 含代码索引回归 + openspec validate
+npm run smoke                  # 核心 mock 冒烟
+npm run contract:check         # 静态契约对照（不能替代真实后端）
+# UI：node tests/visual_audit.mjs ... + npm run visual:diff
 # 契约：隔离真实后端 smoke
 ```
 
@@ -175,7 +205,7 @@ npm run smoke                 # 核心 mock 冒烟
 
 - 0 未完成任务才可归档；例外必须写原因、owner、截止日期。
 - 单日批量归档多个 change 是危险信号；先抽查每个 change 的证据。
-- 归档后同步主 spec；如果实现已经删除（如公开区），先修正 spec 再归档相关变更。
+- 归档时按 change 是否含 spec delta 处理：有 delta 才让 OpenSpec 合并主 spec；纯消费 / 工具 / 文档 change 可用 `--skip-specs`，不要为了归档伪造 spec 变更。若实现已经删除（如公开区），先修正 spec 再归档相关变更。
 - 归档不等于已验证；真实后端未验收的 change 保持 open 或标 blocked。
 
 ### 5.4 Gate 报告格式
@@ -187,6 +217,7 @@ npm run smoke                 # 核心 mock 冒烟
 
 **范围**：<一句话>
 **验证状态**：mock 通过 / 真实后端通过 / 未验证（原因）
+**review**：reviewer 判断（通过 / 可修后通过 / 阻断）+ findings 文件路径
 **变更文件**：<列表>
 **契约**：<端点 + 真实字段 + 权限 + 错误码；或 N/A>
 **测试**：
@@ -202,7 +233,16 @@ npm run smoke                 # 核心 mock 冒烟
 
 ---
 
-## 6. 反模式（出现即停）
+## 6. 上下文焦虑（context anxiety）
+
+Anthropic 观察到的现象：agent 感到上下文快满时会**匆忙结束工作——跳过验证、选简单方案而不是最优方案**。对策是把它变成显式规则，而不是指望自觉：
+
+- **验证步骤不许因上下文压力省略**。跳过任何验证（gate / smoke / 截图 / review）时必须**显式声明“未验证 + 原因 + 下次验收条件”**，禁止静默降级；“没来得及跑”不算理由。
+- **上下文接近上限时的固定动作**：立即写会话交接（`docs/engineering/session-notes/<change>.md`，模板 `TEMPLATE.md`：已完成/关键决策/验证记录/下一步/阻塞/不要做），**停在一个干净的边界**（任务做完或做一半但状态可描述），让下个会话从交接文件恢复——不要试图在剩余窗口里“赶快做完”。
+- **宁可少做不可假完**：剩余窗口不够完成下一个任务时，选择“不做 + 交接”，而不是“做一个简化版 + 标完成”。
+- 单轮回复里出现“先把这版交了”“大概没问题”“回头再验”等措辞时，视为 context anxiety 触发信号，先停下来走上面的固定动作。
+
+## 7. 反模式（出现即停）
 
 - 用户还没选方案，就开始改 UI。
 - 只改一个页面，就说“全站已改”。
@@ -214,10 +254,11 @@ npm run smoke                 # 核心 mock 冒烟
 - 全局换色只改 `index.css`，不 grep 硬编码。
 - 单会话 300+ 次编辑，不拆 change/commit。
 - 用户说“还是不对/为什么说已经改了”，却继续加补丁而不重新定义问题。
+- 上下文快满了，跳过验证“先把这版交了”（见 §6）。
 
 ---
 
-## 7. 快速检查清单
+## 8. 快速检查清单
 
 开始前：
 
