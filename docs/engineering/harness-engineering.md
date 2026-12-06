@@ -175,6 +175,20 @@ OpenAI 的表述是 **“Humans steer. Agents execute.”**：人负责方向与
 
 **白名单即技术债台账**：每条注明正位方向与所属 change，修复即删（gate 过期检测自动提醒）；白名单膨胀 = 架构债上升的可视化指标。
 
+### 2026-12-06 追加（可观测性四方法对照）
+
+外部"搭建可观测性"四方法 vs 本仓库等价物（防照搬记录）：
+
+| 外部方法 | 本仓库等价物 | 结论 |
+|---|---|---|
+| harness 内置运行时信号采集 | **本轮补落盘尾巴**：runner 起停/就绪轮询/PASS/FAIL 行/日志留存本就自动（36 套件即 36 条关键路径执行记录，带响应快照）；新增 `recordTrace` 把套件结果（名/ok/pass 数/时长/端口）与 run 汇总 append 进 `test-results/observability/smoke-backend.jsonl`（JSONL 时间序列，只追加不删改；gitignore——观测数据不进版本库）。会话内输出 → 落盘 → 下会话可直接查 | 已落地（本轮补落盘） |
+| 冲刺合同（范围/验证标准/排除项） | **形态已有且更强**：OpenSpec 四件套 = What Changes（范围）+ tasks 证据命令（验证标准）+ `## Non-goals`（排除项，CLI 模板原生字段，21/24 change 已用）+ skill §0a 需求澄清六维度（比"协商"更早一步——写 change 前先问清） | 已覆盖 |
+| 评估评分标准（ABCD 表） | **明确否决**：gate 已是错误级 FAIL/WARN/PASS + 数字统计（如 `152 files / 0 violations / whitelist 4`）；三态 + 计数比字母等级信息量大，"评分 B"是 `tests 180/342` 的降维投影 | 不照搬 |
+| OpenTelemetry trace 标准化 | **明确否决**：trace/span 是分布式多服务排障工具；单 agent 单仓库的等价物 = gate `--json`（结构化信号）+ git commit（天然检查点）+ session-note（跨会话 trace）+ 本轮 JSONL（套件级 span）。引入 Jaeger/Zipkin 是为外部形状引入整条基础设施 | 不照搬 |
+
+**落地即抓到第二个检查器 bug**：摘要正则第一版 `/checks passed/`——6 套件里只有 membership 用 `N/M checks passed`，其余 5 个是 `N/M passed`，首版恰好匹配不上多数；修正为 `(\d+)\/(\d+)(?:\s+checks)?\s+passed` 双格式兼容。教训同第 18 轮：信号采集器必须对**真实全量数据**验证，单套件验证 ≠ 全量验证。
+
+
 
 
 

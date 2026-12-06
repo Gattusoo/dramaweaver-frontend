@@ -32,6 +32,7 @@ npm run gate            # 静态门禁（含索引新鲜度、颜色统计、文
 npm run gate -- --change <change> --require-complete
 npm run gate:full       # tsc -b + lint + build + 索引回归 + openspec validate --all
 npm run smoke           # 核心 mock 冒烟；smoke:all 全量 mock；smoke:backend 全部真实后端套件（自动起停隔离 Django）
+                        # 真实后端运行历史（上次全量结果/趋势）在 test-results/observability/smoke-backend.jsonl——下会话先查再决定要不要重跑
 npm run visual          # tests/visual_audit.mjs：桌面 1440×900 + 移动 390×844 截图 + manifest
 npm run visual:diff     # 截图回归 diff（基线 tests/visual-baseline.json；-- --update 接受新基线）
 npm run contract:check  # 静态 serializer↔类型对照；不替代真实后端 smoke

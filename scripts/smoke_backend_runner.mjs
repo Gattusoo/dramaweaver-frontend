@@ -21,7 +21,7 @@
  * 退出码：任何套件失败 = 1。失败时打印该套件最后 40 行。
  */
 import { spawn, spawnSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { join } from 'node:path'
 
@@ -73,6 +73,18 @@ if (!existsSync(BACKEND_PYTHON)) {
 const colors = process.stdout.isTTY
   ? { red: (s) => `\x1b[31m${s}\x1b[0m`, green: (s) => `\x1b[32m${s}\x1b[0m`, yellow: (s) => `\x1b[33m${s}\x1b[0m`, cyan: (s) => `\x1b[36m${s}\x1b[0m`, dim: (s) => `\x1b[2m${s}\x1b[0m` }
   : { red: (s) => s, green: (s) => s, yellow: (s) => s, cyan: (s) => s, dim: (s) => s }
+
+// 运行时信号落盘（harness 原则：信号是事实，事实必须在仓库工作区；JSONL 跑时追加，天然时间序列，
+// 不删不改——历史即趋势。test-results 已 gitignore，本地观测数据不进版本库）
+const OBS_DIR = join(ROOT, 'test-results', 'observability')
+function recordTrace(event) {
+  try {
+    mkdirSync(OBS_DIR, { recursive: true })
+    appendFileSync(join(OBS_DIR, 'smoke-backend.jsonl'), JSON.stringify({ ts: new Date().toISOString(), ...event }) + '\n')
+  } catch {
+    /* 落盘失败不阻断跑测——观测是旁路，不干扰主流程 */
+  }
+}
 
 function getFreePort(from = 8011, host = '127.0.0.1') {
   // 依次探测 from..from+30，返回第一个空闲端口；绝不使用 8000/5199（用户常驻）
@@ -185,6 +197,7 @@ let failed = 0
 const t0 = Date.now()
 for (let i = 0; i < selected.length; i += 1) {
   const suite = selected[i]
+  const suiteStart = Date.now()
   process.stdout.write(colors.cyan(`\n[${i + 1}/${selected.length}] ${suite.name}（seed: ${suite.seeder}）\n`))
   let django = null
   let vite = null
@@ -222,10 +235,24 @@ for (let i = 0; i < selected.length; i += 1) {
     } else {
       process.stdout.write(colors.green(`  ✓ ${suite.name} 通过\n`))
     }
+    // 信号采集：PASS/FAIL 从套件 stdout 提取（套件约定末行打印 `N/M [checks ]passed`——membership 是 "checks passed"，其余是 "passed"）
+    const checks = /(\d+)\/(\d+)(?:\s+checks)?\s+passed/.exec(res.out)
+    recordTrace({
+      span: 'suite',
+      suite: suite.name,
+      ok: res.code === 0,
+      exit: res.code,
+      passed: checks ? Number(checks[1]) : null,
+      total: checks ? Number(checks[2]) : null,
+      ms: Date.now() - suiteStart,
+      backendPort: bePort,
+      hadFrontend: suite.needsFrontend,
+    })
   } catch (err) {
     failed += 1
     process.stdout.write(colors.red(`  ✗ ${suite.name} 启动失败：${err.message}\n`))
     if (django?.logs) process.stdout.write(colors.dim(django.logs().slice(-1500)) + '\n')
+    recordTrace({ span: 'suite', suite: suite.name, ok: false, error: err.message, ms: Date.now() - suiteStart })
   } finally {
     vite?.stop()
     django?.stop()
@@ -234,8 +261,17 @@ for (let i = 0; i < selected.length; i += 1) {
 }
 
 const mins = ((Date.now() - t0) / 60000).toFixed(1)
+recordTrace({
+  span: 'run',
+  ok: failed === 0,
+  suites: selected.map((s) => s.name),
+  failedCount: failed,
+  ms: Date.now() - t0,
+  backendRoot: BACKEND_ROOT,
+})
 if (failed) {
   process.stdout.write(`\n${colors.red(`FAIL ${failed}/${selected.length} 套件失败（${mins}min）`)}\n`)
+  process.stdout.write(colors.dim(`  运行时信号已落盘：test-results/observability/smoke-backend.jsonl（下次会话可直接查，不必重跑）\n`))
   process.exit(1)
 }
 process.stdout.write(`\n${colors.green(`PASS ${selected.length}/${selected.length} 套件通过（${mins}min）`)}\n`)
