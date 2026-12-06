@@ -53,6 +53,7 @@ bash scripts/gate_check.sh <change>     # 归档前组合门禁
 - **隐性约定必须落仓库**：只存在于人脑/聊天/个人 memory 里的约定，agent 不是不想遵守，是真没见过。用户口头纠正或传授的约定（"我们组都这样做/这个端点别用/这台机器上 X 会坏"）= **当场固化**进 `.claude/rules/`、`docs/engineering/` 或对应 spec，会话结束前在回复里报告固化位置；新会话遇到相关任务先查这里有没有已固化的隐性约定。
 - **环境缺口提前可见**：环境问题（依赖缺失、版本不对、机器特定路径）不该在运行时靠报错发现。约定：Node 版本用 `engines` + `.nvmrc` 锁定；机器特定配置（浏览器路径、代理目标）一律环境变量可覆盖，禁止硬编码；环境清单与安装步骤见 `docs/engineering/reference/env-setup.md`，新机器/新会话先对它，不要现场修环境。
 - **完成必须由验证命令判定，不由自评判定**：“自己看了看觉得没问题”不是完成。每类改动都有对应验证命令（见 §3）：mock 套件 `npm run smoke`、真实后端 `npm run smoke:backend`、视觉 `npm run visual`、契约 `npm run contract:check`、门禁 `npm run gate`——跑不了要写 blocked，不许默默跳过。**上下文快满时禁止“匆忙收尾跳过验证”**（context anxiety）：验证跳过必须显式声明“未验证 + 原因”，并写会话交接（见 delivery-quality-gate skill §6），让下个会话可续。
+- **跨会话状态在仓库，不在会话记忆**：会话结束即失忆——决策、被否决的选项、blocked 原因、下一步，没写进仓库下个会话就要重新探索或重新踩坑。长任务（跨 2 次会话以上、或接近上下文上限）用 `docs/engineering/session-notes/` 交接；任务状态以 OpenSpec tasks 为准。新会话开始先查有没有相关交接文件再动手（delivery-quality-gate skill §0b 第 0 步）。
 - 同一仓库同一时间只允许一个写会话；只读审查可并行，findings 汇总到一个文件去重。
 - 一个 change 一个 commit（或按任务组多个小 commit），message 含 change 名；归档打 tag；禁止 squash/amend 抹掉回滚边界。`openspec/`、`.claude/`、`.agents/` 必须留在版本库。
 - 修改状态类文件用 Edit 局部替换；只有新建或用户明确要求时才 Write 全文。

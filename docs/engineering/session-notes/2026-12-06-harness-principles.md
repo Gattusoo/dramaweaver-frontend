@@ -1,0 +1,61 @@
+# 会话交接：harness principles（harness engineering 八原则落地）
+
+**日期**：2026-12-06
+**Change**：无单一 change（跨仓库文档/基建/测试基建批次，已分 6 个 commit；smoke 断言债立项为 `frontend-backend-smoke-debt`）
+**目标**：把 harness engineering 八条原则逐条落地为本仓库的机制（约束而非叮嘱），并把个人 memory 事实源全部固化进仓库。
+
+> 本文件是该机制的第一个使用者——此前的会话从未写过交接（模板 12-05 建立后零使用）。下个会话接手 smoke-debt 或归档工作时**先读本文件**。
+
+## 已完成（全部已提交，工作区干净）
+
+- **CLAUDE.md 重构为地图**（68/100 行，gate 错误级预算检查）：技术栈/架构约定/验证命令/边界/规则指针；R1–R10 迁至 delivery-quality-gate skill 为唯一权威。commit `77feb71`。
+- **边界节八条原则**：①仓库唯一事实源 ②约束而非微操+干活/检查分离 ③需求模糊先问清（skill §0a 六维度 gate）④地图不给说明书 ⑤隐性约定当场固化 ⑥环境缺口提前可见 ⑦完成由验证命令判定+context anxiety（skill §6）⑧跨会话状态在仓库不在会话记忆（本文件即产物）。
+- **review 分离**：skill §5.0 独立 review；`.claude/agents/code-reviewer.md`（已存在，本轮接线进 gate）；Gate 报告加 `review:` 行。
+- **`npm run smoke:backend`**（`scripts/smoke_backend_runner.mjs`）：自动起停隔离 Django+非 mock Vite，串行 6 套件，端口避让 8000/5199。真实后端验证：membership 45/45、creator_flow 51/51、assistant 12/12、harness 25/25 通过。commit `2191756`。
+- **修复真实断裂**：`tests/smoke_backend.py` 种子用废弃 `Play.authorized_users` → `PlayMember`（后端 2026-11-16 成员体系重构）；后端 Django 5.2 需 `DEPLOYMENT_MODE=shared`（runner 已内置）。
+- **环境加固**（commit `d2158a5`）：engines `>=24 <25` + `.nvmrc`、`tests/lib/edge.mjs`（27 套件去硬编码 Edge 路径）、删 `tests/node_modules` 孤儿目录。
+- **memory 固化清空**：10 条 memory 全删——ui-direction/rollout→`docs/engineering/decisions/`，即梦 IA/联调踩坑→`docs/engineering/reference/`，API 行为约定→`.claude/rules/frontend-contracts.md`，setSearchParams→`.claude/rules/frontend-lifecycle.md`；MEMORY.md 只存 user/feedback 原则声明。
+- **上会话 P0/P1 未提交产物补提交**（commit `2681134`）：CI/hooks/gate 扩展/索引/契约 canary/视觉 diff/确定性 mock/IA 三个 change。
+
+## 关键决策
+
+- **R1–R10 迁移到 skill 而非保留在 CLAUDE.md**：地图 <100 行 vs 完整规则不可兼得；skill 按任务门控加载。后续规则改动只改 skill，不要把手册内容塞回 CLAUDE.md（gate 100 行预算会 FAIL）。
+- **CLAUDE.md 超预算用 addProblem（错误级）而非 warning**：常驻上下文每行都进每个会话的注意力预算，膨胀即错误。
+- **不建项目级 grilling skill**（用户选项 1，否决选项 2）：§0a 需求澄清 gate 已覆盖写 change 前的强制澄清；用户级 `~/.claude/skills/grilling`（mattpocock/skills 装的）承担深度访谈。注意 `grill-me` 是薄入口、`grilling` 是实现，成对存在。
+- **一次性 probe 测试脚本不批量改 Edge 路径**（`chip_*`/`detail_*`/`create_v3-v5`/`ref_sites*` 等历史产物）：只改活跃套件（27 个 `*_smoke`/`*_backend_smoke`），probe 下次用到再按 `tests/lib/edge.mjs` 新模式写。
+- **visual_audit.mjs 不改**：它本来就是 env→Edge→Chrome 多候选回退，是正确模式的范本。
+- **机器特定配置一律 env 可覆盖**：`EDGE_PATH`/`BACKEND_ROOT`/`BACKEND_PYTHON`/`VITE_PROXY_TARGET`；禁止再硬编码。
+- **smoke-debt 修 3（credentials null 清档）必须先读后端 agent-config serializer 定契约归属**，三分支（后端 bug→落后端 change / 前端断言改 / 两边对齐）见该 change design.md；不要直接改断言猜语义。
+- **上会话遗留业务改动已判定有归属并提交**：`src/mock/**` deterministic 接线、`src/types` service_fee_per_call、`.env.development`（真实后端开关）——不是无主改动。
+- **超预算检查报错级别差异是有意的**：PROGRESS.md >60 行 = warning（快照可裁），CLAUDE.md >100 行 = FAIL（常驻注意力）。
+
+## 验证记录
+
+| 类型 | 命令/文件 | 结果 | 备注 |
+|---|---|---|---|
+| 真实后端 | `npm run smoke:backend`（全量） | 4/6 通过 | membership 45/45、creator_flow 51/51、assistant 12/12、harness 25/25；billing 46/48、credentials 56/57 失败→已立项 smoke-debt |
+| 真实后端 | `npm run smoke:backend -- --test membership_backend_smoke` | 45/45 | runner 单套件模式验证 |
+| mock smoke | `npm run smoke` | 8/8（158.7s） | Edge 抽离后全量回归 |
+| gate | `npm run gate` | WARN 仅历史遗留 | CLAUDE.md 68/100、索引一致、链接 0 失效 |
+| openspec | `npx openspec validate --all` | 45/45 | smoke-debt `skip_specs: true`（纯测试债不伪造 delta） |
+| 预算检查 | 人为加 50 行后跑 gate | 正确 FAIL，还原后通过 | CLAUDE.md 预算机制验证 |
+
+## 下一步
+
+1. **接手 `frontend-backend-smoke-debt`**（先读其 proposal/design/tasks）：修 1 billing 4029 测试顺序、修 2 UI 选择器对齐（先读 `src/layouts/MainLayout.tsx` 实际 DOM）、修 3 先读后端 `agent-config` serializer 的 `assistant_models` null 处理再定归属。
+2. **3 个已完成未归档 change**（gate 每次都提示）：`frontend-assistant-entry-consolidation`、`frontend-backend-error-localization`、`frontend-studio-home-card-redesign`——按 skill §5.3 归档门禁抽查证据后归档。
+3. **smoke-debt 修完跑全量**：目标 `npm run smoke:backend` 6/6。
+
+## 阻塞
+
+- smoke-debt 修 3 依赖后端仓库只读审查（agent-config serializer）；判属后端 bug 时需要落后端 `openspec/changes/`，由后端实现。owner：前端仓库会话；下次验收条件：`npm run smoke:backend` 6/6。
+
+## 不要做
+
+- **不要把 R1–R10 内容加回 CLAUDE.md**（超 100 行 gate FAIL；规则只在 skill 维护）。
+- **不要重建项目级 grilling skill**（已决策否决）；不要改 `~/.claude/skills/grill-me`+`grilling`（用户个人配置，成对）。
+- **不要批量"顺手改"一次性 probe 测试脚本**（`chip_*`/`detail_*` 等）——它们是历史产物，改了没有验证价值。
+- **不要给 billing 4029 问题去改后端预检顺序**——余额先于额度拦截是合理实现，缺陷在测试顺序（清零余额后没充值就期望 4029）。
+- **不要删 `tests/lib/edge.mjs` 或把 Edge 路径写回各套件**；新脚本一律 import EDGE_PATH。
+- **不要在 `tests/` 下单独 npm i**（根 devDependencies 已覆盖；`tests/node_modules` 孤儿已删）。
+- **不要把个人 memory 当事实源写项目事实**——固化为仓库文件，memory 只留 user/feedback。
