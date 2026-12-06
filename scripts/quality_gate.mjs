@@ -20,7 +20,7 @@
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
+import { dirname, join, relative, resolve, sep } from 'node:path'
 
 const ROOT = process.cwd()
 const argv = process.argv.slice(2)
@@ -564,6 +564,7 @@ function printStatus(changes, archiveInfo, completeNotArchived, colorInfo, token
   process.stdout.write(`  原始色值: ${colorInfo.total} 次（token 定义 ${colorInfo.definitionCount} / 绕过 ${colorInfo.bypass} / ${colorInfo.files} 文件 / ${colorInfo.distinct} 色）\n`)
   process.stdout.write(`  原始 rgba: ${colorInfo.rgbaTotal} 次（token 定义 ${colorInfo.rgbaDefinitionCount} / 绕过 ${colorInfo.rgbaBypass} / ${colorInfo.rgbaFiles} 文件）\n`)
   process.stdout.write(`  文档相对链接失效: ${docInfo.missing.length} / ${docInfo.links}\n`)
+  process.stdout.write(`  知识层引用失效: ${knowledgeInfo.missing.length} / ${knowledgeInfo.refs}\n`)
   process.stdout.write(`  PROGRESS.md: ${progressInfo.lines}/${progressInfo.budget} 行\n`)
   process.stdout.write(`  CLAUDE.md: ${claudeInfo.lines}/${claudeInfo.budget} 行\n`)
   process.stdout.write(`  token 不一致: ${tokenMismatches.length}\n`)
@@ -660,6 +661,65 @@ function checkDocLinks() {
   return { files: files.length, links, missing }
 }
 
+/**
+ * 知识层引用路径存活检查（活知识 = 会影响 agent 行为的文件）：
+ * CLAUDE.md / README.md / .claude/{rules,skills,agents} 里反引号引用的仓库路径必须存在。
+ * 规则引用的文件被删/改名后，规则会静默腐烂、指挥 agent 去改不存在的文件——本检查把它变成可见告警。
+ * 注意：docs/engineering/** 是历史存档（引用当时状态合法），不在扫描范围。
+ */
+function checkKnowledgePaths() {
+  const files = [
+    join(ROOT, 'CLAUDE.md'),
+    join(ROOT, 'README.md'),
+    ...markdownFilesUnder(join(ROOT, '.claude', 'skills')),
+    ...markdownFilesUnder(join(ROOT, '.claude', 'rules')),
+    ...markdownFilesUnder(join(ROOT, '.claude', 'agents')),
+  ].filter((f) => existsSync(f))
+  // 反引号内形如仓库相对路径的引用（目录引用以已知前缀开头；带扩展名的视为文件）
+  const REPO_PREFIXES = ['src/', 'tests/', 'scripts/', 'docs/', 'openspec/', '.claude/', '.github/', '.githooks/', 'node_modules/']
+  const suspicious = []
+  let refs = 0
+  for (const file of files) {
+    const text = readFileSync(file, 'utf8')
+    let inFence = false
+    let lineNo = 0
+    for (const rawLine of text.split(/\r?\n/)) {
+      lineNo += 1
+      if (/^\s*(```|~~~)/.test(rawLine)) {
+        inFence = !inFence
+        continue
+      }
+      if (inFence) continue
+      for (const m of rawLine.matchAll(/`([^`]+)`/g)) {
+        let p = m[1].trim()
+        // 剥掉常见修饰：--flag、<占位>、通配结尾
+        if (/^[a-z-]+\s/.test(p)) continue // 命令（如 "npm run status"）跳过
+        p = p.replace(/\*\*$/, '') // "src/**/*.ts" 的 ** 结尾
+        if (!p || /\s/.test(p)) continue // 含空格不是路径
+        const isDirRef = REPO_PREFIXES.some((pre) => p.startsWith(pre))
+        const looksLikeFile = /\.(mjs|ts|tsx|js|py|md|css|json|yaml|yml|sh|svg|html|txt)$/i.test(p)
+        if (!isDirRef && !looksLikeFile) continue
+        if (p.startsWith('http') || /^[A-Za-z]:[\\/]/.test(p)) continue // 外链 / 绝对路径（后端仓库等）
+        if (p.includes('*') || p.includes('{') || p.includes('<') || p.includes('#')) continue // glob/占位
+        // 带仓库前缀的按仓库根解析；裸文件名（design.md/manifest.json 等通配泛指或兄弟文件）不判——
+        // 误报成本高于漏报：本检查只抓「明确指认仓库路径但已不存在」的高置信腐烂。
+        if (!isDirRef) continue
+        refs += 1
+        const resolved = join(ROOT, p.split('/').join(sep))
+        if (!existsSync(resolved)) {
+          suspicious.push(`${relative(ROOT, file).replace(/\\/g, '/')}:${lineNo} → ${p}`)
+        }
+      }
+    }
+  }
+  if (suspicious.length) {
+    addWarning(`知识层引用失效 ${suspicious.length} 处（规则在指挥 agent 改不存在的文件）：` + suspicious.slice(0, 8).join('；') + (suspicious.length > 8 ? ' …' : ''))
+  } else {
+    addNote(`知识层路径引用：${refs} 个全部存在`)
+  }
+  return { files: files.length, refs, missing: suspicious }
+}
+
 /** PROGRESS.md 只做当前快照 + 历史指针，防止再长成第二事实源 */
 function checkProgressBudget(budget = 60) {
   const path = join(ROOT, 'openspec', 'PROGRESS.md')
@@ -715,6 +775,7 @@ function main() {
   const docInfo = checkDocLinks()
   const progressInfo = checkProgressBudget()
   const claudeInfo = checkClaudeBudget()
+  const knowledgeInfo = checkKnowledgePaths()
   checkTaskLineEndings(changes)
   checkChange(opts.change)
   const indexCurrent = checkCodebaseIndex()
@@ -783,6 +844,7 @@ function main() {
             rgbaDistinct: colorInfo.rgbaDistinct,
           },
           docs: { files: docInfo.files, links: docInfo.links, missing: docInfo.missing },
+          knowledge: knowledgeInfo,
           progress: progressInfo,
           claude: claudeInfo,
           tokenMismatches,

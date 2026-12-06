@@ -99,6 +99,19 @@ OpenAI 的表述是 **“Humans steer. Agents execute.”**：人负责方向与
 9. **真实后端统一 runner**（已落地）：`npm run smoke:backend`（`scripts/smoke_backend_runner.mjs`）自动起停隔离 Django + 非 mock Vite、串行跑 6 套真实后端套件、端口避让 8000/5199、环境缺口前置报错（`BACKEND_ROOT`/`BACKEND_PYTHON` 可覆盖）。修 runner 过程中顺带修复两处真实断裂：`tests/smoke_backend.py` 种子还在用已废弃的 `Play.authorized_users`（改为 `PlayMember`），以及后端 Django 5.2 需要 `DEPLOYMENT_MODE=shared` 才允许非回环 ALLOWED_HOSTS。
 10. **context anxiety 对策**（已落地）：delivery-quality-gate skill §6 —— 跳过验证必须显式声明“未验证 + 原因”，上下文接近上限的固定动作是写 session-note 交接并停在干净边界，禁止“匆忙收尾 + 简化方案 + 静默降级”。
 
+### 2026-12-06 追加（知识地图四原则对照）
+
+外部“怎么画好知识地图”四原则 vs 本仓库实现（记录此对照是为了防止将来重复建设）：
+
+| 外部原则 | 本仓库等价实现 | 状态 |
+|---|---|---|
+| 1 知识靠近代码 | **path-gated rules**（`.claude/rules/` frontmatter `paths`）：触达 `src/api/**` 自动加载契约规则——比模块 README 更进一步，agent 不需要“记得去读”。**已明确否决模块 README 方案**：与 rules/codebase-index 形成第二事实源，违反本仓库“不维护第二份”维护原则，且 README 不会自动加载 | 已等价实现 |
+| 2 标准化入口文件 | `CLAUDE.md`（<100 行，gate 错误级预算）：什么项目/怎么跑/怎么验证三问有答 | 已实现 |
+| 3 最小但完备 | “最小”：100 行预算 + 维护原则（删掉不影响决策的条目不该存在）；“完备/不过期”：知识层引用路径存活检查（见原则 4 行） | 已实现 |
+| 4 和代码一起更新 | 索引新鲜度 + 文档链接 + **知识层引用存活检查**（`checkKnowledgePaths`，gate warning）：规则引用的文件被删/改名后规则会静默腐烂——现在 gate 报 `file:line → 丢失路径`。只扫活知识层（CLAUDE.md/README/`.claude/{rules,skills,agents}`），不扫 `docs/engineering/**` 历史存档（引用当时状态合法）；裸文件名（`design.md`/`manifest.json` 等通配泛指）不判——误报成本高于漏报，只抓“明确仓库路径已不存在”的高置信腐烂 | 已落地 |
+
+**实测记录**（2026-12-06）：现有知识层 69 个路径引用全部存活；投放幽灵路径 `src/api/ghost-file.ts` 被 `file:line` 精确定位告警，还原后归零。
+
 ## 5. 可直接落地的文件清单
 
 | 文件 | 作用 | 参考来源 |
