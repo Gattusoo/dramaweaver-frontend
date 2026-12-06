@@ -149,6 +149,20 @@ OpenAI 的表述是 **“Humans steer. Agents execute.”**：人负责方向与
 | CLAUDE.md 写规则 | 已有 R4/R7（验证口径三态 + 每个证据）+ skill §5.2 证据要求；本轮补"证据必须落盘"与判定权条款 | 已覆盖 |
 | 粒度校准（一次会话能完成） | 已有：smoke 按功能分套件文件（billing/credentials/membership/assistant...），tasks 按功能点分节 | 已覆盖 |
 
+### 2026-12-06 追加（防止提前宣告完成四方法对照）
+
+外部"防止 agent 提前宣告完成"四方法 vs 本仓库等价物（防照搬记录）：
+
+| 外部方法 | 本仓库等价物 | 结论 |
+|---|---|---|
+| 外部化终止判定（harness 独立校验，不看 agent 置信度） | 已最强：`gate --require-complete --require-evidence` + gate_check.sh + smoke:backend 全机器判定；skill §5.2 判定权条款（第 16 轮）——"agent 不得自己宣判通过"已成文 | 已覆盖 |
+| 三层终止校验（静态→运行→系统级） | 机制早已全部存在（gate/tsc/lint/build → mock smoke/contract:check → smoke:backend/visual），但**递进纪律未成文**——本轮在 skill §5.1 成文："gate 是纯静态检查，gate 通过 ≠ 完成"，上层未过不进下层，第 3 层未跑不许标完成 | 已落地（本轮成文） |
+| 可操作错误反馈（"哪里错+怎么改"而非"错了"） | 已达标（无新动作）：runner:61-63 环境缺口指路"用 BACKEND_ROOT 覆盖"；runner:218-228 套件失败输出 exit code + 尾 40 行原始日志 + 启动失败 dump Django 尾 1500 行；runner:126 Django 就绪失败 dump 尾 3000 行；smoke_mock:172-173"缺少 playwright-core；修复：npm install"；各套件 FAIL 行自带响应快照（`FAIL <name> — {实际响应}`） | 已覆盖（带行号证据） |
+| 捕获运行时信号（启动就绪/关键路径/副作用/资源清理） | 已达标（无新动作）：启动就绪 = runner 轮询 fetch 60s 超时报错带日志（:157-169）；关键路径/副作用 = 45/51/12/25 条 PASS 行实时核对实际响应；资源清理 = 种子脚本 `TemporaryDirectory` 上下文退出即删临时 sqlite（tests/smoke_membership.py:31，无需 rmSync）+ runner `stopTree` 按进程树杀（:91-96）+ finally 兜底（:229-233）——已验证无泄漏 | 已覆盖（带行号证据） |
+
+**顺带证伪一个反模式**：runner 注释声称"清理临时目录"但代码无 rmSync——实际清理靠 Python 侧 `TemporaryDirectory` 上下文管理器，注释描述的是系统行为不是本文件代码；机制正确，命名归属在种子脚本。运行时信号四项全部达标，这轮唯一真缺口是层级纪律成文。
+
+
 
 
 ### 2026-12-06 追加（知识衰减）
