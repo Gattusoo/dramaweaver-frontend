@@ -9,6 +9,7 @@ import { learningRoutes } from './learning'
 import { toolRoutes } from './tools'
 import { clearFlowForPlay, flowRoutes } from './creatorFlow'
 import * as seed from './seed'
+import { MOCK_DETERMINISTIC, mockNow } from './deterministic'
 
 type Ctx = { params: string[]; body: any; query: Record<string, any> }
 
@@ -425,7 +426,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     const targets = [...new Set(ids.filter((id) => id !== play.created_by))]
     if (!targets.length) throw S.httpError(400, { user_ids: '没有可邀请的用户' })
     if (play.members.length >= MEMBER_LIMIT) throw S.httpError(429, { detail: `成员数已达上限（${MEMBER_LIMIT}）` })
-    const expiresAt = new Date(Date.now() + 7 * 86400_000).toISOString()
+    const expiresAt = new Date(mockNow() + 7 * 86400_000).toISOString()
     const rows = targets.map((invitee) => {
       // 同一 (play, invitee) 待接受邀请重复提交 = 刷新角色与过期时间（后端 get_or_create）
       const existing = invitations.find((i) => i.play === playId && i.invitee === invitee && !i.expired)
@@ -450,12 +451,12 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   'GET /plays/invitations/': () => ({
     data: invitations
       // 当前用户是 me(id=1)；mock 把所有 PENDING 邀请视为发给 me 的（单用户演示形态）
-      .map((i) => ({ id: i.id, play: i.play, play_title: i.play_title, role: i.role, created_at: i.created_at, expires_at: i.expires_at, expired: new Date(i.expires_at).getTime() < Date.now() })),
+      .map((i) => ({ id: i.id, play: i.play, play_title: i.play_title, role: i.role, created_at: i.created_at, expires_at: i.expires_at, expired: new Date(i.expires_at).getTime() < mockNow() })),
   }),
   'POST /plays/invitations/accept/': ({ body }) => {
     const inv = invitations.find((i) => i.id === body?.invitation_id)
     if (!inv) throw S.httpError(404, { detail: '邀请不存在' })
-    if (new Date(inv.expires_at).getTime() < Date.now()) throw S.httpError(409, { detail: '邀请已过期' })
+    if (new Date(inv.expires_at).getTime() < mockNow()) throw S.httpError(409, { detail: '邀请已过期' })
     invitations = invitations.filter((i) => i.id !== inv.id)
     const play = S.findPlay(inv.play)
     // mock 单登录用户是 me(=1, owner)；「接受」模拟被邀人（invitee，缺省 2）加入，
@@ -481,7 +482,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     if (!play.members.some((m) => m.user === toUser && m.role === 'editor')) throw S.httpError(400, { detail: '只能转让给现有 active editor 成员' })
     // 同剧换人自动撤销旧转让请求（后端语义）
     invitations = invitations.filter((i) => !(i.play === play.id && i.role === 'owner'))
-    const inv = { id: S.nextId(), play: play.id, play_title: play.title, role: 'owner' as const, invitee: toUser, created_at: S.nowIso(), expires_at: new Date(Date.now() + 7 * 86400_000).toISOString(), expired: false }
+    const inv = { id: S.nextId(), play: play.id, play_title: play.title, role: 'owner' as const, invitee: toUser, created_at: S.nowIso(), expires_at: new Date(mockNow() + 7 * 86400_000).toISOString(), expired: false }
     invitations = [...invitations, inv]
     return { detail: '转让请求已发送，待对方接受', invitation_id: inv.id }
   },
@@ -789,11 +790,11 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     if (!writablePlay(found.play)) throw S.httpError(403, { detail: '无权操作该短剧的任务' })
     if (found.task.status !== 'RECOVERY_REQUIRED') throw S.httpError(400, { detail: '仅待恢复确认的任务可签发恢复令牌' })
     const existing = recoveryTokens.get(found.task.id)
-    if (existing && existing.expiresAt > Date.now()) {
+    if (existing && existing.expiresAt > mockNow()) {
       throw S.httpError(400, { detail: '恢复令牌已签发且未过期，请使用既有令牌确认' })
     }
     const token = `mock-recovery-${found.task.id}-${S.nextId()}`
-    const expiresAt = Date.now() + 24 * 3600_000
+    const expiresAt = mockNow() + 24 * 3600_000
     recoveryTokens.set(found.task.id, { token, expiresAt })
     return {
       task_record_id: found.task.id,
@@ -809,7 +810,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     const token = String(body?.recovery_token ?? '')
     const issued = recoveryTokens.get(found.task.id)
     if (!token) throw S.httpError(400, { detail: '缺少恢复令牌' })
-    if (!issued || issued.expiresAt <= Date.now()) throw S.httpError(400, { detail: '恢复令牌缺失或已过期，请重新发起恢复' })
+    if (!issued || issued.expiresAt <= mockNow()) throw S.httpError(400, { detail: '恢复令牌缺失或已过期，请重新发起恢复' })
     if (issued.token !== token) throw S.httpError(400, { detail: '恢复令牌不匹配' })
     recoveryTokens.delete(found.task.id)
     found.task.status = 'FAILED'
@@ -918,7 +919,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   'POST /ai-gateway/providers/(\\d+)/test/': ({ params }) =>
     +params[0] === 5
       ? { success: false, latency_ms: 0, error: '连接超时：熔断器处于 OPEN 状态' }
-      : { success: true, latency_ms: Math.round(300 + Math.random() * 900), error: null },
+      : { success: true, latency_ms: MOCK_DETERMINISTIC ? 350 : Math.round(300 + Math.random() * 900), error: null },
   // 供应商模型发现：LLM 标记为实时拉取（live），其余为内置清单（static）；existing 为该供应商已导入的 model_name
   'GET /ai-gateway/providers/(\\d+)/models/': ({ params }) => {
     const p = S.db.providers.find((x) => x.id === +params[0])
@@ -958,12 +959,13 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     return { imported, skipped }
   },
   'GET /ai-gateway/status/': () => {
-    const j = (n: number, r = 0.1) => Math.round(n * (1 + (Math.random() - 0.5) * r))
+    const j = (n: number, r = 0.1) =>
+      MOCK_DETERMINISTIC ? n : Math.round(n * (1 + (Math.random() - 0.5) * r))
     const row = (id: number, state: string, rate: number, lat: number, rpm: number, maxRpm: number, cc: number, maxCc: number, cost: number) => {
       const p = S.db.providers.find((x) => x.id === id)!
       return { id, name: p.name, type: p.provider_type, state, healthy: state !== 'OPEN', stats: { total_calls: j(400, 0.3), success_rate: rate, avg_latency_ms: j(lat), total_cost: cost }, rate_limit: { current_rpm: j(rpm, 0.5), max_rpm: maxRpm, current_concurrent: cc, max_concurrent: maxCc } }
     }
-    const t = (h: number) => Date.now() / 1000 - h * 3600
+    const t = (h: number) => mockNow() / 1000 - h * 3600
     return {
       providers: [
         row(1, 'CLOSED', 0.987, 1200, 30, 60, 2, 5, 12.5),

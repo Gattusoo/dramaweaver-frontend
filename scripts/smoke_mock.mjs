@@ -12,7 +12,7 @@
  *
  * 说明：
  * - 这些测试通过 playwright-core + 本机 Edge headless 运行；playwright-core 安装在 tests/node_modules。
- * - *_backend_smoke.mjs 需要隔离 Django，不在本 runner 内；见 CLAUDE.md R4 / tests/smoke_backend.py。
+ * - *_backend_smoke.mjs 需要隔离 Django，不在本 runner 内；见 delivery-quality-gate skill R4 / tests/smoke_backend.py。
  * - 失败时打印该套件最后 30 行；任何失败都会让 runner 以 1 退出。
  */
 import { spawn, spawnSync } from 'node:child_process'

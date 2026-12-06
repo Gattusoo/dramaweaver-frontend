@@ -15,7 +15,8 @@
  * 说明：
  * - 默认注入 mock 登录态（admin + platform admin），避免被 ProtectedRoute 重定向。
  * - 地址不可达且是默认地址时自动起 mock Vite；显式传入其它地址不可达则报错。
- * - 截图前等待动画 ≥500ms（默认 1000ms）。
+ * - 截图前等待动画 ≥500ms（默认 1000ms）；自动启动 mock 时启用确定性模式（冻结时间/随机值），
+ *   并用 page.clock 固定浏览器 Date，保证两次截图可复现。
  * - 空白页 / pageerror 记为失败；console error 只记录，--fail-on-console 时升级为失败。
  */
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -140,6 +141,10 @@ const AUTH_STATE = {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
+// 与 src/mock/deterministic.ts 的 MOCK_FIXED_TIME 保持一致
+const DETERMINISTIC_TIME = '2026-12-01T08:00:00Z'
+let deterministicMock = false
+
 function routeSlug(route) {
   const slug = route.replace(/^\//, '').replace(/[/?=&#]+/g, '_').replace(/[^\w-]/g, '')
   return slug || 'root'
@@ -186,6 +191,8 @@ async function capture(context, route, viewportName, targetBase) {
   }
 
   try {
+    // 冻结 Date（不动定时器），避免相对时间文案让截图 hash 抖动
+    await page.clock.setFixedTime(DETERMINISTIC_TIME)
     const response = await page.goto(`${targetBase}${route}`, { waitUntil: 'domcontentloaded', timeout: timeoutMs })
     result.httpStatus = response?.status() ?? null
     try {
@@ -193,6 +200,9 @@ async function capture(context, route, viewportName, targetBase) {
     } catch {
       // 应用可能仍渲染了内容；下面用 body 文本判断空白
     }
+    // 等异步数据/懒加载 chunk/字体稳定，避免截图落在加载中间态
+    await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {})
+    await page.evaluate(() => document.fonts?.ready).catch(() => {})
     await page.waitForTimeout(Math.max(500, waitMs))
     for (const selector of clickSelectors) {
       await page.locator(selector).first().click({ timeout: 4000 }).catch(() => {})
@@ -255,13 +265,15 @@ async function main() {
   if (await isReachable(base)) {
     console.log(`复用服务：${base}`)
   } else if (base === DEFAULT_BASE && !has('--no-serve')) {
-    console.log('默认地址不可达，自动启动 mock Vite …')
-    server = await startVite()
+    console.log('默认地址不可达，自动启动确定性 mock Vite …')
+    server = await startVite({ env: { VITE_MOCK_DETERMINISTIC: 'true' } })
+    deterministicMock = true
     actualBase = server.base
     console.log(`Vite 就绪：${actualBase}`)
   } else if (has('--serve')) {
-    console.log('启动 mock Vite …')
-    server = await startVite()
+    console.log('启动确定性 mock Vite …')
+    server = await startVite({ env: { VITE_MOCK_DETERMINISTIC: 'true' } })
+    deterministicMock = true
     actualBase = server.base
     console.log(`Vite 就绪：${actualBase}`)
   } else {
@@ -304,6 +316,7 @@ async function main() {
     fullPage,
     clickSelectors,
     mockScenario,
+    deterministicMock,
     viewports: viewports.map((v) => ({ name: v.name, ...v.size })),
     routes,
     summary: {

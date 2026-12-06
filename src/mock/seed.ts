@@ -17,8 +17,9 @@ import type {
   TaskRecord,
   VoiceProfile,
 } from '@/types/models'
+import { mockNow } from './deterministic'
 
-const now = Date.now()
+const now = mockNow()
 export const ago = (min: number) => new Date(now - min * 60_000).toISOString()
 
 // ---- AI 供应商 / 模型 ----
@@ -101,6 +102,8 @@ function mkProvider(
     is_active: active, priority,
     rate_limit: { max_rpm: 60, max_concurrent: 5 },
     timeout_seconds: 60, retry_count: 3,
+    // 与后端 AIProviderSerializer 一致：平台行 null，custom 行收取固定服务费（分）
+    service_fee_per_call: visibility === 'custom' ? 5 : null,
     models: aiModels.filter((m) => m.provider === id),
     created_at: ago(9000),
   }

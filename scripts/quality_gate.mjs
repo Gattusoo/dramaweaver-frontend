@@ -14,12 +14,13 @@
  * - 替代手工“扫进度”：状态从 openspec list --json + tasks + archive 生成
  * - 归档 gate：未完成任务、complete 未归档、未完成真实联调项可见
  * - 令牌 gate：--sp-* / --sk-* / --lp-* / tokens.ts 不一致时告警
- * - 色值 gate：统计 src/** 中绕过 token 的原始十六进制
- * - 运行时 gate：类型检查、lint、build、openspec validate
+ * - 色值 gate：统计 src/** 中绕过 token 的原始十六进制与 rgba
+ * - 文档 gate：相对链接存在性、PROGRESS.md 快照预算
+ * - 运行时 gate：类型检查、lint、build、代码索引回归、openspec validate
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 
 const ROOT = process.cwd()
 const argv = process.argv.slice(2)
@@ -264,10 +265,15 @@ function stripComments(text) {
     .replace(/(^|[^:])\/\/[^\n]*/g, '$1')
 }
 
-/** token 定义行：CSS 自定义属性，或 tokens.ts 的 'key: #hex' */
+/** token 定义行：CSS 自定义属性，或 tokens.ts 的 'key: #hex' / rgba(...) */
 function isTokenDefinitionLine(line, file) {
   if (/^\s*--[\w-]+\s*:/.test(line)) return true
-  if (file.endsWith('tokens.ts') && /^\s*\w+\s*:\s*'#?[0-9a-fA-F]{6}'/.test(line)) return true
+  if (
+    file.endsWith('tokens.ts') &&
+    /^\s*\w+\s*:\s*['"](?:#?[0-9a-fA-F]{6}|rgba?\([^)]*\))['"]/.test(line)
+  ) {
+    return true
+  }
   return false
 }
 
@@ -277,46 +283,101 @@ function hexOutsideFallback(line) {
   return withoutFallback.match(/#[0-9a-fA-F]{6}\b/g) ?? []
 }
 
+/** var(--token, rgba(...)) 里的 fallback 同样不算绕过 */
+function rgbaOutsideFallback(line) {
+  const withoutFallback = line.replace(/var\([^)]*rgba?\([^)]*\)[^)]*\)/g, 'var(...)')
+  return withoutFallback.match(/rgba?\([^)]*\)/g) ?? []
+}
+
 function checkRawColors() {
   const files = walkFiles(join(ROOT, 'src'), ['.ts', '.tsx', '.css'])
   const perFile = []
+  const perRgbaFile = []
   const distinct = new Set()
+  const rgbaDistinct = new Set()
   let total = 0
   let definitionCount = 0
   let bypass = 0
+  let rgbaTotal = 0
+  let rgbaDefinitionCount = 0
+  let rgbaBypass = 0
   for (const file of files) {
     const text = stripComments(readFileSync(file, 'utf8'))
     let fileTotal = 0
     let fileBypass = 0
+    let fileRgbaTotal = 0
+    let fileRgbaBypass = 0
     for (const line of text.split(/\r?\n/)) {
       const all = line.match(/#[0-9a-fA-F]{6}\b/g) ?? []
-      if (!all.length) continue
-      fileTotal += all.length
-      for (const m of all) distinct.add(m.toLowerCase())
-      if (isTokenDefinitionLine(line, file)) {
-        definitionCount += all.length
-      } else {
-        const outside = hexOutsideFallback(line)
-        if (outside.length) {
-          fileBypass += outside.length
-          bypass += outside.length
+      if (all.length) {
+        fileTotal += all.length
+        for (const m of all) distinct.add(m.toLowerCase())
+        if (isTokenDefinitionLine(line, file)) {
+          definitionCount += all.length
         } else {
-          definitionCount += all.length // fallback 值，计入定义/防御性重复
+          const outside = hexOutsideFallback(line)
+          if (outside.length) {
+            fileBypass += outside.length
+            bypass += outside.length
+          } else {
+            definitionCount += all.length // fallback 值，计入定义/防御性重复
+          }
+        }
+      }
+      const rgbaAll = line.match(/rgba?\([^)]*\)/g) ?? []
+      if (rgbaAll.length) {
+        fileRgbaTotal += rgbaAll.length
+        for (const m of rgbaAll) rgbaDistinct.add(m.replace(/\s+/g, '').toLowerCase())
+        if (isTokenDefinitionLine(line, file)) {
+          rgbaDefinitionCount += rgbaAll.length
+        } else {
+          const outside = rgbaOutsideFallback(line)
+          if (outside.length) {
+            fileRgbaBypass += outside.length
+            rgbaBypass += outside.length
+          } else {
+            rgbaDefinitionCount += rgbaAll.length // fallback 值，计入定义/防御性重复
+          }
         }
       }
     }
     total += fileTotal
+    rgbaTotal += fileRgbaTotal
     if (fileBypass) perFile.push({ file: relative(ROOT, file).replace(/\\/g, '/'), count: fileBypass })
+    if (fileRgbaBypass) {
+      perRgbaFile.push({ file: relative(ROOT, file).replace(/\\/g, '/'), count: fileRgbaBypass })
+    }
   }
   perFile.sort((a, b) => b.count - a.count)
+  perRgbaFile.sort((a, b) => b.count - a.count)
   const msg =
     `原始十六进制颜色 ${total} 次（token 定义 ${definitionCount}；组件/样式绕过 ${bypass} 次 / ${perFile.length} 文件，目标 0）`
+  const rgbaMsg =
+    `原始 rgba 颜色 ${rgbaTotal} 次（token 定义 ${rgbaDefinitionCount}；组件/样式绕过 ${rgbaBypass} 次 / ${perRgbaFile.length} 文件，目标 0）`
   if (opts.strictColors && bypass > 0) addProblem(msg)
   else addWarning(msg)
+  if (opts.strictColors && rgbaBypass > 0) addProblem(rgbaMsg)
+  else addWarning(rgbaMsg)
   if (perFile.length) {
     addNote('绕过 token 的色值 Top: ' + perFile.slice(0, 8).map((x) => `${x.file}(${x.count})`).join('、'))
   }
-  return { total, definitionCount, bypass, files: perFile.length, distinct: distinct.size, perFile }
+  if (perRgbaFile.length) {
+    addNote('绕过 token 的 rgba Top: ' + perRgbaFile.slice(0, 8).map((x) => `${x.file}(${x.count})`).join('、'))
+  }
+  return {
+    total,
+    definitionCount,
+    bypass,
+    files: perFile.length,
+    distinct: distinct.size,
+    perFile,
+    rgbaTotal,
+    rgbaDefinitionCount,
+    rgbaBypass,
+    rgbaFiles: perRgbaFile.length,
+    rgbaDistinct: rgbaDistinct.size,
+    rgbaPerFile: perRgbaFile,
+  }
 }
 
 const normHex = (value) => value?.replace(/^#/, '').toLowerCase() ?? null
@@ -469,6 +530,7 @@ function runRuntime() {
     ['类型检查', 'npx tsc -b --force', 180000],
     ['lint', 'npm run lint', 180000],
     ['build', 'npm run build', 240000],
+    ['代码索引回归', 'node tests/index_smoke.mjs', 120000],
     ['openspec validate', 'openspec validate --all', 120000],
   ]
   for (const [label, command, timeout] of commands) {
@@ -489,7 +551,7 @@ function runRuntime() {
   }
 }
 
-function printStatus(changes, archiveInfo, completeNotArchived, colorInfo, tokenMismatches) {
+function printStatus(changes, archiveInfo, completeNotArchived, colorInfo, tokenMismatches, docInfo, progressInfo) {
   const active = changes
   const totalDone = active.reduce((s, c) => s + c.completed, 0)
   const totalAll = active.reduce((s, c) => s + c.total, 0)
@@ -500,6 +562,10 @@ function printStatus(changes, archiveInfo, completeNotArchived, colorInfo, token
   process.stdout.write(`  active changes: ${active.length}；tasks ${totalDone}/${totalAll}；open ${totalAll - totalDone}\n`)
   process.stdout.write(`  真实联调未完成项: ${integration}\n`)
   process.stdout.write(`  原始色值: ${colorInfo.total} 次（token 定义 ${colorInfo.definitionCount} / 绕过 ${colorInfo.bypass} / ${colorInfo.files} 文件 / ${colorInfo.distinct} 色）\n`)
+  process.stdout.write(`  原始 rgba: ${colorInfo.rgbaTotal} 次（token 定义 ${colorInfo.rgbaDefinitionCount} / 绕过 ${colorInfo.rgbaBypass} / ${colorInfo.rgbaFiles} 文件）\n`)
+  process.stdout.write(`  文档相对链接失效: ${docInfo.missing.length} / ${docInfo.links}\n`)
+  process.stdout.write(`  PROGRESS.md: ${progressInfo.lines}/${progressInfo.budget} 行\n`)
+  process.stdout.write(`  CLAUDE.md: ${claudeInfo.lines}/${claudeInfo.budget} 行\n`)
   process.stdout.write(`  token 不一致: ${tokenMismatches.length}\n`)
   if (completeNotArchived.length) {
     process.stdout.write(color.yellow(`  complete 未归档: ${completeNotArchived.map((c) => c.name).join('、')}\n`))
@@ -521,6 +587,124 @@ function printStatus(changes, archiveInfo, completeNotArchived, colorInfo, token
   process.stdout.write('\n')
 }
 
+/** 收集需要做相对链接检查的 Markdown（显式根目录，允许 .claude 等隐藏目录） */
+function markdownFilesUnder(dir) {
+  const out = []
+  if (!existsSync(dir)) return out
+  for (const name of readdirSync(dir)) {
+    const full = join(dir, name)
+    const st = statSync(full)
+    if (st.isDirectory()) {
+      if (name === 'node_modules' || name === 'dist') continue
+      out.push(...markdownFilesUnder(full))
+    } else if (name.endsWith('.md')) {
+      out.push(full)
+    }
+  }
+  return out
+}
+
+/** 文档相对链接存在性：忽略外链、锚点、代码块内示例 */
+function checkDocLinks() {
+  const roots = [
+    join(ROOT, 'docs'),
+    join(ROOT, '.claude', 'skills'),
+    join(ROOT, '.claude', 'rules'),
+    join(ROOT, '.claude', 'agents'),
+  ]
+  const files = [
+    join(ROOT, 'CLAUDE.md'),
+    join(ROOT, 'README.md'),
+    join(ROOT, 'openspec', 'PROGRESS.md'),
+    ...roots.flatMap((dir) => markdownFilesUnder(dir)),
+  ].filter((f) => existsSync(f))
+  const missing = []
+  let links = 0
+  for (const file of files) {
+    const text = readFileSync(file, 'utf8')
+    let inFence = false
+    for (const rawLine of text.split(/\r?\n/)) {
+      if (/^\s*(```|~~~)/.test(rawLine)) {
+        inFence = !inFence
+        continue
+      }
+      if (inFence) continue
+      const line = rawLine.replace(/`[^`]*`/g, '')
+      for (const match of line.matchAll(/!?\[[^\]]*]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
+        let target = match[1].trim()
+        if (!target || target.startsWith('#') || target.startsWith('<')) continue
+        if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(target)) continue // http:, mailto:, data:
+        target = target.split('#')[0].split('?')[0]
+        if (!target) continue
+        links += 1
+        let decoded = target
+        try {
+          decoded = decodeURIComponent(target)
+        } catch {
+          // 非法转义按原文处理
+        }
+        const resolved = decoded.startsWith('/')
+          ? join(ROOT, decoded.slice(1))
+          : resolve(dirname(file), decoded)
+        if (!existsSync(resolved)) {
+          missing.push(`${relative(ROOT, file).replace(/\\/g, '/')} → ${target}`)
+        }
+      }
+    }
+  }
+  if (missing.length) {
+    addWarning(`文档相对链接失效 ${missing.length} 处：` + missing.slice(0, 8).join('；') + (missing.length > 8 ? ' …' : ''))
+  } else {
+    addNote(`文档链接：${links} 个相对链接全部存在`)
+  }
+  return { files: files.length, links, missing }
+}
+
+/** PROGRESS.md 只做当前快照 + 历史指针，防止再长成第二事实源 */
+function checkProgressBudget(budget = 60) {
+  const path = join(ROOT, 'openspec', 'PROGRESS.md')
+  if (!existsSync(path)) {
+    addWarning('openspec/PROGRESS.md 不存在（应保留当前快照入口）')
+    return { lines: 0, budget, over: true }
+  }
+  const lines = readFileSync(path, 'utf8').trimEnd().split(/\r?\n/).length
+  if (lines > budget) {
+    addWarning(`openspec/PROGRESS.md ${lines} 行，超过 ${budget} 行预算；历史明细应移入 docs/engineering/progress-history-*.md`)
+  } else {
+    addNote(`PROGRESS.md 行数：${lines}/${budget}`)
+  }
+  return { lines, budget, over: lines > budget }
+}
+
+/** CLAUDE.md 是地图不是手册：目录页 <100 行，细节拆到 docs/ 与 .claude/，防止常驻上下文膨胀 */
+function checkClaudeBudget(budget = 100) {
+  const path = join(ROOT, 'CLAUDE.md')
+  if (!existsSync(path)) {
+    return { lines: 0, budget, over: true }
+  }
+  const lines = readFileSync(path, 'utf8').trimEnd().split(/\r?\n/).length
+  if (lines > budget) {
+    addProblem(`CLAUDE.md ${lines} 行，超过 ${budget} 行「目录页」预算；内容应拆到 docs/engineering/、.claude/rules/ 或 skills，由 agent 按需读取`)
+  } else {
+    addNote(`CLAUDE.md 行数：${lines}/${budget}`)
+  }
+  return { lines, budget, over: lines > budget }
+}
+
+function checkCodebaseIndex() {
+  if (!existsSync(join(ROOT, 'docs', 'engineering', 'codebase-index.json'))) {
+    addProblem('代码索引缺失：请运行 npm run index 生成 docs/engineering/codebase-index.json')
+    return null
+  }
+  const res = run('node scripts/index_codebase.mjs --check', 60000)
+  if (res.status !== 0) {
+    addProblem(`代码索引已过期：${out(res) || '请运行 npm run index 更新'}`)
+  } else {
+    addNote('代码索引：与当前源码结构一致')
+  }
+  return res.status === 0
+}
+
 function main() {
   const changes = collectChangeStatus()
   const archiveInfo = checkArchives()
@@ -528,11 +712,15 @@ function main() {
   checkGitignore()
   const colorInfo = checkRawColors()
   const tokenMismatches = checkTokenSync()
+  const docInfo = checkDocLinks()
+  const progressInfo = checkProgressBudget()
+  const claudeInfo = checkClaudeBudget()
   checkTaskLineEndings(changes)
   checkChange(opts.change)
+  const indexCurrent = checkCodebaseIndex()
 
   if (opts.status && !opts.json) {
-    printStatus(changes, archiveInfo, completeNotArchived, colorInfo, tokenMismatches)
+    printStatus(changes, archiveInfo, completeNotArchived, colorInfo, tokenMismatches, docInfo, progressInfo)
   } else if (!opts.json) {
     const active = changes
     const totalDone = active.reduce((s, c) => s + c.completed, 0)
@@ -542,6 +730,10 @@ function main() {
     process.stdout.write(`  active changes: ${active.length}；tasks ${totalDone}/${totalAll}；真实联调未完成 ${integration}\n`)
     process.stdout.write(`  archived: ${archiveInfo.archivedCount}（未完成任务 ${archiveInfo.totalOpen}）\n`)
     process.stdout.write(`  raw colors: ${colorInfo.total} total / ${colorInfo.bypass} bypass / ${colorInfo.files} files\n`)
+    process.stdout.write(`  raw rgba: ${colorInfo.rgbaTotal} total / ${colorInfo.rgbaBypass} bypass / ${colorInfo.rgbaFiles} files\n`)
+    process.stdout.write(`  doc links: ${docInfo.links} checked / ${docInfo.missing.length} missing\n`)
+    process.stdout.write(`  PROGRESS.md: ${progressInfo.lines}/${progressInfo.budget} lines\n`)
+    process.stdout.write(`  CLAUDE.md: ${claudeInfo.lines}/${claudeInfo.budget} lines\n`)
     process.stdout.write(`  token mismatches: ${tokenMismatches.length}\n`)
   }
 
@@ -584,8 +776,17 @@ function main() {
             bypass: colorInfo.bypass,
             files: colorInfo.files,
             distinct: colorInfo.distinct,
+            rgbaTotal: colorInfo.rgbaTotal,
+            rgbaDefinitionCount: colorInfo.rgbaDefinitionCount,
+            rgbaBypass: colorInfo.rgbaBypass,
+            rgbaFiles: colorInfo.rgbaFiles,
+            rgbaDistinct: colorInfo.rgbaDistinct,
           },
+          docs: { files: docInfo.files, links: docInfo.links, missing: docInfo.missing },
+          progress: progressInfo,
+          claude: claudeInfo,
           tokenMismatches,
+          indexCurrent,
         },
         null,
         2,

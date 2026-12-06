@@ -1,0 +1,47 @@
+name: quality-gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 18 * * *' # 每日 02:00 Asia/Shanghai
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: OpenSpec CLI
+        run: npm install -g @fission-ai/openspec@1.13.2
+      # 存量 warning（归档/未归档/色值）不阻断；新增 error 会让 gate 失败
+      - name: Static gate（含索引新鲜度）
+        run: npm run gate
+      - name: Codebase index
+        run: npm run index:check
+      - name: Whitespace
+        run: git diff --check
+
+  full:
+    if: github.event_name == 'pull_request' || github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: OpenSpec CLI
+        run: npm install -g @fission-ai/openspec@1.13.2
+      - name: Full gate（tsc + lint + build + index + openspec）
+        run: npm run gate:full

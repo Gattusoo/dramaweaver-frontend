@@ -49,7 +49,7 @@ function stopTree(child) {
  * 启动 mock Vite。
  * @returns {Promise<{base: string, port: number, proc: object, logs: () => string, stop: () => void}>}
  */
-export async function startVite({ port, host = '127.0.0.1', mock = true, timeoutMs = 90000 } = {}) {
+export async function startVite({ port, host = '127.0.0.1', mock = true, timeoutMs = 90000, env = {} } = {}) {
   const viteBin = join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js')
   if (!existsSync(viteBin)) {
     throw new Error(`找不到 Vite：${viteBin}，请先 npm install`)
@@ -73,6 +73,7 @@ export async function startVite({ port, host = '127.0.0.1', mock = true, timeout
         BROWSER: 'none',
         NO_COLOR: '1',
         FORCE_COLOR: '0',
+        ...env,
       },
       stdio: ['ignore', 'pipe', 'pipe'],
       windowsHide: true,

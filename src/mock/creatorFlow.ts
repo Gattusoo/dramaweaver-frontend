@@ -21,6 +21,7 @@ import type { Asset, Character, Episode, Play, Shot, TaskRecord } from '@/types/
 import { state as S } from './adapter'
 import { billingMock, billingReject } from './billing'
 import { voiceProfiles } from './seed'
+import { mockNow } from './deterministic'
 
 const FLOW_STEPS: FlowStepId[] = ['script', 'cast', 'storyboard', 'assets', 'compose']
 
@@ -1019,7 +1020,7 @@ function completeStep(play: Play, ep: Episode, st: EpisodeFlowState, step: FlowS
 /** GET/run 前推进到期的运行中任务 */
 function expireRuns(play: Play, ep: Episode) {
   const st = stateOf(play, ep)
-  const now = Date.now()
+  const now = mockNow()
   for (const step of FLOW_STEPS) {
     const run = st.running[step]
     if (run && now >= run.at) {
@@ -1092,7 +1093,7 @@ function handleRun(play: Play, ep: Episode, step: string) {
   }
 
   const task = pushTask(play, ep, TASK_TYPE[typed], 'RUNNING')
-  st.running[typed] = { at: Date.now() + 1800, taskId: task.id }
+  st.running[typed] = { at: mockNow() + 1800, taskId: task.id }
   st.failed[typed] = false
   const flow = buildFlow(play, ep)
   const payload = flow.steps.find((s) => s.id === typed)

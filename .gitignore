@@ -21,6 +21,7 @@ test-results
 public/mock
 tests/fixtures
 *.local
+.claude/settings.local.json
 
 # Editor directories and files
 .vscode/*

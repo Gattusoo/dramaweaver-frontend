@@ -1,0 +1,209 @@
+# 前端代码索引与改动导航
+
+> 来源：实际扫描 `src/main.tsx`、`src/router/index.tsx`、所有 `src/**/*.{ts,tsx,css}`、`scripts/smoke_mock.mjs` 和 `tests/visual_audit.mjs`。本文不是从目录名猜测的架构。
+>
+> **结构事实源**：源码；OpenSpec 仍是规划事实源；后端契约仍以后端 models / serializers / views / urls / tests 为准。目录里的 `admin` / `public` 是历史命名，**不能当作权限边界或页面性质**。
+
+## 1. 最小使用路径
+
+先查需求所在路由或领域，再读入口文件的实际 imports；不要先 Glob 全仓或凭相似文件名修改。
+
+```bash
+# 快速查：直接扫描当前源码，不读取旧索引，不修改文件
+node scripts/index_codebase.mjs --route console/:playId
+node scripts/index_codebase.mjs --file src/api/plays.ts
+node scripts/index_codebase.mjs --endpoint /analytics/
+
+# 结构变化后重建；交付前检查一致性
+npm run index
+npm run index:check
+```
+
+- `files[file].dependencies`：该文件直接导入的项目文件。
+- `files[file].importedBy`：直接反向依赖，用于改动影响面。
+- `files[file].exports`：导出符号及行号。
+- `endpoints[]`：REST、下载与 WebSocket 的调用位置、`api对象.方法`、直接消费者、可达路由。
+- `routes[]`：路由 → 页面入口 / 重定向。
+- `unreachableSourceFiles[]`：从 `main.tsx` 的导入图不可达，不等于可安全删除。
+- `tests`：套件入口与静态路由覆盖，**不是通过记录**。
+- 文件 hash 用于识别结构变更；只有结构变更时，即使行数变了，`index:check` 也能靠 hash 提醒更新行号。
+
+反向影响是**上限**：`endpoints[].directConsumers` 是 API 模块的所有消费者，不表示每个页面都调用该端点。最终改动范围须核对消费者中实际使用的方法。共享 API 改动先查 `importedBy`，再逐个页面确认。
+
+## 2. 当前结构快照
+
+静态扫描结果（2026-12-04；以重新生成的 JSON 为准）：
+
+| 项目 | 数量 |
+|---|---:|
+| `src` 下 TS / TSX / CSS 文件 | 197 |
+| 从 `main.tsx` 导入图可达 | 194 |
+| 路由配置，包括外层布局 / 重定向 / 通配 | 39 |
+| 页面路由，排除布局 / 重定向 / 通配 | 33 |
+| API 调用点，含 REST / 下载 / WebSocket | 168 |
+| 未解析的项目内导入 | 0 |
+
+`src/api/` 是接口门面，`src/types/` 是前端类型，`src/mock/` 是开发替身；三者都不是后端存在性或正确性的证明。
+
+### 启动与公共边界
+
+```text
+index.html
+└─ src/main.tsx                         ConfigProvider / antd App / 全局样式
+   └─ src/router/index.tsx              createBrowserRouter；页面懒加载
+      └─ src/router/ProtectedRoute.tsx  全局 AuthModal；不是进门登录墙
+         └─ src/layouts/MainLayout.tsx  侧栏 / 待办 / 用户菜单 / 权限入口
+            └─ src/pages/**             页面级状态与请求
+               ├─ src/hooks/**           请求 / 轮询 / 助手生命周期
+               ├─ src/components/**     共享或业务组件
+               └─ src/api/**            axios 门面 → /api + 后端路径
+                  └─ src/api/client.ts  信封 / 401 刷新 / 403 / 错误本地化
+                     └─ src/mock/**     仅 VITE_USE_MOCK=true 时按需加载
+```
+
+关键入口：
+
+| 关注点 | 实际位置 |
+|---|---|
+| 路由、懒加载、重定向 | `src/router/index.tsx` |
+| 全局布局、导航、管理入口、待办 | `src/layouts/MainLayout.tsx` |
+| 登录弹窗挂载与访客策略 | `src/router/ProtectedRoute.tsx`、`src/components/auth/AuthModal.tsx` |
+| 登录态持久化 | `src/stores/authStore.ts`（localStorage `shortplay-auth`） |
+| 登录弹窗状态 | `src/stores/authModalStore.ts` |
+| HTTP 信封、错误码、刷新、二进制 | `src/api/client.ts` |
+| 分页 / 全量拉取 | `src/api/list.ts`、`src/hooks/useRequest.ts` |
+| 剧内权限 | `src/utils/permissions.ts`、`src/components/assistant/gate.ts` |
+| 状态与流水线映射 | `src/utils/statusMap.ts` |
+| antd 主题与颜色 | `src/theme/tokens.ts`、`src/index.css`；auth/public 令牌同步见 `.claude/rules/frontend-ui.md` |
+| 代理、别名 | `vite.config.ts`（`@` → `src`，`/api` 与 `/media`） |
+
+**不要误判**：`ProtectedRoute` 当前不校验 token；平台管理员与剧内 owner/editor/viewer 不是同一套权限；`pages/admin/**` 下有普通用户的作品与编辑器页面；`pages/public/public.css` 不在入口导入图中。
+
+## 3. 路由 → 页面入口
+
+### 创作与生产
+
+| 路由 | 页面入口 | 主要关联模块 |
+|---|---|---|
+| `/create` | `src/pages/create/CreateHomePage.tsx` | `ArchiveItem.tsx`、`references.ts`、`create.css`；`playsApi`；`aiModelApi` / `agentConfigApi` |
+| `/plays` | `src/pages/admin/plays/PlayListPage.tsx` | `ImportPlayModal.tsx`、`MyInvitationsCard.tsx`、`WorkCard.tsx` |
+| `/plays/:id` | `src/pages/admin/plays/PlayDetailPage.tsx` | `EpisodeCards.tsx`、`CharacterList.tsx`、`PlaySettingsDrawer.tsx`、`CreatorFlowPanel.tsx` |
+| `/plays/:id/episodes/:episodeId` | `src/pages/admin/episodes/EpisodeEditorPage.tsx` | `ShotCards.tsx`、`ShotEditDrawer.tsx`、`SceneEditModal.tsx`、`BatchGenerateModal.tsx`、`ScriptVersionsDrawer.tsx` |
+| `/plays/:id/access` | `src/pages/admin/plays/PlayAccessPage.tsx` | 成员 / 邀请 / 转让；`permissions.ts` |
+| `/console` | `src/pages/console/generation/ConsoleIndexPage.tsx` | 队列首页；导入；`playsApi` |
+| `/console/:playId` | `src/pages/console/generation/GenerationConsolePage.tsx` | `ConsoleSections.tsx`、`ReviewModal.tsx`、`RedoModal.tsx`、`HealthCard.tsx`、`TaskRecoveryModal.tsx` |
+| `/studio/:playId` | `src/pages/studio/StudioPage.tsx` → `StudioWorkspace.tsx` | `StudioNavigator.tsx`、`StudioCanvas.tsx`、`useAssistantSession.ts`、`useAssistantRealtime.ts`、`components/assistant/**` |
+
+旧自动流程控制台与五步 creator flow 并存：修改创建或生产流程时，先读 `CreateHomePage.tsx`、`PlayDetailPage.tsx`、`GenerationConsolePage.tsx` 与 `components/creator-flow/CreatorFlowPanel.tsx` 的实际分支，不能假设只有一条链。
+
+### 资源、供应商与配置
+
+| 路由 | 页面入口 | 主要关联模块 |
+|---|---|---|
+| `/asset-library` | `src/pages/admin/assets/AssetLibraryPage.tsx` | `LibraryCard.tsx`、`LibraryList.tsx`、`LibraryDrawer.tsx`；`resources.ts` |
+| `/voice-profiles` | `src/pages/admin/assets/VoiceProfilePage.tsx` | `VoiceCard.tsx`；`resources.ts`、`plays.ts` |
+| `/ai-providers` | `src/pages/console/ai-providers/AIProviderPage.tsx` | `ProviderCard.tsx`、`ProviderFormModal.tsx`、`ModelDiscoveryModal.tsx`；`resources.ts` |
+| `/agent-configs` | `src/pages/console/agent-configs/AgentConfigListPage.tsx` | 配方列表；`resources.ts` |
+| `/agent-configs/:id` | `src/pages/console/agent-configs/AgentConfigEditorPage.tsx` | `ModelSections.tsx`、表单选择器 / 降级链 |
+| `/settings` | `src/pages/settings/SettingsPage.tsx` | 登录账号设置 |
+| `/settings/credentials` | `src/pages/settings/CredentialsPage.tsx` | `api/credentials.ts`、`useCredentialedProviderIds.ts` |
+
+### 助手管理与学习
+
+| 路由 | 页面入口 | 主要关联模块 |
+|---|---|---|
+| `/assistant/skills` | `src/pages/console/assistant/SkillsPage.tsx` | `api/learning.ts`、剧内权限、技能库 |
+| `/assistant/experiments` | `src/pages/console/assistant/ExperimentsPage.tsx` | `api/learning.ts`、实验报告 / outcome |
+| `/assistant/evaluation` | `src/pages/console/assistant/EvaluationPage.tsx` | `api/learning.ts`、`playsApi` |
+| `/assistant/tools` | `src/pages/console/assistant/ToolsPage.tsx` | `api/assistant.ts` 中 `toolApi` |
+| `/assistant/tools/marketplace` | `src/pages/console/assistant/ToolMarketplacePage.tsx` | 市场 / 安装 / 评分 |
+| `/assistant/tools/reviews` | `src/pages/console/assistant/ToolReviewPage.tsx` | 平台管理员审核队列 |
+
+助手 UI 组件与管理页面分开：会话、消息、提案、记忆、Harness 在 `src/components/assistant/`；CRUD 工作台在上述 `pages/console/assistant/`。
+
+### 发布、看板、管理
+
+| 路由 | 页面入口 | 主要关联模块 |
+|---|---|---|
+| `/plays/:id/episodes/:episodeId/subtitles` | `src/pages/distribution/SubtitlePage.tsx` | `SubtitleEditor.tsx`、`api/distribution.ts` |
+| `/plays/:id/episodes/:episodeId/outputs` | `src/pages/distribution/EpisodeOutputsPage.tsx` | `plays.ts`、`AssetDownloadButton.tsx` |
+| `/publications` | `src/pages/distribution/PublicationPage.tsx` | `PublicationEditor.tsx`、`api/distribution.ts` |
+| `/distribution-channels` | `src/pages/distribution/ChannelPage.tsx` | `resources.ts` 的 `channelApi` |
+| `/dashboard/provider` | `src/pages/dashboard/provider/ProviderDashboardPage.tsx` | `resources.ts` 的 `gatewayApi`、`DashboardTabs.tsx` |
+| `/dashboard/cost` | `src/pages/dashboard/cost/CostDashboardPage.tsx` | `resources.ts` 的 `analyticsApi` |
+| `/dashboard/production` | `src/pages/dashboard/production/ProductionDashboardPage.tsx` | `analyticsApi.production` |
+| `/dashboard/publication` | `src/pages/dashboard/publication/PublicationDashboardPage.tsx` | `analyticsApi.publications` |
+| `/admin/review` | `src/pages/admin/plays/AdminReviewPage.tsx` | `plays.ts` 的 `adminPlayApi`；跨剧只读 / 冻结 |
+| `/admin/wallets` | `src/pages/admin/wallets/AdminWalletsPage.tsx` | `api/wallet.ts` |
+| `/wallet` | `src/pages/wallet/WalletPage.tsx` | 当前用户钱包；`api/wallet.ts` |
+| `/dev/components` | `src/pages/dev/ComponentsPreviewPage.tsx` | 开发组件预览 |
+| `*` | `src/pages/NotFoundPage.tsx` | 兜底页面 |
+
+纯重定向：`/` → `/create`；`/plays/new` → `/create`；`/plays/:id/edit` → `/plays/:id`；`/dashboard` → `/dashboard/provider`。
+
+## 4. 领域 → API / 类型 / mock
+
+| 领域 | API 门面 | 类型 | mock |
+|---|---|---|---|
+| 登录 / 登出 / 手机验证码 | `api/auth.ts` | `types/api.ts` | `mock/routes.ts` |
+| 作品、分集、场、镜头、角色、成员、资产、任务、平台审核 | `api/plays.ts` | `types/models.ts`、`types/assetOptimization.ts` | `mock/routes.ts`、`mock/seed.ts` |
+| 公共素材、声线、供应商、模型、网关、配方、渠道、分析 | `api/resources.ts` | `types/models.ts`、`types/api.ts`、`types/distribution.ts` | `mock/routes.ts` |
+| 字幕 / 发布 | `api/distribution.ts` | `types/distribution.ts` | `mock/distribution.ts` |
+| 钱包 / 管理调整 | `api/wallet.ts` | `types/models.ts` | `mock/billing.ts` |
+| 用户供应商凭证 | `api/credentials.ts` | `types/models.ts` | `mock/credentials.ts` |
+| 助手会话 / 提案 / 记忆 / 工具 | `api/assistant.ts` | `types/assistant.ts` | `mock/assistant.ts`、`mock/tools.ts` |
+| 技能 / 实验 / 评估 / 剧本版本 | `api/learning.ts` | `types/learning.ts` | `mock/learning.ts` |
+| 创作者五步流程 | `api/flow.ts`、`hooks/useCreatorFlow.ts` | `types/creatorFlow.ts` | `mock/creatorFlow.ts` |
+| 健康 / 取消 / 重试 / 恢复 / 保存 / 导入导出 / 缓存 / 下载 | `api/workbench.ts` | `types/workbench.ts` | `mock/routes.ts` |
+
+公共入口：`api/client.ts` 负责 dvadmin 信封解包、错误规整、401 刷新与重试、4003 / 4001 / 4029、英文错误本地化、二进制下载；`api/list.ts` 负责 `fetchAll` 与分页列表解包。新增接口先找已有 facade，不要让页面绕过它们直接请求。
+
+助手的高风险状态边界集中在 `hooks/useAssistantSession.ts`（会话切换、cursor 长轮询、409 / 提案 / Harness）和 `hooks/useAssistantRealtime.ts`（WebSocket / 降级）；UI 入口是 `StudioWorkspace.tsx`，不是单独重建一套消息状态。
+
+## 5. 测试与验证定位
+
+| 目的 | 入口 | 静态范围 / 注意事项 |
+|---|---|---|
+| 核心 mock 回归 | `npm run smoke` → `scripts/smoke_mock.mjs` | 8 个核心套件 |
+| 扩展 mock 回归 | `npm run smoke:all` | 17 个套件，串行 |
+| 桌面 / 移动截图 | `npm run visual` / `npm run visual:full` | 默认 8 路由；full 静态清单 25 个具体地址（含默认 8） |
+| 隔离真实后端 | `tests/smoke_*.py` + 对应 `*_backend_smoke.mjs` | 按脚本说明启动；临时 sqlite，stub Celery，不碰真实 DB |
+| 静态 / 全量门禁 | `npm run gate` / `npm run gate:full` | 索引一致性已纳入静态 gate；full 另执行索引回归 |
+
+领域到回归入口：
+
+| 改动领域 | 优先套件 |
+|---|---|
+| 路由身份 / 详情 / 弹窗 / 请求 | `correctness_smoke.mjs` |
+| 创作参数 / 创建 | `gen_params_smoke.mjs`；真实契约另用 `smoke_gen_params.py` + `gen_params_backend_smoke.mjs` |
+| 成员 / 邀请 / 权限 | `membership_smoke.mjs`、`membership_identities.mjs` |
+| 钱包 / 计费提示 | `billing_smoke.mjs` |
+| 用户凭证 / 供应商 | `credentials_smoke.mjs`、`provider_badges_smoke.mjs` |
+| 助手会话 / 提案 | `assistant_smoke.mjs` |
+| Harness / 实时 / 信任 | `harness_smoke.mjs`、`realtime_trust_smoke.mjs` |
+| 技能 / 实验 / 评估 / 版本 | `learning_smoke.mjs` |
+| 资产优化 | `asset_optimization_smoke.mjs` |
+| 本地工作台 | `local_workbench_smoke.mjs` |
+| 工具注册表 | `tool_registry_smoke.mjs` |
+| 409 / 错误本地化 / 模型标签 | `mock_409_smoke.mjs`、`error_message_smoke.mjs`、`model_badges_smoke.mjs` |
+
+`creator_flow_smoke.mjs` 有对应真实后端脚本，但当前**未列入** `smoke_mock.mjs` 的 `--all` 清单；需要时通过 `--test creator_flow_smoke.mjs` 显式执行，不要声称 `smoke:all` 已覆盖它。`provider_discovery_smoke.mjs` 虽以 `_smoke.mjs` 命名，实际要求隔离 Django。
+
+`visual:full` 静态清单目前缺 `/assistant/skills`、`/assistant/experiments`、`/assistant/evaluation`；重定向与动态路由需另行确认实际样例。`unreachableSourceFiles` 中两个 TSX 是 `ShotTable.tsx` 与 `EpisodeTable.tsx`；先核实用途，再决定复用或删除，不要把它们误当现行编辑器。
+
+## 6. 修改时的最短核对路径
+
+1. **定位**：`--route` 找页面；读页面 imports；必要时 `--file` 找反向影响。
+2. **接口**：查对应 `api` facade 与类型；按 R3 读后端契约，再核对 mock 分发与字段。
+3. **身份**：检查路由参数、key、effect 依赖、旧请求 / 订阅清理，不能只看渲染。
+4. **权限**：查 `permissions.ts`、具体页面门禁、全局错误拦截和后端权限；菜单隐藏不是授权。
+5. **回归**：选上表已有套件；没有则新增稳定套件，优先接入 smoke runner。
+6. **结构同步**：路由、页面、导入、端点、模块新增/删除后运行 `npm run index`；`npm run gate` 会检查索引是否过期。
+7. **交付**：按 `.claude/skills/frontend-delivery-quality-gate/SKILL.md` 的 UI / 真实后端 / gate 要求验证；索引和构建通过不是验收证据。
+
+### 索引的已知边界
+
+- 这是轻量正则静态索引，不是 TypeScript AST / bundler 完整分析；仅解析当前项目使用的静态字符串 import、字面量 API 路径和集中式路由写法。
+- 不推断动态运行时 URL、表达式路由、JS 跨模块调用链；实际修改前仍读目标文件。
+- `reachable` 表示模块能从入口导入，不表示按钮一定可见、功能有后端或测试通过。
+- `npm run index:check` 是结构新鲜度检查，不替代 `gate:full`。

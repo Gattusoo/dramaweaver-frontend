@@ -1,0 +1,93 @@
+#!/usr/bin/env node
+/**
+ * 代码索引的类级回归：固定路由解析、反向依赖、套件展开与过期检测。
+ * 不启动应用，也不代表任何业务功能已通过测试。
+ */
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const results = []
+function check(name, fn) {
+  fn()
+  results.push(name)
+  console.log(`PASS ${name}`)
+}
+
+function query(...args) {
+  const result = spawnSync(process.execPath, ['scripts/index_codebase.mjs', ...args], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' },
+  })
+  assert.equal(result.status, 0, `${args.join(' ')}: ${result.stderr}`)
+  return JSON.parse(result.stdout)
+}
+
+const index = JSON.parse(readFileSync(join(ROOT, 'docs', 'engineering', 'codebase-index.json'), 'utf8'))
+check('索引可解析，且源码导入无未解析项', () => {
+  assert.equal(index.summary.unresolvedImports, 0)
+  assert.ok(index.summary.sourceFiles > 150)
+  assert.equal(index.summary.routeEntries, index.routes.length)
+  assert.ok(index.routes.every((route) => !route.path.includes('//') || route.path === '/'))
+  assert.equal(index.routes.filter((route) => route.role === 'redirect').length, 4)
+})
+
+check('路由入口来自真实懒加载，兼容 JSX 重定向写法', () => {
+  const consoleRoute = query('--route', 'console/:playId').find((route) => route.path === '/console/:playId')
+  assert.equal(consoleRoute.module, 'src/pages/console/generation/GenerationConsolePage.tsx')
+  for (const path of ['/plays/new', '/dashboard']) {
+    assert.ok(index.routes.find((route) => route.path === path)?.redirect, `${path} 缺 redirect`)
+  }
+  assert.equal(query('--route', '/wallet').some((route) => route.path === '/wallet'), true)
+})
+
+check('API 查询保留方法、行号与真实消费者', () => {
+  const endpoints = query('--endpoint', '/analytics/')
+  assert.equal(endpoints.length, 4)
+  assert.ok(endpoints.every((endpoint) => endpoint.file === 'src/api/resources.ts'))
+  assert.ok(endpoints.some((endpoint) => endpoint.owner === 'analyticsApi.costByProvider'))
+  assert.ok(endpoints.some((endpoint) => endpoint.directConsumers.includes('src/pages/dashboard/cost/CostDashboardPage.tsx')))
+})
+
+check('反向依赖与入口可达性已记录', () => {
+  const plays = query('--file', 'src/api/plays.ts')[0]
+  assert.ok(plays.importedBy.includes('src/pages/create/CreateHomePage.tsx'))
+  assert.equal(plays.reachableFromEntry, true)
+  assert.ok(index.unreachableSourceFiles.includes('src/pages/admin/plays/EpisodeTable.tsx'))
+})
+
+check('默认 8 / 扩展 17 套件保留 CORE 展开关系', () => {
+  assert.equal(index.tests.coreMockSuites.length, 8)
+  assert.equal(index.tests.allMockSuites.length, 17)
+  for (const suite of index.tests.coreMockSuites) assert.ok(index.tests.allMockSuites.includes(suite))
+})
+
+check('源码变化会让已提交索引过期', () => {
+  const source = join(ROOT, 'src', 'utils', 'assets.ts')
+  const saved = readFileSync(source)
+  try {
+    writeFileSync(source, `${saved.toString('utf8')}\n// index stale-check sentinel\n`, 'utf8')
+    const stale = spawnSync(process.execPath, ['scripts/index_codebase.mjs', '--check'], {
+      cwd: ROOT,
+      encoding: 'utf8',
+      env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' },
+    })
+    assert.equal(stale.status, 1, stale.stdout + stale.stderr)
+    assert.match(stale.stderr, /索引与当前源码结构不一致/)
+  } finally {
+    writeFileSync(source, saved)
+  }
+})
+
+check('重建后索引恢复一致', () => {
+  const regenerated = spawnSync(process.execPath, ['scripts/index_codebase.mjs'], { cwd: ROOT, encoding: 'utf8' })
+  assert.equal(regenerated.status, 0, regenerated.stderr)
+  const fresh = spawnSync(process.execPath, ['scripts/index_codebase.mjs', '--check'], { cwd: ROOT, encoding: 'utf8' })
+  assert.equal(fresh.status, 0, fresh.stderr)
+})
+
+console.log(`\n${results.length}/${results.length} checks passed`)

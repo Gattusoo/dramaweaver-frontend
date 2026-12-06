@@ -17,6 +17,7 @@ import type { Episode, Play } from '@/types/models'
 import { state as S } from './adapter'
 import { billingMock } from './billing'
 import { ago } from './seed'
+import { mockNow } from './deterministic'
 
 type Ctx = { params: string[]; body: any; query: Record<string, any> }
 
@@ -252,7 +253,7 @@ function evaluationOf(playId: number | null, days: number): EvaluationResponse {
     metrics[name] = { sum: 0, count: 0 }
     trend[name] = []
   }
-  const now = Date.now()
+  const now = mockNow()
   for (let d = days - 1; d >= 0; d--) {
     const date = new Date(now - d * 86_400_000)
     const day = date.toISOString().slice(0, 10)

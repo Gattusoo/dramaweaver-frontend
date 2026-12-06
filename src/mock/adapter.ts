@@ -2,6 +2,7 @@
 import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios'
 import type { Asset, Play, PlayStatus, TaskRecord } from '@/types/models'
 import * as seed from './seed'
+import { MOCK_DETERMINISTIC, mockNowIso, mockRandom } from './deterministic'
 
 type Ctx = { params: string[]; body: any; query: Record<string, any> }
 type Handler = (ctx: Ctx) => unknown
@@ -18,7 +19,7 @@ const db = {
   frozen: {} as Record<number, string>,
 }
 let nextId = 5000
-const nowIso = () => new Date().toISOString()
+const nowIso = () => mockNowIso()
 
 /** DRF PageNumberPagination（PAGE_SIZE=20） */
 function paginate<T>(list: T[], query: Record<string, any>) {
@@ -89,7 +90,9 @@ const RESUME: Record<string, PlayStatus> = { OUTLINE: 'SCRIPTING', EPISODE_SCRIP
 const REJECT_BACK: Record<string, PlayStatus> = { OUTLINE: 'OUTLINING', EPISODE_SCRIPT: 'SCRIPTING', ASSETS: 'ASSET_GEN' }
 
 function tick(p: Play) {
-  if (Math.random() < 0.6) return
+  // 截图回归必须完全可复现：确定性模式下不随机推进剧集状态
+  if (MOCK_DETERMINISTIC) return
+  if (mockRandom() < 0.6) return
   const i = FLOW.indexOf(p.status)
   if (i < 0 || p.status === 'COMPLETED') return
   const pauseAt = p.audit_mode !== 'NONE' ? PAUSE_AFTER[p.status] : undefined
@@ -171,7 +174,7 @@ export const state = { db, paginate, findPlay, assetsOf, tasksOf, setStatus, tic
 
 export async function mockAdapter(config: InternalAxiosRequestConfig): Promise<AxiosResponse> {
   const { routes } = await import('./routes')
-  await new Promise((r) => setTimeout(r, 150 + Math.random() * 250))
+  await new Promise((r) => setTimeout(r, MOCK_DETERMINISTIC ? 0 : 150 + Math.random() * 250))
   const method = (config.method ?? 'get').toUpperCase()
   const url = (config.url ?? '').split('?')[0]
   const body = typeof config.data === 'string' && config.data ? JSON.parse(config.data) : config.data

@@ -1,0 +1,31 @@
+#!/bin/sh
+# shortplayweb pre-commit：敏感文件 + 静态 gate（含索引新鲜度）
+# 启用：npm run hooks:install
+set -eu
+
+ROOT=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+cd "$ROOT"
+
+staged=$(git diff --cached --name-only --diff-filter=ACM || true)
+blocked=$(printf '%s\n' "$staged" | grep -E '(^|/)(\.env|\.env\.local|\.env\.[^/]+\.local|\.env\.(production|staging)|credentials\.json|settings\.local\.json)$|\.pem$' || true)
+if [ -n "$blocked" ]; then
+  echo "pre-commit: 拒绝提交敏感文件：" >&2
+  echo "$blocked" >&2
+  echo "如确属模板/示例文件，请改名（如 .env.example）后重试。" >&2
+  exit 1
+fi
+
+git diff --cached --check
+
+if ! command -v npm >/dev/null 2>&1; then
+  echo "pre-commit: 未找到 npm，跳过静态 gate。" >&2
+  exit 0
+fi
+
+if [ ! -d node_modules ]; then
+  echo "pre-commit: 未安装依赖，跳过静态 gate；请先 npm install。" >&2
+  exit 0
+fi
+
+# gate 内部已包含 index:check（代码索引新鲜度）
+npm run gate

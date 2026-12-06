@@ -4,6 +4,7 @@
 > 仓库：`D:\pythonproject\shortplayweb`（前端；后端 `D:\pythonproject\ShortPlayGenerating` 只读参照）
 > 证据：52 个前端 Claude 会话（约 451 MB，2026-11-01 ~ 2026-12-01）、11 个归档 change、15 个进行中 change、`openspec/PROGRESS.md`、项目记忆、`src/**`、`tests/**`、工具错误日志
 > 配套产物：根目录 `CLAUDE.md`、`scripts/quality_gate.mjs`、`scripts/smoke_mock.mjs`、`tests/visual_audit.mjs`、`.claude/skills/frontend-delivery-quality-gate/SKILL.md`
+> 阅读入口：先读 `docs/engineering/rework-lessons.md`（可执行摘要）；本文件是完整证据报告，按章节检索，不要每次通读。
 
 ---
 

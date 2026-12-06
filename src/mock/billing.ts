@@ -6,6 +6,7 @@
 import type { User, Wallet, WalletEntry, WalletAdjustResult, WalletEntryType } from '@/types/models'
 import { state as S } from './adapter'
 import { ago } from './seed'
+import { mockNow } from './deterministic'
 
 /** mock 预扣估算（分）：低于该余额即模拟「积分不足」 */
 export const MOCK_ESTIMATE_POINTS = 1200
@@ -51,7 +52,7 @@ const wallets: Wallet[] = [
         ref_kind: 'task_record',
         ref_id: '8802',
         note: '生成任务预扣',
-        expires_at: new Date(Date.now() + 24 * 3600_000).toISOString(),
+        expires_at: new Date(mockNow() + 24 * 3600_000).toISOString(),
         created_at: at(20),
       }),
       mkEntry(7003, 1, 'refund', 300, 8300, {

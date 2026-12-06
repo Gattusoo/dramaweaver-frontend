@@ -405,6 +405,8 @@ export interface AIProvider {
   timeout_seconds: number
   retry_count: number
   models: AIModel[]
+  /** 只读费率披露：custom 行每次调用向属主收取的固定服务费（分）；platform 行为 null */
+  service_fee_per_call: number | null
   created_at: string
 }
 
