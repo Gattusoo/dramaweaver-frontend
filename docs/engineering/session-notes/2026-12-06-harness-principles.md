@@ -50,9 +50,12 @@
 | 真实后端 | `npm run smoke:backend`（全量） | 4/6 通过 | membership 45/45、creator_flow 51/51、assistant 12/12、harness 25/25；billing 46/48、credentials 56/57 失败→已立项 smoke-debt |
 | 真实后端 | `npm run smoke:backend -- --test membership_backend_smoke` | 45/45 | runner 单套件模式验证 |
 | mock smoke | `npm run smoke` | 8/8（158.7s） | Edge 抽离后全量回归 |
-| gate | `npm run gate` | WARN 仅历史遗留 | CLAUDE.md 68/100、索引一致、链接 0 失效 |
+| gate | `npm run gate` | WARN 仅历史遗留 | CLAUDE.md 70/100、索引一致、链接 0 失效、import 分层 152/0/白名单 4 |
 | openspec | `npx openspec validate --all` | 45/45 | smoke-debt `skip_specs: true`（纯测试债不伪造 delta） |
 | 预算检查 | 人为加 50 行后跑 gate | 正确 FAIL，还原后通过 | CLAUDE.md 预算机制验证 |
+| import 分层 gate | 注入 `@/mock/billing` 假违规 | 正确 FAIL 带三要素消息 | 检查器"能报"验证；clean 152/0 |
+| 信号落盘 | membership + harness 两套件端到端 | passed/total 正确捕获 | 双摘要格式（checks passed / passed）均验证 |
+| push | `origin/main` | `d99bd1c` 与本地一致 | 2026-12-06 用户手动推送成功（会话内直连 GitHub 网络不通，fetch 复核 SHA 一致） |
 
 ## 下一步
 
