@@ -57,7 +57,11 @@ with tempfile.TemporaryDirectory(prefix="shortplay-integration-") as temp:
         User.objects.create_user(username=username, password="Local-Smoke-2026!", role=role)
     owner = User.objects.get(username="smoke_owner")
     play = Play.objects.create(title="隔离联调作品", synopsis="仅用于本地接口验证", total_episodes=1, status="COMPLETED", created_by=owner)
-    play.authorized_users.add(User.objects.get(username="smoke_collaborator"), User.objects.get(username="smoke_viewer"))
+    # 成员体系（2026-11-16 重构）：剧内成员 = PlayMember（owner 行为 created_by 镜像），Play 上已无 authorized_users M2M
+    from apps.creation.models.membership import PlayMember
+    PlayMember.objects.create(play=play, user=owner, role="owner")
+    PlayMember.objects.create(play=play, user=User.objects.get(username="smoke_collaborator"), role="editor")
+    PlayMember.objects.create(play=play, user=User.objects.get(username="smoke_viewer"), role="viewer")
     episode = Episode.objects.create(play=play, episode_number=1, title="第一集", status="COMPLETED", duration_seconds=2)
     asset = Asset(play=play, episode=episode, asset_type="VIDEO", status="READY", artifact_url="/media/sample-video.mp4",
                   metadata={"media": {"duration": 2.0, "width": 640, "height": 360, "fps": 30.0, "has_audio": False},
