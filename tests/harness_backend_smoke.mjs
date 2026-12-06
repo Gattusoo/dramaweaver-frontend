@@ -16,10 +16,11 @@
  * 用法：node tests/harness_backend_smoke.mjs [frontend-url] [backend-url]
  */
 import { chromium } from 'playwright-core'
+import { EDGE_PATH } from './lib/edge.mjs'
 
 const base = process.argv[2] ?? 'http://localhost:5190'
 const api = process.argv[3] ?? 'http://127.0.0.1:8015'
-const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
+const EDGE = EDGE_PATH
 const PASSWORD = 'Local-Harness-2026!'
 const PROMPT = '请重写第 3 集结尾结构，同时调整节奏，先读取剧本后给出修改提案'
 const COMPACT_NOTE = '保留角色设定相关决策'

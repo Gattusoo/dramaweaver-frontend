@@ -15,9 +15,10 @@
  * 用法：node tests/mock_409_smoke.mjs [frontend-url]
  */
 import { chromium } from 'playwright-core'
+import { EDGE_PATH } from './lib/edge.mjs'
 
 const base = process.argv[2] ?? 'http://localhost:5188'
-const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
+const EDGE = EDGE_PATH
 
 const results = []
 function record(name, ok, detail = '') {

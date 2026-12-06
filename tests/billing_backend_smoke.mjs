@@ -18,11 +18,12 @@
  * 用法：node tests/billing_backend_smoke.mjs <backend-url> <frontend-url>
  */
 import { chromium } from 'playwright-core'
+import { EDGE_PATH } from './lib/edge.mjs'
 
 const BACKEND = process.argv[2] ?? 'http://127.0.0.1:8012'
 const FRONTEND = process.argv[3] ?? 'http://localhost:5187'
 const PASSWORD = 'Local-Billing-2026!'
-const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
+const EDGE = EDGE_PATH
 
 const results = []
 function record(name, ok, detail = '') {

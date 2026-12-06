@@ -13,10 +13,11 @@
  * 用法：node tests/assistant_backend_smoke.mjs [frontend-url] [backend-url]
  */
 import { chromium } from 'playwright-core'
+import { EDGE_PATH } from './lib/edge.mjs'
 
 const base = process.argv[2] ?? 'http://localhost:5189'
 const api = process.argv[3] ?? 'http://127.0.0.1:8014'
-const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
+const EDGE = EDGE_PATH
 const PASSWORD = 'Local-Assistant-2026!'
 const PROMPT = '把第 3 集结尾改得更狠一点，让女主当众反击'
 

@@ -10,9 +10,10 @@
  *   前置：VITE_USE_MOCK=true 的 Vite dev server 已在运行。
  */
 import { chromium } from 'playwright-core'
+import { EDGE_PATH } from './lib/edge.mjs'
 
 const base = process.argv[2] ?? 'http://localhost:5188'
-const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
+const EDGE = EDGE_PATH
 const PLAY_ID = 6
 const ADMIN = { id: 1, username: 'admin', email: 'a@b.c', is_platform_admin: true }
 

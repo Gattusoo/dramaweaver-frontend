@@ -3,6 +3,9 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -13,8 +16,14 @@
     "gate:full": "node scripts/quality_gate.mjs --runtime",
     "smoke": "node scripts/smoke_mock.mjs",
     "smoke:all": "node scripts/smoke_mock.mjs --all",
+    "smoke:backend": "node scripts/smoke_backend_runner.mjs",
     "visual": "node tests/visual_audit.mjs",
-    "visual:full": "node tests/visual_audit.mjs --full --out test-results/visual-full"
+    "visual:full": "node tests/visual_audit.mjs --full --out test-results/visual-full",
+    "visual:diff": "node tests/visual_diff.mjs",
+    "contract:check": "node scripts/contract_canary.mjs",
+    "index": "node scripts/index_codebase.mjs",
+    "index:check": "node scripts/index_codebase.mjs --check",
+    "hooks:install": "node scripts/install_hooks.mjs"
   },
   "dependencies": {
     "@ant-design/icons": "6.3.4",
@@ -33,6 +42,7 @@
     "@vitejs/plugin-react": "^6.1.1",
     "oxlint": "^1.81.0",
     "playwright-core": "^1.65.0",
+    "pngjs": "^7.0.0",
     "typescript": "~6.0.2",
     "vite": "^8.3.0"
   }

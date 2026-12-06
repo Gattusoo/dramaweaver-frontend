@@ -11,10 +11,11 @@
  * 用法：node tests/gen_params_backend_smoke.mjs <frontend-url> <username> <password>
  */
 import { chromium } from 'playwright-core'
+import { EDGE_PATH } from './lib/edge.mjs'
 
 const base = process.argv[2] ?? 'http://localhost:5187'
 const USER = { username: process.argv[3] ?? 'smoke_owner', password: process.argv[4] ?? 'Local-Smoke-2026!' }
-const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
+const EDGE = EDGE_PATH
 
 const results = []
 function record(name, ok, detail = '') {

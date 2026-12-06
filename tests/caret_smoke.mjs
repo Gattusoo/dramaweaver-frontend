@@ -1,5 +1,6 @@
 import { chromium } from 'playwright-core'
-const browser = await chromium.launch({ executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', headless: true })
+import { EDGE_PATH } from './lib/edge.mjs'
+const browser = await chromium.launch({ executablePath: EDGE_PATH, headless: true })
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
 await page.goto('http://localhost:5173/create', { waitUntil: 'domcontentloaded' })
 await page.waitForTimeout(1500)

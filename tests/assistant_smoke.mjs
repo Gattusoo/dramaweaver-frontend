@@ -16,9 +16,10 @@
  *   前置：VITE_USE_MOCK=true 的 Vite dev server 已在运行。
  */
 import { chromium } from 'playwright-core'
+import { EDGE_PATH } from './lib/edge.mjs'
 
 const base = process.argv[2] ?? 'http://localhost:5199'
-const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
+const EDGE = EDGE_PATH
 const PLAY_ID = 6 // 真假千金：豪门风云，PAUSED_AT_SCRIPT
 const PROMPT = '把第 3 集结尾改得更狠一点'
 const PROMPT_RESUME = '把第 2 集结尾的对白压缩一下'

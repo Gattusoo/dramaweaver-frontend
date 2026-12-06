@@ -9,12 +9,13 @@
 import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
+import { EDGE_PATH } from './lib/edge.mjs'
 
 const base = process.argv[2] ?? 'http://127.0.0.1:5187'
 const shotDir = resolve(process.argv[3] ?? 'test-results')
 mkdirSync(shotDir, { recursive: true })
 
-const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
+const EDGE = EDGE_PATH
 const USER = { username: 'smoke_admin', password: 'Local-Smoke-2026!' }
 
 const results = []
