@@ -91,7 +91,7 @@ OpenAI 的表述是 **“Humans steer. Agents execute.”**：人负责方向与
 ### P2：优化 agent 工作方式
 
 6. **固定 review 步骤**（已于 2026-12-06 落地）：实现完成后先跑只读 review（`/code-review` 或 subagent），findings 写一个文件去重，再进 gate。避免“自己改自己审”的盲区。已写入 delivery-quality-gate skill §5.0 与 CLAUDE.md「边界」（“干活的人和检查的人分开”），reviewer 判断进入 Gate 报告。
-7. **文档 / 索引 gardening**：每周或每轮归档后跑一次 `npm run index:check` + 文档链接检查；结构变化必须 `npm run index`。
+7. **文档 / 索引 / 指令条目 gardening**：每周或每轮归档后跑一次 `npm run index:check` + `gate`（含文档链接、知识层引用存活）；结构变化必须 `npm run index`。**指令条目级审计**（2026-12-06 扩入）：审计 `.claude/rules|skills`、CLAUDE.md 时逐条问三个问题——①来源（为什么加这条）②适用条件（什么时候需要）③**过期条件（什么情况可以删）**；过时、冗余、矛盾的条目直接删，像管理代码依赖一样管理指令。知识衰减的"过期条件"与原则 10 时效框架（skill §4.1）同源：能变测试的变测试，必须写文的带核实日期，负向断言最高危。
 8. **度量趋势**：在 `npm run status` 输出中保留每周快照（仅归档到 `docs/engineering/metrics/`），观察 rework / false-done / 真实联调债是否下降。
 
 ### 2026-12-06 追加（验证手段 + context anxiety）
@@ -111,6 +111,8 @@ OpenAI 的表述是 **“Humans steer. Agents execute.”**：人负责方向与
 | 4 和代码一起更新 | 索引新鲜度 + 文档链接 + **知识层引用存活检查**（`checkKnowledgePaths`，gate warning）：规则引用的文件被删/改名后规则会静默腐烂——现在 gate 报 `file:line → 丢失路径`。只扫活知识层（CLAUDE.md/README/`.claude/{rules,skills,agents}`），不扫 `docs/engineering/**` 历史存档（引用当时状态合法）；裸文件名（`design.md`/`manifest.json` 等通配泛指）不判——误报成本高于漏报，只抓“明确仓库路径已不存在”的高置信腐烂 | 已落地 |
 
 **实测记录**（2026-12-06）：现有知识层 69 个路径引用全部存活；投放幽灵路径 `src/api/ghost-file.ts` 被 `file:line` 精确定位告警，还原后归零。
+
+**lost-in-the-middle 的本地解法（2026-12-06）**：外部经验"指令别放长文本中部"——本仓库的主解法是**分层加载**（rules 按路径、skills 按任务门控，agent 需要时才读，常驻文件只 70 行），位置焦虑因此被大幅稀释；辅助解法是 CLAUDE.md 的结构调整：高频的验证命令前置（§3），十条硬约束放文件尾（§5，纯移位零信息损失），指针节（§4）逐条带适用条件（"什么时候必读"）。
 
 ### 2026-12-06 追加（知识衰减）
 

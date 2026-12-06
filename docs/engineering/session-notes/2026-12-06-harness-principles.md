@@ -8,7 +8,7 @@
 
 ## 已完成（全部已提交，工作区干净）
 
-- **CLAUDE.md 重构为地图**（68→70/100 行，gate 错误级预算检查）：技术栈/架构约定/验证命令/边界/规则指针；R1–R10 迁至 delivery-quality-gate skill 为唯一权威。commit `77feb71`。
+- **CLAUDE.md 重构为地图**（69/100 行，gate 错误级预算检查）：技术栈/架构约定/验证命令/规则指针/边界；R1–R10 迁至 delivery-quality-gate skill 为唯一权威。commit `77feb71`；后续按"指令分层"建议重组（指针带适用条件、十条硬约束移文件尾，lost-in-the-middle 对策）。
 - **边界节十条原则**：①仓库唯一事实源 ②约束而非微操+干活/检查分离 ③需求模糊先问清（skill §0a 六维度 gate）④地图不给说明书 ⑤隐性约定当场固化 ⑥环境缺口提前可见 ⑦完成由验证命令判定+context anxiety（skill §6）⑧跨会话状态在仓库不在会话记忆 ⑨知识地图四原则对照（path-gated rules 否决模块 README；`checkKnowledgePaths` 引用存活检查，commit `0b09d2f`）⑩知识衰减（skill §4.1 时效扫描；负向断言最高危；核实日期惯例）。
 - **review 分离**：skill §5.0 独立 review；`.claude/agents/code-reviewer.md`（已存在，本轮接线进 gate）；Gate 报告加 `review:` 行。
 - **`npm run smoke:backend`**（`scripts/smoke_backend_runner.mjs`）：自动起停隔离 Django+非 mock Vite，串行 6 套件，端口避让 8000/5199。真实后端验证：membership 45/45、creator_flow 51/51、assistant 12/12、harness 25/25 通过。commit `2191756`。
@@ -32,6 +32,8 @@
 - **`checkKnowledgePaths` 只抓高置信腐烂**：带仓库前缀的路径才判（裸文件名如 `design.md` 是通配泛指，不判）；含 `|`（或速记）、`*`、`{}`、`<>` 跳过；warning 级。第一版激进解析产生 10 个误报后收窄——误报成本高于漏报。
 - **知识衰减对策（原则 10）核心结论：三项衰减实证全部靠"跑"发现、零项靠"读"发现**——能变成测试的断言优先变成测试；必须写文的带核实日期（contracts 规则 API 行为节为范例）；change 使断言过时必须同 change 更新（skill §4.1），负向断言（"没有 X"）单列最高危。
 - **否定选项 3（断言级自动检查器）**：每条断言配机械验证是过度工程，负向断言无法静态验证；正解是断言尽量变测试——smoke 套件已是这个形态。
+- **lost-in-the-middle 的本地解法（指令分层轮）**：主解法是分层加载（rules 按路径、skills 按任务门控——常驻文件只有 69 行，位置焦虑被稀释）；辅助解法是 CLAUDE.md 结构调整（验证命令前置 §3、十条硬约束移文件尾 §5、指针节 §4 逐条带"什么时候必读"适用条件）。后三条小纪律（单写者/commit/Edit 局部替换）合并为第十条"写会话与提交纪律"，不新增条目。
+- **指令条目三问（harness doc P2-7 扩入）**：审计指令时逐条问来源/适用条件/**过期条件**（什么情况可以删）——像管理代码依赖一样管理指令；与原则 10 时效框架同源。
 
 ## 验证记录
 
