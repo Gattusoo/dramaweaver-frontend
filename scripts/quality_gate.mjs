@@ -700,7 +700,7 @@ function checkKnowledgePaths() {
         const looksLikeFile = /\.(mjs|ts|tsx|js|py|md|css|json|yaml|yml|sh|svg|html|txt)$/i.test(p)
         if (!isDirRef && !looksLikeFile) continue
         if (p.startsWith('http') || /^[A-Za-z]:[\\/]/.test(p)) continue // 外链 / 绝对路径（后端仓库等）
-        if (p.includes('*') || p.includes('{') || p.includes('<') || p.includes('#')) continue // glob/占位
+        if (p.includes('*') || p.includes('{') || p.includes('<') || p.includes('#') || p.includes('|')) continue // glob/占位/或分隔速记（rules|skills|agents）
         // 带仓库前缀的按仓库根解析；裸文件名（design.md/manifest.json 等通配泛指或兄弟文件）不判——
         // 误报成本高于漏报：本检查只抓「明确指认仓库路径但已不存在」的高置信腐烂。
         if (!isDirRef) continue

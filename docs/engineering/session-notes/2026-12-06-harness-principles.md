@@ -1,15 +1,15 @@
-# 会话交接：harness principles（harness engineering 八原则落地）
+# 会话交接：harness principles（harness engineering 十原则落地）
 
 **日期**：2026-12-06
-**Change**：无单一 change（跨仓库文档/基建/测试基建批次，已分 6 个 commit；smoke 断言债立项为 `frontend-backend-smoke-debt`）
-**目标**：把 harness engineering 八条原则逐条落地为本仓库的机制（约束而非叮嘱），并把个人 memory 事实源全部固化进仓库。
+**Change**：无单一 change（跨仓库文档/基建/测试基建批次，已分 8 个 commit；smoke 断言债立项为 `frontend-backend-smoke-debt`）
+**目标**：把 harness engineering 十条原则逐条落地为本仓库的机制（约束而非叮嘱），并把个人 memory 事实源全部固化进仓库。
 
 > 本文件是该机制的第一个使用者——此前的会话从未写过交接（模板 12-05 建立后零使用）。下个会话接手 smoke-debt 或归档工作时**先读本文件**。
 
 ## 已完成（全部已提交，工作区干净）
 
-- **CLAUDE.md 重构为地图**（68/100 行，gate 错误级预算检查）：技术栈/架构约定/验证命令/边界/规则指针；R1–R10 迁至 delivery-quality-gate skill 为唯一权威。commit `77feb71`。
-- **边界节八条原则**：①仓库唯一事实源 ②约束而非微操+干活/检查分离 ③需求模糊先问清（skill §0a 六维度 gate）④地图不给说明书 ⑤隐性约定当场固化 ⑥环境缺口提前可见 ⑦完成由验证命令判定+context anxiety（skill §6）⑧跨会话状态在仓库不在会话记忆（本文件即产物）。
+- **CLAUDE.md 重构为地图**（68→70/100 行，gate 错误级预算检查）：技术栈/架构约定/验证命令/边界/规则指针；R1–R10 迁至 delivery-quality-gate skill 为唯一权威。commit `77feb71`。
+- **边界节十条原则**：①仓库唯一事实源 ②约束而非微操+干活/检查分离 ③需求模糊先问清（skill §0a 六维度 gate）④地图不给说明书 ⑤隐性约定当场固化 ⑥环境缺口提前可见 ⑦完成由验证命令判定+context anxiety（skill §6）⑧跨会话状态在仓库不在会话记忆 ⑨知识地图四原则对照（path-gated rules 否决模块 README；`checkKnowledgePaths` 引用存活检查，commit `0b09d2f`）⑩知识衰减（skill §4.1 时效扫描；负向断言最高危；核实日期惯例）。
 - **review 分离**：skill §5.0 独立 review；`.claude/agents/code-reviewer.md`（已存在，本轮接线进 gate）；Gate 报告加 `review:` 行。
 - **`npm run smoke:backend`**（`scripts/smoke_backend_runner.mjs`）：自动起停隔离 Django+非 mock Vite，串行 6 套件，端口避让 8000/5199。真实后端验证：membership 45/45、creator_flow 51/51、assistant 12/12、harness 25/25 通过。commit `2191756`。
 - **修复真实断裂**：`tests/smoke_backend.py` 种子用废弃 `Play.authorized_users` → `PlayMember`（后端 2026-11-16 成员体系重构）；后端 Django 5.2 需 `DEPLOYMENT_MODE=shared`（runner 已内置）。
@@ -28,6 +28,10 @@
 - **smoke-debt 修 3（credentials null 清档）必须先读后端 agent-config serializer 定契约归属**，三分支（后端 bug→落后端 change / 前端断言改 / 两边对齐）见该 change design.md；不要直接改断言猜语义。
 - **上会话遗留业务改动已判定有归属并提交**：`src/mock/**` deterministic 接线、`src/types` service_fee_per_call、`.env.development`（真实后端开关）——不是无主改动。
 - **超预算检查报错级别差异是有意的**：PROGRESS.md >60 行 = warning（快照可裁），CLAUDE.md >100 行 = FAIL（常驻注意力）。
+- **知识地图四原则已等价实现三（12-06 对照审计后记录）**：知识靠近代码 = path-gated rules（**否决模块 README**：第二事实源 + 不会自动加载）；入口 = CLAUDE.md <100 行；最小但完备 = 预算 + 引用存活检查；和代码一起更新 = 索引/链接/引用三检查。对照表在 harness doc，将来不要重复建设。
+- **`checkKnowledgePaths` 只抓高置信腐烂**：带仓库前缀的路径才判（裸文件名如 `design.md` 是通配泛指，不判）；含 `|`（或速记）、`*`、`{}`、`<>` 跳过；warning 级。第一版激进解析产生 10 个误报后收窄——误报成本高于漏报。
+- **知识衰减对策（原则 10）核心结论：三项衰减实证全部靠"跑"发现、零项靠"读"发现**——能变成测试的断言优先变成测试；必须写文的带核实日期（contracts 规则 API 行为节为范例）；change 使断言过时必须同 change 更新（skill §4.1），负向断言（"没有 X"）单列最高危。
+- **否定选项 3（断言级自动检查器）**：每条断言配机械验证是过度工程，负向断言无法静态验证；正解是断言尽量变测试——smoke 套件已是这个形态。
 
 ## 验证记录
 

@@ -112,6 +112,22 @@ OpenAI 的表述是 **“Humans steer. Agents execute.”**：人负责方向与
 
 **实测记录**（2026-12-06）：现有知识层 69 个路径引用全部存活；投放幽灵路径 `src/api/ghost-file.ts` 被 `file:line` 精确定位告警，还原后归零。
 
+### 2026-12-06 追加（知识衰减）
+
+**知识两种死法**：被删（路径腐烂，`checkKnowledgePaths` 覆盖——大声失败）和悄悄变错（语义腐烂：文件还在、断言已假——**静默**，agent 按错地图自信地走，比没有文档更危险）。
+
+**本仓库衰减实证**（2026-12-06 `npm run smoke:backend` 建立时一次性暴露 3 项）：
+
+| 过时条目 | 静默腐烂时长 | 发现方式 |
+|---|---|---|
+| `tests/smoke_backend.py` 种子用废弃 `Play.authorized_users`（后端 11-16 成员体系重构后失效） | ~20 天 | 靠跑（runner 第一次真跑即炸） |
+| `billing_backend_smoke` 选择器 `.sp-rail__item`（MainLayout DOM 改版后失效） | 未知 | 靠跑（runner 全量） |
+| 个人 memory 里 21–34 天前的行为断言 | 21–34 天 | 系统过期提醒 + 人工核对 |
+
+**规律：全部靠“跑”发现，零项靠“读”发现**——可执行知识（smoke 断言/canary/索引）腐烂会尖叫，散文断言腐烂无声。
+
+**对策**（已落地）：①能变成测试的断言优先变成测试（smoke 断言比文档活得久）；②必须写文的行为断言带核实日期与依据（`frontend-contracts.md` API 行为节为范例）；③delivery-quality-gate skill §4.1 知识时效扫描——change 使活知识断言过时必须在同 change 更新，负向断言（“没有 X”）单列最高危（后端加 X 那天它就成毒药，且无运行时信号）；④§5.1 度量表加知识时效指标。
+
 ## 5. 可直接落地的文件清单
 
 | 文件 | 作用 | 参考来源 |
@@ -140,6 +156,7 @@ OpenAI 的表述是 **“Humans steer. Agents execute.”**：人负责方向与
 | 视觉证据覆盖率 | UI 改动附带截图/manifest 的比例 | tasks / PR 记录 |
 | 评审前发现率 | review 在 gate 前发现的缺陷数 | findings 文件 |
 | 变更周期 | change 从开始到归档的中位时间 | OpenSpec / git |
+| 知识时效 | 单位时间内暴露的过时知识条目数（衰减率）；gate freshness 家族失败数 | gate 输出（引用失效/索引过期/契约 canary）+ smoke 暴露的过时断言复盘 |
 
 ## 6. 不建议照搬
 
