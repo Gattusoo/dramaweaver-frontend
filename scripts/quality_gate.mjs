@@ -736,6 +736,73 @@ function checkProgressBudget(budget = 60) {
   return { lines, budget, over: lines > budget }
 }
 
+/**
+ * import 分层 gate（2026-12-06 落地，harness 原则"执行不变量，不微管实现"）：
+ * 依赖方向 = CLAUDE.md §2 契约顺序 types → api → mock → 页面，只许向下，不许向上。
+ * 白名单 = 存量违规的显式注记（文件:行 → 理由），修复后删条目；新增违规 = FAIL。
+ */
+function checkImportLayering() {
+  const RULES = [
+    { from: 'src/types', ban: ['@/api', '@/mock', '@/pages', '@/components'], why: 'types 是最底层契约层' },
+    { from: 'src/api', ban: ['@/pages', '@/components'], why: 'api 只依赖 types，不得反向依赖页面/组件' },
+    { from: 'src/mock', ban: ['@/pages', '@/components'], why: 'mock 经 adapter 接线，不得反向依赖页面/组件' },
+    { from: 'src/pages', ban: ['@/mock'], why: 'mock 只能经 src/api 层接线，页面直接 import mock = 绕过契约层' },
+    { from: 'src/components', ban: ['@/mock', '@/pages'], why: '组件不得依赖 mock 数据与具体页面' },
+  ]
+  const WHITELIST = [
+    { file: 'src/types/creatorFlow.ts', spec: '@/api/client', reason: 'reason 单一定义在 client.ts（flowErrorOf 所在处），types 只 re-export 防两份漂移；正位方向=类型搬到 types、api 引它，见 frontend-backend-smoke-debt' },
+    { file: 'src/pages/dev/ComponentsPreviewPage.tsx', spec: '@/mock/seed', reason: 'dev 组件预览页用种子数据做纯展示，非业务流' },
+    { file: 'src/components/work/WorkCard.tsx', spec: '@/pages/public/publicTheme', reason: '存量反向依赖待正位：publicTheme/CoverGlyph 应搬到 src/components 共享层，见 frontend-backend-smoke-debt' },
+    { file: 'src/components/work/WorkCard.tsx', spec: '@/pages/public/CoverGlyph', reason: '同上' },
+  ]
+  // 匹配 import 语句的模块说明符（specifier 在 from 关键字后，不是 import 关键字后）
+  const IMPORT_RE = /(?:\bfrom|\brequire(?:\s*\())\s*['"]([^'"]+)['"]/g
+  const layers = new Map(RULES.map((r) => [r.from, []]))
+  const walk = (dir, bucket) => {
+    if (!existsSync(dir)) return
+    for (const name of readdirSync(dir)) {
+      const p = join(dir, name)
+      if (statSync(p).isDirectory()) walk(p, bucket)
+      else if (/\.(ts|tsx)$/.test(name)) bucket.push(p)
+    }
+  }
+  for (const dir of layers.keys()) walk(join(ROOT, dir), layers.get(dir))
+  const violations = []
+  let files = 0
+  for (const [from, list] of layers) {
+    for (const file of list) {
+      files += 1
+      const rel = relative(ROOT, file).replace(/\\/g, '/')
+      const text = readFileSync(file, 'utf8')
+      let m
+      while ((m = IMPORT_RE.exec(text))) {
+        const spec = m[1]
+        for (const rule of RULES.filter((r) => from === r.from)) {
+          if (!rule.ban.some((b) => spec === b || spec.startsWith(b + '/'))) continue
+          const allowed = WHITELIST.find((w) => w.file === rel && (w.spec === spec || spec.startsWith(w.spec + '/')))
+          if (allowed) continue
+          violations.push(
+            `${rel} import '${spec}'（${rule.why}）WHY: agent 会复制仓库已有模式，反向依赖会被后续会话当惯例传播 FIX: 数据/类型往下层搬（types←api←mock←页面），或经 src/api 显式接口；白名单注记见 scripts/quality_gate.mjs checkImportLayering`,
+          )
+        }
+      }
+    }
+  }
+  if (violations.length) {
+    for (const v of violations) addProblem(`import 分层违规：${v}`)
+  } else {
+    const expired = WHITELIST.filter((w) => {
+      const dir = join(ROOT, w.file)
+      if (!existsSync(dir)) return true
+      const text = readFileSync(dir, 'utf8')
+      return !text.includes(`'${w.spec}'`) && !text.includes(`"${w.spec}"`)
+    })
+    for (const w of expired) addWarning(`import 分层白名单条目已失效（文件不再 import 该模块），请删除：${w.file} → ${w.spec}`)
+    addNote(`import 分层：${files} 文件方向合规（白名单 ${WHITELIST.length} 条存量注记）`)
+  }
+  return { files, violations: violations.length, whitelist: WHITELIST.length }
+}
+
 /** CLAUDE.md 是地图不是手册：目录页 <100 行，细节拆到 docs/ 与 .claude/，防止常驻上下文膨胀 */
 function checkClaudeBudget(budget = 100) {
   const path = join(ROOT, 'CLAUDE.md')
@@ -777,6 +844,7 @@ function main() {
   const claudeInfo = checkClaudeBudget()
   const knowledgeInfo = checkKnowledgePaths()
   checkTaskLineEndings(changes)
+  const importLayeringInfo = checkImportLayering()
   checkChange(opts.change)
   const indexCurrent = checkCodebaseIndex()
 
@@ -796,6 +864,7 @@ function main() {
     process.stdout.write(`  PROGRESS.md: ${progressInfo.lines}/${progressInfo.budget} lines\n`)
     process.stdout.write(`  CLAUDE.md: ${claudeInfo.lines}/${claudeInfo.budget} lines\n`)
     process.stdout.write(`  token mismatches: ${tokenMismatches.length}\n`)
+    process.stdout.write(`  import layering: ${importLayeringInfo.files} files / ${importLayeringInfo.violations} violations (whitelist ${importLayeringInfo.whitelist})\n`)
   }
 
   if (opts.runtime) runRuntime()

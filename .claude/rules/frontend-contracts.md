@@ -10,6 +10,7 @@ paths:
 # 前端契约规则（触达 API / 类型 / mock 时加载）
 
 - 写代码前按顺序读：后端 `models` → `serializers` → `views` → `urls` → 相关 tests；前端 `src/types` → `src/api` → `src/mock` → 目标页面；以及对应 OpenSpec change 的四件套。
+- **依赖方向只许向下**（types←api←mock←页面/组件）：`npm run gate` 的 import 分层检查机械执行，新增反向依赖 = FAIL（错误消息含 WHY/FIX；存量白名单注记见 `scripts/quality_gate.mjs` `checkImportLayering`，修复后删条目）。
 - 改完类型/mock 后跑 `npm run contract:check`（静态字段对照，后端仓库不可用时 SKIP）；它只发现字段漂移，**不替代**下面的隔离真实后端 smoke。
 - 先写契约矩阵：端点 / 方法 / 请求字段 / 响应字段 / 信封 / 错误码 / 权限 / mock 形状。
 - mock 只能出现真实序列化器返回的字段；禁止“看起来应该有”的字段。历史事故：`is_active` 导致真实后端下列表永远为空。
