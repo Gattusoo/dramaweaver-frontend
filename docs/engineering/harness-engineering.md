@@ -137,6 +137,19 @@ OpenAI 的表述是 **“Humans steer. Agents execute.”**：人负责方向与
 | 范围表面外部化（JSON 功能清单文件） | **该形态明确否决**：OpenSpec tasks 是唯一任务账本（R9），再加一份 JSON 功能清单 = 第二事实源反模式（原则 5 已论证过；harness doc §6 防重复建设） | 不照搬 |
 | 监控验证完成率 VCR（<1.0 阻止新任务） | **该指标明确否决**：blocked 三态已等价实现（未验证任务不勾完成、显式声明原因，gate 在完成时拦截而非启动时——启动时算 VCR 需要预知未来，只能在完成时看真实状态）；新增指标无增量信息 | 不照搬 |
 
+### 2026-12-06 追加（功能清单与状态门控对照）
+
+外部"用功能清单约束 agent"四要素 vs 本仓库等价物（防照搬记录）：
+
+| 外部要素 | 本仓库等价物 | 结论 |
+|---|---|---|
+| 最小功能清单三元组（behavior/verification/state） | **`docs/features.md` 明确否决**：42+ `tests/*.mjs` 每条断言已是事实上的行为清单（behavior=断言文本，verification=跑测试命令），再建一份 = 第二事实源反模式（原则 5 已论证）；行为清单必须跟着代码变，tests 跟着代码变是义务，`features.md` 跟着变是愿望 | 不照搬 |
+| 持久化 `state: passing` 字段 | **持久化状态文件明确否决**（原则 10）：代码改了、状态没更新 → agent 按假状态自信地走，静默腐烂零运行时信号。等价物是**跑时产生状态**：smoke/gate 每次执行现算零腐烂 + 完成时 `--require-evidence` 查证据落盘 + 归档时 gate_check.sh 四步机械重跑 | 不照搬（形态） |
+| harness 控制状态转移（agent 不能自己标 passing） | **本轮接线**：判定权在验证命令的执行结果，`[x]` 只是誊写不是判断——skill §5.2 增补 + `--require-evidence`（gate 已有该机制但**从未被任何入口调用**，本轮接入 skill §5.1 命令与 gate_check.sh）；证据落 `evidence.md`（§5.4 格式）不再只进聊天 | 已落地（本轮接线） |
+| CLAUDE.md 写规则 | 已有 R4/R7（验证口径三态 + 每个证据）+ skill §5.2 证据要求；本轮补"证据必须落盘"与判定权条款 | 已覆盖 |
+| 粒度校准（一次会话能完成） | 已有：smoke 按功能分套件文件（billing/credentials/membership/assistant...），tasks 按功能点分节 | 已覆盖 |
+
+
 
 ### 2026-12-06 追加（知识衰减）
 

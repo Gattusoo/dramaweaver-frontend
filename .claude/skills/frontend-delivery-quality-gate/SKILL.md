@@ -199,12 +199,13 @@ license: MIT
 ### 5.1 命令
 
 ```bash
-npm run gate -- --change <change-name> --require-complete
+npm run gate -- --change <change-name> --require-complete --require-evidence
 npm run gate:full              # 含代码索引回归 + openspec validate
 npm run smoke                  # 核心 mock 冒烟
 npm run contract:check         # 静态契约对照（不能替代真实后端）
 # UI：node tests/visual_audit.mjs ... + npm run visual:diff
 # 契约：隔离真实后端 smoke
+# --require-evidence：机械检查 evidence.md 存在（证据落盘，见 5.2）
 ```
 
 ### 5.2 证据要求
@@ -216,6 +217,8 @@ npm run contract:check         # 静态契约对照（不能替代真实后端�
 - 截图路径 + manifest；
 - 真实后端验收记录（端点、权限、业务码）；
 - 如果无法验证：`blocked` + 原因 + owner + 下次验收条件。
+
+**证据必须落盘**（`openspec/changes/<change>/evidence.md`，内容即 §5.4 Gate 报告格式），只写在聊天里 = 会话结束即失忆。`gate --require-evidence` 在完成时刻机械检查该文件。agent 不得自己宣判"通过"——**判定权在验证命令的执行结果**，`[x]` 只是结果的誊写，不是 agent 的判断。
 
 ### 5.3 归档规则
 
@@ -292,7 +295,8 @@ Anthropic 观察到的现象：agent 感到上下文快满时会**匆忙结束�
 - [ ] 真实后端 smoke 通过（或 blocked 有记录）
 - [ ] 视觉截图 + manifest
 - [ ] 同类扫描
-- [ ] `npm run gate -- --change ... --require-complete`
+- [ ] `npm run gate -- --change ... --require-complete --require-evidence`
 - [ ] `npm run gate:full`
 - [ ] tasks 勾选带证据
+- [ ] evidence.md 已落盘（§5.4 格式）
 - [ ] Gate 报告已输出

@@ -10,7 +10,7 @@ if [[ -z "$CHANGE" ]]; then
 fi
 
 echo "== 1/4 归档门禁 =="
-npm run gate -- --change "$CHANGE" --require-complete
+npm run gate -- --change "$CHANGE" --require-complete --require-evidence
 
 echo "== 2/4 契约静态对照（后端仓库不可用时 SKIP；不替代真实后端验收）=="
 npm run contract:check
