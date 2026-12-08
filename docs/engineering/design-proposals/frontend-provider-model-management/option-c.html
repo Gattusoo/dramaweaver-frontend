@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>方案 C：管理 Drawer + 发现弹窗 — 供应商模型管理</title>
+<style>
+  :root {
+    --sp-bg: #141412; --sp-card: #1e1e1c; --sp-elevated: #262624; --sp-border: #383834;
+    --sp-fg: #ececea; --sp-muted: #9a9a94; --sp-primary: #d9a441;
+    --sp-success: #4ade80; --sp-warning: #fbbf24; --sp-danger: #f87171; --sp-info: #60a5fa;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--sp-bg); color: var(--sp-fg); font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 14px; padding: 24px; }
+  .page-note { color: var(--sp-muted); font-size: 12px; margin-bottom: 16px; }
+  .page-note b { color: var(--sp-primary); }
+  .page-note .warn { color: var(--sp-warning); }
+
+  .card { background: var(--sp-card); border: 1px solid var(--sp-border); border-radius: var(--radius); padding: 18px; max-width: 980px; }
+  .card-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .rank { width: 26px; height: 26px; border-radius: 7px; background: var(--sp-primary); color: #141412; font-weight: 700; display: grid; place-items: center; }
+  .name { font-size: 16px; font-weight: 600; } .sub { color: var(--sp-muted); font-size: 12px; }
+  .tag { padding: 2px 8px; border-radius: 999px; font-size: 11px; border: 1px solid var(--sp-border); color: var(--sp-muted); }
+  .tag.platform { color: var(--sp-info); border-color: color-mix(in srgb, var(--sp-info) 40%, transparent); }
+  .toggle { margin-left: auto; } .switch { width: 36px; height: 20px; border-radius: 999px; background: var(--sp-primary); position: relative; cursor: pointer; }
+  .switch::after { content: ""; position: absolute; top: 2px; right: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+  .metrics { display: flex; gap: 18px; margin: 14px 0; color: var(--sp-muted); font-size: 12px; }
+  .metrics b { color: var(--sp-fg); font-size: 14px; display: block; }
+  .models-row { margin: 10px 0; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px; background: var(--sp-elevated); border: 1px solid var(--sp-border); margin: 3px 4px 3px 0; font-size: 12px; }
+  .badge { padding: 1px 6px; border-radius: 5px; font-size: 10px; }
+  .badge.ctx { background: color-mix(in srgb, var(--sp-info) 18%, transparent); color: var(--sp-info); }
+  .badge.mm { background: color-mix(in srgb, var(--sp-primary) 18%, transparent); color: var(--sp-primary); }
+  .badge.off { background: var(--sp-elevated); color: var(--sp-muted); text-decoration: line-through; }
+  .actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .btn { padding: 7px 14px; border-radius: 8px; border: 1px solid var(--sp-border); background: var(--sp-elevated); color: var(--sp-fg); cursor: pointer; font-size: 13px; }
+  .btn:hover { border-color: var(--sp-primary); }
+  .btn.primary { background: var(--sp-primary); color: #141412; border-color: var(--sp-primary); font-weight: 600; }
+  .btn.new { border-color: var(--sp-primary); color: var(--sp-primary); border-style: dashed; }
+  .test-combo { display: inline-flex; border: 1px solid var(--sp-border); border-radius: 8px; overflow: hidden; background: var(--sp-elevated); }
+  .test-combo select { background: transparent; border: none; color: var(--sp-fg); padding: 7px 8px; font-size: 12px; max-width: 140px; }
+  .test-combo .btn { border: none; border-left: 1px solid var(--sp-border); border-radius: 0; }
+
+  /* Drawer（shadcn Drawer/sheet 形态） */
+  .drawer-mask { position: relative; background: rgba(0,0,0,.45); border-radius: 12px; height: 640px; overflow: hidden; }
+  .drawer { position: absolute; top: 0; right: 0; bottom: 0; width: 500px; background: var(--sp-card); border-left: 1px solid var(--sp-border); display: flex; flex-direction: column; box-shadow: -16px 0 40px rgba(0,0,0,.5); }
+  .drawer-head { padding: 16px 18px; border-bottom: 1px solid var(--sp-border); display: flex; align-items: center; gap: 8px; }
+  .drawer-title { font-size: 15px; font-weight: 600; }
+  .close { margin-left: auto; background: none; border: none; color: var(--sp-muted); font-size: 18px; cursor: pointer; }
+  .drawer-body { padding: 12px 18px; overflow: auto; flex: 1; }
+  .drawer-foot { padding: 12px 18px; border-top: 1px solid var(--sp-border); display: flex; gap: 8px; align-items: center; }
+  .drawer-foot .summary { font-size: 12px; color: var(--sp-muted); }
+  .foot-spacer { margin-left: auto; }
+
+  .model-row { border: 1px solid var(--sp-border); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; display: flex; gap: 10px; align-items: flex-start; }
+  .model-row.conflict { border-color: color-mix(in srgb, var(--sp-danger) 45%, transparent); background: color-mix(in srgb, var(--sp-danger) 6%, transparent); }
+  .model-row .ck { margin-top: 3px; }
+  .model-info { flex: 1; min-width: 0; }
+  .model-name { font-size: 13px; font-weight: 500; }
+  .model-meta { font-size: 11px; color: var(--sp-muted); margin-top: 2px; }
+  .proto { color: var(--sp-muted); font-size: 11px; font-family: ui-monospace, monospace; }
+  .params { margin-top: 6px; display: flex; gap: 4px; flex-wrap: wrap; }
+  .param-chip { font-size: 10px; padding: 1px 6px; border-radius: 5px; background: var(--sp-elevated); border: 1px solid var(--sp-border); color: var(--sp-muted); }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; }
+  .status-dot.on { background: var(--sp-success); } .status-dot.off { background: var(--sp-muted); }
+  .ck { width: 15px; height: 15px; accent-color: var(--sp-primary); }
+  .link { color: var(--sp-info); cursor: pointer; font-size: 11px; }
+  .diff { font-size: 11px; color: var(--sp-muted); padding: 6px 8px; background: var(--sp-elevated); border-radius: 6px; margin-top: 6px; }
+  .badge { padding: 1px 6px; border-radius: 5px; font-size: 10px; }
+
+  /* Modal（发现）复用 A 的样式 */
+  .mask { position: relative; background: rgba(0,0,0,.45); border-radius: 12px; padding: 30px; display: grid; place-items: center; }
+  .modal { background: var(--sp-card); border: 1px solid var(--sp-border); border-radius: 12px; width: 920px; max-width: 100%; max-height: 86vh; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  .modal-head { display: flex; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 1px solid var(--sp-border); }
+  .modal-title { font-size: 16px; font-weight: 600; }
+  .src-tag { padding: 2px 8px; border-radius: 999px; font-size: 11px; background: color-mix(in srgb, var(--sp-success) 16%, transparent); color: var(--sp-success); }
+  .anchor-row { display: flex; gap: 6px; padding: 10px 20px; border-bottom: 1px solid var(--sp-border); flex-wrap: wrap; }
+  .anchor { padding: 4px 10px; border-radius: 999px; font-size: 12px; border: 1px solid var(--sp-border); color: var(--sp-muted); cursor: pointer; }
+  .anchor.on { border-color: var(--sp-primary); color: var(--sp-primary); }
+  .anchor .cnt { margin-left: 4px; opacity: .7; }
+  .alert { margin: 12px 20px 0; padding: 8px 12px; border-radius: 8px; font-size: 12px; background: color-mix(in srgb, var(--sp-info) 10%, transparent); border: 1px solid color-mix(in srgb, var(--sp-info) 30%, transparent); color: var(--sp-info); }
+  .modal-body { padding: 8px 20px; overflow: auto; }
+  .group-title { font-size: 12px; color: var(--sp-muted); margin: 14px 0 6px; letter-spacing: .5px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-weight: 500; color: var(--sp-muted); font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--sp-border); }
+  td { padding: 8px; border-bottom: 1px solid color-mix(in srgb, var(--sp-border) 50%, transparent); vertical-align: middle; }
+  tr.off td { opacity: .45; } tr.conflict td { background: color-mix(in srgb, var(--sp-danger) 7%, transparent); }
+  .sel { min-width: 110px; background: var(--sp-elevated); border: 1px solid var(--sp-border); color: var(--sp-fg); border-radius: 7px; padding: 5px 8px; font-size: 12px; }
+  .sel.placeholder { color: var(--sp-muted); border-style: dashed; }
+  .low { padding: 1px 6px; border-radius: 5px; font-size: 10px; background: color-mix(in srgb, var(--sp-warning) 16%, transparent); color: var(--sp-warning); }
+  .expand { color: var(--sp-info); font-size: 11px; cursor: pointer; }
+  .modal-foot { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-top: 1px solid var(--sp-border); }
+  .summary { font-size: 12px; color: var(--sp-muted); } .summary b { color: var(--sp-fg); } .summary .k { color: var(--sp-danger); }
+
+  .shot { margin-top: 40px; }
+  .shot-label { color: var(--sp-primary); font-size: 13px; margin-bottom: 12px; border-left: 3px solid var(--sp-primary); padding-left: 10px; }
+  .note { color: var(--sp-muted); font-size: 11px; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<div class="page-note">方案 C mockup · <b>管理 Drawer + 发现弹窗</b> · 与 A 的差异：管理从 Modal 换成右侧 Drawer（~500 宽，shadcn Drawer 形态，移动端全屏），发现保持 Modal。模型行是纵向卡片列表而非表格。<span class="warn">风险：Drawer 里展示删除 references 需要嵌套弹层（Drawer 内再开确认 Modal），容器形态不一致。</span></div>
+
+<div class="shot">
+  <div class="shot-label">① 入口：ProviderCard 双按钮（获取模型 / 管理模型）</div>
+  <div class="card">
+    <div class="card-head">
+      <span class="rank">1</span>
+      <div><div class="name">DeepSeek</div><div class="sub">deepseek</div></div>
+      <span class="tag platform">平台按量计价</span>
+      <div class="toggle"><div class="switch"></div></div>
+    </div>
+    <div class="metrics"><span>成功率<b>98.7%</b></span><span>延迟<b>1238 ms</b></span><span>调用<b>405</b></span></div>
+    <div class="models-row">
+      <span class="chip">DeepSeek-V3 <span class="badge ctx">128K</span></span>
+      <span class="chip">DeepSeek-R1 <span class="badge mm">多模态</span></span>
+      <span class="chip off">旧模型-v1</span>
+    </div>
+    <div class="actions">
+      <button class="btn">配置</button>
+      <button class="btn">获取模型</button>
+      <button class="btn new">管理模型 <span style="font-size:10px">Drawer</span></button>
+      <div class="test-combo">
+        <select><option>自动（默认）</option><option>DeepSeek-V3</option></select>
+        <button class="btn">测试连接</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="shot">
+  <div class="shot-label">② 管理 Drawer（右侧滑入 ~500 宽）：纵向模型卡片列表 + checkbox + 底部批量操作栏</div>
+  <div class="drawer-mask">
+    <div class="drawer">
+      <div class="drawer-head">
+        <span class="drawer-title">管理模型 · DeepSeek</span>
+        <span class="sub">4 个</span>
+        <button class="close">✕</button>
+      </div>
+      <div class="drawer-body">
+        <div class="model-row">
+          <input type="checkbox" class="ck" checked>
+          <div class="model-info">
+            <div class="model-name">DeepSeek-V3 <span class="proto">· deepseek-v3</span></div>
+            <div class="model-meta">LLM · <span class="proto">openai_chat</span></div>
+            <div class="params"><span class="param-chip">128K 上下文</span><span class="param-chip">supports_vision=false</span></div>
+          </div>
+          <span class="status-dot on"></span>
+        </div>
+        <div class="model-row">
+          <input type="checkbox" class="ck" checked>
+          <div class="model-info">
+            <div class="model-name">TTS-Standard <span class="proto">· tts-standard</span></div>
+            <div class="model-meta">TTS · <span class="proto">openai_audio_speech</span></div>
+            <div class="params">
+              <span class="param-chip">voice_id: enum 12 · default alloy</span>
+              <span class="param-chip">response_format: enum 6 · default mp3</span>
+              <span class="param-chip">speed: 0.25–4 · default 1</span>
+            </div>
+          </div>
+          <span class="status-dot on"></span>
+        </div>
+        <div class="model-row" style="opacity:.5">
+          <input type="checkbox" class="ck">
+          <div class="model-info">
+            <div class="model-name">Legacy-TTS</div>
+            <div class="model-meta">TTS · 继承 provider</div>
+          </div>
+          <span class="status-dot off"></span>
+        </div>
+        <div class="model-row conflict">
+          <input type="checkbox" class="ck" checked>
+          <div class="model-info">
+            <div class="model-name">DeepSeek-V2 <span class="proto">· deepseek-v2</span></div>
+            <div class="model-meta">LLM · <span class="proto">openai_chat</span></div>
+            <div class="diff">
+              删除被引用：<span class="link">默认配方 →</span> llm_model<br><span class="link">备用配方 →</span> llm_failover
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="drawer-foot">
+        <span class="summary">已选 <b>3</b></span>
+        <div class="foot-spacer"></div>
+        <button class="btn">启用</button>
+        <button class="btn">停用</button>
+        <button class="btn" style="color:var(--sp-danger);border-color:color-mix(in srgb, var(--sp-danger) 40%, transparent)">删除</button>
+      </div>
+    </div>
+  </div>
+  <div class="note">窄屏（390）时 Drawer 全屏。批量操作栏底部固定。删除确认 = Drawer 内再开确认 Modal（嵌套层级需注意）。参数详情直接展开在卡片内（Drawer 宽度允许纵向 wrap），不需要 hover tooltip。</div>
+</div>
+
+<div class="shot">
+  <div class="shot-label">③ 发现弹窗（与 A 相同，仅入口形状一致展示）</div>
+  <div class="mask">
+    <div class="modal">
+      <div class="modal-head">
+        <span class="modal-title">获取模型 · DeepSeek</span>
+        <span class="src-tag">实时拉取</span>
+        <button class="close">✕</button>
+      </div>
+      <div class="anchor-row">
+        <span class="anchor on">全部 <span class="cnt">12</span></span>
+        <span class="anchor">LLM <span class="cnt">5</span></span>
+        <span class="anchor">IMAGE <span class="cnt">3</span></span>
+        <span class="anchor" style="border-color:var(--sp-warning);color:var(--sp-warning)">未识别 <span class="cnt">1</span></span>
+      </div>
+      <div class="alert">实时拉取 · 已导入 3 · 未截断</div>
+      <div class="modal-body">
+        <div class="group-title">LLM · 大语言模型</div>
+        <table>
+          <thead><tr><th style="width:28px"></th><th>模型</th><th>类型</th><th>协议</th><th>标签</th></tr></thead>
+          <tbody>
+            <tr><td><input type="checkbox" class="ck" checked></td><td>deepseek-v3-2025</td><td><select class="sel"><option>LLM</option></select></td><td class="proto">openai_chat</td><td><span class="badge ctx">128K</span></td></tr>
+            <tr><td><input type="checkbox" class="ck" checked></td><td>deepseek-r1-vision</td><td><select class="sel"><option>LLM</option></select> <span class="low">低置信</span></td><td class="proto">openai_chat</td><td><span class="badge mm">多模态</span></td></tr>
+          </tbody>
+        </table>
+        <div class="group-title">未识别 · 需手动确认</div>
+        <table><tbody>
+          <tr><td><input type="checkbox" class="ck" disabled></td><td>ds-experimental-9</td><td><select class="sel placeholder"><option>— 请选择 —</option><option>LLM</option></select></td><td class="proto">unknown</td><td><span class="low">待确认</span></td></tr>
+        </tbody></table>
+        <div class="group-title">冲突 · 1 项（点「去管理删除」= 关弹窗 + 开右侧 Drawer）</div>
+        <table><tbody>
+          <tr class="conflict"><td><input type="checkbox" class="ck" disabled></td><td>deepseek-v3</td><td>请求 IMAGE</td><td class="proto">openai_images</td><td><span class="link">去管理 Drawer 删除旧项 →</span></td></tr>
+        </tbody></table>
+      </div>
+      <div class="modal-foot">
+        <span class="summary">选中 <b>2</b> · 已存在 <b>3</b> · 冲突 <b class="k">1</b></span>
+        <div class="foot-spacer"></div>
+        <button class="btn">取消</button>
+        <button class="btn primary">导入所选（2）</button>
+      </div>
+    </div>
+  </div>
+  <div class="note">冲突跳转跨容器：关闭发现 Modal + 打开管理 Drawer。容器形态不一致（Modal → Drawer）。</div>
+</div>
+
+</body>
+</html>

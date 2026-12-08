@@ -20,7 +20,7 @@
 ## D2 展示位置
 
 - `ProviderCard`：模型 chip 内联标签。类型标签仅在 `model.model_type !== provider.provider_type` 时展示；多模态/免费/上下文始终按规则展示。
-- `ModelDiscoveryModal`：新增「标签」列，展示多模态/免费/上下文；「类型」列保留，标签列不重复类型。
+- `ProviderModelDrawer`（2026-12-07 起取代 `ModelDiscoveryModal`）：模型行展示多模态/免费/上下文标签；类型标签保留，标签不重复类型。
 - 免费标签加 `title="供应商侧不收费"`，避免与平台积分计费混淆。
 
 ## D3 样式

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>方案 C：双栏模型迁移</title>
+<link rel="stylesheet" href="./base.css">
+<style>
+  .drawer.wide { width: 880px; }
+  .transfer { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px 14px; min-height: 0; }
+  .column { background: var(--elevated); border: 1px solid var(--border); border-radius: 10px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  .col-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  .col-head h3 { font-size: 12.5px; }
+  .col-head .count { color: var(--muted); font-size: 11px; }
+  .col-tools { margin-left: auto; display: flex; gap: 5px; }
+  .col-body { flex: 1; overflow: auto; padding: 4px; }
+  .col-foot { border-top: 1px solid var(--border); padding: 8px 10px; text-align: right; }
+  .transfer .model-row { padding: 8px; }
+  .transfer .m-proto { display: none; }
+  .transfer .m-meta .chip { font-size: 9.5px; padding: 1px 5px; }
+  .col-body .section-head { padding: 8px 6px 4px; background: transparent; position: static; }
+  .arrowbox { display: grid; place-items: center; color: var(--faint); font-size: 18px; }
+  .drop-hint { border: 1px dashed var(--border-strong); border-radius: 8px; margin: 8px; padding: 14px; color: var(--faint); text-align: center; font-size: 11.5px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <aside class="notes">
+    <div class="eyebrow">Option C</div>
+    <h1>双栏模型迁移</h1>
+    <p class="lead">左栏「可添加」、右栏「已启用/已停用」，用添加/移除动作在两边迁移。最像传统的 transfer list，也最直白地表达「模型暴露」。 </p>
+
+    <div class="note-block">
+      <h3>参考 MAGPIE 的点</h3>
+      <ul>
+        <li>把「供应商模型暴露」当成一个可编辑集合，而不是一次性的导入表单。</li>
+        <li>左右两栏都有搜索；模型行仍保留类型、协议和状态。</li>
+        <li>「已启用」与「已停用」在右栏内部再分组，避免两边都出现停用项。</li>
+      </ul>
+    </div>
+    <div class="note-block">
+      <h3>为什么这样取舍</h3>
+      <ul>
+        <li><b class="ok">优点</b>：可添加/已启用关系一眼看清；适合批量添加和移除。</li>
+        <li><b class="warn">取舍</b>：在 820px 抽屉里两栏偏窄，模型名和协议必有一个被压缩；移动端必须堆叠。</li>
+        <li><b class="bad">风险</b>：单行模型信息被拆成两套视觉，和现有表格/卡片语言差异最大。</li>
+      </ul>
+    </div>
+    <div class="note-block">
+      <h3>供应商卡片入口</h3>
+      <div class="mini-card">
+        <div class="top"><div class="logo" style="width:30px;height:30px;font-size:13px">D</div><h4>DeepSeek</h4><span class="dot" style="margin-left:auto"></span></div>
+        <div class="url">https://api.deepseek.example.com/v1</div>
+        <div class="mini-actions"><button class="btn">配置</button><button class="btn primary">模型管理</button><button class="btn">测试连接</button></div>
+      </div>
+    </div>
+  </aside>
+
+  <section class="drawer wide" aria-label="DeepSeek 模型工作台">
+    <header class="drawer-head">
+      <div class="identity">
+        <div class="logo">D</div>
+        <div>
+          <h2>DeepSeek <span class="chip ok">启用中</span></h2>
+          <div class="sub"><span class="chip mono">deepseek</span><span class="chip mono">openai_chat</span><span>平台供应商</span><span><span class="dot"></span> 正常</span></div>
+        </div>
+        <div class="head-actions">
+          <button class="btn">测试连接</button>
+          <button class="icon-btn" title="刷新模型">↻</button>
+          <button class="icon-btn" title="关闭">✕</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="transfer">
+      <div class="column">
+        <div class="col-head">
+          <h3>可添加</h3><span class="count">8</span>
+          <div class="col-tools"><button class="btn tiny">刷新</button></div>
+        </div>
+        <div class="col-body">
+          <label class="search" style="margin:4px 2px 6px">⌕ <input placeholder="搜索可添加模型…"></label>
+          <div class="section-head"><span>文本</span><span class="line"></span><span>3</span></div>
+          <div class="model-row">
+            <span class="m-check"></span>
+            <div class="m-icon llm">T</div>
+            <div class="m-main"><div class="m-title"><span class="m-name">GPT-4o mini</span><span class="chip llm">文本</span></div><div class="m-id">gpt-4o-mini</div></div>
+            <button class="btn tiny dashed">→</button>
+          </div>
+          <div class="section-head"><span>图像</span><span class="line"></span><span>4</span></div>
+          <div class="model-row">
+            <span class="m-check"></span>
+            <div class="m-icon image">I</div>
+            <div class="m-main"><div class="m-title"><span class="m-name">Flux 1.1 Pro</span><span class="chip image">图像</span></div><div class="m-id">flux-1.1-pro</div></div>
+            <button class="btn tiny dashed">→</button>
+          </div>
+          <div class="section-head"><span>未识别</span><span class="line"></span><span>1</span></div>
+          <div class="model-row">
+            <span class="m-check"></span>
+            <div class="m-icon">?</div>
+            <div class="m-main"><div class="m-title"><span class="m-name">ds-experimental-9</span><span class="chip">未识别</span></div><div class="m-id">ds-experimental-9</div></div>
+            <button class="btn tiny" disabled>→</button>
+          </div>
+          <div class="drop-hint">未知类型需先在下方「选择类型」后才能添加</div>
+        </div>
+        <div class="col-foot"><button class="btn tiny">全选可添加</button></div>
+      </div>
+
+      <div class="column">
+        <div class="col-head">
+          <h3>已启用</h3><span class="count">5</span>
+          <div class="col-tools"><button class="btn tiny">全选</button></div>
+        </div>
+        <div class="col-body">
+          <label class="search" style="margin:4px 2px 6px">⌕ <input placeholder="搜索已导入模型…"></label>
+          <div class="model-row">
+            <span class="m-check on"></span>
+            <div class="m-icon llm">T</div>
+            <div class="m-main"><div class="m-title"><span class="m-name">DeepSeek-V3</span><span class="chip llm">文本</span></div><div class="m-id">deepseek-v3</div></div>
+            <div class="switch"></div>
+          </div>
+          <div class="model-row">
+            <span class="m-check on"></span>
+            <div class="m-icon llm">T</div>
+            <div class="m-main"><div class="m-title"><span class="m-name">GPT-4o</span><span class="chip llm">文本</span></div><div class="m-id">gpt-4o</div></div>
+            <div class="switch"></div>
+          </div>
+          <div class="section-head"><span>已停用</span><span class="line"></span><span>2</span></div>
+          <div class="model-row off">
+            <span class="m-check"></span>
+            <div class="m-icon llm">T</div>
+            <div class="m-main"><div class="m-title"><span class="m-name">Qwen-Max</span><span class="chip llm">文本</span></div><div class="m-id">qwen-max</div></div>
+            <div class="switch off"></div>
+          </div>
+          <div class="model-row conflict">
+            <span class="m-check"></span>
+            <div class="m-icon image">I</div>
+            <div class="m-main"><div class="m-title"><span class="m-name">gpt-4o-mini</span><span class="chip danger">冲突</span></div><div class="m-id">gpt-4o-mini</div></div>
+            <button class="btn tiny">处理</button>
+          </div>
+        </div>
+        <div class="col-foot"><button class="btn tiny danger">删除所选</button></div>
+      </div>
+    </div>
+
+    <footer class="foot">
+      <span class="sel">右侧已选 2 项 · 可添加已选 1 项</span>
+      <span class="spacer"></span>
+      <button class="btn">停用</button>
+      <button class="btn danger">删除</button>
+      <button class="btn primary">导入 1 项</button>
+    </footer>
+  </section>
+</div>
+</body>
+</html>

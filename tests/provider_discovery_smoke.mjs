@@ -50,20 +50,20 @@ try {
   await page.getByRole('button', { name: /LLM/ }).first().click().catch(() => undefined)
   await page.waitForTimeout(1200)
   const llmCard = page.locator('.sp-prov-card, article').filter({ hasText: '假 OpenAI 供应商' }).first()
-  await llmCard.getByRole('button', { name: '获取模型' }).click()
+  await llmCard.getByRole('button', { name: '模型管理' }).click()
   await page.waitForTimeout(1500)
-  const llmModal = page.locator('.ant-modal:visible')
+  const llmModal = page.locator('.ant-drawer-section.sp-prov-models:visible')
   const llmText = await llmModal.innerText()
   record('4.1 LLM 显示「实时拉取」', llmText.includes('实时拉取'), llmText.slice(0, 80).replace(/\n/g, ' '))
   record('4.1 LLM 列出后端返回的模型',
     llmText.includes('fake-gpt-4o-mini') && llmText.includes('fake-deepseek-v3'))
-  record('4.1 已导入项标记「已导入」', llmText.includes('已导入'))
+  record('4.1 已导入项出现在已启用分组', llmText.includes('已启用') && llmText.includes('fake-deepseek-v3'))
   // 4.6 缺省元数据不误标：后端 live 发现当前只返回 name/type，不得推断免费/上下文
   record('4.6 无元数据不显示免费/上下文', !llmText.includes('免费') && !llmText.includes('上下文'))
 
   // ---------- 4.3 / 4.4 导入 ----------
-  // 默认全选未导入项；直接点「导入所选」。后端若已被前一次运行导入过，按钮会禁用 → 跳过点击（幂等）
-  const okBtn = llmModal.getByRole('button', { name: /导入所选/ })
+  // 可添加行逐行/全部添加；后端若已被前一次运行导入过，按钮会禁用 → 跳过点击（幂等）
+  const okBtn = llmModal.getByRole('button', { name: /全部添加/ })
   if (await okBtn.isEnabled()) {
     await okBtn.click()
     await page.waitForTimeout(2000)
@@ -85,19 +85,19 @@ try {
     imported.includes('fake-gpt-4o-mini') && imported.includes('fake-deepseek-v3'),
     JSON.stringify(imported))
 
-  // 再点一次导入：全部已存在 → skipped
+  // 再导入一次：新契约 models 显式带类型；已存在同名同类型 → skipped（legacy model_names 仍兼容但不再默认全量）
   await page.waitForTimeout(800)
   const reimport = await page.evaluate(async (pid) => {
     const { http } = await import('/src/api/client.ts')
     const info = await http.get(`/ai-gateway/providers/${pid}/models/`)
-    const names = (info.models ?? []).map((m) => m.model_name)
-    const res = await http.post(`/ai-gateway/providers/${pid}/models/import/`, { model_names: names })
-    return { existing: info.existing.length, imported: res.imported.length, skipped: res.skipped.length, total: names.length }
+    const items = (info.existing_models ?? []).map((m) => ({ model_name: m.model_name, model_type: m.model_type }))
+    const res = await http.post(`/ai-gateway/providers/${pid}/models/import/`, { models: items })
+    return { existing: info.existing.length, imported: res.imported.length, skipped: res.skipped.length, total: items.length }
   }, LLM_ID)
   record('4.4 重复导入全部进 skipped，不产生重复',
     reimport.imported === 0 && reimport.skipped > 0 && reimport.existing === reimport.total,
     JSON.stringify(reimport))
-  await llmModal.getByRole('button', { name: '取消' }).click().catch(() => undefined)
+  await llmModal.locator('.ant-drawer-close').click().catch(() => undefined)
   await page.keyboard.press('Escape')
   await page.waitForTimeout(600)
 
@@ -105,9 +105,9 @@ try {
   await page.getByRole('button', { name: /VIDEO/ }).first().click().catch(() => undefined)
   await page.waitForTimeout(1200)
   const klingCard = page.locator('.sp-prov-card, article').filter({ hasText: '可灵供应商' }).first()
-  await klingCard.getByRole('button', { name: '获取模型' }).click()
+  await klingCard.getByRole('button', { name: '模型管理' }).click()
   await page.waitForTimeout(1500)
-  const klingModal = page.locator('.ant-modal:visible')
+  const klingModal = page.locator('.ant-drawer-section.sp-prov-models:visible')
   const klingText = await klingModal.innerText()
   record('4.2 可灵显示「内置清单」', klingText.includes('内置清单'), klingText.slice(0, 80).replace(/\n/g, ' '))
   record('4.2 可灵列出 kling-v1 等',
@@ -115,7 +115,7 @@ try {
   record('4.6 可灵无元数据不显示免费/上下文', !klingText.includes('免费') && !klingText.includes('上下文'))
 
   // 导入可灵全部（后端可能已被前一次运行导入过 → 按钮禁用时跳过）
-  const klingOk = klingModal.getByRole('button', { name: /导入所选/ })
+  const klingOk = klingModal.getByRole('button', { name: /全部添加/ })
   if (await klingOk.isEnabled()) {
     await klingOk.click()
     await page.waitForTimeout(2000)

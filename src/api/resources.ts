@@ -3,11 +3,13 @@ import { fetchAll } from './list'
 import type { AxiosRequestConfig } from 'axios'
 import type { ChannelPayload } from '@/types/distribution'
 import type {
-  AdapterOption,
+  AdaptersResult,
+  BulkModelsResult,
   ConnectionTestResult,
   CostByModelRow,
   CostByProviderRow,
   GatewayStatus,
+  ImportModelItem,
   ImportModelsResult,
   ProductionStats,
   ProviderModelsResult,
@@ -75,7 +77,6 @@ export type AIProviderPayload = Pick<
   AIProvider,
   | 'name'
   | 'provider_type'
-  | 'adapter_type'
   | 'base_url'
   | 'visibility'
   | 'is_active'
@@ -83,14 +84,24 @@ export type AIProviderPayload = Pick<
   | 'rate_limit'
   | 'timeout_seconds'
   | 'retry_count'
-> & { api_key_encrypted?: string }
+> & {
+  /** legacy 兼容字段：前端新代码不再提交，保存只提交归一后的 api_protocol（serializers.py:221-254） */
+  adapter_type?: string | null
+  api_key_encrypted?: string
+  /** 归一后的协议（写时优先于 adapter_type；serializers.py:222-254） */
+  api_protocol?: string | null
+  /** 仅 openai_compat 合法；其他协议必须为空（serializers.py:256-277） */
+  protocol_config?: Record<string, unknown> | null
+}
 
 export const aiProviderApi = {
   list: () => fetchAll<AIProvider>('/ai-providers/'),
   create: (data: AIProviderPayload) => http.post<AIProvider>('/ai-providers/', data),
   update: (id: number, data: Partial<AIProviderPayload>) => http.patch<AIProvider>(`/ai-providers/${id}/`, data),
   remove: (id: number) => http.delete(`/ai-providers/${id}/`),
-  test: (id: number) => http.post<ConnectionTestResult>(`/ai-gateway/providers/${id}/test/`),
+  /** provider_test（views.py:332-416）：model_id 指定模型；IMAGE/VIDEO 需 confirm_cost:true 确认费用 */
+  test: (id: number, opts: { model_id?: number; mode?: 'tools'; confirm_cost?: boolean } = {}) =>
+    http.post<ConnectionTestResult>(`/ai-gateway/providers/${id}/test/`, opts),
 }
 
 export const aiModelApi = {
@@ -102,16 +113,23 @@ export const aiModelApi = {
   creationList: () =>
     fetchAll<CreationModel>('/ai-models/creation/', undefined, 10, undefined, { optionalEndpoint: true })
       .catch(() => [] as CreationModel[]),
+  /** 批量启停/删除（views.py:176-225，IsAdminOnly）；delete 被引用单项 409 model_in_use */
+  bulk: (ids: number[], action: 'enable' | 'disable' | 'delete') =>
+    http.post<BulkModelsResult>('/ai-models/bulk/', { ids, action }),
 }
 
 export const gatewayApi = {
   status: () => http.get<GatewayStatus>('/ai-gateway/status/'),
-  adapters: () => http.get<{ count: number; adapters: AdapterOption[] }>('/ai-gateway/adapters/').then((r) => r.adapters),
-  /** 按供应商拉取可用模型（LLM 实时拉 / 其余内置清单），existing 为已导入的 model_name */
+  /** 按能力族分组的协议列表：{count, families[], protocols{LLM,IMAGE,TTS,VIDEO,CUSTOM}}（views.py:300-329，design D2.5）。
+   *  families 为五类协议家族（新契约）；protocols 是按能力的兼容视图（custom 族实现只在 CUSTOM 组）。 */
+  adapters: () => http.get<AdaptersResult>('/ai-gateway/adapters/'),
+  /** 按供应商拉取可用模型（openai_compat 家族实时拉 / 失败回退内置清单，D-034 后放开到 IMAGE/VIDEO）。
+   *  source 如实区分 live/static；existing_models[].api_protocol=null 表示继承 provider。 */
   providerModels: (id: number) => http.get<ProviderModelsResult>(`/ai-gateway/providers/${id}/models/`),
-  /** 批量导入勾选的模型为 AIModel；缺省 model_names 导入全部未导入项。幂等，重复导入进 skipped */
-  importProviderModels: (id: number, modelNames?: string[]) =>
-    http.post<ImportModelsResult>(`/ai-gateway/providers/${id}/models/import/`, modelNames ? { model_names: modelNames } : {}),
+  /** 显式导入（新契约首选路径）：{models:[{model_name,model_type,api_protocol?}]}；
+   *  空数组不发（前端禁用，避免 selection_required 400）。幂等；冲突进 conflicts 不静默覆盖。 */
+  importProviderModels: (id: number, models: ImportModelItem[]) =>
+    http.post<ImportModelsResult>(`/ai-gateway/providers/${id}/models/import/`, { models }),
 }
 
 export const channelApi = {

@@ -85,7 +85,8 @@ function lint(input) {
   if (!rawPath) return
   const absolute = isAbsolute(rawPath) ? rawPath : resolve(ROOT, rawPath)
   const rel = relative(ROOT, absolute).replace(/\\/g, '/')
-  if (!rel.startsWith('src/') || !/\.(ts|tsx|css)$/.test(rel)) return
+  // oxlint 只支持 JS/TS 系文件；CSS 传给它会被当作「No files found」误报为失败
+  if (!rel.startsWith('src/') || !/\.(ts|tsx)$/.test(rel)) return
   if (!existsSync(absolute)) return
   if (!existsSync(join(ROOT, 'node_modules'))) return
 

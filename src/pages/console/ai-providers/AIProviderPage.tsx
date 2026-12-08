@@ -1,5 +1,5 @@
 import { ArrowDownOutlined, PlusOutlined, SwapOutlined } from '@ant-design/icons'
-import { Alert, App, Button, Empty, Skeleton } from 'antd'
+import { Alert, App, Button, Empty, Modal, Skeleton } from 'antd'
 import dayjs from 'dayjs'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -13,9 +13,9 @@ import { useAuthStore } from '@/stores/authStore'
 import { providerTypeColor } from '@/theme/tokens'
 import type { AIProvider, ProviderType } from '@/types/models'
 import { PROVIDER_TYPE_LABEL, PROVIDER_TYPES } from '@/utils/labels'
-import { ModelDiscoveryModal } from './ModelDiscoveryModal'
 import { ProviderCard } from './ProviderCard'
 import { ProviderFormModal } from './ProviderFormModal'
+import { ProviderModelDrawer } from './ProviderModelDrawer'
 import './providers.css'
 
 /**
@@ -29,7 +29,7 @@ export default function AIProviderPage() {
   const isAdmin = Boolean(user?.is_platform_admin)
   const [tab, setTab] = useState<ProviderType>('LLM')
   const [editing, setEditing] = useState<AIProvider | 'new' | null>(null)
-  const [discovering, setDiscovering] = useState<AIProvider | null>(null)
+  const [managing, setManaging] = useState<AIProvider | null>(null)
   const [testingId, setTestingId] = useState<number>()
   const [togglingId, setTogglingId] = useState<number>()
   const { data: providers = [], loading, refresh } = useRequest(() => aiProviderApi.list())
@@ -42,12 +42,16 @@ export default function AIProviderPage() {
   )
 
   const list = providers.filter((p) => p.provider_type === tab).sort((a, b) => a.priority - b.priority)
+  // 管理弹窗持有 provider 快照；批量操作后 refresh 会换新对象，必须按 id 取最新引用（否则表格状态不更新）
+  const managingProvider = managing ? (providers.find((p) => p.id === managing.id) ?? managing) : null
   // 降级链只算启用的供应商；停用的排在最后
   const chain = [...list.filter((p) => p.is_active), ...list.filter((p) => !p.is_active)]
   const liveOf = (p: AIProvider) => status?.providers.find((s) => s.id === p.id)
   // 普通用户看不到健康状态：启用行不给健康徽标，停用行仍显示 INACTIVE
   const circuitOf = (p: AIProvider) => (!p.is_active ? 'INACTIVE' : isAdmin ? (liveOf(p)?.state ?? 'CLOSED') : undefined)
+  // provider 配置/启停：admin 或 custom 属主；模型管理（发现/批量/测试）后端 IsAdminOnly——custom 属主按钮置灰（design D2 Q6）
   const canManage = (p: AIProvider) => isAdmin || (p.visibility === 'custom' && p.created_by === user?.id)
+  const canUseModelAdmin = isAdmin
   const nameOf = (id: number | null) => (id == null ? '无可用供应商' : (providers.find((p) => p.id === id)?.name ?? `#${id}`))
   const events = (status?.failover_events_24h ?? [])
     .filter((e) => providers.find((p) => p.id === e.from)?.provider_type === tab)
@@ -60,17 +64,63 @@ export default function AIProviderPage() {
     return { total: all.length, active: active.length, open }
   }
 
-  const test = async (p: AIProvider) => {
+  const test = async (p: AIProvider, modelId?: number) => {
     setTestingId(p.id)
     try {
-      const res = await aiProviderApi.test(p.id)
-      if (res.success) message.success(`${p.name} 连接成功，延迟 ${res.latency_ms} ms`)
-      else message.error(`${p.name} 连接失败：${res.error ?? '未知错误'}`)
+      const res = await aiProviderApi.test(p.id, modelId ? { model_id: modelId } : {})
+      if (res.requires_confirm) {
+        // IMAGE/VIDEO 测试会真实计费：确认后带 confirm_cost:true 重发（design D2 Q5）
+        modal.confirm({
+          title: '测试会产生真实调用费用',
+          content: `${p.name} 的 IMAGE/VIDEO 测试会向供应商发起一次真实调用并产生费用，确认继续？`,
+          okText: '继续测试',
+          cancelText: '取消',
+          onOk: async () => {
+            setTestingId(p.id)
+            try {
+              const retry = await aiProviderApi.test(p.id, { model_id: modelId, confirm_cost: true })
+              showTestResult(p, retry)
+            } catch (e) {
+              message.error(getErrorMessage(e, '连接测试失败'))
+            } finally {
+              setTestingId(undefined)
+            }
+          },
+        })
+        return
+      }
+      showTestResult(p, res)
     } catch (e) {
       message.error(getErrorMessage(e, '连接测试失败'))
     } finally {
       setTestingId(undefined)
     }
+  }
+
+  const showTestResult = (p: AIProvider, res: Awaited<ReturnType<typeof aiProviderApi.test>>) => {
+    if (res.success) {
+      const echo = [
+        res.model_name && `模型 ${res.model_name}`,
+        res.api_protocol && `协议 ${res.api_protocol}`,
+        res.model_type && `类型 ${res.model_type}`,
+        `延迟 ${res.latency_ms} ms`,
+      ].filter(Boolean).join(' · ')
+      modal.success({ title: `${p.name} 连接成功`, content: echo || `延迟 ${res.latency_ms} ms` })
+      return
+    }
+    if (res.error?.startsWith('no_model_for_provider_type')) {
+      modal.warning({
+        title: '没有与默认类型匹配的启用模型',
+        content: (
+          <div>
+            <p style={{ marginBottom: 12 }}>请打开「模型管理」添加模型，或启用至少一个匹配供应商类型的模型。</p>
+            <Button size="small" type="primary" onClick={() => { Modal.destroyAll(); setManaging(p) }}>模型管理</Button>
+          </div>
+        ),
+      })
+      return
+    }
+    modal.error({ title: `${p.name} 连接失败`, content: res.error ?? '未知错误' })
   }
 
   const remove = (p: AIProvider) => {
@@ -185,13 +235,14 @@ export default function AIProviderPage() {
                     circuit={circuitOf(p)}
                     live={liveOf(p)}
                     canManage={canManage(p)}
+                    canUseModelAdmin={canUseModelAdmin}
                     hasCredential={p.visibility === 'custom' ? credentialedProviderIds?.has(p.id) : undefined}
                     testing={testingId === p.id}
                     toggling={togglingId === p.id}
                     onEdit={setEditing}
                     onTest={test}
                     onToggle={toggle}
-                    onDiscover={setDiscovering}
+                    onManage={setManaging}
                     onDelete={remove}
                   />
                 </li>
@@ -240,11 +291,11 @@ export default function AIProviderPage() {
           void refresh(true)
         }}
       />
-      {discovering && (
-        <ModelDiscoveryModal
-          provider={discovering}
-          onClose={() => setDiscovering(null)}
-          onImported={() => void refresh(true)}
+      {managingProvider && (
+        <ProviderModelDrawer
+          provider={managingProvider}
+          onClose={() => setManaging(null)}
+          onChanged={() => refresh(true)}
         />
       )}
     </>

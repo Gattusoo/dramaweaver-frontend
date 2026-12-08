@@ -1,8 +1,9 @@
 import type { ProviderType } from '@/types/models'
 
-/** 供应商卡片与发现弹窗共用的最小模型形状（AIModel / ProviderModelOption 都满足）。 */
+/** 供应商卡片与发现弹窗共用的最小模型形状（AIModel / ProviderModelOption 都满足）。
+ *  unknown 类型（ProviderModelOption.model_type=null）时 model_type 为 null，调用方需自行处理（badges 不展示类型标签）。 */
 export interface ModelBadgeSource {
-  model_type: ProviderType
+  model_type: ProviderType | null
   capabilities?: Record<string, unknown>
   cost_config?: Record<string, unknown>
 }
@@ -71,7 +72,7 @@ export function modelBadges(
   options: { showType?: boolean } = {},
 ): ModelBadge[] {
   const badges: ModelBadge[] = []
-  if (options.showType !== false) {
+  if (options.showType !== false && model.model_type) {
     badges.push({ kind: 'type', label: TYPE_LABEL[model.model_type] ?? model.model_type })
   }
   if (isMultimodal(model)) badges.push({ kind: 'multimodal', label: '多模态' })

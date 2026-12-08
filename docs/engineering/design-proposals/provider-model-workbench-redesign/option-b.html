@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>方案 B：左栏导航模型选择器</title>
+<link rel="stylesheet" href="./base.css">
+<style>
+  .drawer.wide { width: 860px; }
+  .split { flex: 1; display: grid; grid-template-columns: 208px 1fr; min-height: 0; }
+  .rail { border-right: 1px solid var(--border); padding: 12px 10px; overflow: auto; background: rgba(255,255,255,.012); }
+  .rail-title { color: var(--faint); font-size: 10.5px; letter-spacing: .8px; padding: 6px 10px; margin-top: 8px; }
+  .nav-item { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 8px; color: var(--muted); font-size: 12.5px; cursor: pointer; margin-bottom: 2px; }
+  .nav-item:hover { background: var(--elevated); color: var(--fg); }
+  .nav-item.on { background: var(--primary-soft); color: var(--primary); }
+  .nav-item .nico { width: 20px; text-align: center; font-size: 12px; }
+  .nav-item .n { margin-left: auto; font-size: 11px; opacity: .75; }
+  .nav-sub { padding-left: 39px; }
+  .pane { display: flex; flex-direction: column; min-width: 0; }
+  .pane .toolbar { padding: 10px 16px; }
+  .pane .list { padding: 0 8px 10px; }
+  .pane .section-head { padding: 9px 12px 6px; }
+  .pane .model-row { padding: 8px 10px; }
+  .pane .m-proto { width: 112px; flex-basis: 112px; }
+  .drawer-head { padding: 16px 20px 12px; }
+  .drawer-head .sub { margin-top: 2px; }
+  .foot { padding: 10px 20px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <aside class="notes">
+    <div class="eyebrow">Option B</div>
+    <h1>左栏导航模型选择器</h1>
+    <p class="lead">更贴近 Magpie 的 picker：左栏是状态/类型导航和计数，右侧是搜索结果与模型列表。适合模型数量增长后快速切换视图。</p>
+
+    <div class="note-block">
+      <h3>参考 MAGPIE 的点</h3>
+      <ul>
+        <li>左侧图标导航 + 右侧列表，和 Magpie 模型选择器的空间结构一致。</li>
+        <li>模型行保留「提供方」语义；类型/状态是一级导航，不用在工具栏堆筛选器。</li>
+        <li>计数直接放在导航项上，切换视图不需要重新读统计卡。</li>
+      </ul>
+    </div>
+    <div class="note-block">
+      <h3>为什么这样取舍</h3>
+      <ul>
+        <li><b class="ok">优点</b>：筛选层级清晰；模型多时左栏像目录，扫视成本低。</li>
+        <li><b class="warn">取舍</b>：左栏占掉 208px；单供应商场景下导航项较少，可能显得空。</li>
+        <li><b class="bad">风险</b>：状态和类型是两套维度，左栏同时放会有层级歧义，需要明确「状态优先、类型次级」。</li>
+      </ul>
+    </div>
+    <div class="note-block">
+      <h3>供应商卡片入口</h3>
+      <div class="mini-card">
+        <div class="top"><div class="logo" style="width:30px;height:30px;font-size:13px">D</div><h4>DeepSeek</h4><span class="dot" style="margin-left:auto"></span></div>
+        <div class="url">https://api.deepseek.example.com/v1</div>
+        <div class="mini-actions"><button class="btn">配置</button><button class="btn primary">模型管理</button><button class="btn">测试连接</button></div>
+      </div>
+    </div>
+  </aside>
+
+  <section class="drawer wide" aria-label="DeepSeek 模型工作台">
+    <header class="drawer-head">
+      <div class="identity">
+        <div class="logo">D</div>
+        <div>
+          <h2>DeepSeek <span class="chip ok">启用中</span></h2>
+          <div class="sub"><span class="chip mono">deepseek</span><span class="chip mono">openai_chat</span><span>平台供应商</span><span><span class="dot"></span> 正常</span></div>
+        </div>
+        <div class="head-actions">
+          <button class="btn">测试连接</button>
+          <button class="icon-btn" title="刷新模型">↻</button>
+          <button class="icon-btn" title="关闭">✕</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="split">
+      <nav class="rail">
+        <div class="rail-title">状态</div>
+        <div class="nav-item on"><span class="nico">▦</span>全部模型<span class="n">16</span></div>
+        <div class="nav-item"><span class="nico" style="color:var(--success)">●</span>已启用<span class="n">5</span></div>
+        <div class="nav-item"><span class="nico" style="color:var(--faint)">○</span>已停用<span class="n">2</span></div>
+        <div class="nav-item"><span class="nico" style="color:var(--primary)">＋</span>可添加<span class="n">8</span></div>
+        <div class="nav-item"><span class="nico" style="color:var(--danger)">!</span>冲突<span class="n">1</span></div>
+
+        <div class="rail-title">按类型</div>
+        <div class="nav-item nav-sub"><span class="nico" style="color:var(--info)">T</span>文本<span class="n">8</span></div>
+        <div class="nav-item nav-sub"><span class="nico" style="color:var(--primary)">I</span>图像<span class="n">4</span></div>
+        <div class="nav-item nav-sub"><span class="nico" style="color:var(--success)">A</span>语音<span class="n">2</span></div>
+        <div class="nav-item nav-sub"><span class="nico">V</span>视频<span class="n">1</span></div>
+        <div class="nav-item nav-sub"><span class="nico">?</span>未识别<span class="n">1</span></div>
+      </nav>
+
+      <div class="pane">
+        <div class="toolbar">
+          <label class="search">⌕ <input placeholder="搜索模型名称或 model id…"></label>
+          <button class="btn tiny">刷新模型</button>
+        </div>
+        <div class="list">
+          <div class="section-head"><span>已启用</span><span class="count">5</span><span class="line"></span><span>按名称</span></div>
+
+          <div class="model-row">
+            <span class="m-check on"></span>
+            <div class="m-icon llm">T</div>
+            <div class="m-main">
+              <div class="m-title"><span class="m-name">DeepSeek-V3</span><span class="chip llm">文本</span></div>
+              <div class="m-id">deepseek-v3</div>
+            </div>
+            <div class="m-meta"><span class="chip">128K</span><span class="chip">工具调用</span></div>
+            <div class="m-proto">openai_chat</div>
+            <div class="switch"></div>
+          </div>
+
+          <div class="model-row">
+            <span class="m-check on"></span>
+            <div class="m-icon llm">T</div>
+            <div class="m-main">
+              <div class="m-title"><span class="m-name">GPT-4o</span><span class="chip llm">文本</span></div>
+              <div class="m-id">gpt-4o</div>
+            </div>
+            <div class="m-meta"><span class="chip">128K</span><span class="chip">多模态</span></div>
+            <div class="m-proto">openai_chat</div>
+            <div class="switch"></div>
+          </div>
+
+          <div class="model-row">
+            <span class="m-check"></span>
+            <div class="m-icon llm">T</div>
+            <div class="m-main">
+              <div class="m-title"><span class="m-name">DeepSeek-R1</span><span class="chip llm">文本</span></div>
+              <div class="m-id">deepseek-r1</div>
+            </div>
+            <div class="m-meta"><span class="chip">64K</span></div>
+            <div class="m-proto">openai_chat</div>
+            <div class="switch"></div>
+          </div>
+
+          <div class="section-head"><span>可添加</span><span class="count">8</span><span class="line"></span><span>实时拉取</span></div>
+
+          <div class="model-row">
+            <span class="m-check"></span>
+            <div class="m-icon image">I</div>
+            <div class="m-main">
+              <div class="m-title"><span class="m-name">Flux 1.1 Pro</span><span class="chip image">图像</span><span class="chip ok">建议协议</span></div>
+              <div class="m-id">flux-1.1-pro</div>
+            </div>
+            <div class="m-meta"><span class="chip">openai_images</span></div>
+            <div class="m-proto">openai_images</div>
+            <button class="btn tiny dashed">+ 添加</button>
+          </div>
+
+          <div class="model-row">
+            <span class="m-check"></span>
+            <div class="m-icon">?</div>
+            <div class="m-main">
+              <div class="m-title"><span class="m-name">ds-experimental-9</span><span class="chip">未识别</span></div>
+              <div class="m-id">ds-experimental-9</div>
+            </div>
+            <div class="m-meta"><span class="chip">待确认</span></div>
+            <div class="m-proto">继承 provider</div>
+            <button class="btn tiny" disabled>添加</button>
+          </div>
+
+          <div class="section-head"><span>已停用</span><span class="count">2</span><span class="line"></span></div>
+          <div class="model-row off">
+            <span class="m-check"></span>
+            <div class="m-icon llm">T</div>
+            <div class="m-main">
+              <div class="m-title"><span class="m-name">Qwen-Max</span><span class="chip llm">文本</span></div>
+              <div class="m-id">qwen-max</div>
+            </div>
+            <div class="m-meta"><span class="chip">32K</span></div>
+            <div class="m-proto">openai_chat</div>
+            <div class="switch off"></div>
+          </div>
+        </div>
+
+        <footer class="foot">
+          <span class="sel">已选 3 项</span>
+          <span class="spacer"></span>
+          <button class="btn">启用</button>
+          <button class="btn">停用</button>
+          <button class="btn danger">删除</button>
+          <button class="btn primary">导入所选（3）</button>
+        </footer>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

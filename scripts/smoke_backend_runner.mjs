@@ -48,6 +48,10 @@ const SUITES = [
   { name: 'billing_backend_smoke', seeder: 'smoke_billing.py', needsFrontend: true, args: (be, fe) => [be, fe] },
   { name: 'creator_flow_backend_smoke', seeder: 'smoke_creator_flow.py', needsFrontend: false, args: (be) => [be] },
   { name: 'credentials_backend_smoke', seeder: 'smoke_credentials.py', needsFrontend: true, args: (be, fe) => [be, fe] },
+  { name: 'provider_management_backend_smoke', seeder: 'smoke_provider_management.py', needsFrontend: false, args: (be) => [be] },
+  { name: 'provider_management_ui_backend_smoke', seeder: 'smoke_provider_management.py', needsFrontend: true, args: (be, fe) => [fe, be] },
+  // 独立的 live/static 发现套件：seeder 固定创建 smoke_admin + 两个 provider（LLM id=1、VIDEO id=2）
+  { name: 'provider_discovery_smoke', seeder: 'smoke_provider_discovery.py', needsFrontend: true, args: (be, fe) => [fe, 'smoke_admin', 'Local-Smoke-2026!', '1', '2'] },
   { name: 'assistant_backend_smoke', seeder: 'smoke_assistant.py', needsFrontend: true, args: (be, fe) => [fe, be] },
   { name: 'harness_backend_smoke', seeder: 'smoke_harness.py', needsFrontend: true, args: (be, fe) => [fe, be] },
 ]

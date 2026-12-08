@@ -24,13 +24,28 @@ export const ago = (min: number) => new Date(now - min * 60_000).toISOString()
 
 // ---- AI 供应商 / 模型 ----
 function mkModel(id: number, provider: number, name: string, type: AIModel['model_type']): AIModel {
-  return { id, provider, model_name: name.toLowerCase(), display_name: name, model_type: type, capabilities: {}, cost_config: {}, is_active: true, created_at: ago(9000) }
+  return { id, provider, model_name: name.toLowerCase(), display_name: name, model_type: type, api_protocol: null, capabilities: {}, cost_config: {}, is_active: true, created_at: ago(9000) }
 }
 export const aiModels: AIModel[] = [
   { ...mkModel(1, 1, 'DeepSeek-V3', 'LLM'), capabilities: { supports_tools: true, context_window: 128000 } },
   { ...mkModel(2, 2, 'GPT-4o', 'LLM'), capabilities: { supports_tools: true, supports_vision: true, context_window: 128000 } },
   { ...mkModel(3, 3, 'Qwen-Max', 'LLM'), capabilities: { context_window: 32768 } },
-  mkModel(4, 4, 'CosyVoice-2', 'TTS'),
+  // TTS 带 capabilities.parameters 契约：模型工作台的参数 chip 据此渲染（model_catalog.py 参数契约形状）
+  {
+    ...mkModel(4, 4, 'CosyVoice-2', 'TTS'),
+    capabilities: {
+      parameters: {
+        schema_version: 1,
+        source: 'static',
+        strict: true,
+        fields: {
+          voice_id: { type: 'string' },
+          speed: { type: 'number', min: 0.5, max: 2, default: 1 },
+          response_format: { type: 'enum', values: ['mp3', 'wav'], default: 'mp3' },
+        },
+      },
+    },
+  },
   // IMAGE / VIDEO 模型带 capabilities.gen_params：前端创作首页据此渲染可选项（选项由模型决定）
   {
     ...mkModel(5, 5, 'SD-XL', 'IMAGE'),
@@ -49,6 +64,15 @@ export const aiModels: AIModel[] = [
     ...mkModel(6, 6, 'Flux.1-dev', 'IMAGE'),
     cost_config: { cost_per_image: 0.03 },
     capabilities: {
+      parameters: {
+        schema_version: 1,
+        source: 'static',
+        strict: true,
+        fields: {
+          size: { type: 'enum', values: ['1024x1024', '1024x1792', '1792x1024'], default: '1024x1024' },
+          steps: { type: 'integer', min: 1, max: 50, default: 20 },
+        },
+      },
       gen_params: {
         create_types: ['文生短剧', '图生短剧', '小说转短剧'],
         styles: ['电影感', '写实', '动漫', '国风'],
@@ -97,6 +121,8 @@ function mkProvider(
 ): AIProvider {
   return {
     id, name, provider_type: type, adapter_type: adapter,
+    // 与 AIProviderSerializer 读侧字段一致：未配置归一协议时为 null，protocol_config 默认空对象
+    api_protocol: null, protocol_config: {},
     base_url: `https://api.${adapter}.example.com/v1`,
     api_key_encrypted: '', has_key: visibility === 'platform', visibility, created_by: createdBy,
     is_active: active, priority,
@@ -121,15 +147,12 @@ export const aiProviders: AIProvider[] = [
   mkProvider(9, 'SiliconFlow', 'custom_openai', 'LLM', 5, true, 'custom', 1),
 ]
 
-export const adapters = [
-  { adapter_type: 'openai', label: 'OpenAI' },
-  { adapter_type: 'deepseek', label: 'DeepSeek 深度求索' },
-  { adapter_type: 'qwen', label: '通义千问' },
-  { adapter_type: 'cosyvoice', label: 'CosyVoice' },
-  { adapter_type: 'sd_comfyui', label: 'Stable Diffusion (ComfyUI)' },
-  { adapter_type: 'flux', label: 'Flux' },
-  { adapter_type: 'kling', label: '可灵 Kling' },
-]
+// openai_compat 行演示归一协议与 protocol_config 回显（仅 openai_compat 允许路径覆盖，serializers.py:256-277）
+const siliconflow = aiProviders.find((p) => p.id === 9)!
+siliconflow.api_protocol = 'openai_compat'
+siliconflow.protocol_config = { chat_path: '/v1/chat/completions' }
+
+// 协议分组由 mock 路由按后端 protocols.py 注册表提供（GET /ai-gateway/adapters/），种子不再保留适配器数组
 
 const model = (id: number | null) => aiModels.find((m) => m.id === id) ?? null
 

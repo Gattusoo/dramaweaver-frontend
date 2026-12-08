@@ -370,6 +370,8 @@ export interface AIModel {
   capabilities: Record<string, unknown>
   cost_config: Record<string, unknown>
   is_active: boolean
+  /** 模型级协议（models.py:161-165）；null 表示继承 provider.api_protocol */
+  api_protocol?: string | null
   created_at: string
 }
 
@@ -390,6 +392,10 @@ export interface AIProvider {
   name: string
   provider_type: ProviderType
   adapter_type: string
+  /** 归一后的协议（models.py:43-47）；读侧只归一已存储值，legacy adapter_type（api_protocol=null）由前端本地 alias 兜底（design D2.5）；写时优先于 adapter_type */
+  api_protocol?: string | null
+  /** 仅 openai_compat 合法的路径覆盖配置（serializers.py:300-330）；其他协议必须为空 */
+  protocol_config?: Record<string, unknown> | null
   base_url: string
   /** 仅写（platform 行的平台 Key）；读取永远不回显，改用 has_key 判断是否已配置 */
   api_key_encrypted?: string

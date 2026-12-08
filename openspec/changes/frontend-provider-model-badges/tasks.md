@@ -6,8 +6,8 @@
   - 证据：`tests/model_badges_smoke.mjs` 14/14；`npm run smoke` PASS 8/8
 - [x] 1.2 `ProviderCard` 模型 chip 内联标签；类型标签仅在模型类型与供应商类型不同时展示
   - 证据：`ProviderCard.tsx` 使用 `modelBadges(m, { showType: m.model_type !== p.provider_type })`；截图 `test-results/visual-provider-badges/desktop__ai-providers.png`
-- [x] 1.3 `ModelDiscoveryModal` 增加「标签」列；类型列保留，标签列不重复类型
-  - 证据：`provider_badges_smoke.mjs` PASS；弹窗文本含「标签」列；截图见 3.5
+- [x] 1.3 `ProviderModelDrawer`（原 `ModelDiscoveryModal`，2026-12-07 被统一抽屉取代）的模型行展示标签；类型标签保留，标签不重复类型
+  - 证据：`provider_badges_smoke.mjs` PASS（`drawer-multimodal`、`drawer-context`、`drawer-type-label-zh`、`drawer-has-add-sections`）；截图见 3.5
   - 修复：类型列 `MODEL_TYPE_LABEL` 键原为小写导致显示原始 `LLM`，已改为大写键值（LLM:文本/IMAGE:图像/VIDEO:视频/TTS:语音/BGM:音乐）；新增 `modal-type-label-zh` 回归断言
 - [x] 1.4 `providers.css` 增加标签样式，只用 `--sp-color-*` 令牌
   - 证据：新增 `.sp-prov__badge*` 仅使用 `--sp-color-*` / `color-mix`；未新增十六进制/rgba
@@ -26,7 +26,7 @@
 - [x] 3.1 新增 `tests/model_badges_smoke.mjs` 并加入 `scripts/smoke_mock.mjs` 核心套件
   - 证据：核心套件 8/8 通过；新增用例覆盖零价不免费、上下文缺省/0/非法不展示
 - [x] 3.2 新增 `tests/provider_badges_smoke.mjs`，验证 mock 页面正例
-  - 证据：`node scripts/smoke_mock.mjs --test model_badges_smoke.mjs --test provider_badges_smoke.mjs` PASS 2/2；含 `modal-type-label-zh`（类型列中文且不出现原始 `LLM`）与 `modal-has-tag-column` 断言
+  - 证据：`node scripts/smoke_mock.mjs --test model_badges_smoke.mjs --test provider_badges_smoke.mjs` PASS 2/2；2026-12-07 迁移到统一抽屉后断言为 `drawer-multimodal` / `drawer-context` / `drawer-type-label-zh` / `drawer-has-add-sections`（套件 7/7）
 - [x] 3.3 `npm run smoke` 通过
   - 证据：PASS 8/8（158.4s）
 - [x] 3.4 `npm run gate:full` 通过

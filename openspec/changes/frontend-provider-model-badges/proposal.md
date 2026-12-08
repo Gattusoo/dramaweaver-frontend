@@ -21,7 +21,7 @@ AI 供应商页当前只在卡片上显示模型名称，发现弹窗只有「�
   - 免费：仅当 `capabilities.is_free === true` 或 `cost_config.is_free === true`（供应商侧明确标注）。
   - 上下文：仅当 `capabilities.context_window` / `capabilities.context_length` 是显式正数；格式化 `128K` / `1M`。
 - `ProviderCard` 的模型 chip 内联展示标签；类型标签只在模型类型与供应商类型不同时展示，避免同类型重复。
-- `ModelDiscoveryModal` 增加「标签」列；类型列保留，标签列不重复类型。
+- `ProviderModelDrawer`（2026-12-07 起取代 `ModelDiscoveryModal`）的模型行展示标签；类型标签保留，标签不重复类型。
 - mock 的供应商模型与发现结果补充少量 `capabilities` / `cost_config`，用于验证正例；导入时保留这些字段。
 - 新增 `tests/model_badges_smoke.mjs`（派生规则）与 `tests/provider_badges_smoke.mjs`（mock 页面正例）。
 
@@ -36,7 +36,7 @@ AI 供应商页当前只在卡片上显示模型名称，发现弹窗只有「�
 
 - `src/utils/modelBadges.ts`（新增）
 - `src/pages/console/ai-providers/ProviderCard.tsx`
-- `src/pages/console/ai-providers/ModelDiscoveryModal.tsx`
+- `src/pages/console/ai-providers/ProviderModelDrawer.tsx`（原 `ModelDiscoveryModal.tsx`，2026-12-07 由 frontend-provider-model-management 合并）
 - `src/pages/console/ai-providers/providers.css`
 - `src/mock/seed.ts`、`src/mock/routes.ts`
 - `tests/model_badges_smoke.mjs`（新增）、`tests/provider_badges_smoke.mjs`（新增）、`scripts/smoke_mock.mjs`

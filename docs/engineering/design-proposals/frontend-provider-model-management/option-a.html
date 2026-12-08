@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>方案 A：双弹窗并列 — 供应商模型管理</title>
+<style>
+  :root {
+    --sp-bg: #141412;
+    --sp-card: #1e1e1c;
+    --sp-elevated: #262624;
+    --sp-border: #383834;
+    --sp-fg: #ececеa;
+    --sp-fg: #ececea;
+    --sp-muted: #9a9a94;
+    --sp-primary: #d9a441;
+    --sp-success: #4ade80;
+    --sp-warning: #fbbf24;
+    --sp-danger: #f87171;
+    --sp-info: #60a5fa;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--sp-bg); color: var(--sp-fg); font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 14px; padding: 24px; }
+  .page-note { color: var(--sp-muted); font-size: 12px; margin-bottom: 16px; }
+  .page-note b { color: var(--sp-primary); }
+
+  /* Provider Card（现有形态） */
+  .card { background: var(--sp-card); border: 1px solid var(--sp-border); border-radius: var(--radius); padding: 18px; max-width: 980px; }
+  .card-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .rank { width: 26px; height: 26px; border-radius: 7px; background: var(--sp-primary); color: #141412; font-weight: 700; display: grid; place-items: center; }
+  .name { font-size: 16px; font-weight: 600; }
+  .sub { color: var(--sp-muted); font-size: 12px; }
+  .tag { padding: 2px 8px; border-radius: 999px; font-size: 11px; border: 1px solid var(--sp-border); color: var(--sp-muted); }
+  .tag.platform { color: var(--sp-info); border-color: color-mix(in srgb, var(--sp-info) 40%, transparent); }
+  .toggle { margin-left: auto; }
+  .switch { width: 36px; height: 20px; border-radius: 999px; background: var(--sp-primary); position: relative; cursor: pointer; }
+  .switch::after { content: ""; position: absolute; top: 2px; right: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+  .metrics { display: flex; gap: 18px; margin: 14px 0; color: var(--sp-muted); font-size: 12px; }
+  .metrics b { color: var(--sp-fg); font-size: 14px; display: block; }
+  .models-row { margin: 10px 0; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px; background: var(--sp-elevated); border: 1px solid var(--sp-border); margin: 3px 4px 3px 0; font-size: 12px; }
+  .badge { padding: 1px 6px; border-radius: 5px; font-size: 10px; }
+  .badge.ctx { background: color-mix(in srgb, var(--sp-info) 18%, transparent); color: var(--sp-info); }
+  .badge.mm { background: color-mix(in srgb, var(--sp-primary) 18%, transparent); color: var(--sp-primary); }
+  .badge.free { background: color-mix(in srgb, var(--sp-success) 16%, transparent); color: var(--sp-success); }
+  .badge.off { background: var(--sp-elevated); color: var(--sp-muted); text-decoration: line-through; }
+  .actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .btn { padding: 7px 14px; border-radius: 8px; border: 1px solid var(--sp-border); background: var(--sp-elevated); color: var(--sp-fg); cursor: pointer; font-size: 13px; }
+  .btn:hover { border-color: var(--sp-primary); }
+  .btn.primary { background: var(--sp-primary); color: #141412; border-color: var(--sp-primary); font-weight: 600; }
+  .btn.new { border-color: var(--sp-primary); color: var(--sp-primary); border-style: dashed; }
+  .btn-wrap { position: relative; display: inline-flex; }
+  .btn .caret { margin-left: 6px; opacity: .6; }
+  /* test 下拉 */
+  .test-combo { display: inline-flex; border: 1px solid var(--sp-border); border-radius: 8px; overflow: hidden; background: var(--sp-elevated); }
+  .test-combo select { background: transparent; border: none; color: var(--sp-fg); padding: 7px 8px; font-size: 12px; max-width: 140px; }
+  .test-combo .btn { border: none; border-left: 1px solid var(--sp-border); border-radius: 0; }
+
+  /* Modal 遮罩与容器 */
+  .mask { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: grid; place-items: center; padding: 24px; }
+  .modal { background: var(--sp-card); border: 1px solid var(--sp-border); border-radius: 12px; width: 920px; max-width: 100%; max-height: 88vh; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  .modal-head { display: flex; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 1px solid var(--sp-border); }
+  .modal-title { font-size: 16px; font-weight: 600; }
+  .src-tag { padding: 2px 8px; border-radius: 999px; font-size: 11px; background: color-mix(in srgb, var(--sp-success) 16%, transparent); color: var(--sp-success); }
+  .close { margin-left: auto; background: none; border: none; color: var(--sp-muted); font-size: 18px; cursor: pointer; }
+  /* 分组锚点 */
+  .anchor-row { display: flex; gap: 6px; padding: 10px 20px; border-bottom: 1px solid var(--sp-border); flex-wrap: wrap; }
+  .anchor { padding: 4px 10px; border-radius: 999px; font-size: 12px; border: 1px solid var(--sp-border); color: var(--sp-muted); cursor: pointer; }
+  .anchor.on { border-color: var(--sp-primary); color: var(--sp-primary); }
+  .anchor .cnt { margin-left: 4px; opacity: .7; }
+  .alert { margin: 12px 20px 0; padding: 8px 12px; border-radius: 8px; font-size: 12px; background: color-mix(in srgb, var(--sp-warning) 12%, transparent); border: 1px solid color-mix(in srgb, var(--sp-warning) 35%, transparent); color: var(--sp-warning); }
+  .alert.info { background: color-mix(in srgb, var(--sp-info) 10%, transparent); border-color: color-mix(in srgb, var(--sp-info) 30%, transparent); color: var(--sp-info); }
+  .modal-body { padding: 8px 20px; overflow: auto; }
+  .group-title { font-size: 12px; color: var(--sp-muted); margin: 14px 0 6px; letter-spacing: .5px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-weight: 500; color: var(--sp-muted); font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--sp-border); }
+  td { padding: 8px; border-bottom: 1px solid color-mix(in srgb, var(--sp-border) 50%, transparent); vertical-align: middle; }
+  tr.off td { opacity: .45; }
+  tr.conflict td { background: color-mix(in srgb, var(--sp-danger) 7%, transparent); }
+  .sel, .sel-mini { min-width: 110px; background: var(--sp-elevated); border: 1px solid var(--sp-border); color: var(--sp-fg); border-radius: 7px; padding: 5px 8px; font-size: 12px; }
+  .sel.placeholder { color: var(--sp-muted); border-style: dashed; }
+  .proto { color: var(--sp-muted); font-size: 11px; font-family: ui-monospace, monospace; }
+  .low { padding: 1px 6px; border-radius: 5px; font-size: 10px; background: color-mix(in srgb, var(--sp-warning) 16%, transparent); color: var(--sp-warning); }
+  .ck { width: 15px; height: 15px; accent-color: var(--sp-primary); }
+  .ck:disabled { opacity: .3; }
+  .expand { color: var(--sp-info); font-size: 11px; cursor: pointer; }
+  .diff { font-size: 11px; color: var(--sp-muted); padding: 6px 8px; background: var(--sp-elevated); border-radius: 6px; margin-top: 4px; }
+  .diff b { color: var(--sp-danger); }
+  .modal-foot { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-top: 1px solid var(--sp-border); }
+  .summary { font-size: 12px; color: var(--sp-muted); }
+  .summary b { color: var(--sp-fg); }
+  .summary .k { color: var(--sp-danger); }
+  .foot-spacer { margin-left: auto; }
+  /* 结果区 */
+  .result { margin: 0 20px 12px; border: 1px solid var(--sp-border); border-radius: 8px; padding: 10px 12px; font-size: 12px; }
+  .result .row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .result .sec b { color: var(--sp-fg); }
+  .sec.ok { color: var(--sp-success); } .sec.skip { color: var(--sp-muted); } .sec.fail { color: var(--sp-danger); } .sec.conf { color: var(--sp-warning); }
+  .link { color: var(--sp-info); cursor: pointer; }
+
+  .shot { margin-top: 40px; }
+  .shot-label { color: var(--sp-primary); font-size: 13px; margin-bottom: 12px; border-left: 3px solid var(--sp-primary); padding-left: 10px; }
+  .demo-mask { position: relative; background: rgba(0,0,0,.45); border-radius: 12px; padding: 30px; display: grid; place-items: center; }
+</style>
+</head>
+<body>
+
+<div class="page-note">方案 A mockup · <b>双弹窗并列</b> · 视觉基调 = 石墨底 + 琥珀主色（与线上 /ai-providers 一致）· 组件形态参考 shadcn/ui：Table 分组行、Select optgroup、Checkbox 批量栏、Drawer 式侧滑未见于此方案</div>
+
+<!-- ═══════════ 入口：ProviderCard ═══════════ -->
+<div class="shot">
+  <div class="shot-label">① 入口：ProviderCard 新增「管理模型」按钮 + 测试下拉组合</div>
+  <div class="card">
+    <div class="card-head">
+      <span class="rank">1</span>
+      <div><div class="name">DeepSeek</div><div class="sub">deepseek</div></div>
+      <span class="tag platform">平台按量计价</span>
+      <span class="tag" style="color:var(--sp-primary);border-color:var(--sp-primary)">首选</span>
+      <div class="toggle"><div class="switch"></div></div>
+    </div>
+    <div class="metrics">
+      <span>成功率<b>98.7%</b></span><span>平均延迟<b>1238 ms</b></span>
+      <span>调用<b>405</b></span><span>费用<b>¥12.50</b></span>
+    </div>
+    <div class="models-row">
+      <span class="chip">DeepSeek-V3 <span class="badge ctx">128K 上下文</span></span>
+      <span class="chip">DeepSeek-R1 <span class="badge mm">多模态</span> <span class="badge ctx">128K</span></span>
+      <span class="chip off">旧模型-v1（停用）</span>
+    </div>
+    <div class="actions">
+      <button class="btn">配置</button>
+      <button class="btn">获取模型</button>
+      <button class="btn new">管理模型 <span style="font-size:10px">NEW</span></button>
+      <div class="test-combo">
+        <select class="sel-mini" aria-label="选择测试模型">
+          <option>自动（默认）</option>
+          <option>DeepSeek-V3</option>
+          <option>DeepSeek-R1</option>
+        </select>
+        <button class="btn">测试连接</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ 获取模型弹窗（重做后） ═══════════ -->
+<div class="shot">
+  <div class="shot-label">② 获取模型弹窗（~900 宽）：类型分组锚点 + 行内类型下拉 + 协议列 + conflicts 标红 + 结果五段</div>
+  <div class="demo-mask">
+    <div class="modal">
+      <div class="modal-head">
+        <span class="modal-title">获取模型 · DeepSeek</span>
+        <span class="src-tag">实时拉取</span>
+        <button class="close">✕</button>
+      </div>
+      <div class="anchor-row">
+        <span class="anchor on">全部 <span class="cnt">12</span></span>
+        <span class="anchor">LLM <span class="cnt">5</span></span>
+        <span class="anchor">IMAGE <span class="cnt">3</span></span>
+        <span class="anchor">TTS <span class="cnt">2</span></span>
+        <span class="anchor">VIDEO <span class="cnt">1</span></span>
+        <span class="anchor" style="border-color:var(--sp-warning);color:var(--sp-warning)">未识别 <span class="cnt">1</span></span>
+      </div>
+      <div class="alert info">已导入 3 项 · 实时目录 200 上限内（未截断）</div>
+      <div class="modal-body">
+        <div class="group-title">LLM · 大语言模型</div>
+        <table>
+          <thead><tr><th style="width:28px"></th><th>模型</th><th>类型</th><th>协议</th><th>标签</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><input type="checkbox" class="ck" checked></td>
+              <td>deepseek-v3-2025<span class="proto"> · deepseek-v3-2025</span></td>
+              <td><select class="sel"><option>LLM</option><option>IMAGE</option><option>TTS</option><option>VIDEO</option></select></td>
+              <td class="proto">openai_chat</td>
+              <td><span class="badge ctx">128K 上下文</span></td>
+            </tr>
+            <tr>
+              <td><input type="checkbox" class="ck" checked></td>
+              <td>deepseek-r1-vision</td>
+              <td><select class="sel"><option>LLM</option></select> <span class="low">低置信</span></td>
+              <td class="proto">openai_chat</td>
+              <td><span class="badge mm">多模态</span></td>
+            </tr>
+            <tr class="off">
+              <td><input type="checkbox" class="ck" disabled></td>
+              <td>deepseek-v2</td>
+              <td class="proto">LLM（已导入 · openai_chat）</td>
+              <td class="proto">inherit</td>
+              <td><span class="tag">已导入</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="group-title">未识别 · 需手动确认</div>
+        <table>
+          <tbody>
+            <tr>
+              <td><input type="checkbox" class="ck" disabled></td>
+              <td>ds-experimental-9</td>
+              <td><select class="sel placeholder"><option>— 请选择 —</option><option>LLM</option><option>IMAGE</option><option>TTS</option><option>VIDEO</option></select></td>
+              <td class="proto">unknown</td>
+              <td><span class="low">待确认</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="group-title">冲突 · 1 项（已存在但类型/协议不同）</div>
+        <table>
+          <tbody>
+            <tr class="conflict">
+              <td><input type="checkbox" class="ck" disabled></td>
+              <td>deepseek-v3</td>
+              <td>请求 IMAGE</td>
+              <td class="proto">openai_images</td>
+              <td><span class="expand">展开差异 ▾</span></td>
+            </tr>
+            <tr class="conflict">
+              <td></td>
+              <td colspan="4">
+                <div class="diff">已存在：<b>LLM · openai_chat</b>　→　请求：<b>IMAGE · openai_images</b>。不会静默覆盖；<span class="link">去管理模型删除旧项 →</span>（关闭本弹窗并打开管理弹窗）</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="result">
+        <div class="row">
+          <span class="sec ok">已导入 <b>2</b></span>
+          <span class="sec skip">跳过 <b>3</b></span>
+          <span class="sec fail">失败 <b>0</b></span>
+          <span class="sec conf">冲突 <b>1</b></span>
+          <span class="sec" style="color:var(--sp-warning)">警告 <b>1</b>：legacy_default_type</span>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <span class="summary">选中 <b>2</b> · 已存在 <b>3</b> · 冲突 <b class="k">1</b>（未选类型 1 行禁用）</span>
+        <div class="foot-spacer"></div>
+        <button class="btn">取消</button>
+        <button class="btn primary">导入所选（2）</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ 管理模型弹窗（新增） ═══════════ -->
+<div class="shot">
+  <div class="shot-label">③ 管理模型弹窗（新增，~1000 宽）：checkbox 多选 + 批量操作栏 + 参数列 + 删除 409 references 清单</div>
+  <div class="demo-mask">
+    <div class="modal" style="width:1000px">
+      <div class="modal-head">
+        <span class="modal-title">管理模型 · DeepSeek</span>
+        <span class="sub">4 个模型</span>
+        <button class="close">✕</button>
+      </div>
+      <div class="modal-body">
+        <table>
+          <thead>
+            <tr><th style="width:28px"><input type="checkbox" class="ck" checked></th><th>模型</th><th>类型</th><th>协议</th><th>参数</th><th>状态</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><input type="checkbox" class="ck" checked></td>
+              <td>DeepSeek-V3<span class="proto"> · deepseek-v3</span></td>
+              <td>LLM</td><td class="proto">openai_chat</td>
+              <td><span class="badge ctx">128K 上下文</span> <span class="expand" title="context_window=128000 · supports_vision=false">参数 ▾</span></td>
+              <td><span class="badge free" style="background:color-mix(in srgb, var(--sp-success) 16%, transparent)">启用</span></td>
+            </tr>
+            <tr>
+              <td><input type="checkbox" class="ck" checked></td>
+              <td>TTS-Standard<span class="proto"> · tts-standard</span></td>
+              <td>TTS</td><td class="proto">openai_audio_speech</td>
+              <td><span class="chip" style="font-size:11px">voice_id, response_format, speed</span> <span class="expand" title="voice_id: enum 12 · default alloy / response_format: enum 6 · default mp3 / speed: number 0.25–4 · default 1">详情 ▾</span></td>
+              <td><span class="badge free" style="background:color-mix(in srgb, var(--sp-success) 16%, transparent)">启用</span></td>
+            </tr>
+            <tr>
+              <td><input type="checkbox" class="ck"></td>
+              <td>Legacy-TTS<span class="proto"> · legacy-tts</span></td>
+              <td>TTS</td><td class="proto" style="color:var(--sp-muted)">继承 provider</td>
+              <td>—</td>
+              <td><span class="badge off">停用</span></td>
+            </tr>
+            <tr class="conflict">
+              <td><input type="checkbox" class="ck" checked></td>
+              <td>DeepSeek-V2<span class="proto"> · deepseek-v2</span></td>
+              <td>LLM</td><td class="proto">openai_chat</td>
+              <td><span class="badge ctx">32K</span></td>
+              <td>
+                <div style="color:var(--sp-danger);font-size:11px">删除被引用：
+                  <div class="diff" style="margin-top:4px">
+                    <span class="link">默认配方 →</span> llm_model<br>
+                    <span class="link">备用配方 →</span> llm_failover · assistant_models.small
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-foot">
+        <span class="summary">已选 <b>3</b> 项</span>
+        <div class="foot-spacer"></div>
+        <button class="btn">启用</button>
+        <button class="btn">停用</button>
+        <button class="btn" style="color:var(--sp-danger);border-color:color-mix(in srgb, var(--sp-danger) 40%, transparent)">删除（1 项被引用）</button>
+        <button class="btn">关闭</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ 表单协议字段 ═══════════ -->
+<div class="shot">
+  <div class="shot-label">④ ProviderFormModal：协议下拉（adapters 分组）+ alias 归一提示 + custom_openai 时显示 protocol_config</div>
+  <div class="demo-mask">
+    <div class="modal" style="width:560px">
+      <div class="modal-head"><span class="modal-title">配置供应商 · DeepSeek</span><button class="close">✕</button></div>
+      <div class="modal-body" style="padding:16px 20px">
+        <div style="display:grid;gap:14px">
+          <div>
+            <div style="font-size:12px;color:var(--sp-muted);margin-bottom:5px">名称</div>
+            <input class="sel" style="width:100%" value="DeepSeek">
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--sp-muted);margin-bottom:5px">协议 <span style="color:var(--sp-primary)">（替代原 adapter_type）</span></div>
+            <select class="sel" style="width:100%">
+              <optgroup label="LLM"><option selected>openai_chat · OpenAI Chat</option><option>openai_responses · OpenAI Responses</option><option>anthropic_messages · Anthropic Messages</option><option>gemini_generate · Gemini Generate</option></optgroup>
+              <optgroup label="IMAGE"><option>openai_images · OpenAI Images</option><option>bfl_async · BFL Async</option><option>comfyui_workflow · ComfyUI</option></optgroup>
+              <optgroup label="TTS"><option>openai_audio_speech · OpenAI Audio Speech</option><option>azure_speech · Azure Speech</option><option>cosyvoice_http · CosyVoice</option></optgroup>
+              <optgroup label="VIDEO"><option>openai_videos · OpenAI Videos</option><option>kling_async · Kling Async</option><option>hailuo_async · Hailuo Async</option></optgroup>
+              <optgroup label="CUSTOM"><option>custom_openai · 自定义 OpenAI 兼容</option></optgroup>
+            </select>
+            <div style="font-size:11px;color:var(--sp-warning);margin-top:5px">当前存储值为 legacy alias「gemini」· 将归一为协议 openai_chat（保存时只提交 api_protocol）</div>
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--sp-muted);margin-bottom:5px">protocol_config <span style="color:var(--sp-muted)">（仅 custom_openai）</span></div>
+            <textarea class="sel" style="width:100%;min-height:70px;font-family:ui-monospace,monospace" disabled placeholder='{"chat_path": "/v1/chat/completions"}（当前协议非 custom_openai，隐藏或禁用）'></textarea>
+          </div>
+          <div class="alert" style="margin:0">protocol_conflict 预校验：alias 归一结果 ≠ api_protocol 时表单内报错不提交</div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" disabled style="opacity:.5" title="第二期开放（probe）">检测协议（第二期）</button>
+        <div class="foot-spacer"></div>
+        <button class="btn">取消</button>
+        <button class="btn primary">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ test 结果 Modal ═══════════ -->
+<div class="shot">
+  <div class="shot-label">⑤ 测试结果 Modal：回显 model_name/api_protocol + requires_confirm 二次确认</div>
+  <div class="demo-mask">
+    <div class="modal" style="width:480px">
+      <div class="modal-head"><span class="modal-title">测试连接 · DeepSeek</span><button class="close">✕</button></div>
+      <div class="modal-body" style="padding:16px 20px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+          <span style="width:10px;height:10px;border-radius:50%;background:var(--sp-success)"></span>
+          <b style="color:var(--sp-success)">测试成功</b>
+          <span class="proto">320 ms</span>
+        </div>
+        <table>
+          <tbody>
+            <tr><td style="color:var(--sp-muted);width:90px">模型</td><td>DeepSeek-V3<span class="proto"> · deepseek-v3</span></td></tr>
+            <tr><td style="color:var(--sp-muted)">类型</td><td>LLM</td></tr>
+            <tr><td style="color:var(--sp-muted)">协议</td><td class="proto">openai_chat</td></tr>
+          </tbody>
+        </table>
+        <div class="alert" style="margin:12px 0 0">IMAGE/VIDEO 测试：响应 requires_confirm=true 时弹「本次测试会产生真实调用费用，确认继续？」→ 带 confirm_cost:true 重发</div>
+      </div>
+      <div class="modal-foot"><div class="foot-spacer"></div><button class="btn">关闭</button></div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

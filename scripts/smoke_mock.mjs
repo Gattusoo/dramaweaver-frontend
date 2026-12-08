@@ -45,6 +45,7 @@ const CORE_TESTS = [
 const ALL_MOCK_TESTS = [
   ...CORE_TESTS,
   'provider_badges_smoke.mjs',
+  'provider_management_smoke.mjs',
   'assistant_smoke.mjs',
   'harness_smoke.mjs',
   'learning_smoke.mjs',

@@ -1,5 +1,6 @@
-import { ApiOutlined, CloudDownloadOutlined, DeleteOutlined, SettingOutlined } from '@ant-design/icons'
-import { Button, Switch, Tooltip } from 'antd'
+import { ApiOutlined, DeleteOutlined, SettingOutlined, UnorderedListOutlined } from '@ant-design/icons'
+import { Button, Select, Switch, Tooltip } from 'antd'
+import { useEffect, useState } from 'react'
 import { FailoverSourceTag } from '@/components/billing/FailoverSourceTag'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import type { ProviderStatus } from '@/types/api'
@@ -16,22 +17,32 @@ export interface ProviderCardProps {
   live?: ProviderStatus
   /** 管理员可管理全部；普通用户只能管理自己创建的 custom 行 */
   canManage: boolean
+  /** 模型管理（发现/批量/测试）后端 IsAdminOnly：custom 属主按钮置灰（design D2 Q6） */
+  canUseModelAdmin: boolean
   /** custom 行：当前用户是否有启用中的凭证；undefined = 未知 */
   hasCredential?: boolean
   testing: boolean
   toggling: boolean
   onEdit: (p: AIProvider) => void
-  onTest: (p: AIProvider) => void
+  /** modelId 缺省 = 自动（后端选 provider.provider_type 第一个 active 模型） */
+  onTest: (p: AIProvider, modelId?: number) => void
   onToggle: (p: AIProvider, active: boolean) => void
-  /** 拉取该供应商可用模型并批量导入；需已保存的 provider.id */
-  onDiscover: (p: AIProvider) => void
+  /** 统一模型工作台：发现/导入/启停/删除/冲突处理 */
+  onManage: (p: AIProvider) => void
   onDelete: (p: AIProvider) => void
 }
 
 const pct = (n: number) => `${(n * 100).toFixed(n >= 0.995 ? 0 : 1)}%`
+const AUTO_MODEL_ID = 0
 
 /** 降级链上的一个节点：优先级序号 + 名称/适配器 + 实时指标 + 模型 + 限流 + 操作 */
-export function ProviderCard({ provider: p, rank, circuit, live, canManage, hasCredential, testing, toggling, onEdit, onTest, onToggle, onDiscover, onDelete }: ProviderCardProps) {
+export function ProviderCard({ provider: p, rank, circuit, live, canManage, canUseModelAdmin, hasCredential, testing, toggling, onEdit, onTest, onToggle, onManage, onDelete }: ProviderCardProps) {
+  const [testModelId, setTestModelId] = useState<number>()
+  // 模型被停用/删除后，本地下拉选择不能继续指向失效 id（后端按 is_active 查询会 400 model_not_found）
+  useEffect(() => {
+    if (testModelId === undefined) return
+    if (!p.models.some((m) => m.id === testModelId && m.is_active !== false)) setTestModelId(undefined)
+  }, [p.models, testModelId])
   const s = live?.stats
   const rl = live?.rate_limit
   const rpmLoad = rl?.max_rpm ? Math.min(1, rl.current_rpm / rl.max_rpm) : 0
@@ -121,12 +132,38 @@ export function ProviderCard({ provider: p, rank, circuit, live, canManage, hasC
               <Button size="small" icon={<SettingOutlined />} onClick={() => onEdit(p)}>
                 配置
               </Button>
-              <Button size="small" icon={<CloudDownloadOutlined />} onClick={() => onDiscover(p)}>
-                获取模型
-              </Button>
-              <Button size="small" icon={<ApiOutlined />} loading={testing} disabled={!p.is_active} onClick={() => onTest(p)}>
-                测试连接
-              </Button>
+              <Tooltip title={canUseModelAdmin ? undefined : '自助管理待后端开放（后端 tasks 5.6 另立 change）'}>
+                <span className="sp-prov__gate">
+                  <Button size="small" icon={<UnorderedListOutlined />} disabled={!canUseModelAdmin} onClick={() => onManage(p)}>
+                    模型管理
+                  </Button>
+                </span>
+              </Tooltip>
+              <span className="sp-prov__test-combo">
+                <Tooltip title={canUseModelAdmin ? undefined : '自助测试待后端开放（后端 tasks 5.6 另立 change）'}>
+                  <Select
+                    size="small"
+                    value={testModelId ?? AUTO_MODEL_ID}
+                    onChange={(v) => setTestModelId(v === AUTO_MODEL_ID ? undefined : v)}
+                    allowClear
+                    placeholder="自动（默认）"
+                    style={{ minWidth: 110, maxWidth: 150 }}
+                    disabled={!canUseModelAdmin || !p.is_active}
+                    options={[
+                      { value: AUTO_MODEL_ID, label: '自动（默认）' },
+                      ...p.models.filter((m) => m.is_active).map((m) => ({ value: m.id, label: m.display_name || m.model_name })),
+                    ]}
+                    aria-label={`选择 ${p.name} 的测试模型`}
+                  />
+                </Tooltip>
+                <Tooltip title={canUseModelAdmin ? undefined : '自助测试待后端开放（后端 tasks 5.6 另立 change）'}>
+                  <span className="sp-prov__gate">
+                    <Button size="small" icon={<ApiOutlined />} loading={testing} disabled={!canUseModelAdmin || !p.is_active} onClick={() => onTest(p, testModelId)}>
+                      测试连接
+                    </Button>
+                  </span>
+                </Tooltip>
+              </span>
               <Tooltip title="删除供应商">
                 <Button size="small" danger type="text" icon={<DeleteOutlined />} aria-label={`删除供应商 ${p.name}`} onClick={() => onDelete(p)} />
               </Tooltip>

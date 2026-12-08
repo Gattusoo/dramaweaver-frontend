@@ -81,33 +81,118 @@ export interface ConnectionTestResult {
   success: boolean
   latency_ms: number
   error: string | null
+  /** 后端 provider_test 回显（views.py:378-383）：指定/自动选中的模型 */
+  model_id?: number
+  model_name?: string
+  model_type?: ProviderType
+  api_protocol?: string
+  /** IMAGE/VIDEO 无 confirm_cost 时返回，确认后需带 confirm_cost:true 重发 */
+  requires_confirm?: boolean
 }
 
-export interface AdapterOption {
-  adapter_type: string
+/** GET /ai-gateway/adapters/ 响应（views.py:282-329）。
+ *  2026-12-07 起后端统一为五类协议家族（openai_compat / openai_responses / anthropic_messages /
+ *  gemini_generate / custom）；protocols 是按能力分组的兼容视图（值已归一为家族实现键）。 */
+export interface AdapterProtocolOption {
+  protocol: string
   label: string
+  /** 协议支持的能力（families[].protocols[] 提供；兼容视图不提供） */
+  types?: ProviderType[]
+}
+
+export interface AdapterFamily {
+  family: string
+  label: string
+  types: ProviderType[]
+  protocols: AdapterProtocolOption[]
+}
+
+export interface AdaptersResult {
+  count: number
+  /** 新契约：五类协议家族（含每协议支持的能力）。旧后端无此字段。 */
+  families?: AdapterFamily[]
+  /** 兼容视图：按能力分组，CUSTOM 组挂厂商专有实现 */
+  protocols?: {
+    LLM?: AdapterProtocolOption[]
+    IMAGE?: AdapterProtocolOption[]
+    TTS?: AdapterProtocolOption[]
+    VIDEO?: AdapterProtocolOption[]
+    CUSTOM?: AdapterProtocolOption[]
+  }
 }
 
 // ---- 供应商模型发现（按供应商拉取可用模型 + 批量导入） ----
+/** 模型类型来源（model_catalog.py:347-355） */
+export type ModelTypeSource = 'upstream_metadata' | 'name_heuristic' | 'unknown'
+export type ModelTypeConfidence = 'high' | 'low' | 'none'
+
 /** 拉取到的单个可用模型：source=live 实时拉取 / static 内置清单 */
 export interface ProviderModelOption {
   model_name: string
   display_name: string
-  model_type: ProviderType
+  /** unknown 时为 null，不默认 LLM */
+  model_type: ProviderType | null
   capabilities?: Record<string, unknown>
   cost_config?: Record<string, unknown>
+  suggested_model_type?: ProviderType | null
+  suggested_protocol?: string | null
+  model_type_source?: ModelTypeSource
+  confidence?: ModelTypeConfidence
+}
+
+/** 已导入模型（model_catalog.py:738-758）；api_protocol=null 表示继承 provider */
+export interface ExistingModel {
+  model_name: string
+  model_type: ProviderType | null
+  api_protocol: string | null
+  is_active: boolean
 }
 
 export interface ProviderModelsResult {
   source: 'live' | 'static'
   models: ProviderModelOption[]
-  /** 该供应商已导入的 model_name，用于置灰去重 */
+  /** 该供应商已导入的 model_name，用于置灰去重（向后兼容保留） */
   existing: string[]
+  existing_models?: ExistingModel[]
+  /** 任一目录有未读下一页或达 200 上限（model_catalog.py:30-33） */
+  models_truncated?: boolean
+}
+
+/** 导入冲突（model_catalog.py:883-964）：同 model_name 但类型/协议不同，不静默覆盖 */
+export interface ImportConflict {
+  model_name: string
+  existing: { model_type: ProviderType | null; api_protocol: string | null }
+  requested: { model_type: ProviderType | null; api_protocol?: string | null }
 }
 
 export interface ImportModelsResult {
   imported: string[]
   skipped: string[]
+  failed?: string[]
+  conflicts?: ImportConflict[]
+  warnings?: string[]
+}
+
+/** 导入请求项（新契约首选路径；空 body 400 selection_required） */
+export interface ImportModelItem {
+  model_name: string
+  model_type: ProviderType
+  api_protocol?: string | null
+}
+
+/** POST /ai-models/bulk/ 响应（views.py:176-225） */
+export interface BulkModelsResult {
+  action: 'enable' | 'disable' | 'delete'
+  updated: number[]
+  deleted: number[]
+  blocked: { id: number; reason?: string; references?: ModelReference[] }[]
+}
+
+/** model_in_use 引用清单（lifecycle.py:29-62） */
+export interface ModelReference {
+  config_id: number
+  config_name: string
+  field: string
 }
 
 // ---- Analytics ----

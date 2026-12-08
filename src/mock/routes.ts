@@ -1,5 +1,5 @@
 // Mock 路由表：路径与 ShortPlayGenerating/shortplay/urls.py 一致
-import type { Asset, Episode, Play, PlayInvitation, TaskRecord } from '@/types/models'
+import type { Asset, Episode, Play, PlayInvitation, ProviderType, TaskRecord } from '@/types/models'
 import { state as S } from './adapter'
 import { assistantRoutes } from './assistant'
 import { billingMock, billingReject, billingRoutes } from './billing'
@@ -150,31 +150,232 @@ const digestOf = (value: unknown) => {
 }
 const cacheCleared = new Map<number, boolean>()
 
-/** 各供应商类型的可拉取模型清单（mock 演示用；已导入的会被 GET models 过滤掉） */
+/** 各供应商类型的可拉取模型清单（mock 演示用；GET models 返回全量，existing_models 供前端置灰） */
 const MODEL_CATALOG: Record<string, string[]> = {
-  LLM: ['DeepSeek-V3', 'DeepSeek-R1', 'GPT-4o', 'GPT-4o-mini', 'Qwen-Max', 'Qwen-Plus'],
+  LLM: ['DeepSeek-V3', 'DeepSeek-R1', 'GPT-4o', 'GPT-4o-mini', 'Qwen-Max', 'Qwen-Plus', 'ds-experimental-9'],
   TTS: ['CosyVoice-2', 'CosyVoice-300M', 'Minimax-Speech-02'],
   IMAGE: ['SD-XL', 'SD-3.5', 'Flux.1-dev', 'Flux.1-schnell'],
   VIDEO: ['Kling-1.6', 'Kling-2.0', 'Hailuo-02'],
-  BGM: ['BGM-Base'],
 }
 
-/** 发现结果的元数据（mock 演示用）：只使用真实序列化器已有的 capabilities / cost_config。 */
-const MODEL_CATALOG_META: Record<string, { capabilities?: Record<string, unknown>; cost_config?: Record<string, unknown> }> = {
+/** 后端 MODEL_TYPES（protocols.py:9） */
+const MODEL_TYPES: ProviderType[] = ['LLM', 'IMAGE', 'TTS', 'VIDEO']
+
+/** 发现结果的元数据（mock 演示用）：capabilities / cost_config / 建议类型字段均来自真实契约。 */
+type CatalogMeta = {
+  capabilities?: Record<string, unknown>
+  cost_config?: Record<string, unknown>
+  /** unknown 显式 null（不默认 LLM）；未写则用供应商类型 */
+  suggested_model_type?: ProviderType | null
+  suggested_protocol?: string | null
+  model_type_source?: 'upstream_metadata' | 'name_heuristic' | 'unknown'
+  confidence?: 'high' | 'low' | 'none'
+}
+
+const MODEL_CATALOG_META: Record<string, CatalogMeta> = {
   'deepseek-v3': { capabilities: { context_window: 128000 } },
   'deepseek-r1': { capabilities: { context_window: 128000 } },
   'gpt-4o': { capabilities: { supports_vision: true, context_window: 128000 } },
-  'gpt-4o-mini': { capabilities: { context_window: 128000 } },
+  // 低置信示例：名称启发式猜出 LLM，前端预选但标注「低置信」
+  'gpt-4o-mini': { capabilities: { context_window: 128000 }, model_type_source: 'name_heuristic', confidence: 'low' },
   'qwen-max': { capabilities: { context_window: 32768 } },
   'qwen-plus': { capabilities: { context_window: 131072 } },
+  // 未识别示例：类型 null、来源 unknown，前端必须显式选择类型后才能勾选
+  'ds-experimental-9': { suggested_model_type: null, suggested_protocol: null, model_type_source: 'unknown', confidence: 'none' },
   'sd-xl': { capabilities: { is_free: true }, cost_config: { cost_per_image: 0 } },
   'sd-3.5': { cost_config: { cost_per_image: 0.02 } },
-  'flux.1-dev': { cost_config: { cost_per_image: 0.03 } },
+  // 参数契约示例：管理弹窗参数列读取 capabilities.parameters.fields
+  'flux.1-dev': {
+    cost_config: { cost_per_image: 0.03 },
+    capabilities: {
+      parameters: {
+        schema_version: 1, source: 'static', strict: true,
+        fields: {
+          size: { type: 'enum', values: ['1024x1024', '1024x1792', '1792x1024'], default: '1024x1024' },
+          steps: { type: 'integer', min: 1, max: 50, default: 20 },
+        },
+      },
+    },
+  },
   'flux.1-schnell': { cost_config: { cost_per_image: 0.01 } },
   'kling-1.6': { cost_config: { cost_per_second: 0.1 } },
   'kling-2.0': { cost_config: { cost_per_second: 0.15 } },
   'hailuo-02': { cost_config: { cost_per_second: 0.12 } },
-  'minimax-speech-02': { cost_config: { cost_per_second: 0.01 } },
+  'minimax-speech-02': {
+    cost_config: { cost_per_second: 0.01 },
+    capabilities: {
+      parameters: {
+        schema_version: 1, source: 'static', strict: true,
+        fields: {
+          voice_id: { type: 'string' },
+          speed: { type: 'number', min: 0.5, max: 2, default: 1 },
+          response_format: { type: 'enum', values: ['mp3', 'wav'], default: 'mp3' },
+        },
+      },
+    },
+  },
+}
+
+type MockProtocolInfo = { family: string; label: string; types: ProviderType[]; path_uses_model?: boolean }
+
+/** 五类协议家族（与后端 protocols.py PROTOCOLS / PROTOCOL_FAMILIES 对齐，2026-12-07 核实）。
+ *  openai_compat 一个协议服务四类能力；custom 家族挂厂商专有单能力实现。 */
+const PROTOCOLS: Record<string, MockProtocolInfo> = {
+  openai_compat: { family: 'openai_compat', label: 'OpenAI 兼容（Chat/Images/Audio/Videos）', types: ['LLM', 'IMAGE', 'TTS', 'VIDEO'] },
+  openai_responses: { family: 'openai_responses', label: 'OpenAI Responses', types: ['LLM'] },
+  anthropic_messages: { family: 'anthropic_messages', label: 'Anthropic 兼容（Messages）', types: ['LLM'] },
+  gemini_generate: { family: 'gemini_generate', label: 'Gemini 兼容（generateContent）', types: ['LLM'], path_uses_model: true },
+  comfyui_workflow: { family: 'custom', label: 'ComfyUI Workflow', types: ['IMAGE'] },
+  bfl_async: { family: 'custom', label: 'BFL Async', types: ['IMAGE'] },
+  azure_speech: { family: 'custom', label: 'Azure Speech', types: ['TTS'] },
+  cosyvoice_http: { family: 'custom', label: 'CosyVoice HTTP', types: ['TTS'] },
+  edge_speech: { family: 'custom', label: 'Edge Speech', types: ['TTS'] },
+  minimax_t2a: { family: 'custom', label: 'MiniMax T2A', types: ['TTS'] },
+  kling_async: { family: 'custom', label: 'Kling Async', types: ['VIDEO'] },
+  hailuo_async: { family: 'custom', label: 'Hailuo Async', types: ['VIDEO'] },
+}
+
+const PROTOCOL_FAMILY_LABELS: Record<string, string> = {
+  openai_compat: 'OpenAI 兼容',
+  openai_responses: 'OpenAI Responses',
+  anthropic_messages: 'Anthropic 兼容',
+  gemini_generate: 'Gemini 兼容',
+  custom: '自定义协议',
+}
+const PROTOCOL_FAMILY_ORDER = ['openai_compat', 'openai_responses', 'anthropic_messages', 'gemini_generate', 'custom']
+
+/** adapters 响应（views.py:300-329）：families（五类家族）+ protocols（按能力兼容视图） */
+const adaptersPayload = () => {
+  const families = PROTOCOL_FAMILY_ORDER.map((family) => {
+    const protocols = Object.entries(PROTOCOLS)
+      .filter(([, info]) => info.family === family)
+      .map(([protocol, info]) => ({ protocol, label: info.label, types: info.types }))
+    const supported = new Set(protocols.flatMap((p) => p.types))
+    return {
+      family,
+      label: PROTOCOL_FAMILY_LABELS[family],
+      types: MODEL_TYPES.filter((t) => supported.has(t)),
+      protocols,
+    }
+  })
+  const groups: Record<string, { protocol: string; label: string }[]> = { LLM: [], IMAGE: [], TTS: [], VIDEO: [], CUSTOM: [] }
+  for (const family of families) {
+    for (const impl of family.protocols) {
+      if (family.family === 'custom') {
+        groups.CUSTOM.push({ protocol: impl.protocol, label: impl.label })
+        continue
+      }
+      for (const modelType of impl.types) groups[modelType].push({ protocol: impl.protocol, label: impl.label })
+    }
+  }
+  return { count: families.length, families, protocols: groups }
+}
+
+/** 旧 adapter_type / 旧协议名 → 五类协议（protocols.py PROTOCOL_ALIASES） */
+const PROTOCOL_ALIASES: Record<string, string> = {
+  openai_chat: 'openai_compat', openai_completions: 'openai_compat', openai_images: 'openai_compat',
+  openai_audio_speech: 'openai_compat', openai_videos: 'openai_compat', custom_openai: 'openai_compat',
+  custom: 'openai_compat', openai: 'openai_compat', deepseek: 'openai_compat', qwen: 'openai_compat',
+  sensenova: 'openai_compat', zhipu: 'openai_compat', kimi: 'openai_compat', moonshot: 'openai_compat',
+  wenxin: 'openai_compat', doubao: 'openai_compat', hunyuan: 'openai_compat', minimax: 'openai_compat',
+  gemini: 'openai_compat', ollama: 'openai_compat', siliconflow: 'openai_compat',
+  openrouter: 'openai_compat', groq: 'openai_compat', dall_e: 'openai_compat', seedream: 'openai_compat',
+  jimeng: 'openai_compat', custom_openai_image: 'openai_compat', openai_tts: 'openai_compat',
+  volcengine_doubao: 'openai_compat', custom_openai_tts: 'openai_compat',
+  claude: 'anthropic_messages',
+  sd_comfyui: 'comfyui_workflow', comfyui: 'comfyui_workflow', flux: 'bfl_async',
+  azure_tts: 'azure_speech', cosyvoice: 'cosyvoice_http', edge_tts: 'edge_speech', edge: 'edge_speech',
+  minimax_tts: 'minimax_t2a', kling: 'kling_async', hailuo: 'hailuo_async',
+}
+
+/** 协议解析失败时按能力回退（protocols.py RUNTIME_DEFAULT_BY_TYPE，全部为 openai_compat） */
+const RUNTIME_DEFAULT_BY_TYPE: Record<string, string> = {
+  LLM: 'openai_compat', IMAGE: 'openai_compat', TTS: 'openai_compat', VIDEO: 'openai_compat',
+}
+
+/** openai_compat 允许覆盖的路径键（protocols.py PROTOCOL_CONFIG_KEYS） */
+const PROTOCOL_CONFIG_KEYS = ['models_path', 'chat_path', 'images_path', 'audio_path', 'videos_path']
+
+/** 协议名归一：已知协议/旧别名 → 五类协议；未知返回 null（protocols.py normalize_protocol） */
+const normalizeProtocolName = (value?: string | null): string | null => {
+  const key = String(value ?? '').trim().toLowerCase()
+  if (!key) return null
+  if (PROTOCOLS[key]) return key
+  return PROTOCOL_ALIASES[key] ?? null
+}
+
+/** provider.api_protocol → 旧 adapter_type 别名；无配置返回 null（protocols.py resolve_provider_protocol） */
+const resolveProviderProtocol = (p: { api_protocol?: string | null; adapter_type?: string }): string | null => {
+  const configured = String(p.api_protocol ?? '').trim()
+  if (configured) return normalizeProtocolName(configured)
+  return normalizeProtocolName(p.adapter_type)
+}
+
+/** 协议是否支持某能力（protocols.py protocol_matches_type） */
+const protocolMatchesType = (protocol: string, modelType: string): boolean =>
+  Boolean(PROTOCOLS[protocol]?.types.includes(modelType as ProviderType))
+
+/** 发现结果的建议协议：provider 协议同族优先，否则 openai_compat（protocol_for_suggestion 简化） */
+const protocolForSuggestion = (p: { api_protocol?: string | null; adapter_type?: string }, modelType: ProviderType): string | null => {
+  const resolved = resolveProviderProtocol(p)
+  if (resolved && protocolMatchesType(resolved, modelType)) return resolved
+  return RUNTIME_DEFAULT_BY_TYPE[modelType] ?? null
+}
+
+/** 导入冲突比较用：显式协议优先，否则继承 provider（model_catalog.py _effective_protocol） */
+const effectiveProtocol = (p: { api_protocol?: string | null; adapter_type?: string }, explicit?: string | null): string | null =>
+  (explicit && String(explicit).trim() ? normalizeProtocolName(String(explicit)) : null) ?? resolveProviderProtocol(p)
+
+/** 供应商写侧协议校验（serializers.py:222-277）：adapter_type 归一、protocol_conflict、
+ *  协议能力匹配、protocol_config 仅 openai_compat。返回生效协议与应存储的协议。 */
+const validateProviderProtocol = (
+  body: any,
+  providerType: string,
+  fallbackProtocol: string | null = null,
+): { effective: string | null; stored: string | null } => {
+  const adapterSubmitted = body && 'adapter_type' in body
+  const apiSubmitted = body && 'api_protocol' in body
+  let aliasProtocol: string | null = null
+  if (adapterSubmitted) {
+    const key = String(body?.adapter_type ?? '').trim().toLowerCase()
+    if (key) {
+      aliasProtocol = normalizeProtocolName(key)
+      if (!aliasProtocol) throw S.httpError(400, { detail: `未知的 adapter_type: ${key}` })
+    }
+  }
+  let explicit: string | null = null
+  if (apiSubmitted) {
+    const raw = body?.api_protocol
+    explicit = raw ? normalizeProtocolName(String(raw)) : null
+    if (raw && !explicit) throw S.httpError(400, { detail: `未知的 api_protocol: ${raw}` })
+  }
+  if (apiSubmitted && adapterSubmitted && explicit && aliasProtocol && explicit !== aliasProtocol) {
+    throw S.httpError(400, {
+      detail: `protocol_conflict: api_protocol=${explicit} 与 adapter_type=${body?.adapter_type}（归一为 ${aliasProtocol}）不一致`,
+    })
+  }
+  const stored = apiSubmitted ? explicit : (adapterSubmitted ? aliasProtocol : fallbackProtocol)
+  const effective = stored ?? fallbackProtocol
+  if (effective) {
+    if (!PROTOCOLS[effective]) throw S.httpError(400, { detail: `未知的 api_protocol: ${effective}` })
+    if (providerType && !protocolMatchesType(effective, providerType)) {
+      throw S.httpError(400, {
+        detail: `protocol_capability_mismatch: ${effective} 不属于 ${providerType} 能力族`,
+      })
+    }
+  }
+  const config = body?.protocol_config
+  if (config && typeof config === 'object' && Object.keys(config).length) {
+    // 与后端 validate_protocol_config 对齐：仅五个路径键，未知键 400
+    const unknownKeys = Object.keys(config).filter((k) => !PROTOCOL_CONFIG_KEYS.includes(k))
+    if (unknownKeys.length) {
+      throw S.httpError(400, { detail: `protocol_config 含未知键: ${unknownKeys.sort().join(', ')}` })
+    }
+    if (effective !== 'openai_compat') {
+      throw S.httpError(400, { detail: 'protocol_config: 仅 openai_compat 协议支持路径覆盖。' })
+    }
+  }
+  return { effective, stored }
 }
 
 export const routes: Record<string, (ctx: Ctx) => unknown> = {
@@ -853,10 +1054,14 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
       errors.base_url = ['custom 行仅允许 https 公网地址（http 与内网均不允许）。']
     }
     if (Object.keys(errors).length) throw providerValidationError(errors)
+    // 写侧协议契约：归一 alias、拒绝 protocol_conflict / 能力不匹配 / 非法 protocol_config
+    const { stored: apiProtocol } = validateProviderProtocol(body, body?.provider_type ?? '')
     const provider = {
       models: [],
       api_key_encrypted: '',
       ...body,
+      api_protocol: apiProtocol,
+      protocol_config: body?.protocol_config ?? {},
       id: S.nextId(),
       visibility,
       created_by: visibility === 'custom' ? mockUser().id : null,
@@ -881,7 +1086,19 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
       errors.base_url = ['custom 行仅允许 https 公网地址（http 与内网均不允许）。']
     }
     if (Object.keys(errors).length) throw providerValidationError(errors)
-    const next = { ...old, ...body, api_key_encrypted: '' }
+    // 仅当请求触碰协议字段时校验（与后端 validate 条件一致；纯 is_active 切换不重验旧值）。
+    // 只把请求里显式出现的协议字段交给校验器，不能把旧 adapter_type 混进请求——
+    // 否则同能力内改协议会被旧别名误判 protocol_conflict（真实 serializer 只在显式提交 adapter_type 时比较）。
+    const touchesProtocol = ['adapter_type', 'api_protocol', 'provider_type', 'protocol_config'].some((k) => k in (body ?? {}))
+    const fallbackProtocol = resolveProviderProtocol(old)
+    const protocolBody: Record<string, unknown> = {}
+    for (const key of ['adapter_type', 'api_protocol', 'provider_type', 'protocol_config']) {
+      if (body && key in body) protocolBody[key] = body[key]
+    }
+    const nextProtocol = touchesProtocol
+      ? validateProviderProtocol(protocolBody, body?.provider_type ?? old.provider_type, fallbackProtocol).stored
+      : old.api_protocol
+    const next = { ...old, ...body, api_protocol: nextProtocol, api_key_encrypted: '' }
     if (body?.api_key_encrypted) next.has_key = true
     S.db.providers[index] = next
     return publicProvider(next)
@@ -915,48 +1132,229 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   'GET /distribution-channels/': ({ query }) => S.paginate(seed.channels, query),
 
   // ---- AI Gateway ----
-  'GET /ai-gateway/adapters/': () => ({ count: seed.adapters.length, adapters: seed.adapters }),
-  'POST /ai-gateway/providers/(\\d+)/test/': ({ params }) =>
-    +params[0] === 5
-      ? { success: false, latency_ms: 0, error: '连接超时：熔断器处于 OPEN 状态' }
-      : { success: true, latency_ms: MOCK_DETERMINISTIC ? 350 : Math.round(300 + Math.random() * 900), error: null },
-  // 供应商模型发现：LLM 标记为实时拉取（live），其余为内置清单（static）；existing 为该供应商已导入的 model_name
+  // 五类协议家族 + 按能力兼容视图（views.py:300-329）
+  'GET /ai-gateway/adapters/': () => adaptersPayload(),
+  // 连通性测试（views.py:332-416）：model_id 可选；IMAGE/VIDEO 需 confirm_cost；回显选中的模型
+  'POST /ai-gateway/providers/(\\d+)/test/': ({ params, body }) => {
+    const p = S.db.providers.find((x) => x.id === +params[0])
+    if (!p) throw S.httpError(404, { detail: 'provider 不存在' })
+    // 保留原演示：SD-XL 熔断失败
+    if (p.id === 5) return { success: false, latency_ms: 0, error: '连接超时：熔断器处于 OPEN 状态' }
+    const active = p.models.filter((m) => m.is_active !== false)
+    let target: (typeof active)[number] | undefined
+    if (body?.model_id != null && body.model_id !== '') {
+      target = active.find((m) => m.id === Number(body.model_id))
+      if (!target) throw S.httpError(400, { detail: 'model_not_found: 模型不属于该供应商、不存在或已下线' })
+    } else {
+      target = active.find((m) => m.model_type === p.provider_type)
+      if (!target) {
+        return { success: false, latency_ms: 0, error: 'no_model_for_provider_type: 该供应商没有与默认类型匹配的启用模型' }
+      }
+    }
+    const echo = {
+      model_id: target.id,
+      model_name: target.model_name,
+      model_type: target.model_type,
+      api_protocol: normalizeProtocolName(target.api_protocol) ?? resolveProviderProtocol(p) ?? RUNTIME_DEFAULT_BY_TYPE[target.model_type] ?? null,
+    }
+    if ((target.model_type === 'IMAGE' || target.model_type === 'VIDEO') && !body?.confirm_cost) {
+      return {
+        success: false, latency_ms: 0, requires_confirm: true,
+        error: '图像/视频连通性测试会产生一次真实生成费用，请传 confirm_cost=true 确认', ...echo,
+      }
+    }
+    return { success: true, latency_ms: MOCK_DETERMINISTIC ? 350 : Math.round(300 + Math.random() * 900), error: null, ...echo }
+  },
+  // 供应商模型发现（model_catalog.py:725-799）：返回全量候选 + existing_models 置灰信息。
+  // source 如实区分：openai_compat 家族（含未配置）所有 provider_type 演示 live；
+  // responses/anthropic/gemini 仅 LLM 走实时；custom 家族实现无标准目录端点 → static。
+  // mock 不模拟网络失败，live 成功即返回内置目录（失败回退 static 由前端按 source 标签如实展示）。
   'GET /ai-gateway/providers/(\\d+)/models/': ({ params }) => {
     const p = S.db.providers.find((x) => x.id === +params[0])
     if (!p) throw S.httpError(404, { detail: '供应商不存在。' })
-    const isLive = p.provider_type === 'LLM'
-    const candidates = MODEL_CATALOG[p.provider_type] ?? []
-    const existing = p.models.map((m) => m.model_name)
+    const resolvedProtocol = resolveProviderProtocol(p)
+    const canLive = resolvedProtocol === null || resolvedProtocol === 'openai_compat'
+      || (['openai_responses', 'anthropic_messages', 'gemini_generate'].includes(resolvedProtocol)
+        && p.provider_type === 'LLM' && protocolMatchesType(resolvedProtocol, 'LLM'))
+    const existingModels = p.models.map((m) => ({
+      model_name: m.model_name,
+      model_type: m.model_type,
+      api_protocol: normalizeProtocolName(m.api_protocol),
+      is_active: m.is_active !== false,
+    }))
+    const models = (MODEL_CATALOG[p.provider_type] ?? []).map((name) => {
+      const key = name.toLowerCase()
+      const meta = MODEL_CATALOG_META[key] ?? {}
+      // unknown 行 model_type 必须为 null（前端不默认 LLM，design D2 Q8）
+      const suggested = meta.model_type_source === 'unknown'
+        ? null
+        : (meta.suggested_model_type !== undefined ? meta.suggested_model_type : p.provider_type)
+      const suggestedProtocol = meta.suggested_protocol !== undefined
+        ? meta.suggested_protocol
+        : (suggested ? protocolForSuggestion(p, suggested) : null)
+      return {
+        model_name: key,
+        display_name: name,
+        model_type: suggested,
+        suggested_model_type: suggested,
+        suggested_protocol: suggestedProtocol,
+        model_type_source: meta.model_type_source ?? 'name_heuristic',
+        confidence: meta.confidence ?? 'high',
+        capabilities: meta.capabilities ?? {},
+        cost_config: meta.cost_config ?? {},
+      }
+    })
     return {
-      source: isLive ? 'live' : 'static',
-      models: candidates
-        .filter((name) => !existing.includes(name.toLowerCase()))
-        .map((name) => {
-          const key = name.toLowerCase()
-          return { model_name: key, display_name: name, model_type: p.provider_type, ...(MODEL_CATALOG_META[key] ?? {}) }
-        }),
-      existing,
+      source: canLive ? 'live' : 'static',
+      models,
+      existing: existingModels.map((m) => m.model_name),
+      existing_models: existingModels,
+      // OpenAI 行演示截断提示（真实后端按目录 200 上限判定）
+      models_truncated: p.id === 2,
     }
   },
-  // 批量导入：幂等，已存在的进 skipped；导入的并入供应商 models 以便卡片与 ModelSelector 立即可见
+  // 批量导入（model_catalog.py:825-964）：models 优先；兼容 model_names 并告警 legacy_default_type；
+  // 空选择 400 selection_required；同名不同类型/协议进 conflicts，不静默覆盖
   'POST /ai-gateway/providers/(\\d+)/models/import/': ({ params, body }) => {
     const p = S.db.providers.find((x) => x.id === +params[0])
     if (!p) throw S.httpError(404, { detail: '供应商不存在。' })
-    const requested: string[] = body?.model_names ?? []
+    const warnings: string[] = []
+    let items: { model_name: string; model_type: ProviderType; api_protocol?: string | null }[]
+    if (Array.isArray(body?.models)) {
+      if (!body.models.length) throw S.httpError(400, { detail: 'selection_required: models 不能为空；请显式选择要导入的模型' })
+      items = body.models
+    } else if (Array.isArray(body?.model_names)) {
+      if (!body.model_names.length) throw S.httpError(400, { detail: 'selection_required: model_names 不能为空；请显式选择要导入的模型' })
+      // 兼容旧契约：按供应商默认类型导入（后端返回 legacy_default_type 警告）
+      items = body.model_names.map((n: string) => ({ model_name: String(n), model_type: p.provider_type }))
+      warnings.push('legacy_default_type')
+    } else {
+      throw S.httpError(400, { detail: 'selection_required: 必须显式提供 models 或兼容字段 model_names；不再默认导入全部' })
+    }
     const imported: string[] = []
     const skipped: string[] = []
-    for (const raw of requested) {
-      const name = String(raw).toLowerCase()
-      if (p.models.some((m) => m.model_name === name)) { skipped.push(name); continue }
+    const failed: string[] = []
+    const conflicts: {
+      model_name: string
+      existing: { model_type: ProviderType | null; api_protocol: string | null }
+      requested: { model_type: ProviderType | null; api_protocol: string | null }
+    }[] = []
+    for (const raw of items) {
+      const name = String(raw?.model_name ?? '').trim().toLowerCase()
+      const modelType = raw?.model_type
+      if (!name || !MODEL_TYPES.includes(modelType)) {
+        throw S.httpError(400, { detail: `model_type 必须是 ${MODEL_TYPES.join('/')}` })
+      }
+      // 与 model_catalog._validate_import_item 对齐：有效协议必须支持该模型能力（五类协议 types）
+      const effective = effectiveProtocol(p, raw.api_protocol)
+      if (effective && !protocolMatchesType(effective, modelType)) {
+        throw S.httpError(400, {
+          detail: raw.api_protocol
+            ? `protocol_capability_mismatch: ${raw.api_protocol} 不属于 ${modelType} 能力族`
+            : `protocol_capability_mismatch: provider 默认协议 ${effective} 不匹配 ${modelType}；请显式指定 api_protocol`,
+        })
+      }
+      const existing = p.models.find((m) => m.model_name === name)
+      if (existing) {
+        const existingProtocol = effectiveProtocol(p, existing.api_protocol)
+        const requestedProtocol = effectiveProtocol(p, raw.api_protocol)
+        if (existing.model_type === modelType && existingProtocol === requestedProtocol) {
+          skipped.push(name)
+        } else {
+          conflicts.push({
+            model_name: name,
+            existing: { model_type: existing.model_type, api_protocol: existingProtocol },
+            requested: { model_type: modelType, api_protocol: requestedProtocol },
+          })
+        }
+        continue
+      }
       const meta = MODEL_CATALOG_META[name] ?? {}
+      const display = (MODEL_CATALOG[p.provider_type] ?? []).find((c) => c.toLowerCase() === name) ?? name
       p.models = [...p.models, {
-        id: S.nextId(), provider: p.id, model_name: name,
-        display_name: String(raw), model_type: p.provider_type,
-        capabilities: meta.capabilities ?? {}, cost_config: meta.cost_config ?? {}, is_active: true, created_at: S.nowIso(),
+        id: S.nextId(), provider: p.id, model_name: name, display_name: display,
+        model_type: modelType,
+        api_protocol: raw.api_protocol ? normalizeProtocolName(String(raw.api_protocol)) : null,
+        capabilities: meta.capabilities ?? {}, cost_config: meta.cost_config ?? {},
+        is_active: true, created_at: S.nowIso(),
       }]
       imported.push(name)
     }
-    return { imported, skipped }
+    return { imported, skipped, failed, conflicts, warnings }
+  },
+  // 批量启停/删除（views.py:176-225）：enable/disable 幂等；delete 逐项引用保护（lifecycle.py:29-62）
+  'POST /ai-models/bulk/': ({ body }) => {
+    const action = body?.action
+    const rawIds = body?.ids
+    if (action !== 'enable' && action !== 'disable' && action !== 'delete') {
+      throw S.httpError(400, { detail: 'action 必须是 enable/disable/delete' })
+    }
+    if (!Array.isArray(rawIds) || rawIds.length === 0) {
+      throw S.httpError(400, { detail: 'ids 必须是非空数组' })
+    }
+    const ids: number[] = rawIds.map((v: unknown) => Number(v))
+    const findModel = (id: number) => {
+      for (const p of S.db.providers) {
+        const model = p.models.find((m) => m.id === id)
+        if (model) return { provider: p, model }
+      }
+      return null
+    }
+    const referencesOf = (id: number) => {
+      const refs: { config_id: number; config_name: string; field: string }[] = []
+      for (const cfg of S.db.agentConfigs) {
+        const fkFields = ['llm_model', 'tts_model', 'image_model', 'video_model', 'assistant_model'] as const
+        for (const field of fkFields) {
+          const value = cfg[field]
+          if (value && typeof value === 'object' && value.id === id) {
+            refs.push({ config_id: cfg.id, config_name: cfg.name, field })
+          }
+        }
+        const failoverFields = ['llm_failover', 'tts_failover', 'image_failover', 'video_failover', 'assistant_failover'] as const
+        for (const field of failoverFields) {
+          const values = cfg[field]
+          if (Array.isArray(values) && values.includes(id)) {
+            refs.push({ config_id: cfg.id, config_name: cfg.name, field })
+          }
+        }
+        // assistant_models.small/medium/large（lifecycle.py:56-61）
+        const assistantModels = (cfg as any).assistant_models
+        if (assistantModels && typeof assistantModels === 'object') {
+          for (const slot of ['small', 'medium', 'large'] as const) {
+            const value = (assistantModels as Record<string, { id?: number } | null>)[slot]
+            if (value && typeof value === 'object' && value.id === id) {
+              refs.push({ config_id: cfg.id, config_name: cfg.name, field: `assistant_models.${slot}` })
+            }
+          }
+        }
+      }
+      return refs
+    }
+    const updated: number[] = []
+    const deleted: number[] = []
+    const blocked: { id: number; reason?: string; references?: { config_id: number; config_name: string; field: string }[] }[] = []
+    for (const id of ids) {
+      const found = findModel(id)
+      if (!found) {
+        blocked.push({ id, reason: 'not_found' })
+        continue
+      }
+      if (action === 'delete') {
+        const references = referencesOf(id)
+        if (references.length) blocked.push({ id, references })
+        else {
+          found.provider.models = found.provider.models.filter((m) => m.id !== id)
+          deleted.push(id)
+        }
+      } else {
+        // 返回新对象/新数组：真实后端每次响应都是新数据，原地改引用会让 React effect 漏检
+        found.provider.models = found.provider.models.map((m) => (
+          m.id === id ? { ...m, is_active: action === 'enable' } : m
+        ))
+        updated.push(id)
+      }
+    }
+    return { action, updated, deleted, blocked }
   },
   'GET /ai-gateway/status/': () => {
     const j = (n: number, r = 0.1) =>
