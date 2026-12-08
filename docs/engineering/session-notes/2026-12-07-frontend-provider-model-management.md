@@ -36,8 +36,8 @@
 
 ## 下一步
 
-1. 独立 reviewer 已二次复核通过（初步「可修后通过」，7 项 findings 已修复；findings 文件 `test-results/review-frontend-provider-model-management.md`）。
-2. 向用户输出 Gate 报告，等待 commit/归档批准（无批准不提交）。
+- 已完成：用户批准后提交 `b8c274a`（`feat(provider-model-management)`），归档 `5cff0e1`（`openspec/changes/archive/2026-12-08-frontend-provider-model-management`），tag `frontend-provider-model-management-archived`；未 push（用户未要求）。
+- 会话结束状态：工作区 clean；无遗留。
 
 ## 阻塞
 

@@ -66,8 +66,8 @@
 
 ## 下一步
 
-1. 本 change 已具备交付条件（tasks 16/16、evidence.md、第十轮 reviewer 通过、归档门禁 PASS）；等待用户批准后按 change 分开提交（provider-model-management 与 creator-recipe-quick-config 不混 commit）。
-2. 归档打 tag（用户批准后）；不要 squash/amend。
+- 已完成：用户批准后按 change 分开提交 `587b1a3`（`feat(creator-recipe-quick-config)`），归档 `fb87631`（`openspec/changes/archive/2026-12-08-frontend-creator-recipe-quick-config`），tag `frontend-creator-recipe-quick-config-archived`；未 push（用户未要求）。
+- 会话结束状态：工作区 clean；无遗留；不要 squash/amend。
 
 ## 阻塞
 
