@@ -2,7 +2,7 @@
 import type { Asset, Episode, Play, PlayInvitation, ProviderType, TaskRecord } from '@/types/models'
 import { state as S } from './adapter'
 import { assistantRoutes } from './assistant'
-import { billingMock, billingReject, billingRoutes } from './billing'
+import { billingMock, billingReject, billingRoutes, sessionUser } from './billing'
 import { credentialRoutes } from './credentials'
 import { distributionRoutes } from './distribution'
 import { learningRoutes } from './learning'
@@ -14,8 +14,12 @@ import { MOCK_DETERMINISTIC, mockNow } from './deterministic'
 type Ctx = { params: string[]; body: any; query: Record<string, any> }
 
 // ---- AIProvider 行级权限（与后端 AIProviderViewSet 对齐） ----
-const mockUser = () => billingMock.getState().currentUser
+// 唯一当前用户解析：持久认证态优先，billingMock.setUser 为显式覆盖（登录/注册/测试）；
+// 归属写入、剧内权限、供应商可见性必须共用同一口径，否则刷新后会出现写 user2、判 admin 的错位。
+const mockUser = () => sessionUser()
 const mockIsAdmin = () => Boolean(mockUser().is_platform_admin)
+const authUser = () => ({ id: mockUser().id, username: mockUser().username })
+const authUserId = () => authUser().id
 const providerVisibleTo = (p: any) => p.visibility === 'platform' || p.created_by === mockUser().id
 /** 读侧不回传 api_key_encrypted（后端 write_only），只回 has_key */
 const publicProvider = (p: any) => {
@@ -104,6 +108,13 @@ function findTaskRecord(id: number) {
 const memberRole = (play: Play, userId: number) => play.members.find((m) => m.user === userId)?.role
 const canReadPlay = (play: Play) => Boolean(memberRole(play, mockUser().id))
 const canManagePlay = (play: Play) => memberRole(play, mockUser().id) === 'owner'
+/** 后端 manage 层（PlayViewSet.manage_actions）动作：仅 owner；mock 必须与真实 403 一致 */
+const requireManagePlay = (play: Play) => {
+  if (!canManagePlay(play)) throw S.httpError(403, { detail: '无权修改该短剧' })
+}
+const requireWritePlay = (play: Play) => {
+  if (!writablePlay(play)) throw S.httpError(403, { detail: '无权修改该短剧' })
+}
 
 /** 恢复令牌（mock 只保存 hash 语义的明文映射；确认即作废） */
 const recoveryTokens = new Map<number, { token: string; expiresAt: number }>()
@@ -462,8 +473,9 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
       // 与后端一致：不带时缺省 {}，带了原样落库
       gen_params: genParams,
       agent_config: cfg ? { id: cfg.id, name: cfg.name, description: cfg.description } : null,
-      created_by: 1,
-      members: [{ user: 1, username: me.username, role: 'owner', accepted_at: S.nowIso() }],
+      // 与后端一致归属请求用户（刷新后 billingMock 可能已回落 admin，不能用它）
+      created_by: authUserId(),
+      members: [{ user: authUserId(), username: authUser().username, role: 'owner', accepted_at: S.nowIso() }],
       thumbnail_url: '', episodes: firstEpisode ? [firstEpisode] : [], characters: [],
       created_at: S.nowIso(), updated_at: S.nowIso(),
     }
@@ -472,6 +484,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   },
   '(?:PUT|PATCH) /plays/(\\d+)/': ({ params, body }) => {
     const p = S.findPlay(+params[0])
+    requireManagePlay(p)
     const { status, agent_config_id, ...rest } = body
     Object.assign(p, rest, { updated_at: S.nowIso() })
     if (agent_config_id !== undefined) {
@@ -482,6 +495,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     return p
   },
   'DELETE /plays/(\\d+)/': ({ params }) => {
+    requireManagePlay(S.findPlay(+params[0]))
     clearFlowForPlay(+params[0])
     S.db.plays = S.db.plays.filter((p) => p.id !== +params[0])
     return null
@@ -489,26 +503,34 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   // 与真实后端对齐的显式启动入口（status 对客户端只读，PATCH status 无效）
   'POST /plays/(\\d+)/start/': ({ params }) => {
     const p = S.findPlay(+params[0])
+    requireManagePlay(p)
     if (!p.episodes.length) throw S.httpError(400, { detail: '短剧没有分集，无法启动；请先补齐分集' })
     if (p.status !== 'DRAFT') throw S.httpError(409, { detail: `短剧当前状态为 ${p.status}，只有草稿可启动` })
+    // 与真实后端一致：状态/分集校验通过后才做计费预检
+    billingReject('render')
     S.setStatus(p, 'OUTLINING')
     return p
   },
   'POST /plays/(\\d+)/approve/': ({ params, body }) => {
     const p = S.findPlay(+params[0])
+    requireWritePlay(p)
     if (!body.review_point) throw S.httpError(400, { detail: 'review_point 必填' })
     if (p.status.startsWith('PAUSED_AT_')) S.setStatus(p, S.RESUME[body.review_point] ?? p.status)
     return p
   },
   'POST /plays/(\\d+)/reject/': ({ params, body }) => {
     const p = S.findPlay(+params[0])
+    requireWritePlay(p)
     if (!body.review_point) throw S.httpError(400, { detail: 'review_point 必填' })
     S.setStatus(p, S.REJECT_BACK[body.review_point] ?? p.status)
     return p
   },
   'POST /plays/(\\d+)/redo/': ({ params, body }) => {
     const p = S.findPlay(+params[0])
+    requireWritePlay(p)
     if (!body.granularity || !body.target_id) throw S.httpError(400, { detail: 'granularity 和 target_id 必填' })
+    // 参数校验后再计费；真实后端此处是异步 FAILED 任务，mock 用同步 402 近似
+    billingReject('render')
     S.assetsOf(p).forEach((a) => {
       const hit = body.granularity === 'SHOT' ? a.shot === body.target_id : body.granularity === 'SCENE' ? a.scene === body.target_id : a.episode === body.target_id
       if (hit && a.status === 'READY') a.status = 'SUPERSEDED'
@@ -518,9 +540,12 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   },
   'POST /plays/(\\d+)/publish/': ({ params }) => {
     const p = S.findPlay(+params[0])
+    requireManagePlay(p)
     const left = p.episodes.filter((e) => e.status !== 'COMPLETED').length
     if (!p.episodes.length) throw S.httpError(400, { detail: '短剧没有分集，无法发布' })
     if (left) throw S.httpError(400, { detail: `有 ${left} 集未完成，无法发布` })
+    // 状态校验后再计费；真实后端计费为异步 FAILED 任务，mock 用同步 402 近似
+    billingReject('render')
     S.setStatus(p, 'PUBLISHED')
     return { publication_ids: p.episodes.map((e) => e.id), play_status: 'PUBLISHED' }
   },
@@ -617,6 +642,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   'POST /plays/(\\d+)/invite/': ({ params, body }) => {
     const playId = +params[0]
     const play = S.findPlay(playId)
+    requireManagePlay(play)
     const role = body?.role
     if (role !== 'editor' && role !== 'viewer') throw S.httpError(400, { role: '邀请角色仅支持 editor / viewer' })
     const ids: number[] = Array.isArray(body?.user_ids) ? body.user_ids : []
@@ -641,6 +667,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   },
   'POST /plays/(\\d+)/members/remove/': ({ params, body }) => {
     const play = S.findPlay(+params[0])
+    requireManagePlay(play)
     const ids: number[] = Array.isArray(body?.user_ids) ? body.user_ids : []
     if (!ids.length || ids.some((i) => !Number.isInteger(i) || i <= 0)) throw S.httpError(400, { user_ids: 'user_ids 须为非空正整数列表' })
     if (ids.includes(play.created_by ?? -1)) throw S.httpError(400, { user_ids: '属主不能被移除，请走转让流程' })
@@ -677,6 +704,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   },
   'POST /plays/(\\d+)/transfer-ownership/': ({ params, body }) => {
     const play = S.findPlay(+params[0])
+    requireManagePlay(play)
     const toUser = body?.to_user
     if (typeof toUser !== 'number' || !Number.isInteger(toUser)) throw S.httpError(400, { to_user: 'to_user 必填（用户 ID）' })
     if (toUser === play.created_by) throw S.httpError(400, { to_user: '不能转让给自己' })
@@ -1120,6 +1148,13 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     return copy
   },
   ...S.crud(() => S.db.agentConfigs, (l) => (S.db.agentConfigs = l), '/agent-configs', S.mapAgentConfig),
+  // 与后端 perform_create 对齐：POST 写入 created_by（默认配方归属判定依赖它）。
+  // S.crud 的通用 POST 不写 created_by；这里用显式路由覆盖同名 key。
+  'POST /agent-configs/': ({ body }) => {
+    const cfg = S.mapAgentConfig({ ...body, id: S.nextId(), created_at: S.nowIso(), created_by: authUserId() })
+    S.db.agentConfigs.push(cfg)
+    return cfg
+  },
   'GET /ai-models/': ({ query }) => S.paginate(seed.aiModels, query),
   // 创作可用模型（创作者可读）：与后端 AIModelCreationSerializer 对齐——只返带 gen_params 的模型，
   // 且只含 id / display_name / model_type / capabilities（不含 cost_config / model_name / is_active）
@@ -1416,18 +1451,22 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   ...flowRoutes,
 }
 
-// ---- 冻结闸（4003）+ 计费闸：包装生成/重做/发布等写操作路由 ----
-// 冻结优先（满足冻结态下先报 4003），随后模拟余额不足 / 每日额度用完。
+// ---- 冻结闸（4003）：包装生成/重做/发布等写操作路由 ----
+// start 与真实后端同序：permission（wrapper）→ frozen → validation（handler）→ billing（handler）。
+// redo 冻结在 dispatch_task（同步 4003）；publish 冻结在视图层；两者的计费均为异步 FAILED 任务，
+// mock 用同步 402/4003 近似；这里只保证权限先于冻结/计费，不宣称 redo/publish 的计费时机等价。
 // 放在 routes 构建后执行（key 覆盖），避免 IIFE 里自引用
 for (const act of ['start', 'redo', 'publish']) {
   const key = `POST /plays/(\\d+)/${act}/`
   const original = routes[key]
   if (!original) continue
   routes[key] = (ctx) => {
-    if (frozen[+ctx.params[0]]) {
-      throw S.httpError(403, { code: 4003, reason: 'play_frozen', detail: `该作品已被平台管理员冻结：${frozen[+ctx.params[0]]}` })
+    const play = S.findPlay(+ctx.params[0])
+    if (act === 'redo') requireWritePlay(play)
+    else requireManagePlay(play)
+    if (frozen[play.id]) {
+      throw S.httpError(403, { code: 4003, reason: 'play_frozen', detail: `该作品已被平台管理员冻结：${frozen[play.id]}` })
     }
-    billingReject('render')
     return original(ctx)
   }
 }

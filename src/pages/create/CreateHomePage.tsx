@@ -8,6 +8,7 @@ import {
 import { App, AutoComplete, Button, Input, InputNumber, Popover, Select, Slider } from 'antd'
 import { useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { ensureDefaultRecipeForNewPlay } from '@/api/agentConfigDefaults'
 import { getErrorMessage } from '@/api/client'
 import { ensureEpisodes, PLAY_DEFAULTS, playsApi, type PlayPayload } from '@/api/plays'
 import { agentConfigApi, aiModelApi } from '@/api/resources'
@@ -88,6 +89,7 @@ export default function CreateHomePage() {
   const navigate = useNavigate()
   const { message } = App.useApp()
   const token = useAuthStore((s) => s.token)
+  const user = useAuthStore((s) => s.user)
   const openAuth = useAuthModalStore((s) => s.openModal)
   const [idea, setIdea] = useState('')
   const [modelId, setModelId] = useState<number | null>(null)
@@ -138,8 +140,8 @@ export default function CreateHomePage() {
   const showReferences = filter === 'ideas'
   const text = idea.trim()
 
-  // 高级设置：智能体配方列表（点开时才拉取）
-  const configsReq = useRequest(() => agentConfigApi.list(), [], { manual: !projectOpen || !token })
+  // 高级设置：智能体配方列表（点开时才拉取；projectOpen/token 变化时重新判断是否请求）
+  const configsReq = useRequest(() => agentConfigApi.list(), [projectOpen, token], { manual: !projectOpen || !token })
   const configs = configsReq.data ?? []
   // 类型建议：从已有作品聚合 + 预设 GENRES
   const genreSuggestions = useMemo(() => {
@@ -153,29 +155,39 @@ export default function CreateHomePage() {
     if (!token) return openAuth('scan', '/create')
     // 标题：用户自定义优先，否则从简介自动提取前 16 字
     const autoTitle = text.replace(/[，。,.!！?？\s].*$/, '').slice(0, 16) || text.slice(0, 16)
-    const payload: PlayPayload = {
-      title: customTitle.trim() || autoTitle,
-      synopsis: text,
-      genre,
-      ...PLAY_DEFAULTS,
-      total_episodes: totalEpisodes,
-      // 五步向导不发送审核模式：由后端缺省 NONE（显式审核模式仅在自动流程使用）
-      audit_mode: creatorFlow ? undefined : PLAY_DEFAULTS.audit_mode,
-      agent_config_id: agentConfigId,
-      gen_params: model
-        ? {
-            create_type: curCreateType,
-            style: curStyle,
-            aspect_ratio: curAspect,
-            duration: curDuration,
-            count: 1,
-            ...advMerged,
-          }
-        : undefined,
-      creator_flow: creatorFlow,
-    }
     let created = null as (Awaited<ReturnType<typeof playsApi.create>> | null)
     try {
+      // 五步向导未显式选择配方时，自动建/复用个人「默认配方」并绑定，避免进流程即被
+      // no_llm_model 阻塞。没有可用 LLM 或自动准备失败时不阻断建剧，由流程内一键配置兜底。
+      let configId = agentConfigId
+      if (creatorFlow && configId == null && user) {
+        setBusy('正在准备默认配方…')
+        const recipe = await ensureDefaultRecipeForNewPlay(user.id)
+        configId = recipe?.id ?? null
+        if (!recipe) message.warning('未找到可用模型，已跳过默认配方；进入流程后可一键配置模型')
+        else if (!recipe.llm_model) message.warning('默认配方暂无可用 LLM 模型；进入流程后可一键配置模型')
+      }
+      const payload: PlayPayload = {
+        title: customTitle.trim() || autoTitle,
+        synopsis: text,
+        genre,
+        ...PLAY_DEFAULTS,
+        total_episodes: totalEpisodes,
+        // 五步向导不发送审核模式：由后端缺省 NONE（显式审核模式仅在自动流程使用）
+        audit_mode: creatorFlow ? undefined : PLAY_DEFAULTS.audit_mode,
+        agent_config_id: configId,
+        gen_params: model
+          ? {
+              create_type: curCreateType,
+              style: curStyle,
+              aspect_ratio: curAspect,
+              duration: curDuration,
+              count: 1,
+              ...advMerged,
+            }
+          : undefined,
+        creator_flow: creatorFlow,
+      }
       setBusy('正在创建…')
       created = await playsApi.create(payload)
       if (creatorFlow) {

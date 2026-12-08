@@ -2,11 +2,11 @@
 // Key 只写不读——模块内只保存末 4 位，绝不保存明文；真实后端还做加密落库。
 import type { UserProviderCredential } from '@/types/models'
 import { state as S } from './adapter'
-import { billingMock } from './billing'
+import { sessionUser } from './billing'
 import { ago } from './seed'
 
 const now = () => S.nowIso()
-const currentUser = () => billingMock.getState().currentUser
+const currentUser = () => sessionUser()
 
 let nextId = 8001
 const credentials: UserProviderCredential[] = [

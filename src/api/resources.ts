@@ -65,9 +65,13 @@ export type AgentConfigPayload = Omit<
 
 export const agentConfigApi = {
   list: () => fetchAll<AgentConfig>('/agent-configs/'),
-  get: (id: number) => http.get<AgentConfig>(`/agent-configs/${id}/`),
+  /** config 可传 optionalEndpoint：流程快捷配置读取当前配方用于预填，403/404 静默降级 */
+  get: (id: number, config?: AxiosRequestConfig) => http.get<AgentConfig>(`/agent-configs/${id}/`, config),
   create: (data: AgentConfigPayload) => http.post<AgentConfig>('/agent-configs/', data),
   update: (id: number, data: AgentConfigPayload) => http.put<AgentConfig>(`/agent-configs/${id}/`, data),
+  /** 局部更新：快捷配置只改模型字段，未提交的降级链/Prompt/行为默认由后端保留 */
+  patch: (id: number, data: Partial<AgentConfigPayload>) =>
+    http.patch<AgentConfig>(`/agent-configs/${id}/`, data),
   remove: (id: number) => http.delete(`/agent-configs/${id}/`),
   clone: (id: number) => http.post<AgentConfig>(`/agent-configs/${id}/clone/`),
 }

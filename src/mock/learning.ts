@@ -15,13 +15,13 @@ import type {
 } from '@/types/learning'
 import type { Episode, Play } from '@/types/models'
 import { state as S } from './adapter'
-import { billingMock } from './billing'
+import { sessionUser } from './billing'
 import { ago } from './seed'
 import { mockNow } from './deterministic'
 
 type Ctx = { params: string[]; body: any; query: Record<string, any> }
 
-const currentUser = () => billingMock.getState().currentUser
+const currentUser = () => sessionUser()
 const isAdmin = () => Boolean(currentUser().is_platform_admin)
 const fail = (status: number, detail: string): never => {
   throw S.httpError(status, { detail })

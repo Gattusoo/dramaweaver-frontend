@@ -17,7 +17,7 @@ import {
 import { Alert, App, Button, Card, Descriptions, Dropdown, Modal, Result, Skeleton, Space, Tabs, Tag, Tooltip } from 'antd'
 import type { MenuProps } from 'antd'
 import { isAxiosError } from 'axios'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { getErrorMessage } from '@/api/client'
 import { ensureEpisodes, playsApi } from '@/api/plays'
@@ -25,6 +25,7 @@ import { workbenchApi } from '@/api/workbench'
 import { BillingErrorContent } from '@/components/billing/BillingErrorContent'
 import { AssistantEntry } from '@/components/assistant/AssistantEntry'
 import { CreatorFlowPanel } from '@/components/creator-flow/CreatorFlowPanel'
+import { QuickModelConfigModal } from '@/components/creator-flow/QuickModelConfigModal'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { useRequest } from '@/hooks/useRequest'
@@ -80,6 +81,7 @@ export default function PlayDetailPage() {
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [confirmCache, setConfirmCache] = useState(false)
   const [redoOpen, setRedoOpen] = useState(false)
+  const [quickConfigOpen, setQuickConfigOpen] = useState(false)
   const [busy, setBusy] = useState<'start' | 'publish' | 'save' | 'export' | 'cache' | 'episode' | null>(null)
   // 新建页 creator_flow=true 后带 state.openFlow 跳转；?tab=flow|assets 支持深链与截图
   const [tab, setTab] = useState<'flow' | 'episodes' | 'assets'>(() => {
@@ -93,6 +95,39 @@ export default function PlayDetailPage() {
   const [settingsSection, setSettingsSection] = useState<PlaySettingsSection | null>(null)
   // 设置抽屉保存后让 CreatorFlowPanel 立即重拉 flow（TTS 开关会改变顶栏与步骤告警/CTA）
   const [flowRefreshToken, setFlowRefreshToken] = useState(0)
+  // 晚到的异步结果只允许写回发起时的剧：切剧后旧请求返回不得在新剧上弹结果/跳转
+  const playIdRef = useRef(playId)
+  playIdRef.current = playId
+  // 页面卸载后 playIdRef 不再更新；用 alive 标记把「离页」也判定为旧请求
+  const aliveRef = useRef(true)
+  const isCurrentPlay = (id: number) => aliveRef.current && id === playIdRef.current
+  // 同一部剧内也可能有动作重叠（如保存中再点发布）；token 只用于 busy 清理，
+  // 晚到结果本身按剧 id 守卫（旧请求不得清掉新动作的 loading）
+  const actionSeqRef = useRef(0)
+  const beginAction = (kind: NonNullable<typeof busy>) => {
+    const seq = ++actionSeqRef.current
+    setBusy(kind)
+    return seq
+  }
+  const endAction = (seq: number, id: number) => {
+    if (seq === actionSeqRef.current && isCurrentPlay(id)) setBusy(null)
+  }
+  // 路由切到另一部剧时关闭页面级弹窗/抽屉、清掉上一部的操作结果：同一 :id 路由组件不重挂载，
+  // 前进/后退切剧后 skeleton 卸载会让旧弹窗状态为新剧自动重开或显示上一部的结果
+  useEffect(() => {
+    aliveRef.current = true
+    setQuickConfigOpen(false)
+    setSettingsSection(null)
+    setRedoOpen(false)
+    setConfirmDelete(false)
+    setConfirmCache(false)
+    actionSeqRef.current += 1
+    setBusy(null)
+    setSaveResult(undefined)
+    setExportInfo(undefined)
+    setCacheResult(undefined)
+    return () => { aliveRef.current = false }
+  }, [playId])
   const { data, loading, error, refresh } = useRequest(
     () => (invalidId ? Promise.reject(new Error('无效作品')) : playsApi.get(playId)),
     [playId],
@@ -151,8 +186,8 @@ export default function PlayDetailPage() {
   const renderPrimaryAction = () => {
     if (canStart) {
       return (
-        <Tooltip title={noEpisodes ? '尚未建立分集，先新增一集再启动' : undefined}>
-          <Button type="primary" icon={<PlayCircleOutlined />} loading={busy === 'start'} disabled={noEpisodes} onClick={start}>
+        <Tooltip title={!canManage ? '仅短剧属主可启动生成' : noEpisodes ? '尚未建立分集，先新增一集再启动' : undefined}>
+          <Button type="primary" icon={<PlayCircleOutlined />} loading={busy === 'start'} disabled={noEpisodes || !canManage} onClick={start}>
             启动生成
           </Button>
         </Tooltip>
@@ -160,16 +195,20 @@ export default function PlayDetailPage() {
     }
     if (canReview) {
       return (
-        <Button type="primary" icon={<EyeOutlined />} onClick={() => navigate(`/console/${play.id}?action=review`)}>
-          审阅·{reviewLabel}
-        </Button>
+        <Tooltip title={canWrite ? undefined : '只读成员不能审核'}>
+          <Button type="primary" icon={<EyeOutlined />} disabled={!canWrite} onClick={() => navigate(`/console/${play.id}?action=review`)}>
+            审阅·{reviewLabel}
+          </Button>
+        </Tooltip>
       )
     }
     if (canPublish) {
       return (
-        <Button type="primary" icon={<CloudUploadOutlined />} loading={busy === 'publish'} onClick={publish}>
-          发布
-        </Button>
+        <Tooltip title={canManage ? undefined : '仅短剧属主可发布'}>
+          <Button type="primary" icon={<CloudUploadOutlined />} loading={busy === 'publish'} disabled={!canManage} onClick={publish}>
+            发布
+          </Button>
+        </Tooltip>
       )
     }
     if (play.status === 'PUBLISHED') {
@@ -189,7 +228,8 @@ export default function PlayDetailPage() {
   // 低频操作全部收进「更多」：编辑制作规则、授权、发布记录、重做、保存、导出、清缓存、删除
   // 「编辑作品信息」由头部设置按钮承载，菜单里不再重复
   const moreItems: NonNullable<MenuProps['items']> = [
-    { key: 'edit-production', icon: <EditOutlined />, label: '编辑制作规则', onClick: () => setSettingsSection('production') },
+    // 剧设置保存走 PATCH /plays/（后端 manage 层 = owner）；editor/viewer 打开也只能 403，直接禁用
+    { key: 'edit-production', icon: <EditOutlined />, label: '编辑制作规则', disabled: !canManage, onClick: () => setSettingsSection('production') },
     { type: 'divider' },
     { key: 'access', icon: <SafetyCertificateOutlined />, label: '作品授权', onClick: () => navigate(`/plays/${play.id}/access`) },
   ]
@@ -202,7 +242,8 @@ export default function PlayDetailPage() {
     if (canReview || canPublish || play.status === 'PUBLISHED') {
       moreItems.push({ key: 'console', icon: <PlayCircleOutlined />, label: '进入控制台', onClick: () => navigate(`/console/${play.id}`) })
     }
-    moreItems.push({ key: 'redo', icon: <RedoOutlined />, label: '重做', onClick: () => navigate(`/console/${play.id}?action=redo`) })
+    // 重做属 edit 层：只读成员进入控制台后弹窗也会被 gating，这里直接禁用入口
+    moreItems.push({ key: 'redo', icon: <RedoOutlined />, label: '重做', disabled: !canWrite, onClick: () => navigate(`/console/${play.id}?action=redo`) })
   }
   moreItems.push(
     { type: 'divider' },
@@ -217,32 +258,37 @@ export default function PlayDetailPage() {
   }
   moreItems.push(
     { type: 'divider' },
-    { key: 'delete', icon: <DeleteOutlined />, label: '删除短剧', danger: true, onClick: () => setConfirmDelete(true) },
+    // 删除走 manage_actions（仅 owner）；editor/viewer 点击必 403，直接禁用
+    { key: 'delete', icon: <DeleteOutlined />, label: '删除短剧', danger: true, disabled: !canManage, onClick: () => setConfirmDelete(true) },
   )
 
   const start = async () => {
-    setBusy('start')
+    const seq = beginAction('start')
     try {
       await playsApi.start(play.id)
+      if (!isCurrentPlay(play.id)) return
       message.success('已提交启动，请在生成控制台查看任务状态')
       navigate(`/console/${play.id}`)
     } catch (e) {
+      if (!isCurrentPlay(play.id)) return
       message.error(<BillingErrorContent err={e} fallback="启动失败" />)
     } finally {
-      setBusy(null)
+      endAction(seq, play.id)
     }
   }
 
   const publish = async () => {
-    setBusy('publish')
+    const seq = beginAction('publish')
     try {
       const res = await playsApi.publish(play.id)
+      if (!isCurrentPlay(play.id)) return
       message.success(`已提交发布，创建 ${res.publication_ids.length} 条发布记录`)
       await refresh(true)
     } catch (e) {
+      if (!isCurrentPlay(play.id)) return
       message.error(<BillingErrorContent err={e} fallback="发布失败" />)
     } finally {
-      setBusy(null)
+      endAction(seq, play.id)
     }
   }
 
@@ -253,68 +299,79 @@ export default function PlayDetailPage() {
       message.warning('单部短剧最多 100 集')
       return
     }
-    setBusy('episode')
+    const seq = beginAction('episode')
     try {
       const updated = await playsApi.update(play.id, { total_episodes: nextTotal })
       const created = await ensureEpisodes(updated)
+      if (!isCurrentPlay(play.id)) return
       message.success(created > 1 ? `已补齐 ${created} 集` : created === 1 ? `已新增第 ${nextTotal} 集` : '集数已更新')
       await refresh(true)
     } catch (e) {
+      if (!isCurrentPlay(play.id)) return
       message.error(getErrorMessage(e, '新增分集失败'))
     } finally {
-      setBusy(null)
+      endAction(seq, play.id)
     }
   }
 
   const remove = async () => {
     try {
       await playsApi.remove(play.id)
+      if (!isCurrentPlay(play.id)) return
       message.success('已删除')
       navigate('/plays', { replace: true })
     } catch (e) {
+      if (!isCurrentPlay(play.id)) return
       message.error(getErrorMessage(e, '删除失败'))
     }
   }
 
   const save = async () => {
-    setBusy('save')
+    const seq = beginAction('save')
     try {
       const res = await workbenchApi.save(play.id)
+      if (!isCurrentPlay(play.id)) return
       setSaveResult(res)
       message.success('版本快照与项目清单已保存')
       await refresh(true)
     } catch (e) {
+      if (!isCurrentPlay(play.id)) return
       message.error(getErrorMessage(e, '保存失败'))
     } finally {
-      setBusy(null)
+      endAction(seq, play.id)
     }
   }
 
   const exportProject = async () => {
-    setBusy('export')
+    const seq = beginAction('export')
     try {
       const res = await workbenchApi.export(play.id)
+      // 下载是用户显式发起的副作用：切剧后仍完成；摘要弹窗/成功提示只属于发起时的剧
       downloadBlob(res.blob, res.filename)
+      if (!isCurrentPlay(play.id)) return
       setExportInfo({ filename: res.filename, size: res.blob.size, summary: res.summary })
       message.success(`项目 ZIP 已开始下载：${res.filename}`)
     } catch (e) {
+      if (!isCurrentPlay(play.id)) return
       message.error(getErrorMessage(e, '导出失败'))
     } finally {
-      setBusy(null)
+      endAction(seq, play.id)
     }
   }
 
   const clearCache = async () => {
-    setBusy('cache')
+    const seq = beginAction('cache')
     try {
       const res = await workbenchApi.clearCache(play.id)
+      if (!isCurrentPlay(play.id)) return
       setCacheResult(res)
       setConfirmCache(false)
       message.success(`缓存已清理，释放 ${formatBytes(res.bytes_freed)}`)
     } catch (e) {
+      if (!isCurrentPlay(play.id)) return
       message.error(getErrorMessage(e, '清理缓存失败'))
     } finally {
-      setBusy(null)
+      endAction(seq, play.id)
     }
   }
 
@@ -356,8 +413,13 @@ export default function PlayDetailPage() {
         <div className="pd-head__actions">
           {renderPrimaryAction()}
           <AssistantEntry play={play} />
-          <Tooltip title="编辑作品信息">
-            <Button icon={<SettingOutlined />} aria-label="编辑作品信息" onClick={() => setSettingsSection('info')} />
+          <Tooltip title={canManage ? '编辑作品信息' : '仅短剧属主可编辑作品信息'}>
+            <Button
+              icon={<SettingOutlined />}
+              aria-label="编辑作品信息"
+              disabled={!canManage}
+              onClick={() => setSettingsSection('info')}
+            />
           </Tooltip>
           <Dropdown menu={{ items: moreItems }} trigger={['click']} placement="bottomRight">
             <Button icon={<MoreOutlined />} aria-label="更多操作" />
@@ -411,12 +473,17 @@ export default function PlayDetailPage() {
                 playId={play.id}
                 episodes={play.episodes}
                 canWrite={canWrite}
+                canManage={canManage}
+                isCurrentPlay={isCurrentPlay}
                 active={tab === 'flow'}
                 refreshToken={flowRefreshToken}
                 onOpenEpisode={editorOf}
                 onOpenCharacters={() => setTab('assets')}
                 onOpenConsole={() => navigate(`/console/${play.id}`)}
-                onOpenSettings={() => setSettingsSection('production')}
+                onOpenSettings={() => { if (canManage) setSettingsSection('production') }}
+                onOpenQuickConfig={() => setQuickConfigOpen(true)}
+                onOpenRecipes={() => navigate('/agent-configs')}
+                onOpenCredentials={() => navigate('/settings/credentials')}
                 onOpenRedo={() => setRedoOpen(true)}
                 onChanged={() => void refresh(true)}
               />
@@ -433,7 +500,7 @@ export default function PlayDetailPage() {
               <EpisodeCards
                 episodes={play.episodes}
                 onOpen={editorOf}
-                onAdd={canWrite ? () => void addEpisode() : undefined}
+                onAdd={canManage ? () => void addEpisode() : undefined}
                 adding={busy === 'episode'}
               />
             ),
@@ -445,7 +512,7 @@ export default function PlayDetailPage() {
                 素材库<span className="pd-tab-count">{play.characters.length}</span>
               </span>
             ),
-            children: <CharacterList playId={play.id} characters={play.characters} onChanged={() => refresh(true)} />,
+            children: <CharacterList playId={play.id} characters={play.characters} onChanged={() => refresh(true)} canWrite={canWrite} isCurrentPlay={isCurrentPlay} />,
           },
         ]}
       />
@@ -459,15 +526,37 @@ export default function PlayDetailPage() {
           if (settingsSection === 'production') setFlowRefreshToken((v) => v + 1)
         }}
         canWrite={canWrite}
+        canManage={canManage}
+        isCurrentPlay={isCurrentPlay}
       />
 
       {/* 单镜重做复用控制台同一弹窗：SHOT 粒度走既有 redo，不调用 flow 整步 run */}
       <RedoModal
-        open={redoOpen}
+        open={redoOpen && canWrite}
         play={play}
+        canWrite={canWrite}
+        isCurrentPlay={isCurrentPlay}
         onClose={() => setRedoOpen(false)}
         onDone={() => { setRedoOpen(false); void refresh(true) }}
       />
+
+      {/* 流程阻塞项一键配置：写入个人默认配方并绑定本剧；保存后刷新短剧与 flow */}
+      {quickConfigOpen && (
+        <QuickModelConfigModal
+          open
+          playId={play.id}
+          playOwnerId={play.created_by}
+          currentConfigId={play.agent_config?.id ?? null}
+          currentConfigName={play.agent_config?.name ?? null}
+          isCurrentPlay={isCurrentPlay}
+          onClose={() => setQuickConfigOpen(false)}
+          onSaved={() => {
+            setQuickConfigOpen(false)
+            void refresh(true)
+            setFlowRefreshToken((v) => v + 1)
+          }}
+        />
+      )}
 
       <ConfirmDialog
         open={confirmCache}

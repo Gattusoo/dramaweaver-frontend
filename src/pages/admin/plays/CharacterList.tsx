@@ -1,6 +1,6 @@
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons'
 import { App, Button, Form, Input, Modal, Popconfirm, Select, Tag } from 'antd'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { getErrorMessage } from '@/api/client'
 import { assetApi, characterApi, type CharacterPayload } from '@/api/plays'
 import { voiceProfileApi } from '@/api/resources'
@@ -15,6 +15,10 @@ export interface CharacterListProps {
   playId: number
   characters: Character[]
   onChanged: () => void
+  /** 角色增删改走 PlayScopedViewSet 默认 edit 层（owner/editor）；viewer 只读 */
+  canWrite?: boolean
+  /** 切剧后旧请求返回的守卫（父级 playIdRef）：晚到结果不得写到新剧 */
+  isCurrentPlay?: (id: number) => boolean
 }
 
 type FormValues = Omit<CharacterPayload, 'play'>
@@ -45,15 +49,19 @@ function CharacterPoster({ character }: { character: Character }) {
 }
 
 /** 角色列表 + 增删改：后端不会自动创建角色，对白角色、定妆与声线都依赖这里 */
-export function CharacterList({ playId, characters, onChanged }: CharacterListProps) {
+export function CharacterList({ playId, characters, onChanged, canWrite = true, isCurrentPlay = () => true }: CharacterListProps) {
   const { message } = App.useApp()
   const [form] = Form.useForm<FormValues>()
   const [editing, setEditing] = useState<Character | 'new' | null>(null)
   const [saving, setSaving] = useState(false)
+  const saveSeqRef = useRef(0)
+  // 换剧时关闭旧角色的编辑弹窗，避免把上一部的角色表单带到新剧
+  useEffect(() => { setEditing(null) }, [playId])
   // 声线目录对已认证创作者只读开放（后端 VoiceProfileViewSet.list），写仍限平台管理员
   const { data: voices = [] } = useRequest(() => voiceProfileApi.list())
 
   const open = (c: Character | 'new') => {
+    if (!canWrite) return
     setEditing(c)
     form.resetFields()
     if (c !== 'new') form.setFieldsValue({ ...c, voice_profile_id: c.voice_profile?.id ?? null })
@@ -61,27 +69,34 @@ export function CharacterList({ playId, characters, onChanged }: CharacterListPr
   }
 
   const save = async () => {
+    if (!canWrite) return message.warning('只读成员不能修改角色')
     const values = await form.validateFields()
+    const seq = ++saveSeqRef.current
     setSaving(true)
     try {
       if (editing === 'new') await characterApi.create({ ...values, play: playId })
       else if (editing) await characterApi.update(editing.id, values)
+      if (!isCurrentPlay(playId)) return
       message.success('角色已保存')
       setEditing(null)
       onChanged()
     } catch (e) {
+      if (!isCurrentPlay(playId)) return
       message.error(getErrorMessage(e, '保存失败'))
     } finally {
-      setSaving(false)
+      if (seq === saveSeqRef.current) setSaving(false)
     }
   }
 
   const remove = async (c: Character) => {
+    if (!canWrite) return message.warning('只读成员不能删除角色')
     try {
       await characterApi.remove(c.id)
+      if (!isCurrentPlay(playId)) return
       message.success(`已删除角色「${c.name}」`)
       onChanged()
     } catch (e) {
+      if (!isCurrentPlay(playId)) return
       message.error(getErrorMessage(e, '删除失败'))
     }
   }
@@ -105,24 +120,28 @@ export function CharacterList({ playId, characters, onChanged }: CharacterListPr
             <div className="sp-char__body">
               <div className="sp-char__name-row">
                 <strong className="sp-char__name">{c.name}</strong>
-                <span className="sp-char__actions">
-                  <Button type="text" size="small" icon={<EditOutlined />} aria-label={`编辑角色 ${c.name}`} onClick={() => open(c)} />
-                  <Popconfirm title={`删除角色「${c.name}」？`} description="引用该角色的对白将变为无角色" okText="删除" okButtonProps={{ danger: true }} cancelText="取消" onConfirm={() => remove(c)}>
-                    <Button type="text" size="small" danger icon={<DeleteOutlined />} aria-label={`删除角色 ${c.name}`} />
-                  </Popconfirm>
-                </span>
+                {canWrite && (
+                  <span className="sp-char__actions">
+                    <Button type="text" size="small" icon={<EditOutlined />} aria-label={`编辑角色 ${c.name}`} onClick={() => open(c)} />
+                    <Popconfirm title={`删除角色「${c.name}」？`} description="引用该角色的对白将变为无角色" okText="删除" okButtonProps={{ danger: true }} cancelText="取消" onConfirm={() => remove(c)}>
+                      <Button type="text" size="small" danger icon={<DeleteOutlined />} aria-label={`删除角色 ${c.name}`} />
+                    </Popconfirm>
+                  </span>
+                )}
               </div>
               <span className="sp-char__meta">{c.voice_profile ? `声线：${c.voice_profile.name}` : '未绑定声线'}</span>
               <span className="sp-char__desc" title={c.description}>{c.description || '—'}</span>
             </div>
           </li>
         ))}
-        <li className="sp-char sp-char--add">
-          <button type="button" className="sp-char__add" aria-label="添加角色" onClick={() => open('new')}>
-            <PlusOutlined />
-            <span>添加角色</span>
-          </button>
-        </li>
+        {canWrite && (
+          <li className="sp-char sp-char--add">
+            <button type="button" className="sp-char__add" aria-label="添加角色" onClick={() => open('new')}>
+              <PlusOutlined />
+              <span>添加角色</span>
+            </button>
+          </li>
+        )}
       </ul>
 
       <Modal open={!!editing} title={editing === 'new' ? '添加角色' : '编辑角色'} okText="保存" cancelText="取消" confirmLoading={saving} onOk={save} onCancel={() => setEditing(null)} forceRender>

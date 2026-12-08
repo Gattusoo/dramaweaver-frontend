@@ -1,5 +1,5 @@
 import { Alert, App, Empty, Form, Modal, Radio, Select, Spin, Tag } from 'antd'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { assetApi, playsApi } from '@/api/plays'
 import { BillingErrorContent } from '@/components/billing/BillingErrorContent'
 import { useRequest } from '@/hooks/useRequest'
@@ -11,6 +11,10 @@ export interface RedoModalProps {
   play: Play
   onClose: () => void
   onDone: () => void
+  /** 重做是 edit 层（owner/editor）；viewer 只读，确认按钮禁用（防御：入口已 gating） */
+  canWrite?: boolean
+  /** 切剧后旧请求返回的守卫（父级 playIdRef）：晚到结果不得写到新剧 */
+  isCurrentPlay?: (id: number) => boolean
 }
 
 const ASSET_COLOR: Record<string, string> = { IMAGE: 'teal', AUDIO: 'cyan', VIDEO: 'orange', EPISODE_SCRIPT: 'blue', STORYBOARD: 'geekblue' }
@@ -32,11 +36,12 @@ function previewInvalidation(assets: Asset[], play: Play, granularity: RedoGranu
 }
 
 /** 重做：选择粒度 → 选择目标 → 预览级联失效 → 确认 */
-export function RedoModal({ open, play, onClose, onDone }: RedoModalProps) {
+export function RedoModal({ open, play, onClose, onDone, canWrite = true, isCurrentPlay = () => true }: RedoModalProps) {
   const { message } = App.useApp()
   const [granularity, setGranularity] = useState<RedoGranularity>(play.redo_granularity)
   const [pickedTarget, setTarget] = useState<number>()
   const [submitting, setSubmitting] = useState(false)
+  const submitSeqRef = useRef(0)
   // 弹窗常驻挂载：每次打开 / 切换短剧时按当前短剧的默认粒度重置
   const openKey = open ? play.id : null
   const [openedFor, setOpenedFor] = useState(openKey)
@@ -79,17 +84,21 @@ export function RedoModal({ open, play, onClose, onDone }: RedoModalProps) {
   }
 
   const confirm = async () => {
+    if (!canWrite) return message.warning('只读成员不能重做')
     if (target === undefined) return
+    const seq = ++submitSeqRef.current
     setSubmitting(true)
     try {
       await playsApi.redo(play.id, { granularity, target_id: target })
+      if (!isCurrentPlay(play.id)) return
       message.success(`已触发重做，${invalidated.length} 个素材将重新生成`)
       setTarget(undefined)
       onDone()
     } catch (e) {
+      if (!isCurrentPlay(play.id)) return
       message.error(<BillingErrorContent err={e} fallback="重做失败" />)
     } finally {
-      setSubmitting(false)
+      if (seq === submitSeqRef.current) setSubmitting(false)
     }
   }
 
@@ -102,7 +111,7 @@ export function RedoModal({ open, play, onClose, onDone }: RedoModalProps) {
       title={`重做 · ${play.title}`}
       okText={count ? `确认重做（${count} 个素材）` : '确认重做'}
       cancelText="取消"
-      okButtonProps={{ danger: true, disabled: target === undefined, loading: submitting }}
+      okButtonProps={{ danger: true, disabled: target === undefined || !canWrite, loading: submitting }}
       onOk={confirm}
       onCancel={close}
       width={640}

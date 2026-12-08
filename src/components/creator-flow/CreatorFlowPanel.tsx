@@ -167,16 +167,26 @@ export interface CreatorFlowPanelProps {
   playId: number
   episodes: Episode[]
   canWrite: boolean
+  /** manage 层（后端 owner）：绑定配方走 PATCH /plays/（manage_actions），editor/admin 均不可 */
+  canManage: boolean
   /** Tab 是否处于激活状态；重新激活时刷新，接住角色/分镜页的修改 */
   active?: boolean
   /** 外部设置的版本号：设置抽屉保存后触发 flow 重拉（TTS 开关等） */
   refreshToken?: number
+  /** 晚到结果守卫（父级 playIdRef）：切剧/离页后不再 toast 或写编辑器数据 */
+  isCurrentPlay?: (id: number) => boolean
   /** 深链分集编辑器；target 用于定位到具体镜头 */
   onOpenEpisode: (episodeId: number, target?: EpisodeTarget) => void
   onOpenCharacters: () => void
   onOpenConsole: () => void
-  /** 打开现有 PlaySettingsDrawer 的生产规则区（TTS 开关） */
+  /** 打开现有 PlaySettingsDrawer 的生产规则区（配方选择 / TTS 开关） */
   onOpenSettings: () => void
+  /** 流程内一键配置模型：选择 LLM / 图像 / TTS，写入个人默认配方并绑定本剧 */
+  onOpenQuickConfig: () => void
+  /** 打开智能体配方管理（绑定 LLM / 图像 / TTS 模型） */
+  onOpenRecipes: () => void
+  /** 打开凭证配置（custom 供应商属主 Key） */
+  onOpenCredentials: () => void
   /** 打开既有重做弹窗（redo/单镜），不在流程内新增派发路径 */
   onOpenRedo: () => void
   onChanged: () => void
@@ -187,7 +197,7 @@ export interface CreatorFlowPanelProps {
  * 状态唯一来源是 GET flow；run/import/save 成功后用响应内 flow 更新并轮询。
  */
 export function CreatorFlowPanel({
-  playId, episodes, canWrite, active = true, refreshToken = 0, onOpenEpisode, onOpenCharacters, onOpenConsole, onOpenSettings, onOpenRedo, onChanged,
+  playId, episodes, canWrite, canManage, active = true, refreshToken = 0, isCurrentPlay = () => true, onOpenEpisode, onOpenCharacters, onOpenConsole, onOpenSettings, onOpenQuickConfig, onOpenRecipes, onOpenCredentials, onOpenRedo, onChanged,
 }: CreatorFlowPanelProps) {
   const { message } = App.useApp()
   const {
@@ -274,9 +284,11 @@ export function CreatorFlowPanel({
     if (readonly) return message.warning(autoAdvance ? '自动推进模式下流程只读' : '只读成员不能运行流程')
     try {
       const res = await run(target.id, { force })
+      if (!isCurrentPlay(playId)) return
       if (res.noop) message.info(res.message ?? '没有需要派发的任务')
       else message.success(`已派发${STEP_LABEL[target.id]}任务，正在运行`)
     } catch (e) {
+      if (!isCurrentPlay(playId)) return
       handleError(e)
     }
   }
@@ -284,9 +296,11 @@ export function CreatorFlowPanel({
   const openEditor = async () => {
     try {
       const data = await flowApi.getDraft(playId, flow?.episode)
+      if (!isCurrentPlay(playId)) return
       setEditorData(data)
       setEditorOpen(true)
     } catch (e) {
+      if (!isCurrentPlay(playId)) return
       const info = flowErrorOf(e)
       if (info.reason === 'no_script') message.warning('当前集尚无剧本，请先生成或导入')
       else handleError(e)
@@ -295,9 +309,12 @@ export function CreatorFlowPanel({
 
   const reloadDraft = async () => {
     try {
-      setEditorData(await flowApi.getDraft(playId, flow?.episode))
+      const data = await flowApi.getDraft(playId, flow?.episode)
+      if (!isCurrentPlay(playId)) return
+      setEditorData(data)
       message.success('已载入最新版本，请确认后再次保存')
     } catch (e) {
+      if (!isCurrentPlay(playId)) return
       handleError(e)
     }
   }
@@ -453,7 +470,10 @@ export function CreatorFlowPanel({
                 const chips = refChips(b, shotNumbers)
                 const needCharacters = b.code === 'no_characters' || b.code === 'no_voice'
                 const needEpisode = ['unassigned_dialogue', 'missing_dialogue_beats', 'missing_image', 'missing_audio', 'missing_subtitle'].includes(b.code)
-                const needConfig = ['no_llm_model', 'no_image_model', 'no_tts_model', 'no_credential'].includes(b.code)
+                // 模型缺失要先去「智能体配方」绑定模型，再在本剧「编辑制作规则」选择配方；
+                // 凭证缺失是 custom 供应商属主 Key 问题。控制台只有任务表/健康卡，不是配置入口。
+                const needModel = ['no_llm_model', 'no_image_model', 'no_tts_model'].includes(b.code)
+                const needCredential = b.code === 'no_credential'
                 return (
                   <li key={`${b.code}-${i}`} className="cf-blocker">
                     <span className="cf-blocker__code">{b.code}</span>
@@ -461,7 +481,15 @@ export function CreatorFlowPanel({
                     <ChipList chips={chips} onOpen={(target) => onOpenEpisode(flow.episode, target)} />
                     {needCharacters && <Button size="small" type="link" disabled={frozen} onClick={onOpenCharacters}>管理角色</Button>}
                     {needEpisode && <Button size="small" type="link" onClick={() => onOpenEpisode(flow.episode)}>打开分集</Button>}
-                    {needConfig && <Button size="small" type="link" onClick={onOpenConsole}>去控制台配置</Button>}
+                    {needModel && (
+                      <>
+                        <Button size="small" type="primary" disabled={writeLocked || !canManage} onClick={onOpenQuickConfig}>配置模型</Button>
+                        <Button size="small" type="link" disabled={writeLocked || !canManage} onClick={onOpenSettings}>选择配方</Button>
+                        <Button size="small" type="link" onClick={onOpenRecipes}>管理配方</Button>
+                        {!canManage && <span className="cf-warning__note">仅短剧属主可绑定配方</span>}
+                      </>
+                    )}
+                    {needCredential && <Button size="small" type="link" onClick={onOpenCredentials}>配置凭证</Button>}
                   </li>
                 )
               })}
@@ -476,7 +504,9 @@ export function CreatorFlowPanel({
               {step.warnings.map((w, i) => {
                 const warningNeedCharacters = w.code === 'no_voice'
                 const warningNeedEpisode = ['unassigned_dialogue', 'missing_audio'].includes(w.code)
-                const warningNeedConfig = w.code === 'no_tts_model'
+                // TTS/图像模型不可用只进 warnings（后端 _LOCKING_CODES），同样给一键配置入口
+                const warningNeedModel = ['no_tts_model', 'reference_not_supported'].includes(w.code)
+                const warningNeedRecipes = w.code === 'no_tts_model'
                 const warningNeedSettings = ['no_tts_model', 'tts_failed'].includes(w.code)
                 const ttsWarning = ['no_voice', 'no_tts_model', 'unassigned_dialogue', 'missing_audio', 'tts_failed'].includes(w.code)
                 return (
@@ -486,8 +516,11 @@ export function CreatorFlowPanel({
                     <ChipList chips={refChips(w, shotNumbers)} onOpen={(target) => onOpenEpisode(flow.episode, target)} />
                     {warningNeedCharacters && <Button size="small" type="link" disabled={frozen} onClick={onOpenCharacters}>管理角色</Button>}
                     {warningNeedEpisode && <Button size="small" type="link" onClick={() => onOpenEpisode(flow.episode)}>打开分集</Button>}
-                    {warningNeedConfig && <Button size="small" type="link" onClick={onOpenConsole}>去控制台配置</Button>}
-                    {warningNeedSettings && <Button size="small" type="link" disabled={!canWrite} onClick={onOpenSettings}>去设置</Button>}
+                    {warningNeedModel && <Button size="small" type="primary" disabled={writeLocked || !canManage} onClick={onOpenQuickConfig}>配置模型</Button>}
+                    {warningNeedRecipes && <Button size="small" type="link" onClick={onOpenRecipes}>管理配方</Button>}
+                    {warningNeedSettings && <Button size="small" type="link" disabled={writeLocked || !canManage} onClick={onOpenSettings}>去设置</Button>}
+                    {!canManage && warningNeedModel && <span className="cf-warning__note">仅短剧属主可绑定配方</span>}
+                    {!canManage && !warningNeedModel && warningNeedSettings && <span className="cf-warning__note">仅短剧属主可修改设置</span>}
                     {w.code === 'tts_failed' && (
                       <Button size="small" type="link" disabled={writeLocked || !canRun} onClick={() => void runStep(step)}>
                         重试

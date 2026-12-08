@@ -3,57 +3,14 @@ import { App, Button, Card, Col, Form, Input, Result, Row, Skeleton, Tag } from 
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { getErrorMessage } from '@/api/client'
+import { AGENT_CONFIG_DEFAULTS as DEFAULTS, agentConfigToPayload as toForm } from '@/api/agentConfigDefaults'
 import { agentConfigApi, aiProviderApi, type AgentConfigPayload } from '@/api/resources'
-import type { AgentConfig } from '@/types/models'
 import { JSONEditor } from '@/components/form/JSONEditor'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useRequest } from '@/hooks/useRequest'
 import { useCredentialedProviderIds } from '@/hooks/useCredentialedProviderIds'
 import { AssistantSection, BehaviorSection, FailoverSection, ModelSection, PromptSection } from './ModelSections'
-
-const DEFAULTS: AgentConfigPayload = {
-  name: '',
-  description: '',
-  is_template: false,
-  llm_model_id: null,
-  tts_model_id: null,
-  image_model_id: null,
-  video_model_id: null,
-  llm_failover: [],
-  tts_failover: [],
-  image_failover: [],
-  video_failover: [],
-  retry_count: 3,
-  retry_backoff: {},
-  fallback_on_limit: true,
-  default_audit_mode: 'KEY_CHECKPOINTS',
-  default_redo_granularity: 'SHOT',
-  consistency_mode: 'REFERENCE_IMAGE',
-  prompt_templates: {},
-  style_params: { aspect_ratio: '9:16' },
-  assistant_model_id: null,
-  assistant_failover: [],
-  assistant_budget: {
-    max_cost: 5, max_iterations: 8, max_tool_calls: 12,
-    max_tool_attempts: 3, max_total_tool_attempts: 0, tool_retry_backoff_ms: 250,
-  },
-}
-
-/** 读侧（嵌套 AIModel）→ 写侧表单（*_model_id） */
-function toForm(cfg: AgentConfig): AgentConfigPayload {
-  const { llm_model, tts_model, image_model, video_model, assistant_model, ...rest } = cfg
-  return {
-    ...DEFAULTS,
-    ...rest,
-    assistant_model_id: assistant_model?.id ?? null,
-    assistant_budget: { ...DEFAULTS.assistant_budget, ...rest.assistant_budget },
-    llm_model_id: llm_model?.id ?? null,
-    tts_model_id: tts_model?.id ?? null,
-    image_model_id: image_model?.id ?? null,
-    video_model_id: video_model?.id ?? null,
-  }
-}
 
 /**
  * 合并 prompt 模板：表单只注册了部分键，validateFields 返回的对象会丢掉其余键，

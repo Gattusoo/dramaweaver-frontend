@@ -1,20 +1,92 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-05T11:56:57.187Z",
+  "generatedAt": "2026-12-08T11:23:34.377Z",
   "root": ".",
   "scope": "前端源码结构；不是后端 API 契约或测试通过证明",
   "entry": "src/main.tsx",
   "router": "src/router/index.tsx",
   "summary": {
-    "sourceFiles": 198,
-    "reachableSourceFiles": 195,
+    "sourceFiles": 200,
+    "reachableSourceFiles": 197,
     "routeEntries": 39,
     "pageRoutes": 33,
     "redirectRoutes": 4,
-    "endpoints": 168,
+    "endpoints": 170,
     "unresolvedImports": 0
   },
   "files": {
+    "src/api/agentConfigDefaults.ts": {
+      "lines": 212,
+      "sha256": "bec83cc077b4c8f0839a8b2c12861117ebfa559974443770070eb107ba149d9f",
+      "exports": [
+        {
+          "name": "DEFAULT_RECIPE_NAME",
+          "line": 16
+        },
+        {
+          "name": "AGENT_CONFIG_DEFAULTS",
+          "line": 19
+        },
+        {
+          "name": "agentConfigToPayload",
+          "line": 48
+        },
+        {
+          "name": "DefaultModelIds",
+          "line": 66
+        },
+        {
+          "name": "isModelUsable",
+          "line": 78
+        },
+        {
+          "name": "pickDefaultModelIds",
+          "line": 95
+        },
+        {
+          "name": "isDefaultRecipe",
+          "line": 124
+        },
+        {
+          "name": "ensureDefaultRecipeForNewPlay",
+          "line": 147
+        },
+        {
+          "name": "saveDefaultRecipeModels",
+          "line": 196
+        }
+      ],
+      "imports": [
+        {
+          "specifier": "./credentials",
+          "resolved": "src/api/credentials.ts",
+          "line": 1
+        },
+        {
+          "specifier": "./resources",
+          "resolved": "src/api/resources.ts",
+          "line": 2
+        },
+        {
+          "specifier": "@/types/models",
+          "resolved": "src/types/models.ts",
+          "line": 3
+        }
+      ],
+      "dependencies": [
+        "src/api/credentials.ts",
+        "src/api/resources.ts",
+        "src/types/models.ts"
+      ],
+      "unresolvedImports": [],
+      "externalDependencies": [],
+      "importedBy": [
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
+        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
+        "src/pages/create/CreateHomePage.tsx"
+      ],
+      "endpoints": []
+    },
     "src/api/assistant.ts": {
       "lines": 118,
       "sha256": "fe57345d194f2f98ce264a4776e8a5fef99d088497ee17fce899f46ea84d4323",
@@ -587,6 +659,7 @@
         "src/components/billing/BillingErrorContent.tsx",
         "src/components/billing/BillingFailureTag.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/components/creator-flow/ScriptDraftModal.tsx",
         "src/hooks/useAssistantSession.ts",
         "src/pages/admin/assets/AssetLibraryPage.tsx",
@@ -607,8 +680,8 @@
         "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
         "src/pages/console/agent-configs/AgentConfigListPage.tsx",
         "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
         "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
         "src/pages/console/assistant/ExperimentsPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
         "src/pages/console/assistant/ToolMarketplacePage.tsx",
@@ -667,6 +740,7 @@
       "unresolvedImports": [],
       "externalDependencies": [],
       "importedBy": [
+        "src/api/agentConfigDefaults.ts",
         "src/hooks/useCredentialedProviderIds.ts",
         "src/pages/settings/CredentialsPage.tsx"
       ],
@@ -1306,6 +1380,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -1640,60 +1715,60 @@
       ]
     },
     "src/api/resources.ts": {
-      "lines": 136,
-      "sha256": "691667ed4e4b56ca23e1773d3c50c13474fe34e93947fa545d6ef37420bd0757",
+      "lines": 158,
+      "sha256": "9e5ceca41e759fdca21f00f6e47dcc26b5255e6f82f6c1dc1a6ecb85df0dfbb5",
       "exports": [
         {
           "name": "LibraryAssetPayload",
-          "line": 29
+          "line": 31
         },
         {
           "name": "assetLibraryApi",
-          "line": 33
+          "line": 35
         },
         {
           "name": "VoiceProfilePayload",
-          "line": 41
-        },
-        {
-          "name": "voiceProfileApi",
           "line": 43
         },
         {
+          "name": "voiceProfileApi",
+          "line": 45
+        },
+        {
           "name": "AgentConfigPayload",
-          "line": 53
+          "line": 55
         },
         {
           "name": "agentConfigApi",
-          "line": 64
+          "line": 66
         },
         {
           "name": "AIProviderPayload",
-          "line": 74
+          "line": 80
         },
         {
           "name": "aiProviderApi",
-          "line": 88
+          "line": 101
         },
         {
           "name": "aiModelApi",
-          "line": 96
+          "line": 111
         },
         {
           "name": "gatewayApi",
-          "line": 107
-        },
-        {
-          "name": "channelApi",
-          "line": 117
-        },
-        {
-          "name": "DateRange",
           "line": 125
         },
         {
+          "name": "channelApi",
+          "line": 139
+        },
+        {
+          "name": "DateRange",
+          "line": 147
+        },
+        {
           "name": "analyticsApi",
-          "line": 130
+          "line": 152
         }
       ],
       "imports": [
@@ -1725,7 +1800,7 @@
         {
           "specifier": "@/types/models",
           "resolved": "src/types/models.ts",
-          "line": 16
+          "line": 18
         }
       ],
       "dependencies": [
@@ -1740,6 +1815,8 @@
         "axios"
       ],
       "importedBy": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/pages/admin/assets/AssetLibraryPage.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/plays/CharacterList.tsx",
@@ -1747,8 +1824,8 @@
         "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
         "src/pages/console/agent-configs/AgentConfigListPage.tsx",
         "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
         "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
@@ -1762,7 +1839,7 @@
       "endpoints": [
         {
           "file": "src/api/resources.ts",
-          "line": 34,
+          "line": 36,
           "owner": "assetLibraryApi.list",
           "kind": "REST",
           "method": "GET",
@@ -1770,7 +1847,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 35,
+          "line": 37,
           "owner": "assetLibraryApi.create",
           "kind": "REST",
           "method": "POST",
@@ -1778,7 +1855,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 36,
+          "line": 38,
           "owner": "assetLibraryApi.update",
           "kind": "REST",
           "method": "PUT",
@@ -1786,7 +1863,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 37,
+          "line": 39,
           "owner": "assetLibraryApi.remove",
           "kind": "REST",
           "method": "DELETE",
@@ -1794,7 +1871,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 45,
+          "line": 47,
           "owner": "voiceProfileApi.list",
           "kind": "REST",
           "method": "GET",
@@ -1802,7 +1879,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 46,
+          "line": 48,
           "owner": "voiceProfileApi.create",
           "kind": "REST",
           "method": "POST",
@@ -1810,7 +1887,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 47,
+          "line": 49,
           "owner": "voiceProfileApi.update",
           "kind": "REST",
           "method": "PUT",
@@ -1818,7 +1895,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 48,
+          "line": 50,
           "owner": "voiceProfileApi.remove",
           "kind": "REST",
           "method": "DELETE",
@@ -1826,7 +1903,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 65,
+          "line": 67,
           "owner": "agentConfigApi.list",
           "kind": "REST",
           "method": "GET",
@@ -1834,7 +1911,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 66,
+          "line": 69,
           "owner": "agentConfigApi.get",
           "kind": "REST",
           "method": "GET",
@@ -1842,7 +1919,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 67,
+          "line": 70,
           "owner": "agentConfigApi.create",
           "kind": "REST",
           "method": "POST",
@@ -1850,7 +1927,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 68,
+          "line": 71,
           "owner": "agentConfigApi.update",
           "kind": "REST",
           "method": "PUT",
@@ -1858,7 +1935,15 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 69,
+          "line": 74,
+          "owner": "agentConfigApi.patch",
+          "kind": "REST",
+          "method": "PATCH",
+          "path": "/agent-configs/{id}/"
+        },
+        {
+          "file": "src/api/resources.ts",
+          "line": 75,
           "owner": "agentConfigApi.remove",
           "kind": "REST",
           "method": "DELETE",
@@ -1866,7 +1951,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 70,
+          "line": 76,
           "owner": "agentConfigApi.clone",
           "kind": "REST",
           "method": "POST",
@@ -1874,7 +1959,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 89,
+          "line": 102,
           "owner": "aiProviderApi.list",
           "kind": "REST",
           "method": "GET",
@@ -1882,7 +1967,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 90,
+          "line": 103,
           "owner": "aiProviderApi.create",
           "kind": "REST",
           "method": "POST",
@@ -1890,7 +1975,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 91,
+          "line": 104,
           "owner": "aiProviderApi.update",
           "kind": "REST",
           "method": "PATCH",
@@ -1898,7 +1983,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 92,
+          "line": 105,
           "owner": "aiProviderApi.remove",
           "kind": "REST",
           "method": "DELETE",
@@ -1906,7 +1991,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 93,
+          "line": 108,
           "owner": "aiProviderApi.test",
           "kind": "REST",
           "method": "POST",
@@ -1914,7 +1999,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 97,
+          "line": 112,
           "owner": "aiModelApi.list",
           "kind": "REST",
           "method": "GET",
@@ -1922,7 +2007,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 103,
+          "line": 118,
           "owner": "aiModelApi.creationList",
           "kind": "REST",
           "method": "GET",
@@ -1930,7 +2015,15 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 108,
+          "line": 122,
+          "owner": "aiModelApi.bulk",
+          "kind": "REST",
+          "method": "POST",
+          "path": "/ai-models/bulk/"
+        },
+        {
+          "file": "src/api/resources.ts",
+          "line": 126,
           "owner": "gatewayApi.status",
           "kind": "REST",
           "method": "GET",
@@ -1938,7 +2031,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 109,
+          "line": 129,
           "owner": "gatewayApi.adapters",
           "kind": "REST",
           "method": "GET",
@@ -1946,7 +2039,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 111,
+          "line": 132,
           "owner": "gatewayApi.providerModels",
           "kind": "REST",
           "method": "GET",
@@ -1954,7 +2047,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 114,
+          "line": 136,
           "owner": "gatewayApi.importProviderModels",
           "kind": "REST",
           "method": "POST",
@@ -1962,7 +2055,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 118,
+          "line": 140,
           "owner": "channelApi.list",
           "kind": "REST",
           "method": "GET",
@@ -1970,7 +2063,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 119,
+          "line": 141,
           "owner": "channelApi.create",
           "kind": "REST",
           "method": "POST",
@@ -1978,7 +2071,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 120,
+          "line": 142,
           "owner": "channelApi.update",
           "kind": "REST",
           "method": "PATCH",
@@ -1986,7 +2079,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 121,
+          "line": 143,
           "owner": "channelApi.remove",
           "kind": "REST",
           "method": "DELETE",
@@ -1994,7 +2087,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 131,
+          "line": 153,
           "owner": "analyticsApi.costByProvider",
           "kind": "REST",
           "method": "GET",
@@ -2002,7 +2095,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 132,
+          "line": 154,
           "owner": "analyticsApi.costByModel",
           "kind": "REST",
           "method": "GET",
@@ -2010,7 +2103,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 133,
+          "line": 155,
           "owner": "analyticsApi.production",
           "kind": "REST",
           "method": "GET",
@@ -2018,7 +2111,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 134,
+          "line": 156,
           "owner": "analyticsApi.publications",
           "kind": "REST",
           "method": "GET",
@@ -3923,8 +4016,8 @@
       "endpoints": []
     },
     "src/components/creator-flow/CreatorFlowPanel.tsx": {
-      "lines": 585,
-      "sha256": "13ec73655cf26bdc78531202e2dff42b4e300a89714f73f71c854ea965c24728",
+      "lines": 618,
+      "sha256": "8abed09a27e41e88fe544e5f957817a453d782fe8e4be2b47bf64247d39995cb",
       "exports": [
         {
           "name": "EpisodeTarget",
@@ -3936,7 +4029,7 @@
         },
         {
           "name": "CreatorFlowPanel",
-          "line": 189
+          "line": 199
         }
       ],
       "imports": [
@@ -4029,6 +4122,103 @@
         "@ant-design/icons",
         "antd",
         "react"
+      ],
+      "importedBy": [
+        "src/pages/admin/plays/PlayDetailPage.tsx"
+      ],
+      "endpoints": []
+    },
+    "src/components/creator-flow/QuickModelConfigModal.tsx": {
+      "lines": 274,
+      "sha256": "e4e761c6e69d5ae0151f2b131d6d2c383262c34c153f050fb07f65591ae79730",
+      "exports": [
+        {
+          "name": "QuickModelConfigModalProps",
+          "line": 17
+        },
+        {
+          "name": "QuickModelConfigModal",
+          "line": 38
+        }
+      ],
+      "imports": [
+        {
+          "specifier": "antd",
+          "resolved": null,
+          "line": 1
+        },
+        {
+          "specifier": "react",
+          "resolved": null,
+          "line": 2
+        },
+        {
+          "specifier": "react-router-dom",
+          "resolved": null,
+          "line": 3
+        },
+        {
+          "specifier": "@/api/client",
+          "resolved": "src/api/client.ts",
+          "line": 4
+        },
+        {
+          "specifier": "@/api/agentConfigDefaults",
+          "resolved": "src/api/agentConfigDefaults.ts",
+          "line": 5
+        },
+        {
+          "specifier": "@/api/resources",
+          "resolved": "src/api/resources.ts",
+          "line": 9
+        },
+        {
+          "specifier": "@/api/plays",
+          "resolved": "src/api/plays.ts",
+          "line": 10
+        },
+        {
+          "specifier": "@/components/form/ModelSelector",
+          "resolved": "src/components/form/ModelSelector.tsx",
+          "line": 11
+        },
+        {
+          "specifier": "@/hooks/useCredentialedProviderIds",
+          "resolved": "src/hooks/useCredentialedProviderIds.ts",
+          "line": 12
+        },
+        {
+          "specifier": "@/hooks/useRequest",
+          "resolved": "src/hooks/useRequest.ts",
+          "line": 13
+        },
+        {
+          "specifier": "@/stores/authStore",
+          "resolved": "src/stores/authStore.ts",
+          "line": 14
+        },
+        {
+          "specifier": "@/types/models",
+          "resolved": "src/types/models.ts",
+          "line": 15
+        }
+      ],
+      "dependencies": [
+        "src/api/agentConfigDefaults.ts",
+        "src/api/client.ts",
+        "src/api/plays.ts",
+        "src/api/resources.ts",
+        "src/components/form/ModelSelector.tsx",
+        "src/hooks/useCredentialedProviderIds.ts",
+        "src/hooks/useRequest.ts",
+        "src/stores/authStore.ts",
+        "src/types/models.ts"
+      ],
+      "unresolvedImports": [],
+      "externalDependencies": [
+        "antd",
+        "react",
+        "react-router-dom"
       ],
       "importedBy": [
         "src/pages/admin/plays/PlayDetailPage.tsx"
@@ -4231,6 +4421,7 @@
         "antd"
       ],
       "importedBy": [
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/components/form/FailoverChain.tsx",
         "src/pages/console/agent-configs/ModelSections.tsx"
       ],
@@ -4592,7 +4783,6 @@
         "src/layouts/MainLayout.tsx",
         "src/main.tsx",
         "src/pages/admin/plays/PlayAccessPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
         "src/pages/distribution/EpisodeOutputsPage.tsx",
         "src/pages/distribution/SubtitlePage.tsx"
       ],
@@ -5025,12 +5215,20 @@
       "endpoints": []
     },
     "src/hooks/useCredentialedProviderIds.ts": {
-      "lines": 30,
-      "sha256": "b22350d8bd12e606d04c14b55b70a85193c9a87465c19933341c55ce28c23d9a",
+      "lines": 48,
+      "sha256": "186b6bccab75471577b1e1adce92bb4b5ea46f21447ccfee98eb15beacf51b35",
       "exports": [
         {
+          "name": "CredentialedProviderIdsState",
+          "line": 7
+        },
+        {
+          "name": "useCredentialedProviderIdsState",
+          "line": 25
+        },
+        {
           "name": "useCredentialedProviderIds",
-          "line": 16
+          "line": 45
         }
       ],
       "imports": [
@@ -5071,6 +5269,7 @@
         "react"
       ],
       "importedBy": [
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
         "src/pages/console/ai-providers/AIProviderPage.tsx"
       ],
@@ -5152,6 +5351,7 @@
         "src/components/assistant/HarnessDrawer.tsx",
         "src/components/assistant/MemoryPanel.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/hooks/useCredentialedProviderIds.ts",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/AssetLibraryPage.tsx",
@@ -5169,8 +5369,8 @@
         "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
         "src/pages/console/agent-configs/AgentConfigListPage.tsx",
         "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
         "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/ExperimentsPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
@@ -5508,24 +5708,28 @@
       "endpoints": []
     },
     "src/mock/billing.ts": {
-      "lines": 227,
-      "sha256": "0adfbf3dab0cac1d456b6a329de99aba3593481c1363691e26dcf3cb8986eb00",
+      "lines": 258,
+      "sha256": "64534e1c0c8d72cecdcecd0abd67d5b2d6ec84f17323fd5815967ab1862c2242",
       "exports": [
         {
           "name": "MOCK_ESTIMATE_POINTS",
           "line": 12
         },
         {
+          "name": "sessionUser",
+          "line": 114
+        },
+        {
           "name": "billingMock",
-          "line": 137
+          "line": 166
         },
         {
           "name": "billingReject",
-          "line": 173
+          "line": 204
         },
         {
           "name": "billingRoutes",
-          "line": 204
+          "line": 235
         }
       ],
       "imports": [
@@ -5570,7 +5774,7 @@
     },
     "src/mock/creatorFlow.ts": {
       "lines": 1266,
-      "sha256": "0b1fa20c9d4fb36fd495cd30a19ba63973a45b1297adb1c9e9ff040cc604a547",
+      "sha256": "f2278b053ce1c2b926e5272e165b6c3eb8a6370df6912143fdba08b7cb92ad67",
       "exports": [
         {
           "name": "FlowScenario",
@@ -5642,7 +5846,7 @@
     },
     "src/mock/credentials.ts": {
       "lines": 127,
-      "sha256": "173827d6e4bfcf60a6592c11bdc572e1079002e41d768163e980b36d4533a325",
+      "sha256": "6df8bd91ca77533e8f10c15ebcff36a175d37769c7d6e74de302fe2ac728028b",
       "exports": [
         {
           "name": "credentialRoutes",
@@ -5769,7 +5973,7 @@
     },
     "src/mock/learning.ts": {
       "lines": 659,
-      "sha256": "19a2bffb52d4f211f049d40a53f379b1e196bda672709b81c17b571d3c1a4b40",
+      "sha256": "31e224a9253778f466387c1e44a178dbff10d21baddf86970571c655bf9aebb2",
       "exports": [
         {
           "name": "learningRoutes",
@@ -5824,12 +6028,12 @@
       "endpoints": []
     },
     "src/mock/routes.ts": {
-      "lines": 1036,
-      "sha256": "45e26e6cf01c79195835ec1d04be899f9dea6545db3ca1ccc4c4a3ce5fe553f7",
+      "lines": 1473,
+      "sha256": "cf8c292fc4124c3368026373b57e18569b58aafec1dc5e15374e1a697475608f",
       "exports": [
         {
           "name": "routes",
-          "line": 180
+          "line": 392
         }
       ],
       "imports": [
@@ -5910,8 +6114,8 @@
       "endpoints": []
     },
     "src/mock/seed.ts": {
-      "lines": 427,
-      "sha256": "db9c75d88a6d56bcdae2cdc7828cac765595b64dccf4c2fc8dc77925798dbdf9",
+      "lines": 450,
+      "sha256": "b6565d6d77cc446d5f0650412d375ef71cd36193a24ff6235dfa2bf990634698",
       "exports": [
         {
           "name": "ago",
@@ -5923,47 +6127,43 @@
         },
         {
           "name": "aiProviders",
-          "line": 111
-        },
-        {
-          "name": "adapters",
-          "line": 124
+          "line": 137
         },
         {
           "name": "agentConfigs",
-          "line": 136
+          "line": 159
         },
         {
           "name": "voiceProfiles",
-          "line": 164
+          "line": 187
         },
         {
           "name": "libraryAssets",
-          "line": 178
-        },
-        {
-          "name": "channels",
           "line": 201
         },
         {
+          "name": "channels",
+          "line": 224
+        },
+        {
           "name": "mkCharacters",
-          "line": 223
+          "line": 246
         },
         {
           "name": "mkEpisodes",
-          "line": 232
+          "line": 255
         },
         {
           "name": "plays",
-          "line": 288
+          "line": 311
         },
         {
           "name": "mkAssets",
-          "line": 350
+          "line": 373
         },
         {
           "name": "mkTasks",
-          "line": 405
+          "line": 428
         }
       ],
       "imports": [
@@ -5999,7 +6199,7 @@
     },
     "src/mock/tools.ts": {
       "lines": 561,
-      "sha256": "15b0a55c0eacde602b1bc9bd6081cd67689e834e94e613e2f59dd7dd2ddf96d4",
+      "sha256": "aa91927870574ff984caa11ae359d2b94a047db84ff5c8aec8e5fbc01131e465",
       "exports": [
         {
           "name": "toolRoutes",
@@ -7202,8 +7402,8 @@
       "endpoints": []
     },
     "src/pages/admin/plays/CharacterList.tsx": {
-      "lines": 158,
-      "sha256": "c2830d0fd48ce36cdb0931382af489a67e31069145950d535bca610c985eec3e",
+      "lines": 177,
+      "sha256": "e64112fa5c04c1bda1702255a1522ec84b52aa3f08ea384e518e5df4278ef678",
       "exports": [
         {
           "name": "CharacterListProps",
@@ -7211,7 +7411,7 @@
         },
         {
           "name": "CharacterList",
-          "line": 48
+          "line": 52
         }
       ],
       "imports": [
@@ -7684,12 +7884,12 @@
       "endpoints": []
     },
     "src/pages/admin/plays/PlayDetailPage.tsx": {
-      "lines": 614,
-      "sha256": "d959a8ea46d2839c0b2dc1c5dd5cd340c0f7c70df98758ba9c84869ab2827333",
+      "lines": 703,
+      "sha256": "4ef30130c5507627bd0a7f77c23394b3b1b5ceb870453b1b96e80d16823a8bf0",
       "exports": [
         {
           "name": "PlayDetailPage",
-          "line": 69
+          "line": 70
         }
       ],
       "imports": [
@@ -7754,89 +7954,94 @@
           "line": 27
         },
         {
+          "specifier": "@/components/creator-flow/QuickModelConfigModal",
+          "resolved": "src/components/creator-flow/QuickModelConfigModal.tsx",
+          "line": 28
+        },
+        {
           "specifier": "@/components/ui/ConfirmDialog",
           "resolved": "src/components/ui/ConfirmDialog.tsx",
-          "line": 28
+          "line": 29
         },
         {
           "specifier": "@/components/ui/StatusBadge",
           "resolved": "src/components/ui/StatusBadge.tsx",
-          "line": 29
+          "line": 30
         },
         {
           "specifier": "@/hooks/useRequest",
           "resolved": "src/hooks/useRequest.ts",
-          "line": 30
+          "line": 31
         },
         {
           "specifier": "@/pages/console/generation/RedoModal",
           "resolved": "src/pages/console/generation/RedoModal.tsx",
-          "line": 31
+          "line": 32
         },
         {
           "specifier": "@/pages/public/CoverGlyph",
           "resolved": "src/pages/public/CoverGlyph.tsx",
-          "line": 32
+          "line": 33
         },
         {
           "specifier": "@/pages/public/publicTheme",
           "resolved": "src/pages/public/publicTheme.ts",
-          "line": 33
+          "line": 34
         },
         {
           "specifier": "@/stores/authStore",
           "resolved": "src/stores/authStore.ts",
-          "line": 34
+          "line": 35
         },
         {
           "specifier": "@/types/workbench",
           "resolved": "src/types/workbench.ts",
-          "line": 35
+          "line": 36
         },
         {
           "specifier": "@/utils/labels",
           "resolved": "src/utils/labels.ts",
-          "line": 36
+          "line": 37
         },
         {
           "specifier": "@/utils/media",
           "resolved": "src/utils/media.ts",
-          "line": 37
+          "line": 38
         },
         {
           "specifier": "@/utils/permissions",
           "resolved": "src/utils/permissions.ts",
-          "line": 38
+          "line": 39
         },
         {
           "specifier": "@/utils/statusMap",
           "resolved": "src/utils/statusMap.ts",
-          "line": 39
+          "line": 40
         },
         {
           "specifier": "./CharacterList",
           "resolved": "src/pages/admin/plays/CharacterList.tsx",
-          "line": 40
+          "line": 41
         },
         {
           "specifier": "./EpisodeCards",
           "resolved": "src/pages/admin/plays/EpisodeCards.tsx",
-          "line": 41
+          "line": 42
         },
         {
           "specifier": "./PlaySettingsDrawer",
           "resolved": "src/pages/admin/plays/PlaySettingsDrawer.tsx",
-          "line": 42
+          "line": 43
         },
         {
           "specifier": "./play-detail.css",
           "resolved": "src/pages/admin/plays/play-detail.css",
-          "line": 43
+          "line": 44
         },
         {
           "specifier": "./play-form.css",
           "resolved": "src/pages/admin/plays/play-form.css",
-          "line": 44
+          "line": 45
         }
       ],
       "dependencies": [
@@ -7846,6 +8051,7 @@
         "src/components/assistant/AssistantEntry.tsx",
         "src/components/billing/BillingErrorContent.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/components/ui/ConfirmDialog.tsx",
         "src/components/ui/StatusBadge.tsx",
         "src/hooks/useRequest.ts",
@@ -7971,8 +8177,8 @@
       "endpoints": []
     },
     "src/pages/admin/plays/PlaySettingsDrawer.tsx": {
-      "lines": 299,
-      "sha256": "6feba74d5d102b57136c87ced19b10faf4b079688296241b70b6e0710227ce91",
+      "lines": 313,
+      "sha256": "5773e8960d644bcb6e6dea9260e353d7608bd3366c492c9a364ca22a29556df2",
       "exports": [
         {
           "name": "PlaySettingsSection",
@@ -7980,7 +8186,7 @@
         },
         {
           "name": "PlaySettingsDrawer",
-          "line": 67
+          "line": 71
         }
       ],
       "imports": [
@@ -8161,12 +8367,12 @@
       "endpoints": []
     },
     "src/pages/console/agent-configs/AgentConfigEditorPage.tsx": {
-      "lines": 255,
-      "sha256": "85f92b4d07f66ea7960926d2c1ed3c5b03485f1b26a558cdb065d614b7d1cdc2",
+      "lines": 212,
+      "sha256": "42df6b270ca5698a13b452b1cba54d2e1abd38a6d688e4d3a9fbac926d1b43ec",
       "exports": [
         {
           "name": "AgentConfigEditorPage",
-          "line": 89
+          "line": 46
         }
       ],
       "imports": [
@@ -8196,13 +8402,13 @@
           "line": 5
         },
         {
-          "specifier": "@/api/resources",
-          "resolved": "src/api/resources.ts",
+          "specifier": "@/api/agentConfigDefaults",
+          "resolved": "src/api/agentConfigDefaults.ts",
           "line": 6
         },
         {
-          "specifier": "@/types/models",
-          "resolved": "src/types/models.ts",
+          "specifier": "@/api/resources",
+          "resolved": "src/api/resources.ts",
           "line": 7
         },
         {
@@ -8237,6 +8443,7 @@
         }
       ],
       "dependencies": [
+        "src/api/agentConfigDefaults.ts",
         "src/api/client.ts",
         "src/api/resources.ts",
         "src/components/form/JSONEditor.tsx",
@@ -8244,8 +8451,7 @@
         "src/components/ui/PageHeader.tsx",
         "src/hooks/useCredentialedProviderIds.ts",
         "src/hooks/useRequest.ts",
-        "src/pages/console/agent-configs/ModelSections.tsx",
-        "src/types/models.ts"
+        "src/pages/console/agent-configs/ModelSections.tsx"
       ],
       "unresolvedImports": [],
       "externalDependencies": [
@@ -8426,8 +8632,8 @@
       "endpoints": []
     },
     "src/pages/console/ai-providers/AIProviderPage.tsx": {
-      "lines": 253,
-      "sha256": "1dfa175148c444a62cf7a26324f4b24e20f9b01df67f4ecbdc620112a6d195a6",
+      "lines": 304,
+      "sha256": "3449d806e0cf60a85e639466321203717d74cb0c6341d5b5eb0496f6a66d5f43",
       "exports": [
         {
           "name": "AIProviderPage",
@@ -8511,18 +8717,18 @@
           "line": 15
         },
         {
-          "specifier": "./ModelDiscoveryModal",
-          "resolved": "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
-          "line": 16
-        },
-        {
           "specifier": "./ProviderCard",
           "resolved": "src/pages/console/ai-providers/ProviderCard.tsx",
-          "line": 17
+          "line": 16
         },
         {
           "specifier": "./ProviderFormModal",
           "resolved": "src/pages/console/ai-providers/ProviderFormModal.tsx",
+          "line": 17
+        },
+        {
+          "specifier": "./ProviderModelDrawer",
+          "resolved": "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
           "line": 18
         },
         {
@@ -8538,9 +8744,9 @@
         "src/components/ui/PageHeader.tsx",
         "src/hooks/useCredentialedProviderIds.ts",
         "src/hooks/useRequest.ts",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
         "src/pages/console/ai-providers/ProviderCard.tsx",
         "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
         "src/pages/console/ai-providers/providers.css",
         "src/stores/authStore.ts",
         "src/theme/tokens.ts",
@@ -8560,17 +8766,17 @@
       ],
       "endpoints": []
     },
-    "src/pages/console/ai-providers/ModelDiscoveryModal.tsx": {
-      "lines": 144,
-      "sha256": "c5ae1d7b4157df5e7169803113d0c1a53988c0a04e93c368e27e9c8ad720e7d0",
+    "src/pages/console/ai-providers/ProviderCard.tsx": {
+      "lines": 181,
+      "sha256": "56db0ab241478f2a7de1cfeac9b6be0308d5228f13e6bfb02558344373e903ba",
       "exports": [
         {
-          "name": "ModelDiscoveryModalProps",
-          "line": 13
+          "name": "ProviderCardProps",
+          "line": 11
         },
         {
-          "name": "ModelDiscoveryModal",
-          "line": 28
+          "name": "ProviderCard",
+          "line": 39
         }
       ],
       "imports": [
@@ -8583,127 +8789,41 @@
           "specifier": "antd",
           "resolved": null,
           "line": 2
-        },
-        {
-          "specifier": "antd/es/table",
-          "resolved": null,
-          "line": 3
         },
         {
           "specifier": "react",
           "resolved": null,
-          "line": 4
-        },
-        {
-          "specifier": "@/api/client",
-          "resolved": "src/api/client.ts",
-          "line": 5
-        },
-        {
-          "specifier": "@/api/resources",
-          "resolved": "src/api/resources.ts",
-          "line": 6
-        },
-        {
-          "specifier": "@/components/ui/PageLoading",
-          "resolved": "src/components/ui/PageLoading.tsx",
-          "line": 7
-        },
-        {
-          "specifier": "@/hooks/useRequest",
-          "resolved": "src/hooks/useRequest.ts",
-          "line": 8
-        },
-        {
-          "specifier": "@/types/api",
-          "resolved": "src/types/api.ts",
-          "line": 9
-        },
-        {
-          "specifier": "@/types/models",
-          "resolved": "src/types/models.ts",
-          "line": 10
-        },
-        {
-          "specifier": "@/utils/modelBadges",
-          "resolved": "src/utils/modelBadges.ts",
-          "line": 11
-        }
-      ],
-      "dependencies": [
-        "src/api/client.ts",
-        "src/api/resources.ts",
-        "src/components/ui/PageLoading.tsx",
-        "src/hooks/useRequest.ts",
-        "src/types/api.ts",
-        "src/types/models.ts",
-        "src/utils/modelBadges.ts"
-      ],
-      "unresolvedImports": [],
-      "externalDependencies": [
-        "@ant-design/icons",
-        "antd",
-        "antd/es/table",
-        "react"
-      ],
-      "importedBy": [
-        "src/pages/console/ai-providers/AIProviderPage.tsx"
-      ],
-      "endpoints": []
-    },
-    "src/pages/console/ai-providers/ProviderCard.tsx": {
-      "lines": 144,
-      "sha256": "5f61fdf24cd4c6d5658a19fc5b7dd77f04e64c91944042566a37ba38d04d2669",
-      "exports": [
-        {
-          "name": "ProviderCardProps",
-          "line": 10
-        },
-        {
-          "name": "ProviderCard",
-          "line": 34
-        }
-      ],
-      "imports": [
-        {
-          "specifier": "@ant-design/icons",
-          "resolved": null,
-          "line": 1
-        },
-        {
-          "specifier": "antd",
-          "resolved": null,
-          "line": 2
+          "line": 3
         },
         {
           "specifier": "@/components/billing/FailoverSourceTag",
           "resolved": "src/components/billing/FailoverSourceTag.tsx",
-          "line": 3
+          "line": 4
         },
         {
           "specifier": "@/components/ui/StatusBadge",
           "resolved": "src/components/ui/StatusBadge.tsx",
-          "line": 4
+          "line": 5
         },
         {
           "specifier": "@/types/api",
           "resolved": "src/types/api.ts",
-          "line": 5
+          "line": 6
         },
         {
           "specifier": "@/types/models",
           "resolved": "src/types/models.ts",
-          "line": 6
+          "line": 7
         },
         {
           "specifier": "@/utils/labels",
           "resolved": "src/utils/labels.ts",
-          "line": 7
+          "line": 8
         },
         {
           "specifier": "@/utils/modelBadges",
           "resolved": "src/utils/modelBadges.ts",
-          "line": 8
+          "line": 9
         }
       ],
       "dependencies": [
@@ -8717,7 +8837,8 @@
       "unresolvedImports": [],
       "externalDependencies": [
         "@ant-design/icons",
-        "antd"
+        "antd",
+        "react"
       ],
       "importedBy": [
         "src/pages/console/ai-providers/AIProviderPage.tsx"
@@ -8725,8 +8846,8 @@
       "endpoints": []
     },
     "src/pages/console/ai-providers/ProviderFormModal.tsx": {
-      "lines": 247,
-      "sha256": "92aac0b556aa1b0e3856a06168417b4025c90b7847b89f5fef8f8eed925c7e60",
+      "lines": 400,
+      "sha256": "fc6c91a463c03c5185b0d4ad4e34685156fa30126dffbe3610e0ffb483b99c26",
       "exports": [
         {
           "name": "ProviderFormModalProps",
@@ -8734,15 +8855,23 @@
         },
         {
           "name": "maskKey",
-          "line": 26
+          "line": 27
+        },
+        {
+          "name": "normalizeProtocol",
+          "line": 70
+        },
+        {
+          "name": "protocolSupportsType",
+          "line": 79
         },
         {
           "name": "fieldExtra",
-          "line": 54
+          "line": 94
         },
         {
           "name": "ProviderFormModal",
-          "line": 59
+          "line": 99
         }
       ],
       "imports": [
@@ -8801,13 +8930,109 @@
         "react"
       ],
       "importedBy": [
+        "src/pages/console/ai-providers/AIProviderPage.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx"
+      ],
+      "endpoints": []
+    },
+    "src/pages/console/ai-providers/ProviderModelDrawer.tsx": {
+      "lines": 733,
+      "sha256": "b2e651a937f181bcf6ebd0d46f6ca826ee2a6747d4580df5f251b18da23c1b41",
+      "exports": [
+        {
+          "name": "ProviderModelDrawerProps",
+          "line": 13
+        },
+        {
+          "name": "importProtocolFor",
+          "line": 36
+        },
+        {
+          "name": "ProviderModelDrawer",
+          "line": 91
+        }
+      ],
+      "imports": [
+        {
+          "specifier": "@ant-design/icons",
+          "resolved": null,
+          "line": 1
+        },
+        {
+          "specifier": "antd",
+          "resolved": null,
+          "line": 2
+        },
+        {
+          "specifier": "react",
+          "resolved": null,
+          "line": 3
+        },
+        {
+          "specifier": "@/api/client",
+          "resolved": "src/api/client.ts",
+          "line": 4
+        },
+        {
+          "specifier": "@/api/resources",
+          "resolved": "src/api/resources.ts",
+          "line": 5
+        },
+        {
+          "specifier": "@/hooks/useRequest",
+          "resolved": "src/hooks/useRequest.ts",
+          "line": 6
+        },
+        {
+          "specifier": "@/types/api",
+          "resolved": "src/types/api.ts",
+          "line": 7
+        },
+        {
+          "specifier": "@/types/models",
+          "resolved": "src/types/models.ts",
+          "line": 8
+        },
+        {
+          "specifier": "@/utils/labels",
+          "resolved": "src/utils/labels.ts",
+          "line": 9
+        },
+        {
+          "specifier": "@/utils/modelBadges",
+          "resolved": "src/utils/modelBadges.ts",
+          "line": 10
+        },
+        {
+          "specifier": "./ProviderFormModal",
+          "resolved": "src/pages/console/ai-providers/ProviderFormModal.tsx",
+          "line": 11
+        }
+      ],
+      "dependencies": [
+        "src/api/client.ts",
+        "src/api/resources.ts",
+        "src/hooks/useRequest.ts",
+        "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/types/api.ts",
+        "src/types/models.ts",
+        "src/utils/labels.ts",
+        "src/utils/modelBadges.ts"
+      ],
+      "unresolvedImports": [],
+      "externalDependencies": [
+        "@ant-design/icons",
+        "antd",
+        "react"
+      ],
+      "importedBy": [
         "src/pages/console/ai-providers/AIProviderPage.tsx"
       ],
       "endpoints": []
     },
     "src/pages/console/ai-providers/providers.css": {
-      "lines": 109,
-      "sha256": "62dece03bde7689eccacccddbfc9b44a0c1e121713f6e27944e65773f60ca3b7",
+      "lines": 241,
+      "sha256": "b7758f914f34bf6931f2e9383578d119ed0ef560f4fc4c4a27f22743c5e806be",
       "exports": [],
       "imports": [],
       "dependencies": [],
@@ -9646,8 +9871,8 @@
       "endpoints": []
     },
     "src/pages/console/generation/GenerationConsolePage.tsx": {
-      "lines": 327,
-      "sha256": "2f15dc883ca3afea2ff5580b8155bb659239b0878bb018e9e57d45edb42673cb",
+      "lines": 336,
+      "sha256": "c1fe85a5145a6afc3f8e5904db0f81cfcc1d6cea5fce68225b3ef4b615c45a89",
       "exports": [
         {
           "name": "GenerationConsolePage",
@@ -9878,8 +10103,8 @@
       "endpoints": []
     },
     "src/pages/console/generation/RedoModal.tsx": {
-      "lines": 155,
-      "sha256": "318d7cf639eee1933c89f779877177b549e775ef7a3cb7372f5c619dd86a25a6",
+      "lines": 164,
+      "sha256": "d6cf5439d6804c984edb71602fcd21cb69cb2dffc1cfb069a061813aba8c4cdc",
       "exports": [
         {
           "name": "RedoModalProps",
@@ -9887,7 +10112,7 @@
         },
         {
           "name": "RedoModal",
-          "line": 35
+          "line": 39
         }
       ],
       "imports": [
@@ -10021,8 +10246,8 @@
       "endpoints": []
     },
     "src/pages/console/generation/ReviewModal.tsx": {
-      "lines": 177,
-      "sha256": "d19b2fed4826affe52f3f6a5f54bb13be798594b7ddc7bae8ffcc0b6d308bdaa",
+      "lines": 180,
+      "sha256": "ec0053bd875aa4c69f3ed93521f45c375ce41d8d5741a8c902f83132893cfc2c",
       "exports": [
         {
           "name": "ReviewModalProps",
@@ -10030,7 +10255,7 @@
         },
         {
           "name": "ReviewModal",
-          "line": 28
+          "line": 30
         }
       ],
       "imports": [
@@ -10281,12 +10506,12 @@
       "endpoints": []
     },
     "src/pages/create/CreateHomePage.tsx": {
-      "lines": 498,
-      "sha256": "92004ca5c42ec49916c238f934478144dfe12899853eb1acb5505093bf53b635",
+      "lines": 510,
+      "sha256": "cec1ba54ce37c44394ebfe9e64151ae1a50885381153d3d74cea3614acb53dcf",
       "exports": [
         {
           "name": "CreateHomePage",
-          "line": 87
+          "line": 88
         }
       ],
       "imports": [
@@ -10311,67 +10536,73 @@
           "line": 10
         },
         {
+          "specifier": "@/api/agentConfigDefaults",
+          "resolved": "src/api/agentConfigDefaults.ts",
+          "line": 11
+        },
+        {
           "specifier": "@/api/client",
           "resolved": "src/api/client.ts",
-          "line": 11
+          "line": 12
         },
         {
           "specifier": "@/api/plays",
           "resolved": "src/api/plays.ts",
-          "line": 12
+          "line": 13
         },
         {
           "specifier": "@/api/resources",
           "resolved": "src/api/resources.ts",
-          "line": 13
+          "line": 14
         },
         {
           "specifier": "@/hooks/useRequest",
           "resolved": "src/hooks/useRequest.ts",
-          "line": 14
+          "line": 15
         },
         {
           "specifier": "@/stores/authStore",
           "resolved": "src/stores/authStore.ts",
-          "line": 15
+          "line": 16
         },
         {
           "specifier": "@/stores/authModalStore",
           "resolved": "src/stores/authModalStore.ts",
-          "line": 16
+          "line": 17
         },
         {
           "specifier": "@/types/models",
           "resolved": "src/types/models.ts",
-          "line": 17
+          "line": 18
         },
         {
           "specifier": "@/utils/labels",
           "resolved": "src/utils/labels.ts",
-          "line": 18
+          "line": 19
         },
         {
           "specifier": "@/utils/ideaSuggestions",
           "resolved": "src/utils/ideaSuggestions.ts",
-          "line": 19
+          "line": 20
         },
         {
           "specifier": "./ArchiveItem",
           "resolved": "src/pages/create/ArchiveItem.tsx",
-          "line": 20
+          "line": 21
         },
         {
           "specifier": "./references",
           "resolved": "src/pages/create/references.ts",
-          "line": 21
+          "line": 22
         },
         {
           "specifier": "./create.css",
           "resolved": "src/pages/create/create.css",
-          "line": 22
+          "line": 23
         }
       ],
       "dependencies": [
+        "src/api/agentConfigDefaults.ts",
         "src/api/client.ts",
         "src/api/plays.ts",
         "src/api/resources.ts",
@@ -13113,6 +13344,7 @@
         "src/api/client.ts",
         "src/components/assistant/gate.ts",
         "src/components/auth/AuthForms.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/hooks/useAssistantRealtime.ts",
         "src/hooks/useCredentialedProviderIds.ts",
         "src/hooks/useLogout.ts",
@@ -13201,8 +13433,8 @@
       "endpoints": []
     },
     "src/types/api.ts": {
-      "lines": 152,
-      "sha256": "344c33b5209e0c80d7bfdf911ba2f22a5f5c01ae3adf1ea04de10a74e25714ad",
+      "lines": 237,
+      "sha256": "aab3c56597ba57486e70902c593634536623b481b6cecc6ad94a4b453c7cf52a",
       "exports": [
         {
           "name": "Paginated",
@@ -13249,40 +13481,76 @@
           "line": 80
         },
         {
-          "name": "AdapterOption",
-          "line": 86
+          "name": "AdapterProtocolOption",
+          "line": 96
+        },
+        {
+          "name": "AdapterFamily",
+          "line": 103
+        },
+        {
+          "name": "AdaptersResult",
+          "line": 110
+        },
+        {
+          "name": "ModelTypeSource",
+          "line": 126
+        },
+        {
+          "name": "ModelTypeConfidence",
+          "line": 127
         },
         {
           "name": "ProviderModelOption",
-          "line": 93
+          "line": 130
+        },
+        {
+          "name": "ExistingModel",
+          "line": 144
         },
         {
           "name": "ProviderModelsResult",
-          "line": 101
+          "line": 151
+        },
+        {
+          "name": "ImportConflict",
+          "line": 162
         },
         {
           "name": "ImportModelsResult",
-          "line": 108
+          "line": 168
+        },
+        {
+          "name": "ImportModelItem",
+          "line": 177
+        },
+        {
+          "name": "BulkModelsResult",
+          "line": 184
+        },
+        {
+          "name": "ModelReference",
+          "line": 192
         },
         {
           "name": "CostByProviderRow",
-          "line": 114
+          "line": 199
         },
         {
           "name": "CostByModelRow",
-          "line": 121
+          "line": 206
         },
         {
           "name": "ProductionStats",
-          "line": 128
+          "line": 213
         },
         {
           "name": "PublicationSummary",
-          "line": 137
+          "line": 222
         },
         {
           "name": "PublishResult",
-          "line": 148
+          "line": 233
         }
       ],
       "imports": [
@@ -13303,8 +13571,8 @@
         "src/api/plays.ts",
         "src/api/resources.ts",
         "src/components/auth/AuthForms.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
         "src/pages/console/ai-providers/ProviderCard.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx"
       ],
@@ -14026,8 +14294,8 @@
       "endpoints": []
     },
     "src/types/models.ts": {
-      "lines": 496,
-      "sha256": "6e7059eb6b75cbcb73615b782cb41e6d6747d0ebbefd13a0140704a74505e379",
+      "lines": 502,
+      "sha256": "4c096a3ea291c094f31a45f449dceb06c320799d8961a64c71e94c3c05abc052",
       "exports": [
         {
           "name": "PlayStatus",
@@ -14207,35 +14475,35 @@
         },
         {
           "name": "CreationModel",
-          "line": 381
+          "line": 383
         },
         {
           "name": "AIProvider",
-          "line": 388
+          "line": 390
         },
         {
           "name": "UserProviderCredential",
-          "line": 414
+          "line": 420
         },
         {
           "name": "CredentialPayload",
-          "line": 427
+          "line": 433
         },
         {
           "name": "CredentialVerifyResult",
-          "line": 435
-        },
-        {
-          "name": "AgentConfig",
           "line": 441
         },
         {
+          "name": "AgentConfig",
+          "line": 447
+        },
+        {
           "name": "AssistantBudget",
-          "line": 472
+          "line": 478
         },
         {
           "name": "DistributionChannel",
-          "line": 487
+          "line": 493
         }
       ],
       "imports": [],
@@ -14243,6 +14511,7 @@
       "unresolvedImports": [],
       "externalDependencies": [],
       "importedBy": [
+        "src/api/agentConfigDefaults.ts",
         "src/api/credentials.ts",
         "src/api/plays.ts",
         "src/api/resources.ts",
@@ -14253,6 +14522,7 @@
         "src/components/assistant/gate.ts",
         "src/components/billing/FailoverSourceTag.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/components/form/FailoverChain.tsx",
         "src/components/form/ModelSelector.tsx",
         "src/components/tree/TaskTree.tsx",
@@ -14287,13 +14557,12 @@
         "src/pages/admin/plays/PlayAccessPage.tsx",
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/admin/wallets/AdminWalletsPage.tsx",
-        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
         "src/pages/console/agent-configs/AgentConfigListPage.tsx",
         "src/pages/console/agent-configs/ModelSections.tsx",
         "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
         "src/pages/console/ai-providers/ProviderCard.tsx",
         "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
         "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/ConsoleSections.tsx",
@@ -14684,6 +14953,7 @@
         "src/pages/console/ai-providers/AIProviderPage.tsx",
         "src/pages/console/ai-providers/ProviderCard.tsx",
         "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
         "src/pages/console/assistant/ExperimentsPage.tsx",
         "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/ConsoleSections.tsx",
@@ -14737,40 +15007,40 @@
       "endpoints": []
     },
     "src/utils/modelBadges.ts": {
-      "lines": 83,
-      "sha256": "f1efce7a1ec59e749602bb14cbc58f06d32f8f5f364c79367b827932d3d01425",
+      "lines": 84,
+      "sha256": "50fdfc9abfefa32c6ea9ff5302e4227cb7bd8ada0580f77b63f6c35eee358ff9",
       "exports": [
         {
           "name": "ModelBadgeSource",
-          "line": 4
+          "line": 5
         },
         {
           "name": "ModelBadgeKind",
-          "line": 10
+          "line": 11
         },
         {
           "name": "ModelBadge",
-          "line": 12
+          "line": 13
         },
         {
           "name": "isProviderFree",
-          "line": 36
+          "line": 37
         },
         {
           "name": "contextWindowOf",
-          "line": 43
+          "line": 44
         },
         {
           "name": "isMultimodal",
-          "line": 49
+          "line": 50
         },
         {
           "name": "formatContextWindow",
-          "line": 53
+          "line": 54
         },
         {
           "name": "modelBadges",
-          "line": 69
+          "line": 70
         }
       ],
       "imports": [
@@ -14786,8 +15056,8 @@
       "unresolvedImports": [],
       "externalDependencies": [],
       "importedBy": [
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
-        "src/pages/console/ai-providers/ProviderCard.tsx"
+        "src/pages/console/ai-providers/ProviderCard.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx"
       ],
       "endpoints": []
     },
@@ -16402,12 +16672,15 @@
       "method": "GET",
       "path": "/user-credentials/",
       "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
         "src/hooks/useCredentialedProviderIds.ts",
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
         "/agent-configs/:id",
         "/ai-providers",
+        "/create",
+        "/plays/:id",
         "/settings/credentials"
       ]
     },
@@ -16419,12 +16692,15 @@
       "method": "POST",
       "path": "/user-credentials/",
       "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
         "src/hooks/useCredentialedProviderIds.ts",
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
         "/agent-configs/:id",
         "/ai-providers",
+        "/create",
+        "/plays/:id",
         "/settings/credentials"
       ]
     },
@@ -16436,12 +16712,15 @@
       "method": "PATCH",
       "path": "/user-credentials/{id}/",
       "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
         "src/hooks/useCredentialedProviderIds.ts",
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
         "/agent-configs/:id",
         "/ai-providers",
+        "/create",
+        "/plays/:id",
         "/settings/credentials"
       ]
     },
@@ -16453,12 +16732,15 @@
       "method": "DELETE",
       "path": "/user-credentials/{id}/",
       "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
         "src/hooks/useCredentialedProviderIds.ts",
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
         "/agent-configs/:id",
         "/ai-providers",
+        "/create",
+        "/plays/:id",
         "/settings/credentials"
       ]
     },
@@ -16470,12 +16752,15 @@
       "method": "POST",
       "path": "/user-credentials/{id}/verify/",
       "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
         "src/hooks/useCredentialedProviderIds.ts",
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
         "/agent-configs/:id",
         "/ai-providers",
+        "/create",
+        "/plays/:id",
         "/settings/credentials"
       ]
     },
@@ -17138,6 +17423,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -17194,6 +17480,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -17250,6 +17537,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -17306,6 +17594,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -17362,6 +17651,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -17418,6 +17708,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -17474,6 +17765,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -17530,6 +17822,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -17586,6 +17879,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -17642,6 +17936,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -17698,6 +17993,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -17754,6 +18050,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -17810,6 +18107,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -17866,6 +18164,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -17922,6 +18221,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -17978,6 +18278,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -18034,6 +18335,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -18090,6 +18392,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -18146,6 +18449,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -18202,6 +18506,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -18258,6 +18563,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -18314,6 +18620,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -18370,6 +18677,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -18426,6 +18734,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -18482,6 +18791,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -18538,6 +18848,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -18594,6 +18905,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -18650,6 +18962,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -18706,6 +19019,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -18762,6 +19076,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -18818,6 +19133,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -18874,6 +19190,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -18930,6 +19247,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -18986,6 +19304,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -19042,6 +19361,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -19098,6 +19418,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -19154,6 +19475,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -19210,6 +19532,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/assistant/ProposalCard.tsx",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/layouts/MainLayout.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/BatchGenerateModal.tsx",
@@ -19256,12 +19579,14 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 34,
+      "line": 36,
       "owner": "assetLibraryApi.list",
       "kind": "REST",
       "method": "GET",
       "path": "/asset-library/",
       "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/pages/admin/assets/AssetLibraryPage.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/plays/CharacterList.tsx",
@@ -19269,98 +19594,8 @@
         "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
         "src/pages/console/agent-configs/AgentConfigListPage.tsx",
         "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
         "src/pages/console/ai-providers/ProviderFormModal.tsx",
-        "src/pages/console/generation/GenerationConsolePage.tsx",
-        "src/pages/create/CreateHomePage.tsx",
-        "src/pages/dashboard/cost/CostDashboardPage.tsx",
-        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
-        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
-        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
-        "src/pages/distribution/ChannelPage.tsx",
-        "src/pages/distribution/PublicationPage.tsx",
-        "src/pages/settings/CredentialsPage.tsx"
-      ],
-      "routes": [
-        "/agent-configs",
-        "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
-        "/console/:playId",
-        "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
-        "/plays/:id",
-        "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
-      ]
-    },
-    {
-      "file": "src/api/resources.ts",
-      "line": 35,
-      "owner": "assetLibraryApi.create",
-      "kind": "REST",
-      "method": "POST",
-      "path": "/asset-library/",
-      "directConsumers": [
-        "src/pages/admin/assets/AssetLibraryPage.tsx",
-        "src/pages/admin/assets/VoiceProfilePage.tsx",
-        "src/pages/admin/plays/CharacterList.tsx",
-        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
-        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
-        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
-        "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
-        "src/pages/console/ai-providers/ProviderFormModal.tsx",
-        "src/pages/console/generation/GenerationConsolePage.tsx",
-        "src/pages/create/CreateHomePage.tsx",
-        "src/pages/dashboard/cost/CostDashboardPage.tsx",
-        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
-        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
-        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
-        "src/pages/distribution/ChannelPage.tsx",
-        "src/pages/distribution/PublicationPage.tsx",
-        "src/pages/settings/CredentialsPage.tsx"
-      ],
-      "routes": [
-        "/agent-configs",
-        "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
-        "/console/:playId",
-        "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
-        "/plays/:id",
-        "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
-      ]
-    },
-    {
-      "file": "src/api/resources.ts",
-      "line": 36,
-      "owner": "assetLibraryApi.update",
-      "kind": "REST",
-      "method": "PUT",
-      "path": "/asset-library/{id}/",
-      "directConsumers": [
-        "src/pages/admin/assets/AssetLibraryPage.tsx",
-        "src/pages/admin/assets/VoiceProfilePage.tsx",
-        "src/pages/admin/plays/CharacterList.tsx",
-        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
-        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
-        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
-        "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
-        "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
@@ -19392,11 +19627,107 @@
     {
       "file": "src/api/resources.ts",
       "line": 37,
+      "owner": "assetLibraryApi.create",
+      "kind": "REST",
+      "method": "POST",
+      "path": "/asset-library/",
+      "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
+        "src/pages/admin/assets/AssetLibraryPage.tsx",
+        "src/pages/admin/assets/VoiceProfilePage.tsx",
+        "src/pages/admin/plays/CharacterList.tsx",
+        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
+        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
+        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
+        "src/pages/console/ai-providers/AIProviderPage.tsx",
+        "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
+        "src/pages/console/generation/GenerationConsolePage.tsx",
+        "src/pages/create/CreateHomePage.tsx",
+        "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
+        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
+        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
+        "src/pages/distribution/ChannelPage.tsx",
+        "src/pages/distribution/PublicationPage.tsx",
+        "src/pages/settings/CredentialsPage.tsx"
+      ],
+      "routes": [
+        "/agent-configs",
+        "/agent-configs/:id",
+        "/ai-providers",
+        "/asset-library",
+        "/console/:playId",
+        "/create",
+        "/dashboard/cost",
+        "/dashboard/production",
+        "/dashboard/provider",
+        "/dashboard/publication",
+        "/distribution-channels",
+        "/plays/:id",
+        "/publications",
+        "/settings/credentials",
+        "/voice-profiles"
+      ]
+    },
+    {
+      "file": "src/api/resources.ts",
+      "line": 38,
+      "owner": "assetLibraryApi.update",
+      "kind": "REST",
+      "method": "PUT",
+      "path": "/asset-library/{id}/",
+      "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
+        "src/pages/admin/assets/AssetLibraryPage.tsx",
+        "src/pages/admin/assets/VoiceProfilePage.tsx",
+        "src/pages/admin/plays/CharacterList.tsx",
+        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
+        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
+        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
+        "src/pages/console/ai-providers/AIProviderPage.tsx",
+        "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
+        "src/pages/console/generation/GenerationConsolePage.tsx",
+        "src/pages/create/CreateHomePage.tsx",
+        "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
+        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
+        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
+        "src/pages/distribution/ChannelPage.tsx",
+        "src/pages/distribution/PublicationPage.tsx",
+        "src/pages/settings/CredentialsPage.tsx"
+      ],
+      "routes": [
+        "/agent-configs",
+        "/agent-configs/:id",
+        "/ai-providers",
+        "/asset-library",
+        "/console/:playId",
+        "/create",
+        "/dashboard/cost",
+        "/dashboard/production",
+        "/dashboard/provider",
+        "/dashboard/publication",
+        "/distribution-channels",
+        "/plays/:id",
+        "/publications",
+        "/settings/credentials",
+        "/voice-profiles"
+      ]
+    },
+    {
+      "file": "src/api/resources.ts",
+      "line": 39,
       "owner": "assetLibraryApi.remove",
       "kind": "REST",
       "method": "DELETE",
       "path": "/asset-library/{id}/",
       "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/pages/admin/assets/AssetLibraryPage.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/plays/CharacterList.tsx",
@@ -19404,98 +19735,8 @@
         "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
         "src/pages/console/agent-configs/AgentConfigListPage.tsx",
         "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
         "src/pages/console/ai-providers/ProviderFormModal.tsx",
-        "src/pages/console/generation/GenerationConsolePage.tsx",
-        "src/pages/create/CreateHomePage.tsx",
-        "src/pages/dashboard/cost/CostDashboardPage.tsx",
-        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
-        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
-        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
-        "src/pages/distribution/ChannelPage.tsx",
-        "src/pages/distribution/PublicationPage.tsx",
-        "src/pages/settings/CredentialsPage.tsx"
-      ],
-      "routes": [
-        "/agent-configs",
-        "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
-        "/console/:playId",
-        "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
-        "/plays/:id",
-        "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
-      ]
-    },
-    {
-      "file": "src/api/resources.ts",
-      "line": 45,
-      "owner": "voiceProfileApi.list",
-      "kind": "REST",
-      "method": "GET",
-      "path": "/voice-profiles/",
-      "directConsumers": [
-        "src/pages/admin/assets/AssetLibraryPage.tsx",
-        "src/pages/admin/assets/VoiceProfilePage.tsx",
-        "src/pages/admin/plays/CharacterList.tsx",
-        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
-        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
-        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
-        "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
-        "src/pages/console/ai-providers/ProviderFormModal.tsx",
-        "src/pages/console/generation/GenerationConsolePage.tsx",
-        "src/pages/create/CreateHomePage.tsx",
-        "src/pages/dashboard/cost/CostDashboardPage.tsx",
-        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
-        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
-        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
-        "src/pages/distribution/ChannelPage.tsx",
-        "src/pages/distribution/PublicationPage.tsx",
-        "src/pages/settings/CredentialsPage.tsx"
-      ],
-      "routes": [
-        "/agent-configs",
-        "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
-        "/console/:playId",
-        "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
-        "/plays/:id",
-        "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
-      ]
-    },
-    {
-      "file": "src/api/resources.ts",
-      "line": 46,
-      "owner": "voiceProfileApi.create",
-      "kind": "REST",
-      "method": "POST",
-      "path": "/voice-profiles/",
-      "directConsumers": [
-        "src/pages/admin/assets/AssetLibraryPage.tsx",
-        "src/pages/admin/assets/VoiceProfilePage.tsx",
-        "src/pages/admin/plays/CharacterList.tsx",
-        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
-        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
-        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
-        "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
-        "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
@@ -19527,11 +19768,13 @@
     {
       "file": "src/api/resources.ts",
       "line": 47,
-      "owner": "voiceProfileApi.update",
+      "owner": "voiceProfileApi.list",
       "kind": "REST",
-      "method": "PUT",
-      "path": "/voice-profiles/{id}/",
+      "method": "GET",
+      "path": "/voice-profiles/",
       "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/pages/admin/assets/AssetLibraryPage.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/plays/CharacterList.tsx",
@@ -19539,8 +19782,8 @@
         "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
         "src/pages/console/agent-configs/AgentConfigListPage.tsx",
         "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
         "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
@@ -19572,11 +19815,107 @@
     {
       "file": "src/api/resources.ts",
       "line": 48,
+      "owner": "voiceProfileApi.create",
+      "kind": "REST",
+      "method": "POST",
+      "path": "/voice-profiles/",
+      "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
+        "src/pages/admin/assets/AssetLibraryPage.tsx",
+        "src/pages/admin/assets/VoiceProfilePage.tsx",
+        "src/pages/admin/plays/CharacterList.tsx",
+        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
+        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
+        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
+        "src/pages/console/ai-providers/AIProviderPage.tsx",
+        "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
+        "src/pages/console/generation/GenerationConsolePage.tsx",
+        "src/pages/create/CreateHomePage.tsx",
+        "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
+        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
+        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
+        "src/pages/distribution/ChannelPage.tsx",
+        "src/pages/distribution/PublicationPage.tsx",
+        "src/pages/settings/CredentialsPage.tsx"
+      ],
+      "routes": [
+        "/agent-configs",
+        "/agent-configs/:id",
+        "/ai-providers",
+        "/asset-library",
+        "/console/:playId",
+        "/create",
+        "/dashboard/cost",
+        "/dashboard/production",
+        "/dashboard/provider",
+        "/dashboard/publication",
+        "/distribution-channels",
+        "/plays/:id",
+        "/publications",
+        "/settings/credentials",
+        "/voice-profiles"
+      ]
+    },
+    {
+      "file": "src/api/resources.ts",
+      "line": 49,
+      "owner": "voiceProfileApi.update",
+      "kind": "REST",
+      "method": "PUT",
+      "path": "/voice-profiles/{id}/",
+      "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
+        "src/pages/admin/assets/AssetLibraryPage.tsx",
+        "src/pages/admin/assets/VoiceProfilePage.tsx",
+        "src/pages/admin/plays/CharacterList.tsx",
+        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
+        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
+        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
+        "src/pages/console/ai-providers/AIProviderPage.tsx",
+        "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
+        "src/pages/console/generation/GenerationConsolePage.tsx",
+        "src/pages/create/CreateHomePage.tsx",
+        "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
+        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
+        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
+        "src/pages/distribution/ChannelPage.tsx",
+        "src/pages/distribution/PublicationPage.tsx",
+        "src/pages/settings/CredentialsPage.tsx"
+      ],
+      "routes": [
+        "/agent-configs",
+        "/agent-configs/:id",
+        "/ai-providers",
+        "/asset-library",
+        "/console/:playId",
+        "/create",
+        "/dashboard/cost",
+        "/dashboard/production",
+        "/dashboard/provider",
+        "/dashboard/publication",
+        "/distribution-channels",
+        "/plays/:id",
+        "/publications",
+        "/settings/credentials",
+        "/voice-profiles"
+      ]
+    },
+    {
+      "file": "src/api/resources.ts",
+      "line": 50,
       "owner": "voiceProfileApi.remove",
       "kind": "REST",
       "method": "DELETE",
       "path": "/voice-profiles/{id}/",
       "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/pages/admin/assets/AssetLibraryPage.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/plays/CharacterList.tsx",
@@ -19584,98 +19923,8 @@
         "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
         "src/pages/console/agent-configs/AgentConfigListPage.tsx",
         "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
         "src/pages/console/ai-providers/ProviderFormModal.tsx",
-        "src/pages/console/generation/GenerationConsolePage.tsx",
-        "src/pages/create/CreateHomePage.tsx",
-        "src/pages/dashboard/cost/CostDashboardPage.tsx",
-        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
-        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
-        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
-        "src/pages/distribution/ChannelPage.tsx",
-        "src/pages/distribution/PublicationPage.tsx",
-        "src/pages/settings/CredentialsPage.tsx"
-      ],
-      "routes": [
-        "/agent-configs",
-        "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
-        "/console/:playId",
-        "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
-        "/plays/:id",
-        "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
-      ]
-    },
-    {
-      "file": "src/api/resources.ts",
-      "line": 65,
-      "owner": "agentConfigApi.list",
-      "kind": "REST",
-      "method": "GET",
-      "path": "/agent-configs/",
-      "directConsumers": [
-        "src/pages/admin/assets/AssetLibraryPage.tsx",
-        "src/pages/admin/assets/VoiceProfilePage.tsx",
-        "src/pages/admin/plays/CharacterList.tsx",
-        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
-        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
-        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
-        "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
-        "src/pages/console/ai-providers/ProviderFormModal.tsx",
-        "src/pages/console/generation/GenerationConsolePage.tsx",
-        "src/pages/create/CreateHomePage.tsx",
-        "src/pages/dashboard/cost/CostDashboardPage.tsx",
-        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
-        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
-        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
-        "src/pages/distribution/ChannelPage.tsx",
-        "src/pages/distribution/PublicationPage.tsx",
-        "src/pages/settings/CredentialsPage.tsx"
-      ],
-      "routes": [
-        "/agent-configs",
-        "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
-        "/console/:playId",
-        "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
-        "/plays/:id",
-        "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
-      ]
-    },
-    {
-      "file": "src/api/resources.ts",
-      "line": 66,
-      "owner": "agentConfigApi.get",
-      "kind": "REST",
-      "method": "GET",
-      "path": "/agent-configs/{id}/",
-      "directConsumers": [
-        "src/pages/admin/assets/AssetLibraryPage.tsx",
-        "src/pages/admin/assets/VoiceProfilePage.tsx",
-        "src/pages/admin/plays/CharacterList.tsx",
-        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
-        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
-        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
-        "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
-        "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
@@ -19707,11 +19956,13 @@
     {
       "file": "src/api/resources.ts",
       "line": 67,
-      "owner": "agentConfigApi.create",
+      "owner": "agentConfigApi.list",
       "kind": "REST",
-      "method": "POST",
+      "method": "GET",
       "path": "/agent-configs/",
       "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/pages/admin/assets/AssetLibraryPage.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/plays/CharacterList.tsx",
@@ -19719,53 +19970,8 @@
         "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
         "src/pages/console/agent-configs/AgentConfigListPage.tsx",
         "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
         "src/pages/console/ai-providers/ProviderFormModal.tsx",
-        "src/pages/console/generation/GenerationConsolePage.tsx",
-        "src/pages/create/CreateHomePage.tsx",
-        "src/pages/dashboard/cost/CostDashboardPage.tsx",
-        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
-        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
-        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
-        "src/pages/distribution/ChannelPage.tsx",
-        "src/pages/distribution/PublicationPage.tsx",
-        "src/pages/settings/CredentialsPage.tsx"
-      ],
-      "routes": [
-        "/agent-configs",
-        "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
-        "/console/:playId",
-        "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
-        "/plays/:id",
-        "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
-      ]
-    },
-    {
-      "file": "src/api/resources.ts",
-      "line": 68,
-      "owner": "agentConfigApi.update",
-      "kind": "REST",
-      "method": "PUT",
-      "path": "/agent-configs/{id}/",
-      "directConsumers": [
-        "src/pages/admin/assets/AssetLibraryPage.tsx",
-        "src/pages/admin/assets/VoiceProfilePage.tsx",
-        "src/pages/admin/plays/CharacterList.tsx",
-        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
-        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
-        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
-        "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
-        "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
@@ -19797,11 +20003,13 @@
     {
       "file": "src/api/resources.ts",
       "line": 69,
-      "owner": "agentConfigApi.remove",
+      "owner": "agentConfigApi.get",
       "kind": "REST",
-      "method": "DELETE",
+      "method": "GET",
       "path": "/agent-configs/{id}/",
       "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/pages/admin/assets/AssetLibraryPage.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/plays/CharacterList.tsx",
@@ -19809,8 +20017,8 @@
         "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
         "src/pages/console/agent-configs/AgentConfigListPage.tsx",
         "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
         "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
@@ -19842,11 +20050,201 @@
     {
       "file": "src/api/resources.ts",
       "line": 70,
+      "owner": "agentConfigApi.create",
+      "kind": "REST",
+      "method": "POST",
+      "path": "/agent-configs/",
+      "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
+        "src/pages/admin/assets/AssetLibraryPage.tsx",
+        "src/pages/admin/assets/VoiceProfilePage.tsx",
+        "src/pages/admin/plays/CharacterList.tsx",
+        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
+        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
+        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
+        "src/pages/console/ai-providers/AIProviderPage.tsx",
+        "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
+        "src/pages/console/generation/GenerationConsolePage.tsx",
+        "src/pages/create/CreateHomePage.tsx",
+        "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
+        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
+        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
+        "src/pages/distribution/ChannelPage.tsx",
+        "src/pages/distribution/PublicationPage.tsx",
+        "src/pages/settings/CredentialsPage.tsx"
+      ],
+      "routes": [
+        "/agent-configs",
+        "/agent-configs/:id",
+        "/ai-providers",
+        "/asset-library",
+        "/console/:playId",
+        "/create",
+        "/dashboard/cost",
+        "/dashboard/production",
+        "/dashboard/provider",
+        "/dashboard/publication",
+        "/distribution-channels",
+        "/plays/:id",
+        "/publications",
+        "/settings/credentials",
+        "/voice-profiles"
+      ]
+    },
+    {
+      "file": "src/api/resources.ts",
+      "line": 71,
+      "owner": "agentConfigApi.update",
+      "kind": "REST",
+      "method": "PUT",
+      "path": "/agent-configs/{id}/",
+      "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
+        "src/pages/admin/assets/AssetLibraryPage.tsx",
+        "src/pages/admin/assets/VoiceProfilePage.tsx",
+        "src/pages/admin/plays/CharacterList.tsx",
+        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
+        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
+        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
+        "src/pages/console/ai-providers/AIProviderPage.tsx",
+        "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
+        "src/pages/console/generation/GenerationConsolePage.tsx",
+        "src/pages/create/CreateHomePage.tsx",
+        "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
+        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
+        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
+        "src/pages/distribution/ChannelPage.tsx",
+        "src/pages/distribution/PublicationPage.tsx",
+        "src/pages/settings/CredentialsPage.tsx"
+      ],
+      "routes": [
+        "/agent-configs",
+        "/agent-configs/:id",
+        "/ai-providers",
+        "/asset-library",
+        "/console/:playId",
+        "/create",
+        "/dashboard/cost",
+        "/dashboard/production",
+        "/dashboard/provider",
+        "/dashboard/publication",
+        "/distribution-channels",
+        "/plays/:id",
+        "/publications",
+        "/settings/credentials",
+        "/voice-profiles"
+      ]
+    },
+    {
+      "file": "src/api/resources.ts",
+      "line": 74,
+      "owner": "agentConfigApi.patch",
+      "kind": "REST",
+      "method": "PATCH",
+      "path": "/agent-configs/{id}/",
+      "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
+        "src/pages/admin/assets/AssetLibraryPage.tsx",
+        "src/pages/admin/assets/VoiceProfilePage.tsx",
+        "src/pages/admin/plays/CharacterList.tsx",
+        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
+        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
+        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
+        "src/pages/console/ai-providers/AIProviderPage.tsx",
+        "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
+        "src/pages/console/generation/GenerationConsolePage.tsx",
+        "src/pages/create/CreateHomePage.tsx",
+        "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
+        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
+        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
+        "src/pages/distribution/ChannelPage.tsx",
+        "src/pages/distribution/PublicationPage.tsx",
+        "src/pages/settings/CredentialsPage.tsx"
+      ],
+      "routes": [
+        "/agent-configs",
+        "/agent-configs/:id",
+        "/ai-providers",
+        "/asset-library",
+        "/console/:playId",
+        "/create",
+        "/dashboard/cost",
+        "/dashboard/production",
+        "/dashboard/provider",
+        "/dashboard/publication",
+        "/distribution-channels",
+        "/plays/:id",
+        "/publications",
+        "/settings/credentials",
+        "/voice-profiles"
+      ]
+    },
+    {
+      "file": "src/api/resources.ts",
+      "line": 75,
+      "owner": "agentConfigApi.remove",
+      "kind": "REST",
+      "method": "DELETE",
+      "path": "/agent-configs/{id}/",
+      "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
+        "src/pages/admin/assets/AssetLibraryPage.tsx",
+        "src/pages/admin/assets/VoiceProfilePage.tsx",
+        "src/pages/admin/plays/CharacterList.tsx",
+        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
+        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
+        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
+        "src/pages/console/ai-providers/AIProviderPage.tsx",
+        "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
+        "src/pages/console/generation/GenerationConsolePage.tsx",
+        "src/pages/create/CreateHomePage.tsx",
+        "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
+        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
+        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
+        "src/pages/distribution/ChannelPage.tsx",
+        "src/pages/distribution/PublicationPage.tsx",
+        "src/pages/settings/CredentialsPage.tsx"
+      ],
+      "routes": [
+        "/agent-configs",
+        "/agent-configs/:id",
+        "/ai-providers",
+        "/asset-library",
+        "/console/:playId",
+        "/create",
+        "/dashboard/cost",
+        "/dashboard/production",
+        "/dashboard/provider",
+        "/dashboard/publication",
+        "/distribution-channels",
+        "/plays/:id",
+        "/publications",
+        "/settings/credentials",
+        "/voice-profiles"
+      ]
+    },
+    {
+      "file": "src/api/resources.ts",
+      "line": 76,
       "owner": "agentConfigApi.clone",
       "kind": "REST",
       "method": "POST",
       "path": "/agent-configs/{id}/clone/",
       "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/pages/admin/assets/AssetLibraryPage.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/plays/CharacterList.tsx",
@@ -19854,8 +20252,8 @@
         "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
         "src/pages/console/agent-configs/AgentConfigListPage.tsx",
         "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
         "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
@@ -19886,12 +20284,14 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 89,
+      "line": 102,
       "owner": "aiProviderApi.list",
       "kind": "REST",
       "method": "GET",
       "path": "/ai-providers/",
       "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/pages/admin/assets/AssetLibraryPage.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/plays/CharacterList.tsx",
@@ -19899,233 +20299,8 @@
         "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
         "src/pages/console/agent-configs/AgentConfigListPage.tsx",
         "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
         "src/pages/console/ai-providers/ProviderFormModal.tsx",
-        "src/pages/console/generation/GenerationConsolePage.tsx",
-        "src/pages/create/CreateHomePage.tsx",
-        "src/pages/dashboard/cost/CostDashboardPage.tsx",
-        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
-        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
-        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
-        "src/pages/distribution/ChannelPage.tsx",
-        "src/pages/distribution/PublicationPage.tsx",
-        "src/pages/settings/CredentialsPage.tsx"
-      ],
-      "routes": [
-        "/agent-configs",
-        "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
-        "/console/:playId",
-        "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
-        "/plays/:id",
-        "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
-      ]
-    },
-    {
-      "file": "src/api/resources.ts",
-      "line": 90,
-      "owner": "aiProviderApi.create",
-      "kind": "REST",
-      "method": "POST",
-      "path": "/ai-providers/",
-      "directConsumers": [
-        "src/pages/admin/assets/AssetLibraryPage.tsx",
-        "src/pages/admin/assets/VoiceProfilePage.tsx",
-        "src/pages/admin/plays/CharacterList.tsx",
-        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
-        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
-        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
-        "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
-        "src/pages/console/ai-providers/ProviderFormModal.tsx",
-        "src/pages/console/generation/GenerationConsolePage.tsx",
-        "src/pages/create/CreateHomePage.tsx",
-        "src/pages/dashboard/cost/CostDashboardPage.tsx",
-        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
-        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
-        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
-        "src/pages/distribution/ChannelPage.tsx",
-        "src/pages/distribution/PublicationPage.tsx",
-        "src/pages/settings/CredentialsPage.tsx"
-      ],
-      "routes": [
-        "/agent-configs",
-        "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
-        "/console/:playId",
-        "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
-        "/plays/:id",
-        "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
-      ]
-    },
-    {
-      "file": "src/api/resources.ts",
-      "line": 91,
-      "owner": "aiProviderApi.update",
-      "kind": "REST",
-      "method": "PATCH",
-      "path": "/ai-providers/{id}/",
-      "directConsumers": [
-        "src/pages/admin/assets/AssetLibraryPage.tsx",
-        "src/pages/admin/assets/VoiceProfilePage.tsx",
-        "src/pages/admin/plays/CharacterList.tsx",
-        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
-        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
-        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
-        "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
-        "src/pages/console/ai-providers/ProviderFormModal.tsx",
-        "src/pages/console/generation/GenerationConsolePage.tsx",
-        "src/pages/create/CreateHomePage.tsx",
-        "src/pages/dashboard/cost/CostDashboardPage.tsx",
-        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
-        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
-        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
-        "src/pages/distribution/ChannelPage.tsx",
-        "src/pages/distribution/PublicationPage.tsx",
-        "src/pages/settings/CredentialsPage.tsx"
-      ],
-      "routes": [
-        "/agent-configs",
-        "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
-        "/console/:playId",
-        "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
-        "/plays/:id",
-        "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
-      ]
-    },
-    {
-      "file": "src/api/resources.ts",
-      "line": 92,
-      "owner": "aiProviderApi.remove",
-      "kind": "REST",
-      "method": "DELETE",
-      "path": "/ai-providers/{id}/",
-      "directConsumers": [
-        "src/pages/admin/assets/AssetLibraryPage.tsx",
-        "src/pages/admin/assets/VoiceProfilePage.tsx",
-        "src/pages/admin/plays/CharacterList.tsx",
-        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
-        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
-        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
-        "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
-        "src/pages/console/ai-providers/ProviderFormModal.tsx",
-        "src/pages/console/generation/GenerationConsolePage.tsx",
-        "src/pages/create/CreateHomePage.tsx",
-        "src/pages/dashboard/cost/CostDashboardPage.tsx",
-        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
-        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
-        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
-        "src/pages/distribution/ChannelPage.tsx",
-        "src/pages/distribution/PublicationPage.tsx",
-        "src/pages/settings/CredentialsPage.tsx"
-      ],
-      "routes": [
-        "/agent-configs",
-        "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
-        "/console/:playId",
-        "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
-        "/plays/:id",
-        "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
-      ]
-    },
-    {
-      "file": "src/api/resources.ts",
-      "line": 93,
-      "owner": "aiProviderApi.test",
-      "kind": "REST",
-      "method": "POST",
-      "path": "/ai-gateway/providers/{id}/test/",
-      "directConsumers": [
-        "src/pages/admin/assets/AssetLibraryPage.tsx",
-        "src/pages/admin/assets/VoiceProfilePage.tsx",
-        "src/pages/admin/plays/CharacterList.tsx",
-        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
-        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
-        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
-        "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
-        "src/pages/console/ai-providers/ProviderFormModal.tsx",
-        "src/pages/console/generation/GenerationConsolePage.tsx",
-        "src/pages/create/CreateHomePage.tsx",
-        "src/pages/dashboard/cost/CostDashboardPage.tsx",
-        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
-        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
-        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
-        "src/pages/distribution/ChannelPage.tsx",
-        "src/pages/distribution/PublicationPage.tsx",
-        "src/pages/settings/CredentialsPage.tsx"
-      ],
-      "routes": [
-        "/agent-configs",
-        "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
-        "/console/:playId",
-        "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
-        "/plays/:id",
-        "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
-      ]
-    },
-    {
-      "file": "src/api/resources.ts",
-      "line": 97,
-      "owner": "aiModelApi.list",
-      "kind": "REST",
-      "method": "GET",
-      "path": "/ai-models/",
-      "directConsumers": [
-        "src/pages/admin/assets/AssetLibraryPage.tsx",
-        "src/pages/admin/assets/VoiceProfilePage.tsx",
-        "src/pages/admin/plays/CharacterList.tsx",
-        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
-        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
-        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
-        "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
-        "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
@@ -20157,11 +20332,13 @@
     {
       "file": "src/api/resources.ts",
       "line": 103,
-      "owner": "aiModelApi.creationList",
+      "owner": "aiProviderApi.create",
       "kind": "REST",
-      "method": "GET",
-      "path": "/ai-models/creation/",
+      "method": "POST",
+      "path": "/ai-providers/",
       "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/pages/admin/assets/AssetLibraryPage.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/plays/CharacterList.tsx",
@@ -20169,8 +20346,102 @@
         "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
         "src/pages/console/agent-configs/AgentConfigListPage.tsx",
         "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
         "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
+        "src/pages/console/generation/GenerationConsolePage.tsx",
+        "src/pages/create/CreateHomePage.tsx",
+        "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
+        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
+        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
+        "src/pages/distribution/ChannelPage.tsx",
+        "src/pages/distribution/PublicationPage.tsx",
+        "src/pages/settings/CredentialsPage.tsx"
+      ],
+      "routes": [
+        "/agent-configs",
+        "/agent-configs/:id",
+        "/ai-providers",
+        "/asset-library",
+        "/console/:playId",
+        "/create",
+        "/dashboard/cost",
+        "/dashboard/production",
+        "/dashboard/provider",
+        "/dashboard/publication",
+        "/distribution-channels",
+        "/plays/:id",
+        "/publications",
+        "/settings/credentials",
+        "/voice-profiles"
+      ]
+    },
+    {
+      "file": "src/api/resources.ts",
+      "line": 104,
+      "owner": "aiProviderApi.update",
+      "kind": "REST",
+      "method": "PATCH",
+      "path": "/ai-providers/{id}/",
+      "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
+        "src/pages/admin/assets/AssetLibraryPage.tsx",
+        "src/pages/admin/assets/VoiceProfilePage.tsx",
+        "src/pages/admin/plays/CharacterList.tsx",
+        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
+        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
+        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
+        "src/pages/console/ai-providers/AIProviderPage.tsx",
+        "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
+        "src/pages/console/generation/GenerationConsolePage.tsx",
+        "src/pages/create/CreateHomePage.tsx",
+        "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
+        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
+        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
+        "src/pages/distribution/ChannelPage.tsx",
+        "src/pages/distribution/PublicationPage.tsx",
+        "src/pages/settings/CredentialsPage.tsx"
+      ],
+      "routes": [
+        "/agent-configs",
+        "/agent-configs/:id",
+        "/ai-providers",
+        "/asset-library",
+        "/console/:playId",
+        "/create",
+        "/dashboard/cost",
+        "/dashboard/production",
+        "/dashboard/provider",
+        "/dashboard/publication",
+        "/distribution-channels",
+        "/plays/:id",
+        "/publications",
+        "/settings/credentials",
+        "/voice-profiles"
+      ]
+    },
+    {
+      "file": "src/api/resources.ts",
+      "line": 105,
+      "owner": "aiProviderApi.remove",
+      "kind": "REST",
+      "method": "DELETE",
+      "path": "/ai-providers/{id}/",
+      "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
+        "src/pages/admin/assets/AssetLibraryPage.tsx",
+        "src/pages/admin/assets/VoiceProfilePage.tsx",
+        "src/pages/admin/plays/CharacterList.tsx",
+        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
+        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
+        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
+        "src/pages/console/ai-providers/AIProviderPage.tsx",
+        "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
@@ -20202,146 +20473,13 @@
     {
       "file": "src/api/resources.ts",
       "line": 108,
-      "owner": "gatewayApi.status",
-      "kind": "REST",
-      "method": "GET",
-      "path": "/ai-gateway/status/",
-      "directConsumers": [
-        "src/pages/admin/assets/AssetLibraryPage.tsx",
-        "src/pages/admin/assets/VoiceProfilePage.tsx",
-        "src/pages/admin/plays/CharacterList.tsx",
-        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
-        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
-        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
-        "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
-        "src/pages/console/ai-providers/ProviderFormModal.tsx",
-        "src/pages/console/generation/GenerationConsolePage.tsx",
-        "src/pages/create/CreateHomePage.tsx",
-        "src/pages/dashboard/cost/CostDashboardPage.tsx",
-        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
-        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
-        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
-        "src/pages/distribution/ChannelPage.tsx",
-        "src/pages/distribution/PublicationPage.tsx",
-        "src/pages/settings/CredentialsPage.tsx"
-      ],
-      "routes": [
-        "/agent-configs",
-        "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
-        "/console/:playId",
-        "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
-        "/plays/:id",
-        "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
-      ]
-    },
-    {
-      "file": "src/api/resources.ts",
-      "line": 109,
-      "owner": "gatewayApi.adapters",
-      "kind": "REST",
-      "method": "GET",
-      "path": "/ai-gateway/adapters/",
-      "directConsumers": [
-        "src/pages/admin/assets/AssetLibraryPage.tsx",
-        "src/pages/admin/assets/VoiceProfilePage.tsx",
-        "src/pages/admin/plays/CharacterList.tsx",
-        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
-        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
-        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
-        "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
-        "src/pages/console/ai-providers/ProviderFormModal.tsx",
-        "src/pages/console/generation/GenerationConsolePage.tsx",
-        "src/pages/create/CreateHomePage.tsx",
-        "src/pages/dashboard/cost/CostDashboardPage.tsx",
-        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
-        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
-        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
-        "src/pages/distribution/ChannelPage.tsx",
-        "src/pages/distribution/PublicationPage.tsx",
-        "src/pages/settings/CredentialsPage.tsx"
-      ],
-      "routes": [
-        "/agent-configs",
-        "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
-        "/console/:playId",
-        "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
-        "/plays/:id",
-        "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
-      ]
-    },
-    {
-      "file": "src/api/resources.ts",
-      "line": 111,
-      "owner": "gatewayApi.providerModels",
-      "kind": "REST",
-      "method": "GET",
-      "path": "/ai-gateway/providers/{id}/models/",
-      "directConsumers": [
-        "src/pages/admin/assets/AssetLibraryPage.tsx",
-        "src/pages/admin/assets/VoiceProfilePage.tsx",
-        "src/pages/admin/plays/CharacterList.tsx",
-        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
-        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
-        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
-        "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
-        "src/pages/console/ai-providers/ProviderFormModal.tsx",
-        "src/pages/console/generation/GenerationConsolePage.tsx",
-        "src/pages/create/CreateHomePage.tsx",
-        "src/pages/dashboard/cost/CostDashboardPage.tsx",
-        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
-        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
-        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
-        "src/pages/distribution/ChannelPage.tsx",
-        "src/pages/distribution/PublicationPage.tsx",
-        "src/pages/settings/CredentialsPage.tsx"
-      ],
-      "routes": [
-        "/agent-configs",
-        "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
-        "/console/:playId",
-        "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
-        "/plays/:id",
-        "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
-      ]
-    },
-    {
-      "file": "src/api/resources.ts",
-      "line": 114,
-      "owner": "gatewayApi.importProviderModels",
+      "owner": "aiProviderApi.test",
       "kind": "REST",
       "method": "POST",
-      "path": "/ai-gateway/providers/{id}/models/import/",
+      "path": "/ai-gateway/providers/{id}/test/",
       "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/pages/admin/assets/AssetLibraryPage.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/plays/CharacterList.tsx",
@@ -20349,8 +20487,55 @@
         "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
         "src/pages/console/agent-configs/AgentConfigListPage.tsx",
         "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
         "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
+        "src/pages/console/generation/GenerationConsolePage.tsx",
+        "src/pages/create/CreateHomePage.tsx",
+        "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
+        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
+        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
+        "src/pages/distribution/ChannelPage.tsx",
+        "src/pages/distribution/PublicationPage.tsx",
+        "src/pages/settings/CredentialsPage.tsx"
+      ],
+      "routes": [
+        "/agent-configs",
+        "/agent-configs/:id",
+        "/ai-providers",
+        "/asset-library",
+        "/console/:playId",
+        "/create",
+        "/dashboard/cost",
+        "/dashboard/production",
+        "/dashboard/provider",
+        "/dashboard/publication",
+        "/distribution-channels",
+        "/plays/:id",
+        "/publications",
+        "/settings/credentials",
+        "/voice-profiles"
+      ]
+    },
+    {
+      "file": "src/api/resources.ts",
+      "line": 112,
+      "owner": "aiModelApi.list",
+      "kind": "REST",
+      "method": "GET",
+      "path": "/ai-models/",
+      "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
+        "src/pages/admin/assets/AssetLibraryPage.tsx",
+        "src/pages/admin/assets/VoiceProfilePage.tsx",
+        "src/pages/admin/plays/CharacterList.tsx",
+        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
+        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
+        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
+        "src/pages/console/ai-providers/AIProviderPage.tsx",
+        "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
@@ -20382,11 +20567,13 @@
     {
       "file": "src/api/resources.ts",
       "line": 118,
-      "owner": "channelApi.list",
+      "owner": "aiModelApi.creationList",
       "kind": "REST",
       "method": "GET",
-      "path": "/distribution-channels/",
+      "path": "/ai-models/creation/",
       "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/pages/admin/assets/AssetLibraryPage.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/plays/CharacterList.tsx",
@@ -20394,8 +20581,8 @@
         "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
         "src/pages/console/agent-configs/AgentConfigListPage.tsx",
         "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
         "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
@@ -20426,12 +20613,14 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 119,
-      "owner": "channelApi.create",
+      "line": 122,
+      "owner": "aiModelApi.bulk",
       "kind": "REST",
       "method": "POST",
-      "path": "/distribution-channels/",
+      "path": "/ai-models/bulk/",
       "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/pages/admin/assets/AssetLibraryPage.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/plays/CharacterList.tsx",
@@ -20439,8 +20628,8 @@
         "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
         "src/pages/console/agent-configs/AgentConfigListPage.tsx",
         "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
         "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
@@ -20471,102 +20660,14 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 120,
-      "owner": "channelApi.update",
-      "kind": "REST",
-      "method": "PATCH",
-      "path": "/distribution-channels/{id}/",
-      "directConsumers": [
-        "src/pages/admin/assets/AssetLibraryPage.tsx",
-        "src/pages/admin/assets/VoiceProfilePage.tsx",
-        "src/pages/admin/plays/CharacterList.tsx",
-        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
-        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
-        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
-        "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
-        "src/pages/console/ai-providers/ProviderFormModal.tsx",
-        "src/pages/console/generation/GenerationConsolePage.tsx",
-        "src/pages/create/CreateHomePage.tsx",
-        "src/pages/dashboard/cost/CostDashboardPage.tsx",
-        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
-        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
-        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
-        "src/pages/distribution/ChannelPage.tsx",
-        "src/pages/distribution/PublicationPage.tsx",
-        "src/pages/settings/CredentialsPage.tsx"
-      ],
-      "routes": [
-        "/agent-configs",
-        "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
-        "/console/:playId",
-        "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
-        "/plays/:id",
-        "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
-      ]
-    },
-    {
-      "file": "src/api/resources.ts",
-      "line": 121,
-      "owner": "channelApi.remove",
-      "kind": "REST",
-      "method": "DELETE",
-      "path": "/distribution-channels/{id}/",
-      "directConsumers": [
-        "src/pages/admin/assets/AssetLibraryPage.tsx",
-        "src/pages/admin/assets/VoiceProfilePage.tsx",
-        "src/pages/admin/plays/CharacterList.tsx",
-        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
-        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
-        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
-        "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
-        "src/pages/console/ai-providers/ProviderFormModal.tsx",
-        "src/pages/console/generation/GenerationConsolePage.tsx",
-        "src/pages/create/CreateHomePage.tsx",
-        "src/pages/dashboard/cost/CostDashboardPage.tsx",
-        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
-        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
-        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
-        "src/pages/distribution/ChannelPage.tsx",
-        "src/pages/distribution/PublicationPage.tsx",
-        "src/pages/settings/CredentialsPage.tsx"
-      ],
-      "routes": [
-        "/agent-configs",
-        "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
-        "/console/:playId",
-        "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
-        "/plays/:id",
-        "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
-      ]
-    },
-    {
-      "file": "src/api/resources.ts",
-      "line": 131,
-      "owner": "analyticsApi.costByProvider",
+      "line": 126,
+      "owner": "gatewayApi.status",
       "kind": "REST",
       "method": "GET",
-      "path": "/analytics/cost/by-provider/",
+      "path": "/ai-gateway/status/",
       "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/pages/admin/assets/AssetLibraryPage.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/plays/CharacterList.tsx",
@@ -20574,8 +20675,55 @@
         "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
         "src/pages/console/agent-configs/AgentConfigListPage.tsx",
         "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
         "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
+        "src/pages/console/generation/GenerationConsolePage.tsx",
+        "src/pages/create/CreateHomePage.tsx",
+        "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
+        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
+        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
+        "src/pages/distribution/ChannelPage.tsx",
+        "src/pages/distribution/PublicationPage.tsx",
+        "src/pages/settings/CredentialsPage.tsx"
+      ],
+      "routes": [
+        "/agent-configs",
+        "/agent-configs/:id",
+        "/ai-providers",
+        "/asset-library",
+        "/console/:playId",
+        "/create",
+        "/dashboard/cost",
+        "/dashboard/production",
+        "/dashboard/provider",
+        "/dashboard/publication",
+        "/distribution-channels",
+        "/plays/:id",
+        "/publications",
+        "/settings/credentials",
+        "/voice-profiles"
+      ]
+    },
+    {
+      "file": "src/api/resources.ts",
+      "line": 129,
+      "owner": "gatewayApi.adapters",
+      "kind": "REST",
+      "method": "GET",
+      "path": "/ai-gateway/adapters/",
+      "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
+        "src/pages/admin/assets/AssetLibraryPage.tsx",
+        "src/pages/admin/assets/VoiceProfilePage.tsx",
+        "src/pages/admin/plays/CharacterList.tsx",
+        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
+        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
+        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
+        "src/pages/console/ai-providers/AIProviderPage.tsx",
+        "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
@@ -20607,11 +20755,342 @@
     {
       "file": "src/api/resources.ts",
       "line": 132,
+      "owner": "gatewayApi.providerModels",
+      "kind": "REST",
+      "method": "GET",
+      "path": "/ai-gateway/providers/{id}/models/",
+      "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
+        "src/pages/admin/assets/AssetLibraryPage.tsx",
+        "src/pages/admin/assets/VoiceProfilePage.tsx",
+        "src/pages/admin/plays/CharacterList.tsx",
+        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
+        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
+        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
+        "src/pages/console/ai-providers/AIProviderPage.tsx",
+        "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
+        "src/pages/console/generation/GenerationConsolePage.tsx",
+        "src/pages/create/CreateHomePage.tsx",
+        "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
+        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
+        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
+        "src/pages/distribution/ChannelPage.tsx",
+        "src/pages/distribution/PublicationPage.tsx",
+        "src/pages/settings/CredentialsPage.tsx"
+      ],
+      "routes": [
+        "/agent-configs",
+        "/agent-configs/:id",
+        "/ai-providers",
+        "/asset-library",
+        "/console/:playId",
+        "/create",
+        "/dashboard/cost",
+        "/dashboard/production",
+        "/dashboard/provider",
+        "/dashboard/publication",
+        "/distribution-channels",
+        "/plays/:id",
+        "/publications",
+        "/settings/credentials",
+        "/voice-profiles"
+      ]
+    },
+    {
+      "file": "src/api/resources.ts",
+      "line": 136,
+      "owner": "gatewayApi.importProviderModels",
+      "kind": "REST",
+      "method": "POST",
+      "path": "/ai-gateway/providers/{id}/models/import/",
+      "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
+        "src/pages/admin/assets/AssetLibraryPage.tsx",
+        "src/pages/admin/assets/VoiceProfilePage.tsx",
+        "src/pages/admin/plays/CharacterList.tsx",
+        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
+        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
+        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
+        "src/pages/console/ai-providers/AIProviderPage.tsx",
+        "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
+        "src/pages/console/generation/GenerationConsolePage.tsx",
+        "src/pages/create/CreateHomePage.tsx",
+        "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
+        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
+        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
+        "src/pages/distribution/ChannelPage.tsx",
+        "src/pages/distribution/PublicationPage.tsx",
+        "src/pages/settings/CredentialsPage.tsx"
+      ],
+      "routes": [
+        "/agent-configs",
+        "/agent-configs/:id",
+        "/ai-providers",
+        "/asset-library",
+        "/console/:playId",
+        "/create",
+        "/dashboard/cost",
+        "/dashboard/production",
+        "/dashboard/provider",
+        "/dashboard/publication",
+        "/distribution-channels",
+        "/plays/:id",
+        "/publications",
+        "/settings/credentials",
+        "/voice-profiles"
+      ]
+    },
+    {
+      "file": "src/api/resources.ts",
+      "line": 140,
+      "owner": "channelApi.list",
+      "kind": "REST",
+      "method": "GET",
+      "path": "/distribution-channels/",
+      "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
+        "src/pages/admin/assets/AssetLibraryPage.tsx",
+        "src/pages/admin/assets/VoiceProfilePage.tsx",
+        "src/pages/admin/plays/CharacterList.tsx",
+        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
+        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
+        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
+        "src/pages/console/ai-providers/AIProviderPage.tsx",
+        "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
+        "src/pages/console/generation/GenerationConsolePage.tsx",
+        "src/pages/create/CreateHomePage.tsx",
+        "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
+        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
+        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
+        "src/pages/distribution/ChannelPage.tsx",
+        "src/pages/distribution/PublicationPage.tsx",
+        "src/pages/settings/CredentialsPage.tsx"
+      ],
+      "routes": [
+        "/agent-configs",
+        "/agent-configs/:id",
+        "/ai-providers",
+        "/asset-library",
+        "/console/:playId",
+        "/create",
+        "/dashboard/cost",
+        "/dashboard/production",
+        "/dashboard/provider",
+        "/dashboard/publication",
+        "/distribution-channels",
+        "/plays/:id",
+        "/publications",
+        "/settings/credentials",
+        "/voice-profiles"
+      ]
+    },
+    {
+      "file": "src/api/resources.ts",
+      "line": 141,
+      "owner": "channelApi.create",
+      "kind": "REST",
+      "method": "POST",
+      "path": "/distribution-channels/",
+      "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
+        "src/pages/admin/assets/AssetLibraryPage.tsx",
+        "src/pages/admin/assets/VoiceProfilePage.tsx",
+        "src/pages/admin/plays/CharacterList.tsx",
+        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
+        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
+        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
+        "src/pages/console/ai-providers/AIProviderPage.tsx",
+        "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
+        "src/pages/console/generation/GenerationConsolePage.tsx",
+        "src/pages/create/CreateHomePage.tsx",
+        "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
+        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
+        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
+        "src/pages/distribution/ChannelPage.tsx",
+        "src/pages/distribution/PublicationPage.tsx",
+        "src/pages/settings/CredentialsPage.tsx"
+      ],
+      "routes": [
+        "/agent-configs",
+        "/agent-configs/:id",
+        "/ai-providers",
+        "/asset-library",
+        "/console/:playId",
+        "/create",
+        "/dashboard/cost",
+        "/dashboard/production",
+        "/dashboard/provider",
+        "/dashboard/publication",
+        "/distribution-channels",
+        "/plays/:id",
+        "/publications",
+        "/settings/credentials",
+        "/voice-profiles"
+      ]
+    },
+    {
+      "file": "src/api/resources.ts",
+      "line": 142,
+      "owner": "channelApi.update",
+      "kind": "REST",
+      "method": "PATCH",
+      "path": "/distribution-channels/{id}/",
+      "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
+        "src/pages/admin/assets/AssetLibraryPage.tsx",
+        "src/pages/admin/assets/VoiceProfilePage.tsx",
+        "src/pages/admin/plays/CharacterList.tsx",
+        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
+        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
+        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
+        "src/pages/console/ai-providers/AIProviderPage.tsx",
+        "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
+        "src/pages/console/generation/GenerationConsolePage.tsx",
+        "src/pages/create/CreateHomePage.tsx",
+        "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
+        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
+        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
+        "src/pages/distribution/ChannelPage.tsx",
+        "src/pages/distribution/PublicationPage.tsx",
+        "src/pages/settings/CredentialsPage.tsx"
+      ],
+      "routes": [
+        "/agent-configs",
+        "/agent-configs/:id",
+        "/ai-providers",
+        "/asset-library",
+        "/console/:playId",
+        "/create",
+        "/dashboard/cost",
+        "/dashboard/production",
+        "/dashboard/provider",
+        "/dashboard/publication",
+        "/distribution-channels",
+        "/plays/:id",
+        "/publications",
+        "/settings/credentials",
+        "/voice-profiles"
+      ]
+    },
+    {
+      "file": "src/api/resources.ts",
+      "line": 143,
+      "owner": "channelApi.remove",
+      "kind": "REST",
+      "method": "DELETE",
+      "path": "/distribution-channels/{id}/",
+      "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
+        "src/pages/admin/assets/AssetLibraryPage.tsx",
+        "src/pages/admin/assets/VoiceProfilePage.tsx",
+        "src/pages/admin/plays/CharacterList.tsx",
+        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
+        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
+        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
+        "src/pages/console/ai-providers/AIProviderPage.tsx",
+        "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
+        "src/pages/console/generation/GenerationConsolePage.tsx",
+        "src/pages/create/CreateHomePage.tsx",
+        "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
+        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
+        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
+        "src/pages/distribution/ChannelPage.tsx",
+        "src/pages/distribution/PublicationPage.tsx",
+        "src/pages/settings/CredentialsPage.tsx"
+      ],
+      "routes": [
+        "/agent-configs",
+        "/agent-configs/:id",
+        "/ai-providers",
+        "/asset-library",
+        "/console/:playId",
+        "/create",
+        "/dashboard/cost",
+        "/dashboard/production",
+        "/dashboard/provider",
+        "/dashboard/publication",
+        "/distribution-channels",
+        "/plays/:id",
+        "/publications",
+        "/settings/credentials",
+        "/voice-profiles"
+      ]
+    },
+    {
+      "file": "src/api/resources.ts",
+      "line": 153,
+      "owner": "analyticsApi.costByProvider",
+      "kind": "REST",
+      "method": "GET",
+      "path": "/analytics/cost/by-provider/",
+      "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
+        "src/pages/admin/assets/AssetLibraryPage.tsx",
+        "src/pages/admin/assets/VoiceProfilePage.tsx",
+        "src/pages/admin/plays/CharacterList.tsx",
+        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
+        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
+        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
+        "src/pages/console/ai-providers/AIProviderPage.tsx",
+        "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
+        "src/pages/console/generation/GenerationConsolePage.tsx",
+        "src/pages/create/CreateHomePage.tsx",
+        "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
+        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
+        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
+        "src/pages/distribution/ChannelPage.tsx",
+        "src/pages/distribution/PublicationPage.tsx",
+        "src/pages/settings/CredentialsPage.tsx"
+      ],
+      "routes": [
+        "/agent-configs",
+        "/agent-configs/:id",
+        "/ai-providers",
+        "/asset-library",
+        "/console/:playId",
+        "/create",
+        "/dashboard/cost",
+        "/dashboard/production",
+        "/dashboard/provider",
+        "/dashboard/publication",
+        "/distribution-channels",
+        "/plays/:id",
+        "/publications",
+        "/settings/credentials",
+        "/voice-profiles"
+      ]
+    },
+    {
+      "file": "src/api/resources.ts",
+      "line": 154,
       "owner": "analyticsApi.costByModel",
       "kind": "REST",
       "method": "GET",
       "path": "/analytics/cost/by-model/",
       "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/pages/admin/assets/AssetLibraryPage.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/plays/CharacterList.tsx",
@@ -20619,8 +21098,8 @@
         "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
         "src/pages/console/agent-configs/AgentConfigListPage.tsx",
         "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
         "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
@@ -20651,12 +21130,14 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 133,
+      "line": 155,
       "owner": "analyticsApi.production",
       "kind": "REST",
       "method": "GET",
       "path": "/analytics/production/stats/",
       "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/pages/admin/assets/AssetLibraryPage.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/plays/CharacterList.tsx",
@@ -20664,8 +21145,8 @@
         "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
         "src/pages/console/agent-configs/AgentConfigListPage.tsx",
         "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
         "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
@@ -20696,12 +21177,14 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 134,
+      "line": 156,
       "owner": "analyticsApi.publications",
       "kind": "REST",
       "method": "GET",
       "path": "/analytics/publications/summary/",
       "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/pages/admin/assets/AssetLibraryPage.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/plays/CharacterList.tsx",
@@ -20709,8 +21192,8 @@
         "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
         "src/pages/console/agent-configs/AgentConfigListPage.tsx",
         "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ModelDiscoveryModal.tsx",
         "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
@@ -21082,6 +21565,7 @@
       "tests/credentials_smoke.mjs",
       "tests/mock_409_smoke.mjs",
       "tests/provider_badges_smoke.mjs",
+      "tests/provider_management_smoke.mjs",
       "tests/assistant_smoke.mjs",
       "tests/harness_smoke.mjs",
       "tests/learning_smoke.mjs",
@@ -21101,7 +21585,9 @@
       "tests/smoke_gen_params.py",
       "tests/smoke_harness.py",
       "tests/smoke_membership.py",
-      "tests/smoke_provider_discovery.py"
+      "tests/smoke_model_quick_config.py",
+      "tests/smoke_provider_discovery.py",
+      "tests/smoke_provider_management.py"
     ],
     "visual": {
       "runner": "tests/visual_audit.mjs",

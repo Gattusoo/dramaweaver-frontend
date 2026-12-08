@@ -102,7 +102,7 @@ index.html
 |---|---|---|
 | `/asset-library` | `src/pages/admin/assets/AssetLibraryPage.tsx` | `LibraryCard.tsx`、`LibraryList.tsx`、`LibraryDrawer.tsx`；`resources.ts` |
 | `/voice-profiles` | `src/pages/admin/assets/VoiceProfilePage.tsx` | `VoiceCard.tsx`；`resources.ts`、`plays.ts` |
-| `/ai-providers` | `src/pages/console/ai-providers/AIProviderPage.tsx` | `ProviderCard.tsx`、`ProviderFormModal.tsx`、`ModelDiscoveryModal.tsx`；`resources.ts` |
+| `/ai-providers` | `src/pages/console/ai-providers/AIProviderPage.tsx` | `ProviderCard.tsx`、`ProviderFormModal.tsx`、`ProviderModelDrawer.tsx`；`resources.ts` |
 | `/agent-configs` | `src/pages/console/agent-configs/AgentConfigListPage.tsx` | 配方列表；`resources.ts` |
 | `/agent-configs/:id` | `src/pages/console/agent-configs/AgentConfigEditorPage.tsx` | `ModelSections.tsx`、表单选择器 / 降级链 |
 | `/settings` | `src/pages/settings/SettingsPage.tsx` | 登录账号设置 |

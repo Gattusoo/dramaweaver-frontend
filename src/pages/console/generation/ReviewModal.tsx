@@ -16,6 +16,8 @@ export interface ReviewModalProps {
   play: Play
   onClose: () => void
   onDone: () => void
+  /** 审核是 edit 层（owner/editor）；viewer 只读，提交按钮禁用（防御：入口已 gating） */
+  canWrite?: boolean
 }
 
 type Action = 'approve' | 'reject' | 'modify'
@@ -25,7 +27,7 @@ type Action = 'approve' | 'reject' | 'modify'
  * - 大纲：预览 OUTLINE 文本，可修改后通过（先 PATCH 资产 metadata.text，再 approve）
  * - 分集剧本 / 素材：按集查看，驳回需指定集（reject 的 episode 参数）
  */
-export function ReviewModal({ open, play, onClose, onDone }: ReviewModalProps) {
+export function ReviewModal({ open, play, onClose, onDone, canWrite = true }: ReviewModalProps) {
   const { message } = App.useApp()
   const reviewPoint = REVIEW_POINT_OF[play.status]
   const [pickedEpisodeId, setEpisodeId] = useState<number>()
@@ -69,6 +71,7 @@ export function ReviewModal({ open, play, onClose, onDone }: ReviewModalProps) {
   }
 
   const submit = async (action: Action) => {
+    if (!canWrite) return message.warning('只读成员不能审核')
     if (!reviewPoint) return
     if (action === 'reject' && !comment.trim()) {
       setCommentError('驳回时请填写审核意见，便于智能体按意见重新生成')
@@ -100,7 +103,7 @@ export function ReviewModal({ open, play, onClose, onDone }: ReviewModalProps) {
   // 传 undefined 会让 antd Modal 渲染默认的「确定/取消」按钮
   const footer = !reviewPoint ? null : (
     <Space wrap>
-      <Button danger icon={<CloseOutlined />} loading={submitting === 'reject'} disabled={busy('reject')} onClick={() => submit('reject')}>
+      <Button danger icon={<CloseOutlined />} loading={submitting === 'reject'} disabled={!canWrite || busy('reject')} onClick={() => submit('reject')}>
         驳回{perEpisode ? '此集' : ''}
       </Button>
       {/* 文本类检查点：交给创作助手按意图改写，带上当前查看的集作为引用 */}
@@ -112,15 +115,15 @@ export function ReviewModal({ open, play, onClose, onDone }: ReviewModalProps) {
       )}
       {textAsset &&
         (editing ? (
-          <Button icon={<CheckOutlined />} loading={submitting === 'modify'} disabled={busy('modify')} onClick={() => submit('modify')}>
+          <Button icon={<CheckOutlined />} loading={submitting === 'modify'} disabled={!canWrite || busy('modify')} onClick={() => submit('modify')}>
             保存修改并通过
           </Button>
         ) : (
-          <Button icon={<EditOutlined />} onClick={() => (setDraft(textAsset.metadata.text ?? ''), setEditing(true))}>
+          <Button icon={<EditOutlined />} disabled={!canWrite} onClick={() => (setDraft(textAsset.metadata.text ?? ''), setEditing(true))}>
             修改后通过
           </Button>
         ))}
-      <Button type="primary" icon={<CheckOutlined />} loading={submitting === 'approve'} disabled={busy('approve')} onClick={() => submit('approve')}>
+      <Button type="primary" icon={<CheckOutlined />} loading={submitting === 'approve'} disabled={!canWrite || busy('approve')} onClick={() => submit('approve')}>
         通过
       </Button>
     </Space>

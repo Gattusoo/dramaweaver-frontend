@@ -28,5 +28,6 @@ paths:
 - **列表端点无 filter backend**：后端不提供 `?search=` / `?status=` 之类服务端过滤；`PAGE_SIZE=20`，前端用 `fetchAll` 全量拉取后**在客户端自过滤**（`src/api/list.ts`）。不要给列表端点加后端不存在的 query 参数。
 - **后端不自动创建分集**：新建短剧无默认 episode，由前端 `ensureEpisodes` 补齐（`src/api/plays.ts`）。
 - **启动流水线走 `POST /plays/{id}/start/`**（自定义 action），不是 PATCH status；**没有暂停/恢复端点**，不要在 UI 里做暂停按钮接假端点。
+- **PlayViewSet 分三层**（2026-12-08 核实 `apps/creation/views/play.py:57` + `permissions.py`）：`manage_actions = update/partial_update/destroy/invite/members/remove_member/transfer_ownership/start/publish/clear_cache` 仅 owner；`approve/reject/redo/batch-generate` 等按 edit 层（owner/editor）；SAFE_METHOD 按 view 层。前端所有会走 manage 层的入口（启动生成、发布、删除、改集数/新增一集、剧设置保存、配方绑定、清缓存、成员管理）必须按 `canManage` 禁用，edit 层按 `canWrite`；平台管理员不绕过成员表。
 - **创作模型用 `/ai-models/creation/`**（轻量字段，**无 `is_active`**——历史事故：mock 加了该字段导致真实后端列表永远为空）；创作参数由选中模型的 `capabilities.gen_params` 驱动，不是静态数组。
 - 真实联调踩坑（隔离后端端口、curl 中文 GBK、antd 两字按钮插空格、mock 与真实 409 双路径等）见 `docs/engineering/reference/isolated-backend-smoke.md`，跑 `*_backend_smoke.mjs` 前必读。

@@ -1,6 +1,6 @@
 import { ArrowRightOutlined } from '@ant-design/icons'
 import { App, AutoComplete, Button, Drawer, Input, InputNumber, Radio, Select, Switch } from 'antd'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getErrorMessage } from '@/api/client'
 import { ensureEpisodes, playsApi, type PlayPayload } from '@/api/plays'
@@ -56,6 +56,10 @@ interface Props {
   onSaved: () => void
   /** 当前用户是否可写；只读成员仍可查看设置，但不能切换配音开关。 */
   canWrite?: boolean
+  /** manage 层（owner）：剧设置保存走 PATCH /plays/，editor/viewer 保存必 403。 */
+  canManage?: boolean
+  /** 切剧后旧请求返回的守卫（父级 playIdRef）：晚到结果不得写到新剧 */
+  isCurrentPlay?: (id: number) => boolean
 }
 
 /**
@@ -64,11 +68,12 @@ interface Props {
  * - 底部变更摘要：只显示真实变化的字段
  * - 创作后续动作由用户显式选择（保存并重新生成 / 仅修改），不静默触发流水线
  */
-export function PlaySettingsDrawer({ play, section, onClose, onSaved, canWrite = true }: Props) {
+export function PlaySettingsDrawer({ play, section, onClose, onSaved, canWrite = true, canManage = false, isCurrentPlay = () => true }: Props) {
   const { message } = App.useApp()
   const navigate = useNavigate()
   const token = useAuthStore((s) => s.token)
   const [saving, setSaving] = useState(false)
+  const saveSeqRef = useRef(0)
   const [advancedOpen, setAdvancedOpen] = useState(true)
   const [outlineAction, setOutlineAction] = useState<'keep' | 'regenerate'>('keep')
   const [values, setValues] = useState<SettingsValues>(() => initialValues(play))
@@ -83,10 +88,11 @@ export function PlaySettingsDrawer({ play, section, onClose, onSaved, canWrite =
     }
   }, [section, play])
 
-  const configsReq = useRequest(() => agentConfigApi.list(), [], { manual: section !== 'production' || !token })
+  // deps 必须含 section/token：manual 只在依赖变化时重新判定，否则抽屉打开后列表永远不拉取（配方下拉「暂无数据」）
+  const configsReq = useRequest(() => agentConfigApi.list(), [section, token], { manual: section !== 'production' || !token })
   const configs = configsReq.data ?? []
 
-  const { data: allPlays } = useRequest(() => playsApi.list(), [], { manual: section !== 'info' || !token })
+  const { data: allPlays } = useRequest(() => playsApi.list(), [section, token], { manual: section !== 'info' || !token })
   const genreSuggestions = useMemo(() => {
     const fromData = (allPlays ?? []).map((p) => p.genre).filter(Boolean) as string[]
     return Array.from(new Set([...GENRES, ...fromData])).map((g) => ({ value: g, label: g }))
@@ -104,8 +110,10 @@ export function PlaySettingsDrawer({ play, section, onClose, onSaved, canWrite =
 
   const save = async () => {
     if (!dirty) return
+    if (!canManage) return message.warning('仅短剧属主可修改设置')
     if (!values.title.trim()) return message.warning('标题不能为空')
     if (!values.synopsis.trim()) return message.warning('简介不能为空')
+    const seq = ++saveSeqRef.current
     setSaving(true)
     try {
       const payload: Partial<PlayPayload> = section === 'info'
@@ -117,7 +125,9 @@ export function PlaySettingsDrawer({ play, section, onClose, onSaved, canWrite =
           }
         : {
             total_episodes: values.total_episodes,
-            agent_config_id: values.agent_config_id,
+            // allowClear 清空时 antd 给 undefined，JSON 会丢键导致「提示已保存但未解绑」；
+            // 后端 agent_config_id allow_null（serializers/play.py），显式传 null 才真正解绑
+            agent_config_id: values.agent_config_id ?? null,
             audit_mode: values.audit_mode,
             redo_granularity: values.redo_granularity,
             consistency_mode: values.consistency_mode,
@@ -130,9 +140,11 @@ export function PlaySettingsDrawer({ play, section, onClose, onSaved, canWrite =
       // 集数增加：补齐缺失分集
       if (section === 'production' && episodesDelta > 0) {
         const created = await ensureEpisodes(saved)
+        if (!isCurrentPlay(play.id)) return
         if (created > 0) message.success(`已保存，并新增 ${created} 集`)
         else message.success('已保存')
       } else {
+        if (!isCurrentPlay(play.id)) return
         message.success('已保存')
       }
       onSaved()
@@ -142,9 +154,10 @@ export function PlaySettingsDrawer({ play, section, onClose, onSaved, canWrite =
         navigate(`/console/${play.id}`)
       }
     } catch (e) {
+      if (!isCurrentPlay(play.id)) return
       message.error(getErrorMessage(e, '保存失败'))
     } finally {
-      setSaving(false)
+      if (seq === saveSeqRef.current) setSaving(false)
     }
   }
 
@@ -163,7 +176,7 @@ export function PlaySettingsDrawer({ play, section, onClose, onSaved, canWrite =
           </div>
           <div className="ps-drawer__actions">
             <Button onClick={onClose}>取消</Button>
-            <Button type="primary" loading={saving} disabled={!dirty} onClick={() => void save()}>
+            <Button type="primary" loading={saving} disabled={!dirty || !canManage} onClick={() => void save()}>
               保存
             </Button>
           </div>
@@ -228,6 +241,7 @@ export function PlaySettingsDrawer({ play, section, onClose, onSaved, canWrite =
               loading={configsReq.loading}
               placeholder="选择配方"
               allowClear
+              disabled={!canManage}
               options={configs.map((c) => ({ value: c.id, label: c.is_template ? `${c.name}（模板）` : c.name }))}
               showSearch={{ optionFilterProp: 'label' }}
             />
@@ -246,7 +260,7 @@ export function PlaySettingsDrawer({ play, section, onClose, onSaved, canWrite =
               <Switch
                 checked={values.tts_enabled}
                 onChange={(v) => set('tts_enabled', v)}
-                disabled={!canWrite || saving}
+                disabled={!canWrite || !canManage || saving}
               />
               <span className="ps-field__hint">
                 关闭后不派发配音任务，素材与合成输出静音视频；缺声线 / 缺 TTS 模型只提醒，不影响出片。

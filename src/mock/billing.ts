@@ -100,17 +100,46 @@ const wallets: Wallet[] = [
 
 type MockUser = Pick<User, 'id' | 'username' | 'is_platform_admin'>
 let currentUser: MockUser = { id: 1, username: 'admin', is_platform_admin: true }
+/** setUser 表示登录/注册或测试的显式覆盖；页面刷新后内存态重置，改以持久认证态为准 */
+let userOverridden = false
 let dailyExhausted = false
 
-const isAdmin = () => Boolean(currentUser.is_platform_admin)
+/**
+ * mock 的「当前用户」唯一解析入口。
+ * 刷新后模块内的 currentUser 会回落默认 admin，但真实登录用户仍在 zustand persist
+ * （`shortplay-auth`）里；归属写入、成员权限、凭证/供应商可见性必须共用它，
+ * 否则会出现「按 user2 建剧、按 admin 判权」的双源错位。
+ * `billingMock.setUser` 是显式覆盖（登录/注册也会调用），优先于持久态。
+ */
+export function sessionUser(): MockUser {
+  if (!userOverridden) {
+    try {
+      const raw = localStorage.getItem('shortplay-auth')
+      const u = raw ? JSON.parse(raw)?.state?.user : null
+      if (u && typeof u.id === 'number') {
+        return {
+          id: u.id,
+          username: u.username ?? u.email ?? `user${u.id}`,
+          is_platform_admin: Boolean(u.is_platform_admin),
+        }
+      }
+    } catch {
+      /* 持久态不可读时回退内存态 */
+    }
+  }
+  return currentUser
+}
+
+const isAdmin = () => Boolean(sessionUser().is_platform_admin)
 
 function ensureWallet(): Wallet {
-  let w = wallets.find((x) => x.user === currentUser.id)
+  const user = sessionUser()
+  let w = wallets.find((x) => x.user === user.id)
   if (!w) {
     w = {
       id: S.nextId(),
-      user: currentUser.id,
-      username: currentUser.username,
+      user: user.id,
+      username: user.username,
       balance: 0,
       entries: [],
       created_at: S.nowIso(),
@@ -137,6 +166,7 @@ function appendAdjust(w: Wallet, amount: number, note: string): WalletAdjustResu
 export const billingMock = {
   setUser(user: MockUser) {
     currentUser = user
+    userOverridden = true
   },
   /** 把某用户余额调到指定值（追加一条 adjust 流水，保持账链一致） */
   setBalance(userId: number, balance: number) {
@@ -149,10 +179,11 @@ export const billingMock = {
     dailyExhausted = value
   },
   getState() {
-    return { currentUser: { ...currentUser }, dailyExhausted, wallets }
+    return { currentUser: { ...sessionUser() }, dailyExhausted, wallets }
   },
   reset() {
     currentUser = { id: 1, username: 'admin', is_platform_admin: true }
+    userOverridden = false
     dailyExhausted = false
     for (const w of wallets) {
       w.balance = w.user === 1 ? 6800 : 1200

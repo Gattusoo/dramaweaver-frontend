@@ -1,7 +1,7 @@
 // Mock 工具注册表与市场（对齐 backend ToolRegistry / ToolReviewLog / ToolRating 契约）
 import type { ToolRegistryEntry, ToolReviewAction, ToolType } from '@/types/assistant'
 import { state as S } from './adapter'
-import { billingMock } from './billing'
+import { sessionUser } from './billing'
 import { ago } from './seed'
 
 type Ctx = { params: string[]; body: any; query: Record<string, any> }
@@ -26,7 +26,7 @@ type MockTool = {
 type MockRating = { tool: number; user: number; rating: number; comment: string; created_at: string; updated_at: string }
 type MockLog = { id: number; target: number; actor: number; action: ToolReviewAction; note: string; created_at: string }
 
-const currentUser = () => billingMock.getState().currentUser
+const currentUser = () => sessionUser()
 const isAdmin = () => Boolean(currentUser().is_platform_admin)
 const fail = (status: number, detail: string): never => {
   throw S.httpError(status, { detail })

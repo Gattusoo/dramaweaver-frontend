@@ -19,7 +19,7 @@ import type {
 } from '@/types/creatorFlow'
 import type { Asset, Character, Episode, Play, Shot, TaskRecord } from '@/types/models'
 import { state as S } from './adapter'
-import { billingMock, billingReject } from './billing'
+import { billingReject, sessionUser } from './billing'
 import { voiceProfiles } from './seed'
 import { mockNow } from './deterministic'
 
@@ -142,7 +142,7 @@ export function clearFlowForPlay(playId: number) {
 
 // ─── 基础数据访问 ──────────────────────────────────────────────────────────
 const nowIso = () => S.nowIso()
-const currentUser = () => billingMock.getState().currentUser
+const currentUser = () => sessionUser()
 
 function httpError(status: number, data: Record<string, unknown>) {
   return S.httpError(status, data)

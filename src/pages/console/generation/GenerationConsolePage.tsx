@@ -18,7 +18,7 @@ import { coverStyle } from '@/pages/public/publicTheme'
 import { useAuthStore } from '@/stores/authStore'
 import type { Play, PlayStatus, TaskRecord } from '@/types/models'
 import { completedEpisodes } from '@/utils/labels'
-import { canWritePlay } from '@/utils/permissions'
+import { canManagePlay, canWritePlay } from '@/utils/permissions'
 import { getStatusMeta, isPausedStatus, isTerminalStatus } from '@/utils/statusMap'
 import { EpisodeGrid, PipelineSteps, TaskTable } from './ConsoleSections'
 import { HealthCard } from './HealthCard'
@@ -82,10 +82,11 @@ function GenerationConsoleWorkspace({ playId }: { playId: number }) {
   // 供应商名称仅用于展示，非 admin 无权限时忽略
   const { data: providers = [] } = useRequest(() => aiProviderApi.list().catch(() => []))
 
-  // 进入 PAUSED_AT_* 时自动弹出审核（同一状态只弹一次；已通过 query 打开弹窗时不重复弹）
+  // 进入 PAUSED_AT_* 时自动弹出审核（同一状态只弹一次；已通过 query 打开弹窗时不重复弹）；
+  // 只读成员不自动弹：审核动作是 edit 层，viewer 提交必 403
   if (play && promptedStatus !== play.status) {
     setPromptedStatus(play.status)
-    if (isPausedStatus(play.status) && !redoOpen) setReviewOpen(true)
+    if (isPausedStatus(play.status) && !redoOpen && canWritePlay(user, play)) setReviewOpen(true)
   }
 
   if (loading && !play) return <Skeleton active paragraph={{ rows: 12 }} />
@@ -116,6 +117,8 @@ function GenerationConsoleWorkspace({ playId }: { playId: number }) {
   const done = completedEpisodes(play)
   const noEpisodes = play.episodes.length === 0
   const canWrite = canWritePlay(user, play)
+  // start/publish 属后端 manage_actions（仅 owner）；审核/重做属 edit 层（owner/editor）
+  const canManage = canManagePlay(user, play)
   const displayTasks = recoveryOnly ? (recoveryTasks.data ?? []) : (tasks.data ?? [])
   const refreshAll = () =>
     Promise.all([refresh(true), tasks.refresh(true), health.refresh(true), recoveryTasks.refresh(true)])
@@ -165,20 +168,24 @@ function GenerationConsoleWorkspace({ playId }: { playId: number }) {
             {/* 审核大纲时直接带上大纲引用；按集修改的入口在审核弹窗里 */}
             <AssistantEntry play={play} mention={play.status === 'PAUSED_AT_OUTLINE' ? 'outline' : undefined} />
             {play.status === 'DRAFT' && (
-              <Tooltip title={noEpisodes ? '尚未建立分集，请先在短剧编辑页保存一次以补齐分集' : undefined}>
-                <Button type="primary" icon={<PlayCircleOutlined />} loading={busy === 'start'} disabled={noEpisodes} onClick={() => run('start', () => playsApi.start(play.id), '已提交启动，请在任务表查看状态')}>
+              <Tooltip title={!canManage ? '仅短剧属主可启动生成' : noEpisodes ? '尚未建立分集，请先在短剧编辑页保存一次以补齐分集' : undefined}>
+                <Button type="primary" icon={<PlayCircleOutlined />} loading={busy === 'start'} disabled={noEpisodes || !canManage} onClick={() => run('start', () => playsApi.start(play.id), '已提交启动，请在任务表查看状态')}>
                   启动生成
                 </Button>
               </Tooltip>
             )}
-            <Button type={paused ? 'primary' : 'default'} icon={<EyeOutlined />} disabled={!paused} onClick={() => setReviewOpen(true)}>
-              审核
-            </Button>
-            <Button icon={<RedoOutlined />} disabled={play.status === 'DRAFT'} onClick={() => setRedoOpen(true)}>
-              重做
-            </Button>
-            <Tooltip title={play.status === 'COMPLETED' ? undefined : '全部集数完成后可发布'}>
-              <Button icon={<CloudUploadOutlined />} disabled={play.status !== 'COMPLETED'} loading={busy === 'publish'} onClick={() => run('publish', () => playsApi.publish(play.id), '已提交发布')}>
+            <Tooltip title={canWrite ? undefined : '只读成员不能审核'}>
+              <Button type={paused ? 'primary' : 'default'} icon={<EyeOutlined />} disabled={!paused || !canWrite} onClick={() => setReviewOpen(true)}>
+                审核
+              </Button>
+            </Tooltip>
+            <Tooltip title={canWrite ? undefined : '只读成员不能重做'}>
+              <Button icon={<RedoOutlined />} disabled={play.status === 'DRAFT' || !canWrite} onClick={() => setRedoOpen(true)}>
+                重做
+              </Button>
+            </Tooltip>
+            <Tooltip title={!canManage ? '仅短剧属主可发布' : play.status === 'COMPLETED' ? undefined : '全部集数完成后可发布'}>
+              <Button icon={<CloudUploadOutlined />} disabled={play.status !== 'COMPLETED' || !canManage} loading={busy === 'publish'} onClick={() => run('publish', () => playsApi.publish(play.id), '已提交发布')}>
                 发布
               </Button>
             </Tooltip>
@@ -212,7 +219,7 @@ function GenerationConsoleWorkspace({ playId }: { playId: number }) {
           style={{ marginBottom: 16 }}
           title={`流水线已暂停在审核检查点（${statusLabel}）`}
           action={
-            <Button size="small" type="primary" onClick={() => setReviewOpen(true)}>
+            <Button size="small" type="primary" disabled={!canWrite} onClick={() => setReviewOpen(true)}>
               去审核
             </Button>
           }
@@ -294,8 +301,9 @@ function GenerationConsoleWorkspace({ playId }: { playId: number }) {
       </Card>
 
       <ReviewModal
-        open={reviewOpen}
+        open={reviewOpen && canWrite}
         play={play}
+        canWrite={canWrite}
         onClose={() => setReviewOpen(false)}
         onDone={() => {
           setReviewOpen(false)
@@ -303,8 +311,9 @@ function GenerationConsoleWorkspace({ playId }: { playId: number }) {
         }}
       />
       <RedoModal
-        open={redoOpen}
+        open={redoOpen && canWrite}
         play={play}
+        canWrite={canWrite}
         onClose={() => setRedoOpen(false)}
         onDone={() => {
           setRedoOpen(false)
