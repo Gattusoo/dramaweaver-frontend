@@ -17,7 +17,7 @@
 3. 原始十六进制颜色 150 次（绕过 token 92 次 / 18 文件，目标 0）；
 4. 原始 rgba 颜色 98 次（绕过 token 89 次 / 12 文件，目标 0）。
 
-另 `openspec validate --all` 有 3 条既有 WARNING（部分 spec 的 overview Purpose 少于 50 字符），非本 change 引入。
+另 `openspec validate --all` 仍报告既有的 overview Purpose WARNING（`gate:full` 仅展示末 3 条，含其他既有 spec 的 TBD Purpose），非本 change 引入；本 change 新 spec 的 Purpose 已在归档时手写补齐，不新增 placeholder 警告。
 
 ## 2. mock 验证
 
