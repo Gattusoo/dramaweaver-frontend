@@ -6,6 +6,7 @@
  * 4.3 勾选导入后模型出现在供应商卡片模型列表与 ModelSelector
  * 4.4 重复导入同一模型显示「跳过」，不产生重复 AIModel
  * 4.5 表单切到 kling / hailuo 时提示文案正确显示
+ * 3.6 显式元数据徽标正例（多模态/免费/128K 上下文）与缺省元数据负例（frontend-provider-model-badges）
  *
  * 用法：node tests/provider_discovery_smoke.mjs <frontend-url> <username> <password> <llmProviderId> <klingProviderId>
  */
@@ -57,9 +58,31 @@ try {
   record('4.1 LLM 显示「实时拉取」', llmText.includes('实时拉取'), llmText.slice(0, 80).replace(/\n/g, ' '))
   record('4.1 LLM 列出后端返回的模型',
     llmText.includes('fake-gpt-4o-mini') && llmText.includes('fake-deepseek-v3'))
-  record('4.1 已导入项出现在已启用分组', llmText.includes('已启用') && llmText.includes('fake-deepseek-v3'))
-  // 4.6 缺省元数据不误标：后端 live 发现当前只返回 name/type，不得推断免费/上下文
-  record('4.6 无元数据不显示免费/上下文', !llmText.includes('免费') && !llmText.includes('上下文'))
+  const activeText = await llmModal.locator('[data-section="active"]').innerText()
+  record('4.1 已导入项出现在已启用分组', activeText.includes('fake-gpt-4o'))
+  // 3.6 真实后端元数据正例 / 负例（seeder 的假 OpenAI 端点返回显式 context_length/architecture/pricing）
+  // 重跑幂等：首次运行行在「可添加」，同库重跑时已导入到「已启用」，两个 data 属性二选一。
+  const miniRow = llmModal
+    .locator('[data-available-name="fake-gpt-4o-mini"], [data-model-name="fake-gpt-4o-mini"]')
+    .first()
+  const miniText = await miniRow.innerText()
+  record('3.6 显式多模态展示「多模态」', miniText.includes('多模态'), miniText.slice(0, 80).replace(/\n/g, ' '))
+  record('3.6 显式供应商免费展示「免费」', miniText.includes('免费'))
+  record('3.6 显式上下文展示「128K 上下文」', miniText.includes('128K 上下文'))
+  record('3.6 免费标签标注供应商侧口径',
+    (await miniRow.locator('.sp-prov__badge.is-free').getAttribute('title')) === '供应商侧不收费')
+  record('3.6 抽屉徽标不重复类型', (await llmModal.locator('.sp-prov__badge.is-type').count()) === 0)
+  const noMetaRow = llmModal.locator('[data-model-name="fake-gpt-4o"]').first()
+  const noMetaText = await noMetaRow.innerText()
+  record('3.6 空元数据旧行不按名推断标签', !/多模态|免费|上下文/.test(noMetaText),
+    noMetaText.slice(0, 80).replace(/\n/g, ' '))
+  const deepseekRow = llmModal
+    .locator('[data-available-name="fake-deepseek-v3"], [data-model-name="fake-deepseek-v3"]')
+    .first()
+  const deepseekText = await deepseekRow.innerText()
+  record('3.6 缺省元数据不误标免费/上下文',
+    !deepseekText.includes('免费') && !deepseekText.includes('上下文'),
+    deepseekText.slice(0, 80).replace(/\n/g, ' '))
 
   // ---------- 4.3 / 4.4 导入 ----------
   // 可添加行逐行/全部添加；后端若已被前一次运行导入过，按钮会禁用 → 跳过点击（幂等）
@@ -79,11 +102,28 @@ try {
     const l = await http.get('/ai-providers/')
     const items = Array.isArray(l) ? l : (l?.results ?? [])
     const p = items.find((x) => x.id === pid)
-    return (p?.models ?? []).map((m) => m.model_name)
+    return (p?.models ?? []).map((m) => ({
+      model_name: m.model_name,
+      capabilities: m.capabilities ?? {},
+      cost_config: m.cost_config ?? {},
+    }))
   }, LLM_ID)
+  const importedNames = imported.map((m) => m.model_name)
   record('4.3 模型出现在供应商模型列表',
-    imported.includes('fake-gpt-4o-mini') && imported.includes('fake-deepseek-v3'),
-    JSON.stringify(imported))
+    importedNames.includes('fake-gpt-4o-mini') && importedNames.includes('fake-deepseek-v3'),
+    JSON.stringify(importedNames))
+  const importedMini = imported.find((m) => m.model_name === 'fake-gpt-4o-mini')
+  record('3.6 导入落库保留元数据（上下文/视觉/免费）',
+    importedMini?.capabilities?.context_window === 128000
+      && importedMini?.capabilities?.supports_vision === true
+      && importedMini?.capabilities?.is_free === true,
+    JSON.stringify(importedMini?.capabilities))
+  const activeMini = llmModal.locator('[data-section="active"] [data-model-name="fake-gpt-4o-mini"]').first()
+  await activeMini.waitFor({ state: 'visible', timeout: 5000 }).catch(() => undefined)
+  const activeMiniText = await activeMini.innerText().catch(() => '')
+  record('3.6 导入后已启用行保留三类徽标',
+    ['多模态', '免费', '128K 上下文'].every((label) => activeMiniText.includes(label)),
+    activeMiniText.slice(0, 80).replace(/\n/g, ' '))
 
   // 再导入一次：新契约 models 显式带类型；已存在同名同类型 → skipped（legacy model_names 仍兼容但不再默认全量）
   await page.waitForTimeout(800)
@@ -112,7 +152,7 @@ try {
   record('4.2 可灵显示「内置清单」', klingText.includes('内置清单'), klingText.slice(0, 80).replace(/\n/g, ' '))
   record('4.2 可灵列出 kling-v1 等',
     klingText.includes('kling-v1') && klingText.includes('kling-v2'))
-  record('4.6 可灵无元数据不显示免费/上下文', !klingText.includes('免费') && !klingText.includes('上下文'))
+  record('3.6 可灵无元数据不显示免费/上下文', !klingText.includes('免费') && !klingText.includes('上下文'))
 
   // 导入可灵全部（后端可能已被前一次运行导入过 → 按钮禁用时跳过）
   const klingOk = klingModal.getByRole('button', { name: /全部添加/ })

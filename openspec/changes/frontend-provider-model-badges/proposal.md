@@ -8,8 +8,8 @@ AI 供应商页当前只在卡片上显示模型名称，发现弹窗只有「�
 
 - `AIModel` 只有 `model_type` + `capabilities` / `cost_config` 两个自由 JSON，没有 `modalities` / `context_window` / `is_free` 一等字段。
 - 真实库当前只有 3 条测试模型，`capabilities` / `cost_config` 均为 `{}`。
-- 供应商发现接口（`GET /api/ai-gateway/providers/{id}/models/`）返回可选的 `capabilities` / `cost_config`，但 mock 当前没有返回这两个字段。
-- 后端 live 拉取（`_live_openai_models` / `_live_claude_models`）只保留 `model_name/display_name/model_type`，上游的上下文/价格/模态元数据没有透传。
+- 供应商发现接口（`GET /api/ai-gateway/providers/{id}/models/`）返回可选的 `capabilities` / `cost_config`；立项时（2026-12-03）mock 尚未返回这两个字段（2026-12-08 已补齐并在导入时保留）。
+- 后端 live 拉取（`_live_openai_models` / `_live_claude_models`）立项时只保留 `model_name/display_name/model_type`，上游的上下文/价格/模态元数据未透传（2026-12-08 已实现映射透传，见 tasks 3.6）。
 
 因此本 change 只做**只读展示**：有显式元数据就展示，没有就不展示；不推断、不新增一等字段、不做手工编辑器。
 
@@ -43,9 +43,9 @@ AI 供应商页当前只在卡片上显示模型名称，发现弹窗只有「�
 
 ## 后端依赖
 
-- 真实后端 live 发现目前不透传上游元数据；`capabilities` / `cost_config` 缺失时本 change 不显示任何标签。
-- 已在前端 change 记录依赖；后端需求落到后端 `openspec/changes/`，前端不修改后端 `.py`。
-- 真实后端正例（多模态/免费/上下文）在依赖完成前标记 **blocked**；缺省不展示行为可在隔离后端验证。
+- 2026-12-08 更新：真实后端 live 发现已透传上游元数据并映射为 `capabilities`（`context_window` / `supports_vision` / `is_free`），导入落库保留；原 blocked 条件解除，隔离真实后端正例已通过（tasks 3.6 / evidence.md）。
+- 元数据缺失时本 change 仍不显示任何标签（负例已覆盖）。
+- 后端需求留在后端 `openspec/changes/2026-12-03-backend-provider-model-metadata/`，前端不修改后端 `.py`；后端 change 尚未归档。
 
 ## 验证
 

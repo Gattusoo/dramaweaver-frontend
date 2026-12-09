@@ -31,13 +31,13 @@
 
 ## D4 后端依赖与阻塞
 
-- 后端 live 发现只返回 `model_name/display_name/model_type`，上游 `context_length` / `pricing` / `architecture` 未透传。
-- 前端对缺省字段静默不展示；真实后端正例验证 **blocked**，条件：后端发现接口透传 `capabilities.context_window` / `capabilities.is_free` / `capabilities.supports_vision`。
-- 后端需求落后端 OpenSpec；本仓库只留依赖注记，不改后端 `.py`。
+- 2026-12-08 更新：后端 live 发现已透传上游 `context_length` / `pricing` / `architecture` 并映射为 `capabilities.context_window` / `is_free` / `supports_vision`（`_extract_capabilities`），导入时保留元数据；原 blocked 条件解除。
+- 前端仍对缺省字段静默不展示，不推断；隔离真实后端正例已通过（tasks 3.6 / evidence.md）。
+- 后端需求留在后端 OpenSpec（`2026-12-03-backend-provider-model-metadata`）；本仓库只留依赖注记，不改后端 `.py`。后端 change 尚未归档。
 
 ## D5 测试
 
 - `tests/model_badges_smoke.mjs`：类型、显式多模态、显式免费、零价不免费、128K/1M 格式化、缺失/0 不展示、`showType:false`。
-- `tests/provider_badges_smoke.mjs`：mock 模式下供应商卡片与发现弹窗出现正例标签。
-- 隔离真实后端：验证缺省字段时不出现「免费」「上下文」误标（依赖未完成前不验证正例）。
+- `tests/provider_badges_smoke.mjs`：mock 模式下供应商卡片与统一模型抽屉（`ProviderModelDrawer`）出现正例标签。
+- 隔离真实后端：正例（多模态/免费/128K 上下文）与缺省元数据负例均已验证（tasks 3.6 / evidence.md）。
 - 视觉：`tests/visual_audit.mjs` 桌面 1440×900 + 移动 390×844。

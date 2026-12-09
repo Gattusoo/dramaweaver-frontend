@@ -86,7 +86,12 @@ with tempfile.TemporaryDirectory(prefix="shortplay-discovery-") as temp:
     django_app = get_wsgi_application()
     FAKE_MODELS = [
         {"id": "fake-gpt-4o", "object": "model"},
-        {"id": "fake-gpt-4o-mini", "object": "model"},
+        # 显式元数据正例（badges 3.6）：上下文 + 视觉 + 供应商侧免费
+        {"id": "fake-gpt-4o-mini", "object": "model",
+         "context_length": 128000,
+         "architecture": {"input_modalities": ["text", "image"], "output_modalities": ["text"]},
+         "pricing": {"prompt": "0", "completion": "0"}},
+        # 缺省元数据负例：不得推断免费/上下文
         {"id": "fake-deepseek-v3", "object": "model"},
     ]
 
