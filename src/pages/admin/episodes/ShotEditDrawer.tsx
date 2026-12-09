@@ -13,6 +13,7 @@ import type { AssetQuality } from '@/types/assetOptimization'
 import type { Asset, Character, Shot } from '@/types/models'
 import { latestReadyAsset } from '@/utils/assets'
 import { safeMediaUrl } from '@/utils/media'
+import { shotDisplayStatus, type TtsEnabledInput } from '@/utils/shotStatus'
 import { SHOT_TYPE_OPTIONS } from '@/utils/labels'
 
 export interface ShotEditDrawerProps {
@@ -21,6 +22,8 @@ export interface ShotEditDrawerProps {
   playId: number
   canWrite: boolean
   characters: Character[]
+  /** 剧级配音开关原值（gen_params.tts_enabled，按 isTtsEnabled 归一化） */
+  ttsEnabled: TtsEnabledInput
   onClose: () => void
   onSaved: (shot: Shot) => void
   /** 「满意后去重做」：引导到既有 redo 预检链路，不自动派发 */
@@ -32,7 +35,7 @@ type ShotForm = Pick<Shot, 'shot_type' | 'visual_prompt' | 'dialogue' | 'dialogu
 const PREVIEW_UNSUPPORTED_KEY = 'sp-asset-preview-unsupported'
 
 /** Shot 编辑抽屉：保存调用 PATCH /api/shots/{id}/；同时承载预览草稿、质检与版本对比入口 */
-export function ShotEditDrawer({ shot, playId, canWrite, characters, onClose, onSaved, onRedo }: ShotEditDrawerProps) {
+export function ShotEditDrawer({ shot, playId, canWrite, characters, ttsEnabled, onClose, onSaved, onRedo }: ShotEditDrawerProps) {
   const { message } = App.useApp()
   const [form] = Form.useForm<ShotForm>()
   const [saving, setSaving] = useState(false)
@@ -73,10 +76,22 @@ export function ShotEditDrawer({ shot, playId, canWrite, characters, onClose, on
         .sort((a, b) => b.version - a.version)
     : []
   const image = latestReadyAsset(shotAssets.filter((a) => a.asset_type === 'IMAGE'))
+  const audio = latestReadyAsset(shotAssets.filter((a) => a.asset_type === 'AUDIO'))
   const quality =
     image && typeof image.metadata.quality === 'object' && image.metadata.quality != null
       ? (image.metadata.quality as AssetQuality)
       : undefined
+  // 页面数据是打开时的快照；抽屉自己实时拉资产，徽章优先用实时资产派生，
+  // 避免「生成完成后同一抽屉里版本/质检已就绪、标题却仍等待中」。
+  // 资产请求返回后只用实时结果：快照 FK 可能指向已删除 / 已 SUPERSEDED 的资产。
+  const displayShot =
+    shot && assetsReq.data !== undefined
+      ? {
+          ...shot,
+          current_image_asset: image?.id ?? null,
+          current_audio_asset: audio?.id ?? null,
+        }
+      : shot
 
   const save = async () => {
     if (!shot) return
@@ -126,7 +141,7 @@ export function ShotEditDrawer({ shot, playId, canWrite, characters, onClose, on
           shot && (
             <Space>
               编辑 Shot {shot.shot_number}
-              <StatusBadge status={shot.status} size="small" />
+              <StatusBadge status={shotDisplayStatus(displayShot ?? shot, { ttsEnabled, characters })} size="small" />
             </Space>
           )
         }

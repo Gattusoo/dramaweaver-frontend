@@ -60,9 +60,9 @@ check('反向依赖与入口可达性已记录', () => {
   assert.ok(index.unreachableSourceFiles.includes('src/pages/admin/plays/EpisodeTable.tsx'))
 })
 
-check('默认 8 / 扩展 18 套件保留 CORE 展开关系', () => {
+check('默认 8 / 扩展 19 套件保留 CORE 展开关系', () => {
   assert.equal(index.tests.coreMockSuites.length, 8)
-  assert.equal(index.tests.allMockSuites.length, 18)
+  assert.equal(index.tests.allMockSuites.length, 19)
   for (const suite of index.tests.coreMockSuites) assert.ok(index.tests.allMockSuites.includes(suite))
 })
 

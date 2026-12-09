@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-08T11:23:34.377Z",
+  "generatedAt": "2026-12-09T03:43:33.781Z",
   "root": ".",
   "scope": "前端源码结构；不是后端 API 契约或测试通过证明",
   "entry": "src/main.tsx",
   "router": "src/router/index.tsx",
   "summary": {
-    "sourceFiles": 200,
-    "reachableSourceFiles": 197,
+    "sourceFiles": 201,
+    "reachableSourceFiles": 198,
     "routeEntries": 39,
     "pageRoutes": 33,
     "redirectRoutes": 4,
@@ -4458,24 +4458,24 @@
       "endpoints": []
     },
     "src/components/tree/TaskTree.tsx": {
-      "lines": 93,
-      "sha256": "cf194399a2e5503d642f0c5d47868f8e66c5cc0442e11b1693ba63f8ce48d9bd",
+      "lines": 94,
+      "sha256": "291a4ff9768a08579478b487a2183ed4c666a2fe602f4c01d5ddd732501b72cb",
       "exports": [
         {
           "name": "TaskNodeKind",
-          "line": 6
+          "line": 7
         },
         {
           "name": "TaskNodeInfo",
-          "line": 8
+          "line": 9
         },
         {
           "name": "TaskTreeProps",
-          "line": 16
+          "line": 17
         },
         {
           "name": "TaskTree",
-          "line": 35
+          "line": 36
         }
       ],
       "imports": [
@@ -4498,11 +4498,17 @@
           "specifier": "@/types/models",
           "resolved": "src/types/models.ts",
           "line": 4
+        },
+        {
+          "specifier": "@/utils/shotStatus",
+          "resolved": "src/utils/shotStatus.ts",
+          "line": 5
         }
       ],
       "dependencies": [
         "src/components/ui/StatusBadge.tsx",
-        "src/types/models.ts"
+        "src/types/models.ts",
+        "src/utils/shotStatus.ts"
       ],
       "unresolvedImports": [],
       "externalDependencies": [
@@ -5597,20 +5603,20 @@
       "endpoints": []
     },
     "src/mock/adapter.ts": {
-      "lines": 203,
-      "sha256": "04fa20f438e6d27333c8d87dec570fcd745d387a43907ec25b5f8c8607b5119e",
+      "lines": 216,
+      "sha256": "89251eec01eddd2df2571398ef390b55d09bdd0b70b6077e2a6a8762a0d80920",
       "exports": [
         {
           "name": "mockResponse",
-          "line": 169
+          "line": 182
         },
         {
           "name": "state",
-          "line": 173
+          "line": 186
         },
         {
           "name": "mockAdapter",
-          "line": 175
+          "line": 188
         }
       ],
       "imports": [
@@ -5637,7 +5643,7 @@
         {
           "specifier": "./routes",
           "resolved": "src/mock/routes.ts",
-          "line": 176
+          "line": 189
         }
       ],
       "dependencies": [
@@ -6114,8 +6120,8 @@
       "endpoints": []
     },
     "src/mock/seed.ts": {
-      "lines": 450,
-      "sha256": "b6565d6d77cc446d5f0650412d375ef71cd36193a24ff6235dfa2bf990634698",
+      "lines": 466,
+      "sha256": "5a74d91399deb840ef0d3783d318451c0c49d69c8c07d811ee45696c5d4334e7",
       "exports": [
         {
           "name": "ago",
@@ -6162,8 +6168,12 @@
           "line": 373
         },
         {
+          "name": "linkCurrentShotAssets",
+          "line": 429
+        },
+        {
           "name": "mkTasks",
-          "line": 428
+          "line": 444
         }
       ],
       "imports": [
@@ -6807,8 +6817,8 @@
       "endpoints": []
     },
     "src/pages/admin/episodes/EpisodeEditorPage.tsx": {
-      "lines": 321,
-      "sha256": "bbc394a5cc83e0d9c49c413bf4b764dfe12431f664887f4b88922a3d0dce056c",
+      "lines": 327,
+      "sha256": "5eaa1d062ec6d207570512198e510cb162eb290b66f7972f0c7955e71e464cf7",
       "exports": [
         {
           "name": "EpisodeEditorPage",
@@ -7088,20 +7098,20 @@
       "endpoints": []
     },
     "src/pages/admin/episodes/ShotCards.tsx": {
-      "lines": 94,
-      "sha256": "1d168a418783844eea89b612fd86fe5e8686b8bea16d2bb9e720eb295ef9de03",
+      "lines": 97,
+      "sha256": "10208c2aa3ce3e551bad3a531e907a162788cc5777aab0d15bd6411c4f5e2a5d",
       "exports": [
         {
           "name": "ShotCardsProps",
-          "line": 7
+          "line": 8
         },
         {
           "name": "ShotCards",
-          "line": 17
+          "line": 20
         },
         {
           "name": "SceneChips",
-          "line": 66
+          "line": 69
         }
       ],
       "imports": [
@@ -7126,16 +7136,22 @@
           "line": 4
         },
         {
+          "specifier": "@/utils/shotStatus",
+          "resolved": "src/utils/shotStatus.ts",
+          "line": 5
+        },
+        {
           "specifier": "./episode-editor.css",
           "resolved": "src/pages/admin/episodes/episode-editor.css",
-          "line": 5
+          "line": 6
         }
       ],
       "dependencies": [
         "src/components/ui/StatusBadge.tsx",
         "src/pages/admin/episodes/episode-editor.css",
         "src/types/models.ts",
-        "src/utils/labels.ts"
+        "src/utils/labels.ts",
+        "src/utils/shotStatus.ts"
       ],
       "unresolvedImports": [],
       "externalDependencies": [
@@ -7147,16 +7163,16 @@
       "endpoints": []
     },
     "src/pages/admin/episodes/ShotEditDrawer.tsx": {
-      "lines": 249,
-      "sha256": "2e056f6d8397e027e0788f0e179a5d102f2867619e44e6bed55a36b6e22fe07e",
+      "lines": 264,
+      "sha256": "46c6c575d63205df349c58372f8fec6f06f7ebd774fa3b48556877af8c43852a",
       "exports": [
         {
           "name": "ShotEditDrawerProps",
-          "line": 18
+          "line": 19
         },
         {
           "name": "ShotEditDrawer",
-          "line": 35
+          "line": 38
         }
       ],
       "imports": [
@@ -7236,9 +7252,14 @@
           "line": 15
         },
         {
+          "specifier": "@/utils/shotStatus",
+          "resolved": "src/utils/shotStatus.ts",
+          "line": 16
+        },
+        {
           "specifier": "@/utils/labels",
           "resolved": "src/utils/labels.ts",
-          "line": 16
+          "line": 17
         }
       ],
       "dependencies": [
@@ -7253,7 +7274,8 @@
         "src/types/models.ts",
         "src/utils/assets.ts",
         "src/utils/labels.ts",
-        "src/utils/media.ts"
+        "src/utils/media.ts",
+        "src/utils/shotStatus.ts"
       ],
       "unresolvedImports": [],
       "externalDependencies": [
@@ -11154,8 +11176,8 @@
       "endpoints": []
     },
     "src/pages/dev/ComponentsPreviewPage.tsx": {
-      "lines": 141,
-      "sha256": "c6533881f8c9b3392252feb4e1d6ca8d2ff919799f5c4f0c5e772248436efdf5",
+      "lines": 151,
+      "sha256": "e7ac608ab79a8c00a7ed049285c3f2f8877f6ae5bb16db1e2ebfe2ab25d15012",
       "exports": [
         {
           "name": "ComponentsPreviewPage",
@@ -14591,6 +14613,7 @@
         "src/utils/labels.ts",
         "src/utils/modelBadges.ts",
         "src/utils/permissions.ts",
+        "src/utils/shotStatus.ts",
         "src/utils/statusMap.ts"
       ],
       "endpoints": []
@@ -15119,6 +15142,50 @@
       "externalDependencies": [],
       "importedBy": [
         "src/components/auth/AuthModal.tsx"
+      ],
+      "endpoints": []
+    },
+    "src/utils/shotStatus.ts": {
+      "lines": 52,
+      "sha256": "82ee3ce06ac7f07323869a80c76d9fc3318482ac0c97904b651909ffae2bb65f",
+      "exports": [
+        {
+          "name": "TtsEnabledInput",
+          "line": 3
+        },
+        {
+          "name": "isTtsEnabled",
+          "line": 9
+        },
+        {
+          "name": "ShotDisplayContext",
+          "line": 15
+        },
+        {
+          "name": "shotRequiresAudio",
+          "line": 27
+        },
+        {
+          "name": "shotDisplayStatus",
+          "line": 43
+        }
+      ],
+      "imports": [
+        {
+          "specifier": "@/types/models",
+          "resolved": "src/types/models.ts",
+          "line": 1
+        }
+      ],
+      "dependencies": [
+        "src/types/models.ts"
+      ],
+      "unresolvedImports": [],
+      "externalDependencies": [],
+      "importedBy": [
+        "src/components/tree/TaskTree.tsx",
+        "src/pages/admin/episodes/ShotCards.tsx",
+        "src/pages/admin/episodes/ShotEditDrawer.tsx"
       ],
       "endpoints": []
     },
@@ -21566,6 +21633,7 @@
       "tests/mock_409_smoke.mjs",
       "tests/provider_badges_smoke.mjs",
       "tests/provider_management_smoke.mjs",
+      "tests/shot_status_smoke.mjs",
       "tests/assistant_smoke.mjs",
       "tests/harness_smoke.mjs",
       "tests/learning_smoke.mjs",
@@ -21587,7 +21655,8 @@
       "tests/smoke_membership.py",
       "tests/smoke_model_quick_config.py",
       "tests/smoke_provider_discovery.py",
-      "tests/smoke_provider_management.py"
+      "tests/smoke_provider_management.py",
+      "tests/smoke_shot_status.py"
     ],
     "visual": {
       "runner": "tests/visual_audit.mjs",

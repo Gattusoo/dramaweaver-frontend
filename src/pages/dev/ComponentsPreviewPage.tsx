@@ -11,7 +11,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { ProgressRing } from '@/components/ui/ProgressRing'
 import { StatCard } from '@/components/ui/StatCard'
 import { StatusBadge } from '@/components/ui/StatusBadge'
-import { plays } from '@/mock/seed'
+import { mkAssets, linkCurrentShotAssets, plays } from '@/mock/seed'
 import { colors } from '@/theme/tokens'
 import { STATUS_MAP } from '@/utils/statusMap'
 
@@ -36,7 +36,17 @@ export default function ComponentsPreviewPage() {
   const { message } = App.useApp()
   const [dialog, setDialog] = useState<'danger' | 'normal' | null>(null)
   const [selectedShot, setSelectedShot] = useState<number>()
-  const detail = useMemo(() => plays[1], [])
+  // seed.plays 是未回填 current_* 的静态快照；预览 TaskTree 前按 mock 运行时同语义回填
+  const detail = useMemo(() => {
+    const play = structuredClone(plays[1])
+    linkCurrentShotAssets(play, mkAssets(play))
+    // 派生口径夹具：后端不维护 Shot.status，徽章必须按资产派生。
+    // EP3 Scene 1 Shot 1 已有 READY 图片，把 raw status 故意置回 PENDING：
+    // TaskTree 若误用 raw status 会显示「等待中」，冒烟测试据此判别。
+    const shot1 = play.episodes[2]?.scenes[0]?.shots[0]
+    if (shot1?.current_image_asset != null) shot1.status = 'PENDING'
+    return play
+  }, [])
   const firstScene = detail.episodes[0]?.scenes[0]
 
   return (

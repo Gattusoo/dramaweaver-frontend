@@ -240,7 +240,12 @@ export default function EpisodeEditorPage() {
                   {scene.description}
                 </p>
               )}
-              <ShotCards shots={scene.shots} characters={characters} onEdit={setEditingShot} />
+              <ShotCards
+                shots={scene.shots}
+                characters={characters}
+                ttsEnabled={play.gen_params?.tts_enabled}
+                onEdit={setEditingShot}
+              />
             </section>
           )
         })
@@ -290,6 +295,7 @@ export default function EpisodeEditorPage() {
         playId={play.id}
         canWrite={canWrite}
         characters={characters}
+        ttsEnabled={play.gen_params?.tts_enabled}
         onClose={() => setEditingShot(null)}
         onSaved={(s) => {
           patchShot(s)

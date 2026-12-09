@@ -18,6 +18,14 @@ const db = {
   /** 冻结原因登记表（play id → reason）；flow 与 plays 路由共用 */
   frozen: {} as Record<number, string>,
 }
+// 启动即回填每个短剧的镜头当前资产指针：GET 短剧详情不经过 assetsOf，
+// 若等懒加载才回填，首次进入分集编辑器会把已出图分镜误判为等待中。
+for (const p of db.plays) {
+  const assets = seed.mkAssets(p)
+  seed.linkCurrentShotAssets(p, assets)
+  db.assets.set(p.id, assets)
+}
+
 let nextId = 5000
 const nowIso = () => mockNowIso()
 
@@ -39,7 +47,11 @@ function findPlay(id: number) {
   return p
 }
 const assetsOf = (p: Play) => {
-  if (!db.assets.has(p.id)) db.assets.set(p.id, seed.mkAssets(p))
+  if (!db.assets.has(p.id)) {
+    const assets = seed.mkAssets(p)
+    seed.linkCurrentShotAssets(p, assets)
+    db.assets.set(p.id, assets)
+  }
   return db.assets.get(p.id)!
 }
 const tasksOf = (p: Play) => {
@@ -61,6 +73,7 @@ function setStatus(p: Play, status: PlayStatus) {
     return { ...old, status: f.status, scenes: old.scenes.length ? old.scenes.map((s) => ({ ...s, shots: s.shots.map((sh) => ({ ...sh, status: f.status === 'PENDING' ? 'PENDING' : sh.status === 'PENDING' && ['COMPOSING', 'COMPLETED'].includes(f.status) ? 'READY' : sh.status })) })) : f.scenes.map((s) => ({ ...s, episode: old.id })) }
   })
   db.assets.set(p.id, mergeAssets(db.assets.get(p.id), seed.mkAssets(p)))
+  seed.linkCurrentShotAssets(p, db.assets.get(p.id)!)
 }
 
 /**

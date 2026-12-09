@@ -425,6 +425,22 @@ export function mkAssets(play: Play): Asset[] {
   return list
 }
 
+/** 按最终资产列表回填镜头当前资产指针（与后端 Asset.save 同步 current_* FK 同语义）。 */
+export function linkCurrentShotAssets(play: Play, assets: Asset[]) {
+  const latest = (shotId: number, type: Asset['asset_type']) =>
+    assets
+      .filter((a) => a.shot === shotId && a.asset_type === type && a.status === 'READY')
+      .reduce<Asset | null>((best, a) => (!best || a.version > best.version ? a : best), null)
+  for (const episode of play.episodes) {
+    for (const scene of episode.scenes) {
+      for (const shot of scene.shots) {
+        shot.current_image_asset = latest(shot.id, 'IMAGE')?.id ?? null
+        shot.current_audio_asset = latest(shot.id, 'AUDIO')?.id ?? null
+      }
+    }
+  }
+}
+
 export function mkTasks(play: Play): TaskRecord[] {
   if (play.status === 'DRAFT') return []
   const t = (task_type: string, status: TaskRecord['status'], min: number, ai_provider: number | null, error = ''): TaskRecord => ({

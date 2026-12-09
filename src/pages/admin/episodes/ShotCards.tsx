@@ -2,11 +2,14 @@ import { EditOutlined } from '@ant-design/icons'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import type { Character, Shot } from '@/types/models'
 import { SHOT_TYPE_LABEL } from '@/utils/labels'
+import { shotDisplayStatus, type TtsEnabledInput } from '@/utils/shotStatus'
 import './episode-editor.css'
 
 export interface ShotCardsProps {
   shots: Shot[]
   characters: Character[]
+  /** 剧级配音开关原值（gen_params.tts_enabled，按 isTtsEnabled 归一化） */
+  ttsEnabled: TtsEnabledInput
   onEdit: (shot: Shot) => void
 }
 
@@ -14,7 +17,7 @@ export interface ShotCardsProps {
  * 分镜卡片网格：景别 + 画面 prompt + 台词 + 时长/状态，整卡打开 ShotEditDrawer。
  * 镜头是创作主单位，卡片让 prompt 与台词完整可见（表格里永远只能省略）。
  */
-export function ShotCards({ shots, characters, onEdit }: ShotCardsProps) {
+export function ShotCards({ shots, characters, ttsEnabled, onEdit }: ShotCardsProps) {
   const nameOf = (id: number | null) => characters.find((c) => c.id === id)?.name
   const sorted = [...shots].sort((a, b) => a.shot_number - b.shot_number)
 
@@ -38,7 +41,7 @@ export function ShotCards({ shots, characters, onEdit }: ShotCardsProps) {
               <span className="ee-shot__top">
                 <span className="ee-shot__num sp-num">#{shot.shot_number}</span>
                 <span className="ee-shot__type">{SHOT_TYPE_LABEL[shot.shot_type]}</span>
-                <StatusBadge status={shot.status} size="small" />
+                <StatusBadge status={shotDisplayStatus(shot, { ttsEnabled, characters })} size="small" />
               </span>
               <span className="ee-shot__prompt" title={shot.visual_prompt}>
                 {shot.visual_prompt || '画面描述待生成'}

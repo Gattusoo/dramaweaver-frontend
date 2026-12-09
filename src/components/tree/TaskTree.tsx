@@ -2,6 +2,7 @@ import { Tree, type TreeDataNode } from 'antd'
 import { useMemo, useState } from 'react'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import type { Episode, Play, Scene, Shot } from '@/types/models'
+import { shotDisplayStatus } from '@/utils/shotStatus'
 
 export type TaskNodeKind = 'play' | 'episode' | 'scene' | 'shot'
 
@@ -53,7 +54,7 @@ export function TaskTree({ play, onSelect, showRoot = false, height }: TaskTreeP
               return {
                 key: shKey,
                 isLeaf: true,
-                title: <NodeTitle name={`Shot ${sh.shot_number}`} status={sh.status} meta={`${sh.duration_estimate}s`} />,
+                title: <NodeTitle name={`Shot ${sh.shot_number}`} status={shotDisplayStatus(sh, { ttsEnabled: play.gen_params?.tts_enabled, characters: play.characters })} meta={`${sh.duration_estimate}s`} />,
               }
             }),
           }
