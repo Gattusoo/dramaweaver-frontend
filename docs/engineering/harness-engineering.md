@@ -201,6 +201,20 @@ OpenAI 的表述是 **“Humans steer. Agents execute.”**：人负责方向与
 | 定期简化 harness（禁用组件跑基准） | **判据澄清后确认为已覆盖**：Anthropic 移除的是"补偿模型能力不足"的组件（任务拆分）；本仓库 gate 检查的是**不变量**（契约/证据/分层方向），不随模型能力演进过时。组件退出条件已含在 P2-7 三问（每条指令问"什么情况可删"）；真要裁撤时先跑 gate:full 基准对照 metrics/ 趋势 | 已覆盖（判据不同） |
 | 高吞吐合并策略（快合快修） | **前提不适用**：本仓库单写会话（R10）、单审查者、直推 main 无 PR 流；"agent 3.5 PR/天超人类审查带宽"场景不存在，放宽合并检查与单写会话纪律直接冲突 | 不照搬（前提不成立） |
 
+### 2026-12-10 追加（外部课程 learn-harness-engineering 对照）
+
+仓库 `walkinglabs/learn-harness-engineering`（14 讲 + 8 项目 + `audit-harness.sh` + `harness-creator` skill）对照结论：
+
+| 课程项 | 本仓库处理 | 结论 |
+|---|---|---|
+| L01–L12（五子系统/WIP=1/三层验证/可观测性/清洁状态） | 20 轮已落地等价或更强物（多为机制而非散文）；audit 40+ 检查项约 85% 已覆盖 | 已覆盖 |
+| L13 loop engineering | maker-checker 已有（§5.0）；**ratchet 已成文**（session-notes TEMPLATE："验证不通过 = revert 到上一绿点，禁止带病前进"）；goal/timer 循环模板否决（OpenSpec 四件套更强） | 已落地（ratchet 本轮成文） |
+| L14 graph engineering | **否决**：单 agent 单仓库无并行/分支/回退编排需求；图的"提前决策"由 OpenSpec 四件套承担 | 不照搬 |
+| audit-harness.sh | **本轮本地化**：`checkHarnessIntegrity()` 进 gate（16 零件存在性检查，缺失 FAIL）——harness 自身零件（skill/rules/hooks/runner）被误删时跑 gate 即尖叫 | 已落地（本轮） |
+| harness-creator skill | **否决全量形态**：组件全有但散落为 checklist（§5.2）+ TEMPLATE + 四件套；一键生成器价值低于维护成本 | 不照搬 |
+| 课程本身 | `docs/engineering/reference/harness-course-walkinglabs.md` 索引（采纳/否决记录，非事实源） | 已收录 |
+
+
 
 
 

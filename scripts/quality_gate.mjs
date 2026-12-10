@@ -832,6 +832,46 @@ function checkCodebaseIndex() {
   return res.status === 0
 }
 
+/**
+ * harness 零件完整性 gate（2026-12-10 落地，audit-harness.sh 本地化）：
+ * gate 查产出不变量，本函数查 harness 自身的零件——skill/rules/hooks/契约矩阵缺失时
+ * 跑 gate 就尖叫，不靠下次会话人工发现。只收机械可判的 CRITICAL（存在+非空），
+ * 散文约定（命名/措辞）不收——误报成本高于漏报。
+ */
+function checkHarnessIntegrity() {
+  const PARTS = [
+    { path: 'README.md', label: '项目入口说明' },
+    { path: '.claude/skills/frontend-delivery-quality-gate/SKILL.md', label: '交付质量门禁 skill（R1-R10 权威源）' },
+    { path: '.claude/rules/frontend-contracts.md', label: '契约细则（API/类型/mock 路径门控）' },
+    { path: '.claude/rules/frontend-ui.md', label: '视觉细则' },
+    { path: '.claude/rules/frontend-lifecycle.md', label: '生命周期细则' },
+    { path: '.claude/agents/code-reviewer.md', label: '独立 reviewer 定义（干活/检查分离）' },
+    { path: '.claude/settings.json', label: '权限 deny + hooks 配置' },
+    { path: 'scripts/gate_check.sh', label: '归档组合门禁脚本' },
+    { path: 'scripts/claude_hooks.mjs', label: 'PreToolUse/PostToolUse hooks 实现' },
+    { path: 'scripts/smoke_backend_runner.mjs', label: '真实后端统一 runner' },
+    { path: 'scripts/index_codebase.mjs', label: '代码索引生成器' },
+    { path: 'docs/engineering/session-notes/TEMPLATE.md', label: '会话交接模板' },
+    { path: 'docs/engineering/rework-lessons.md', label: '复盘根因（8 大根因防重蹈）' },
+    { path: 'docs/engineering/reference/env-setup.md', label: '环境清单（新机器对照）' },
+    { path: '.githooks/pre-commit', label: 'pre-commit hook（提交前跑 gate）' },
+    { path: '.github/workflows/quality-gate.yml', label: 'CI 质量门禁工作流' },
+  ]
+  const missing = []
+  for (const p of PARTS) {
+    const abs = join(ROOT, ...p.path.split('/'))
+    if (!existsSync(abs) || !readFileSync(abs, 'utf8').trim()) {
+      missing.push(`${p.path}（${p.label}）`)
+    }
+  }
+  if (missing.length) {
+    addProblem(`harness 零件缺失/为空 ${missing.length} 项：${missing.join('；')}。harness 完整性是开工前提，先恢复再跑 gate。`)
+    return { parts: PARTS.length, missing: missing.length }
+  }
+  addNote(`harness 零件完整性：${PARTS.length} 项全部存在且非空`)
+  return { parts: PARTS.length, missing: 0 }
+}
+
 function main() {
   const changes = collectChangeStatus()
   const archiveInfo = checkArchives()
@@ -845,6 +885,7 @@ function main() {
   const knowledgeInfo = checkKnowledgePaths()
   checkTaskLineEndings(changes)
   const importLayeringInfo = checkImportLayering()
+  const harnessInfo = checkHarnessIntegrity()
   checkChange(opts.change)
   const indexCurrent = checkCodebaseIndex()
 
@@ -865,6 +906,7 @@ function main() {
     process.stdout.write(`  CLAUDE.md: ${claudeInfo.lines}/${claudeInfo.budget} lines\n`)
     process.stdout.write(`  token mismatches: ${tokenMismatches.length}\n`)
     process.stdout.write(`  import layering: ${importLayeringInfo.files} files / ${importLayeringInfo.violations} violations (whitelist ${importLayeringInfo.whitelist})\n`)
+    process.stdout.write(`  harness integrity: ${harnessInfo.parts} parts / ${harnessInfo.missing} missing\n`)
   }
 
   if (opts.runtime) runRuntime()
@@ -917,6 +959,8 @@ function main() {
           progress: progressInfo,
           claude: claudeInfo,
           tokenMismatches,
+          importLayering: importLayeringInfo,
+          harness: harnessInfo,
           indexCurrent,
         },
         null,
