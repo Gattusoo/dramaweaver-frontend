@@ -551,7 +551,7 @@ function runRuntime() {
   }
 }
 
-function printStatus(changes, archiveInfo, completeNotArchived, colorInfo, tokenMismatches, docInfo, progressInfo) {
+function printStatus(changes, archiveInfo, completeNotArchived, colorInfo, tokenMismatches, docInfo, progressInfo, knowledgeInfo, claudeInfo) {
   const active = changes
   const totalDone = active.reduce((s, c) => s + c.completed, 0)
   const totalAll = active.reduce((s, c) => s + c.total, 0)
@@ -890,7 +890,7 @@ function main() {
   const indexCurrent = checkCodebaseIndex()
 
   if (opts.status && !opts.json) {
-    printStatus(changes, archiveInfo, completeNotArchived, colorInfo, tokenMismatches, docInfo, progressInfo)
+    printStatus(changes, archiveInfo, completeNotArchived, colorInfo, tokenMismatches, docInfo, progressInfo, knowledgeInfo, claudeInfo)
   } else if (!opts.json) {
     const active = changes
     const totalDone = active.reduce((s, c) => s + c.completed, 0)
