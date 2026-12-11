@@ -8,14 +8,17 @@
   - 每个用户注册时由 billing 信号发放 1000 分赠金（REGISTER_GRANT_POINTS=1000）
   - 4 部 DRAFT 短剧（各有 1 集）：成功启动/结算、整额退回、余额不足、每日渲染额度
   - smoke_billing 的 UserQuotaOverride 起始 3600s；Node 脚本通过 /__smoke__/quota
-    动态降到 1s 触发 4029 预检与异步任务失败路径，再恢复，避免影响 settle/refund 启动
+    动态降到 1s 并注入已用时长触发 4029 预检与异步任务失败路径，再恢复，避免影响
+    settle/refund 启动
 
 额外只读/验收辅助端点（仅本测试使用）：
   - GET  /__smoke__/db：钱包、流水、任务、审计、限额覆盖
   - POST /__smoke__/billing/settle：调用真实 settle_task（模拟 worker 终态成功）
   - POST /__smoke__/billing/refund：调用真实 refund_hold（模拟 worker 终态失败）
-  - POST /__smoke__/quota：调整属主每日渲染额度（验收每日额度预检）
-这两个 POST 只是把「worker 终态」带进验收；真实 worker 未在隔离进程内运行。
+  - POST /__smoke__/quota：调整属主每日渲染额度；可带 daily_render_used_seconds
+    通过真实 consume_daily_render 注入当日已用时长（累加语义；Play start 只拒绝 used >= limit）
+前两个 POST 只是把「worker 终态」带进验收；/__smoke__/quota 是额度/已用时长的写入型夹具。
+真实 worker 未在隔离进程内运行。
 启动时打印一行 BILLING_SEED JSON。
 """
 import json
@@ -168,6 +171,10 @@ with tempfile.TemporaryDirectory(prefix="shortplay-billing-") as temp:
                     "override_enabled": True,
                 },
             )
+            used_seconds = payload.get("daily_render_used_seconds")
+            if used_seconds is not None:
+                from apps.billing.services.quotas import consume_daily_render
+                consume_daily_render(billing_user.pk, int(used_seconds))
             return json_response(start_response, {"ok": True})
         return django_app(environ, start_response)
 

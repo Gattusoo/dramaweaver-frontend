@@ -9,8 +9,8 @@
 | 指标 | 数值 |
 | --- | --- |
 | 主 specs（capability） | **25** |
-| 已归档变更 | **21**（未完成任务 0） |
-| 活跃变更 | **20**；tasks 138/299，open 161 |
+| 已归档变更 | **22**（未完成任务 0） |
+| 活跃变更 | **19**；tasks 138/290，open 152 |
 | 真实联调未完成项 | **17** |
 | 原始色值 | 150 次（token 定义 58 / 绕过 92 / 18 文件 / 68 色） |
 | token 不一致 | 0 |
@@ -18,7 +18,7 @@
 
 ## 需要人工关注
 
-- **complete 未归档（0）**：无。2026-12-11 已归档 `frontend-assistant-entry-consolidation`、`frontend-backend-error-localization`、`frontend-studio-home-card-redesign`（后者 superseded，`--skip-specs`）。
+- **complete 未归档（0）**：无。2026-12-11 已归档 `frontend-assistant-entry-consolidation`、`frontend-backend-error-localization`、`frontend-studio-home-card-redesign`（后者 superseded，`--skip-specs`）、`frontend-backend-smoke-debt`（纯测试债，`--skip-specs`）。
 - **归档例外**：`2026-11-01-frontend-public-landing` 的 5.2/5.3 已按例外记录处理（公开区当前下线，恢复时验收），见该归档 `tasks.md`。
 - **真实联调债**：17 项，分布见 `npm run status` 的逐 change 列表；不要用 mock 结果代替。
 

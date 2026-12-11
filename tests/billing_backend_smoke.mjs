@@ -8,7 +8,7 @@
  * 覆盖：
  *   7.1 注册赠金 → 生成派发 hold → settle（差额退回）/ refund（整额退回）；余额不足时
  *       start 同步预检 402/4001（needed/balance、Play 保持 DRAFT、不建 TaskRecord）；
- *       每日额度 start 预检 402/4029（通过 /__smoke__/quota 动态降到 1s，测完恢复）；
+ *       每日额度 start 预检 402/4029（通过 /__smoke__/quota 降到 1s 并注入 used=1s，测完恢复）；
  *       异步渲染路径仍 202 + FAILED TaskRecord 前缀；
  *       助手 402/4001（needed/balance）且不落用户消息/运行态。
  *   7.2 管理员列表/ adjust 流水与审计；普通用户 403；UI 发放成功并刷新余额。
@@ -205,8 +205,10 @@ record('7.1 任务列表无 play 3 的 OUTLINE 任务（预检在派发前拒绝
   `rows=${taskRows.length}`)
 
 // ================= 7.1 每日渲染额度（同步 4029 + 异步 FAILED 两条路径）=================
-// 先把属主每日额度降到 1 秒（起始 3600 秒保证 settle/refund 的 start 预检通过）
-await smokePost('/__smoke__/quota', { daily_render_seconds: 1 })
+// 后端 Play start 预检顺序：每日额度 → 槽位 → 余额（gate.py:99-114）。上一段余额为 0
+// 不影响 4029；但每日额度判定是 used >= limit，只降 limit、used=0 时额度预检会通过，
+// 随后被余额预检拦成 4001。这里同时注入 used=1s，保证 4029 分支真实可触达。
+await smokePost('/__smoke__/quota', { daily_render_seconds: 1, daily_render_used_seconds: 1 })
 const startDaily = await api(owner.token, 'POST', '/plays/4/start/')
 const stStartDaily = await state()
 record('7.1 每日额度 start 预检：HTTP 402 + code=4029 + reason=daily_render_exhausted',
@@ -342,7 +344,7 @@ try {
       entriesOf(st9, OWNER_ID).some((e) => e.type === 'adjust' && e.amount === 1000 && e.note === 'UI 验收补发'),
     JSON.stringify(uiAudit[0]?.detail))
   record('7.2 管理员菜单含钱包管理', await (async () => {
-    await adminPage.locator('.sp-rail__item[aria-haspopup="menu"]').click()
+    await adminPage.locator('nav.sp-rail button[aria-haspopup="menu"]').click()
     await adminPage.locator('.ant-dropdown:visible').waitFor({ timeout: 4000 })
     return (await adminPage.locator('.ant-dropdown:visible').getByText('钱包管理', { exact: true }).count()) === 1
   })())
@@ -362,7 +364,7 @@ try {
   const viewerPage = await viewerCtx.newPage()
   await viewerPage.goto(`${FRONTEND}/admin/wallets`, { waitUntil: 'domcontentloaded' })
   await viewerPage.getByText('仅平台管理员可访问').waitFor({ timeout: 10_000 })
-  await viewerPage.locator('.sp-rail__item[aria-haspopup="menu"]').click()
+  await viewerPage.locator('nav.sp-rail button[aria-haspopup="menu"]').click()
   await viewerPage.locator('.ant-dropdown:visible').waitFor({ timeout: 4000 })
   const viewerMenu = await viewerPage.locator('.ant-dropdown:visible').getByText('钱包管理', { exact: true }).count()
   record('7.2 UI 普通用户管理员页无权限、菜单无钱包管理', viewerMenu === 0, `menu=${viewerMenu}`)

@@ -91,7 +91,7 @@ try {
   await page.getByText('预扣冻结').first().waitFor({ timeout: 5000 })
 
   // ---- 2. 管理员菜单 + 钱包管理 ----
-  await page.locator('.sp-rail__item[aria-haspopup="menu"]').click()
+  await page.locator('nav.sp-rail button[aria-haspopup="menu"]').click()
   await page.locator('.ant-dropdown:visible').waitFor({ timeout: 4000 })
   record('admin-menu-wallet-entry', (await page.locator('.ant-dropdown:visible').getByText('钱包管理', { exact: true }).count()) === 1)
   await page.keyboard.press('Escape')
@@ -196,7 +196,7 @@ try {
   await userPage.goto(`${base}/admin/wallets`, { waitUntil: 'domcontentloaded' })
   await userPage.getByText('仅平台管理员可访问').waitFor({ timeout: 10_000 })
   record('admin-wallets-page-gate', true)
-  await userPage.locator('.sp-rail__item[aria-haspopup="menu"]').click()
+  await userPage.locator('nav.sp-rail button[aria-haspopup="menu"]').click()
   await userPage.locator('.ant-dropdown:visible').waitFor({ timeout: 4000 })
   const userAdminWalletMenu = await userPage.locator('.ant-dropdown:visible').getByText('钱包管理', { exact: true }).count()
   record('admin-wallets-menu-hidden', userAdminWalletMenu === 0, `items=${userAdminWalletMenu}`)

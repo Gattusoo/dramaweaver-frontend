@@ -325,11 +325,29 @@ const clearTier = await api(owner.token, 'PATCH', `/agent-configs/${configId}/`,
   assistant_models: { small: null, medium: null },
 })
 const getCleared = await api(owner.token, 'GET', `/agent-configs/${configId}/`)
-record('接线 1.1 null 清档成功（回退单档语义）',
+// 契约依据：后端 apps/creation/serializers/agent.py:221-240 —— PATCH 按档合并，
+// null = 删除该档；全部删除后回传 {}（回退单档），不是保留 null 键。
+const clearedTiers = getCleared.body?.data?.assistant_models
+record('接线 1.1 null 删除档位后 GET 回传 {}（回退单档语义）',
   clearTier.status === 200 &&
-    getCleared.body?.data?.assistant_models?.small === null &&
-    getCleared.body?.data?.assistant_models?.medium === null,
-  `status=${clearTier.status} ${JSON.stringify(getCleared.body?.data?.assistant_models)}`)
+    clearedTiers !== null && typeof clearedTiers === 'object' && !Array.isArray(clearedTiers) &&
+    Object.keys(clearedTiers).length === 0,
+  `status=${clearTier.status} ${JSON.stringify(clearedTiers)}`)
+
+// 显式 {} = 清空全部档位（后端 test_empty_object_clears_all_tiers 固化语义）
+const setTierAgain = await api(owner.token, 'PATCH', `/agent-configs/${configId}/`, {
+  assistant_models: { small: PLATFORM_MODEL.id },
+})
+const clearAllTiers = await api(owner.token, 'PATCH', `/agent-configs/${configId}/`, {
+  assistant_models: {},
+})
+const getClearedAll = await api(owner.token, 'GET', `/agent-configs/${configId}/`)
+const allTiers = getClearedAll.body?.data?.assistant_models
+record('接线 1.1 显式 {} 清空全部档位',
+  setTierAgain.status === 200 && clearAllTiers.status === 200 &&
+    allTiers !== null && typeof allTiers === 'object' && !Array.isArray(allTiers) &&
+    Object.keys(allTiers).length === 0,
+  `set=${setTierAgain.status} clear=${clearAllTiers.status} ${JSON.stringify(allTiers)}`)
 
 if (ownConfig.status === 201) await api(owner.token, 'DELETE', `/agent-configs/${configId}/`)
 
