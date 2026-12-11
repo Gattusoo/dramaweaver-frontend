@@ -292,7 +292,7 @@ instance.interceptors.response.use(
       // 并用更具体的文案替代通用「无权限」，让属主知道去找管理员而不是排查自己的权限。
       const body = error.response?.data as Record<string, unknown> | undefined
       if (body?.code === 4003) {
-        toastError(`该作品已被冻结：${typeof body.detail === 'string' && body.detail ? body.detail : '请联系平台管理员'}`)
+        toastError(`该作品已被冻结：${localizeBackendMessage(body.detail, '请联系平台管理员')}`)
       } else {
         toastError('无权限执行此操作')
       }

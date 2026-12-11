@@ -2,7 +2,7 @@ import { isAxiosError } from 'axios'
 import { App } from 'antd'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { assistantApi } from '@/api/assistant'
-import { billingErrorOf, billingErrorMessage, getErrorMessage } from '@/api/client'
+import { billingErrorOf, billingErrorMessage, getErrorMessage, localizeBackendMessage } from '@/api/client'
 import { probeRealtimeConfig, useAssistantRealtime } from '@/hooks/useAssistantRealtime'
 import type {
   AssistantEvent, AssistantMessage, AssistantProposal, AssistantQuestion, AssistantSession,
@@ -159,7 +159,7 @@ export function useAssistantSession(playId: number, initialSessionId: number | n
         setAnnouncement(`助手有 ${ev.data.questions.length} 个问题需要你回答`)
         return false
       case 'error':
-        setNotice({ kind: 'error', text: ev.data.detail || '本轮执行失败' })
+        setNotice({ kind: 'error', text: localizeBackendMessage(ev.data.detail, '本轮执行失败') })
         setQueued([])
         return true
       case 'budget_exceeded':

@@ -1,5 +1,9 @@
 # Spec Delta
 
+## Purpose
+
+定义后端错误文案在前端展示前的集中本地化：已知英文默认文案翻译为中文，含中文文案原样透传，未知英文回退调用方中文 fallback，避免英文原文泄漏到界面。
+
 ## ADDED Requirements
 
 ### Requirement: 后端错误文案中文化兜底

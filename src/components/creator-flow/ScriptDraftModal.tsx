@@ -403,7 +403,7 @@ export function ScriptImportModal({
           type="error" showIcon className="cf-alert" title={error}
           description={blockers.length > 0 && (
             <ul className="cf-blocker-list">
-              {blockers.map((b, i) => <li key={`${b.code}-${i}`}>{b.message}</li>)}
+              {blockers.map((b, i) => <li key={`${b.code}-${i}`}>{localizeBackendMessage(b.message)}</li>)}
             </ul>
           )}
         />

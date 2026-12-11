@@ -39,6 +39,10 @@ try {
       mixed: localize('TTS 模型不可用', '操作失败'),
       unknownEnglish: localize('Some unexpected backend failure', '操作失败'),
       empty: localize('', '操作失败'),
+      nonStringNull: localize(null, '操作失败'),
+      nonStringNumber: localize(123, '操作失败'),
+      nonStringObject: localize({ detail: 'x' }, '操作失败'),
+      nonStringArray: localize([], '操作失败'),
     }
   })
 
@@ -53,6 +57,10 @@ try {
   record('mixed-chinese-preserved', out.mixed === 'TTS 模型不可用', out.mixed)
   record('unknown-english-falls-back', out.unknownEnglish === '操作失败', out.unknownEnglish)
   record('empty-falls-back', out.empty === '操作失败', out.empty)
+  record('non-string-null-falls-back', out.nonStringNull === '操作失败', out.nonStringNull)
+  record('non-string-number-falls-back', out.nonStringNumber === '操作失败', out.nonStringNumber)
+  record('non-string-object-falls-back', out.nonStringObject === '操作失败', out.nonStringObject)
+  record('non-string-array-falls-back', out.nonStringArray === '操作失败', out.nonStringArray)
 } finally {
   await browser.close()
 }

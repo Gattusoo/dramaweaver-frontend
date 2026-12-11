@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { assistantApi } from '@/api/assistant'
+import { localizeBackendMessage } from '@/api/client'
 import { useAuthStore } from '@/stores/authStore'
 import type { AssistantEvent, RealtimeConfig } from '@/types/assistant'
 
@@ -248,7 +249,7 @@ export function useAssistantRealtime(options: AssistantRealtimeOptions): Assista
           if (msg.type === 'interrupt_ack') return // 保持「停止中」，等 cancelled/done 收尾
           if (msg.type === 'error') {
             setInterruptingSafe(false)
-            cbRef.current.onInterruptError(msg.detail || '中断失败')
+            cbRef.current.onInterruptError(localizeBackendMessage(msg.detail, '中断失败'))
           }
         }
 

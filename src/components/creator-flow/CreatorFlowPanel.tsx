@@ -13,6 +13,7 @@ import { assetApi } from '@/api/plays'
 import { flowApi } from '@/api/flow'
 import {
   billingErrorOf, billingErrorMessage, flowErrorOf, flowErrorMessage, getErrorMessage, isFrozenError,
+  localizeBackendMessage,
 } from '@/api/client'
 import { useRequest } from '@/hooks/useRequest'
 import { useCreatorFlow } from '@/hooks/useCreatorFlow'
@@ -477,7 +478,7 @@ export function CreatorFlowPanel({
                 return (
                   <li key={`${b.code}-${i}`} className="cf-blocker">
                     <span className="cf-blocker__code">{b.code}</span>
-                    <span className="cf-blocker__msg">{b.message}</span>
+                    <span className="cf-blocker__msg">{localizeBackendMessage(b.message)}</span>
                     <ChipList chips={chips} onOpen={(target) => onOpenEpisode(flow.episode, target)} />
                     {needCharacters && <Button size="small" type="link" disabled={frozen} onClick={onOpenCharacters}>管理角色</Button>}
                     {needEpisode && <Button size="small" type="link" onClick={() => onOpenEpisode(flow.episode)}>打开分集</Button>}
