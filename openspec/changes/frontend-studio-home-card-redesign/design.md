@@ -1,5 +1,7 @@
 # Design: /studio 首页项目卡去 AI 感改版
 
+> **状态：superseded（2026-12-11 归档）**：`/studio` 列表页已由 `frontend-assistant-entry-consolidation` 删除；本设计仅作历史记录，不再实施，spec delta 不合并。
+
 ## 背景与根因
 
 AI 味的具体来源（代码可指认，非玄学）：

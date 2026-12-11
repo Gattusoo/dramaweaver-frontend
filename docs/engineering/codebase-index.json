@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-11T13:37:40.478Z",
+  "generatedAt": "2026-12-11T13:41:43.721Z",
   "root": ".",
   "scope": "前端源码结构；不是后端 API 契约或测试通过证明",
   "entry": "src/main.tsx",
@@ -4228,7 +4228,7 @@
     },
     "src/components/creator-flow/ScriptDraftModal.tsx": {
       "lines": 438,
-      "sha256": "f97137f99d46847b062a7b0599c79a2dbb9f45645a7bbfe4844bf66396e612db",
+      "sha256": "c5417965454818a34449dc4630e1d00ed816610760a0243b49e88bf8376feb32",
       "exports": [
         {
           "name": "ScriptDraftModal",

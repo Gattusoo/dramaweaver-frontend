@@ -1,5 +1,7 @@
 # Proposal: /studio 首页项目卡去 AI 感改版
 
+> **状态：superseded（2026-12-11 归档）**：目标页面 `/studio` 列表页已由 `frontend-assistant-entry-consolidation` 删除，本 change 的实现对象不存在；归档使用 `--skip-specs`，不合并本 change 的「创作助手首页」spec delta。
+
 ## Why
 
 /studio 首页（创作助手首页）的继续创作大卡、待你拍板卡、项目网格卡三处，占位都使用 `--sp-color-primary → --sp-color-accent` 的亮紫渐变 + 一道 0.45~0.5 透明度的题材首字大字（`studio.css` 的 `hero-glyph / pending-glyph / glyph`），叠加整卡紫描边，观感偏「模板 dashboard / AI 生成占位」，与产品想要的「内容优先」不符。

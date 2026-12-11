@@ -1,5 +1,7 @@
 # Tasks: /studio 首页项目卡去 AI 感改版
 
+> **状态：superseded（2026-12-11 归档）**：目标页面 `/studio` 列表页已由 `frontend-assistant-entry-consolidation` 删除；以下勾选与截图是当时的历史证据，当前代码已无对应页面。归档使用 `--skip-specs`。
+
 ## 1. 项目网格卡（ProjectCard → 3:4 竖卡）
 
 - [x] 1.1 改写 `ProjectCard`：3:4 封面链接（有封面=真实封面 + 底部渐变信息条；无封面=题材深色渐变 + 低透明水印 / muted 平色 + 题材徽章），主点击直达 `/studio/:playId`
@@ -28,12 +30,12 @@
 ## 4. 收口
 
 - [x] 4.1 视觉审计：桌面 + 移动截图（改动前后对比），确认无亮紫渐变大字残留
-  - 证据：`node tests/visual_audit.mjs` PASS 18/18；`test-results/visual/desktop__studio.png` / `mobile__studio.png`
+  - 证据：历史 `node tests/visual_audit.mjs` PASS 18/18（2026-12-01，当时 /studio 在默认路由）；`test-results/visual/desktop__studio.png` / `mobile__studio.png`。当前页面已删除，manifest 未保留，截图仅作历史记录。
 - [x] 4.2 `npm run gate -- --change frontend-studio-home-card-redesign --require-complete` 通过
   - 证据：勾选后重跑通过（见下）
 - [x] 4.3 `npm run gate:full` 通过（tsc / lint / build / openspec validate）
   - 证据：`npm run gate:full` → WARN（仅历史遗留：public-landing 归档余项、全仓原始色值基线），无本 change 新增错误
 - [x] 4.4 `npm run smoke` 通过（卡片跳转 / 状态展示不回归）
   - 证据：`npm run smoke` PASS 6/6 套件
-- [x] 4.5 同类扫描：确认 `/works`、`/rank`、`/` 未被本改动影响（CoverGlyph 本体未动）
+- [x] 4.5 同类扫描：确认 `/plays`、`/` 未被本改动影响（CoverGlyph 本体未动）
   - 证据：仅改 `StudioIndexPage.tsx` 与 `studio.css` 的 `sp-studio-home__*`；`CoverGlyph.tsx`、`work.css`、`publicTheme.ts` 未改
