@@ -7,7 +7,19 @@
 
 ### Requirement: 创作助手工作台
 
-系统 SHALL 在 /plays/:id、/console/:playId（含审核检查点弹窗）提供「创作助手」入口，进入 /studio/:playId 三栏工作台：左侧为短剧结构与会话列表，中间为对话，右侧为工作区。对话 SHALL 包含消息列表（纯文本渲染，工具调用默认折叠）、计划进度 / ToT 探索摘要、提问卡、提案摘要卡与输入区；输入区 SHALL 支持 Enter 发送、Shift+Enter 换行、@ 引用剧集或角色，运行中同一位置切换为「停止」。工作区 SHALL 提供内容（原文，待审提案就地在原文位置展示 diff）、提案、影响范围、记忆四个页签。窄屏（< lg）SHALL 退化为「结构 / 对话 / 工作区」三个标签页。
+系统 SHALL 在 /plays/:id、/console/:playId（含审核检查点弹窗）、作品卡 hover 快捷操作与直接 URL 提供「创作助手」入口，进入 /studio/:playId 三栏工作台：左侧为短剧结构与会话列表，中间为对话，右侧为工作区。对话 SHALL 包含消息列表（纯文本渲染，工具调用默认折叠）、计划进度 / ToT 探索摘要、提问卡、提案摘要卡与输入区；输入区 SHALL 支持 Enter 发送、Shift+Enter 换行、@ 引用剧集或角色，运行中同一位置切换为「停止」。工作区 SHALL 提供内容（原文，待审提案就地在原文位置展示 diff）、提案、影响范围、记忆四个页签。窄屏（< lg）SHALL 退化为「结构 / 对话 / 工作区」三个标签页。
+
+主导航 SHALL NOT 提供「助手」一级入口；/studio 列表首页 SHALL NOT 存在，仅保留 /studio/:playId 工作台路由。
+
+#### Scenario: 经作品卡进入工作台
+
+- **WHEN** 用户在 /plays hover 任意作品卡并点击「助手」
+- **THEN** 导航到 /studio/:playId 三栏工作台
+
+#### Scenario: /studio 列表页不存在
+
+- **WHEN** 用户访问 /studio（无 playId）
+- **THEN** 落到 404 页；主导航中无指向该地址的「助手」一级入口
 
 #### Scenario: 发送消息
 
