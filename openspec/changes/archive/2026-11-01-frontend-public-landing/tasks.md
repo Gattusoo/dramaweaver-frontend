@@ -29,5 +29,12 @@
 ## 5. 验证
 
 - [x] 5.1 npx tsc -b、oxlint、vite build 通过
-- [ ] 5.2 mock 模式：未登录打开 `/` 不跳登录；`/plays` 仍要求登录；登录后默认进 `/plays`
-- [ ] 5.3 后端公开接口落地后联调（另开后端 change）
+
+## 归档例外（2026-12-11 记录）
+
+- **5.2 mock 模式验证**：不适用——公开区实现已从当前代码下线。核实：`src/router/index.tsx` 无 `/explore`、`/watch/:playId` 路由，`/` 在 `ProtectedRoute` 内重定向 `/create`；`src/api/public.ts`、`src/types/public.ts`、`src/mock/public.ts` 均不存在；`src/pages/public/` 仅余样式/主题工具。
+- **5.3 后端公开接口联调**：阻塞——后端公开接口未落地，且前端公开区当前不可达，无验收对象。
+- **原因**：归档时公开区尚未完成验证；后续公开区入口被移除，原任务失去验收对象，不能勾选为通过。
+- **owner**：前端仓库（恢复公开区时）。
+- **下次验收条件**：启动恢复公开区的 change 时，先恢复路由/API/页面，再补 5.2 mock 验证与 5.3 真实后端联调；在此之前不得把本 change 当作已验证。
+- **相关主 spec 现状**：`openspec/specs/frontend/public-landing|public-gallery|app-infrastructure` 仍保留公开区目标契约，恢复时需同步核实。
