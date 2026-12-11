@@ -7,6 +7,8 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { WorkCard, WorkCardSkeleton } from '@/components/work/WorkCard'
 import { useRequest } from '@/hooks/useRequest'
+import { useAuthStore } from '@/stores/authStore'
+import { canWritePlay } from '@/utils/permissions'
 import { getStatusMeta, isPausedStatus } from '@/utils/statusMap'
 import { ImportPlayModal } from './ImportPlayModal'
 import { MyInvitationsCard } from './MyInvitationsCard'
@@ -46,6 +48,7 @@ function matchesSearch(p: { title: string; synopsis?: string; genre?: string }, 
  *  待拍板（审核暂停）的卡排在网格最前，组内仍按当前排序键排序。 */
 export default function PlayListPage() {
   const navigate = useNavigate()
+  const user = useAuthStore((s) => s.user)
   const [keyword, setKeyword] = useState('')
   const [statusFilter, setStatusFilter] = useState<string[]>([])
   const [genreFilter, setGenreFilter] = useState<string[]>([])
@@ -227,7 +230,14 @@ export default function PlayListPage() {
         <ul className="sp-work-grid">
           {plays.map((p) => (
             <li key={p.id}>
-              <WorkCard play={p} reviewTo={isPausedStatus(p.status) ? `/console/${p.id}?action=review` : undefined} />
+              <WorkCard
+                play={p}
+                reviewTo={
+                  isPausedStatus(p.status) && canWritePlay(user, p)
+                    ? `/console/${p.id}?action=review`
+                    : undefined
+                }
+              />
             </li>
           ))}
         </ul>

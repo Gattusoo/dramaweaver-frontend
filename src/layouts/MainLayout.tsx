@@ -229,7 +229,7 @@ export default function MainLayout() {
                 aria-label={r.label}
                 onClick={() => goNav(r.to)}
               >
-                {/* 未登录点这里弹登录（创作/作品/助手等受限入口），已登录正常导航 */}
+                {/* 未登录点这里弹登录（创作/作品等受限入口），已登录正常导航 */}
                 <span className="sp-rail__icon" aria-hidden="true">
                   {r.icon}
                 </span>

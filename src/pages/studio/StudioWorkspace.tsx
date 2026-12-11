@@ -25,7 +25,6 @@ import { latestReadyAsset } from '@/utils/assets'
 import { formatMoney } from '@/utils/labels'
 import { isPausedStatus, isRunningStatus } from '@/utils/statusMap'
 import { mentionMenu, resolveMention, withMentions } from './mentions'
-import { rememberLastVisited } from './lastVisited'
 import { SelectionQuote } from './SelectionQuote'
 import { StudioCanvas, type CanvasTab } from './StudioCanvas'
 import { StudioNavigator, type CanvasFocus } from './StudioNavigator'
@@ -105,11 +104,6 @@ export function StudioWorkspace({ play, onPlayChanged }: StudioWorkspaceProps) {
     p.delete('mention') // 引用只在进入时消费一次
     setParams(p, { replace: true })
   }, [a.sessionId, focus, params, setParams])
-
-  // 记录最近进入的剧与集，供 /studio 首页「继续创作」定位（仅本机，不落后端）
-  useEffect(() => {
-    rememberLastVisited({ id: play.id, episodeId: focus.type === 'episode' ? focus.id : null, at: Date.now() })
-  }, [play.id, focus])
 
   // 运行中产生的新提案：自动在工作区打开（渲染期同步，避免 effect 内 setState）
   const newest = a.proposals.at(-1)

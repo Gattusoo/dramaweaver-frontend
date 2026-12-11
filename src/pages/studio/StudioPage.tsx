@@ -23,7 +23,7 @@ export default function StudioPage() {
         title={notFound ? '短剧不存在或已删除' : '加载失败'}
         extra={
           notFound ? (
-            <Button onClick={() => navigate('/studio')}>选择其他短剧</Button>
+            <Button onClick={() => navigate('/plays')}>选择其他短剧</Button>
           ) : (
             <Button type="primary" onClick={() => void refresh()}>
               重试

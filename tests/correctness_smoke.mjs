@@ -9,6 +9,7 @@
  * 3. assistant 预览：`getProposalPreview` 首次失败后点「重试」必须重新请求并渲染预览
  *    （修复前只清 error，弹窗永久停在骨架屏）。
  * 4. distribution 渠道：操作列「删除」必须可达并完成删除（修复前删除入口缺失）。
+ * 5. 作品卡待拍板入口：owner hover 显示「去审核」、viewer 不显示；/studio/999 404 回退 /plays。
  *
  * 用法：node tests/correctness_smoke.mjs <frontend-url>
  *   前置：VITE_USE_MOCK=true 的 Vite dev server 已在运行。
@@ -186,6 +187,50 @@ try {
     await sleep(1500)
     const rowsAfter = await page.locator('.ant-table-row').count()
     record('channel-delete-works', rowsAfter === rowsBefore - 1, `行数 ${rowsBefore} → ${rowsAfter}（${confirmTitle}）`)
+  }
+
+  // ---- 5. 作品卡待拍板入口与 /studio 404 回退 ----
+  await spaGo('/plays')
+  await page.waitForSelector('.sp-work__cover-link', { timeout: 15000 })
+  const pausedCard = page.locator('.sp-work.is-paused').first()
+  const hasPausedCard = (await pausedCard.count()) > 0
+  record('plays-paused-card-present', hasPausedCard, hasPausedCard ? '存在待拍板卡' : '未找到待拍板卡')
+  const ownerReview = pausedCard.locator('a[aria-label="去审核"]')
+  const ownerReviewCount = await ownerReview.count()
+  record('plays-owner-review-link', ownerReviewCount === 1, `去审核链接 ${ownerReviewCount} 个`)
+  const ownerReviewHref = ownerReviewCount ? await ownerReview.first().getAttribute('href') : ''
+  record('plays-owner-review-href', /^\/console\/\d+\?action=review$/.test(ownerReviewHref ?? ''), ownerReviewHref ?? '')
+  await pausedCard.hover()
+  await sleep(300)
+  const actionsOpacity = await pausedCard.locator('.sp-work__actions').evaluate((el) => getComputedStyle(el).opacity)
+  record('plays-review-hover-visible', actionsOpacity === '1', `opacity=${actionsOpacity}`)
+
+  await spaGo('/studio/999')
+  await page.waitForSelector('.ant-result-title', { timeout: 15000 })
+  const notFoundTitle = await page.locator('.ant-result-title').first().innerText()
+  record('studio-404-shown', notFoundTitle.includes('短剧不存在或已删除'), notFoundTitle)
+  await page.locator('.ant-result-extra button:has-text("选择其他短剧")').click()
+  await sleep(600)
+  const fallbackPath = await page.evaluate(() => window.location.pathname)
+  record('studio-404-back-to-plays', fallbackPath === '/plays', fallbackPath)
+
+  // viewer 上下文：只读成员不应看到「去审核」
+  const viewerContext = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+  await viewerContext.addInitScript(() => {
+    localStorage.setItem('shortplay-auth', JSON.stringify({
+      state: { token: 'mock-access', refreshToken: 'mock-refresh', user: { id: 2, username: 'viewer', email: 'v@b.c', role: 'user' } },
+      version: 0,
+    }))
+  })
+  const viewerPage = await viewerContext.newPage()
+  try {
+    await viewerPage.goto(`${base}/plays`, { waitUntil: 'domcontentloaded' })
+    await viewerPage.waitForSelector('.sp-work__cover-link', { timeout: 15000 })
+    const viewerPaused = viewerPage.locator('.sp-work.is-paused').first()
+    const viewerReviewCount = await viewerPaused.locator('a[aria-label="去审核"]').count()
+    record('plays-viewer-no-review-link', viewerReviewCount === 0, `去审核链接 ${viewerReviewCount} 个`)
+  } finally {
+    await viewerContext.close()
   }
 
   if (errors.length) console.log(`pageerror: ${errors.join(' | ')}`)

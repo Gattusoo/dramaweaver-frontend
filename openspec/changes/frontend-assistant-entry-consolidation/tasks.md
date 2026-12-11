@@ -22,9 +22,11 @@
 
 - [x] 3.1 删除 `scripts/preview_shots.mjs`、`scripts/preview_proxy.mjs`；停掉预览 dev server
   - 证据：两文件已删；后台 vite（bp16n0nc1）待停
-- [x] 3.2 视觉审计：/plays 待拍板置顶 + hover「去审核」截图（桌面+移动）；路由清单移除 /studio
-  - 证据：`node tests/visual_audit.mjs` PASS 16/16；`desktop__plays.png` 两张待拍板卡排最前；`visual_audit.mjs` DEFAULT_ROUTES 移除 /studio
+- [x] 3.2 视觉审计：/plays 待拍板置顶截图（桌面）+ hover「去审核」交互回归（桌面）；触屏无 hover，移动端走详情页审核入口；路由清单移除 /studio
+  - 证据：`node tests/visual_audit.mjs` PASS 16/16（2026-12-02）；`test-results/visual/desktop__plays.png` 两张待拍板卡排最前；`tests/correctness_smoke.mjs` 新增 owner hover 显示「去审核」、viewer 不显示、`/studio/999` 返回 `/plays` 三条断言
 - [x] 3.3 `npm run gate:full` 通过；`npm run smoke` 通过
   - 证据：gate:full WARN（仅历史遗留：public-landing 归档余项、旧 change 未归档、全仓原始色值基线）；smoke PASS 6/6
 - [x] 3.4 旧 change `frontend-studio-home-card-redesign` 标注 superseded（归档时）；本 change tasks 逐条带证据勾选
   - 证据：本 change design D4 已注明 superseded；归档时在 PROGRESS 标注
+- [x] 3.5 review 修复（2026-12-11）：`/studio/999` 404 回退改 `/plays`；/plays 仅对有写权限的暂停作品传 `reviewTo`（viewer 不显示）；spec delta 保留既有 409 / 成本预览场景；/plays 的两条新增 requirement 迁至 play-management delta
+  - 证据：`src/pages/studio/StudioPage.tsx:26`、`src/pages/admin/plays/PlayListPage.tsx` 权限门控；`tests/correctness_smoke.mjs` 回归；`npm run gate -- --change ... --require-complete --require-evidence` 通过

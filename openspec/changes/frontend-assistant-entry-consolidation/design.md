@@ -24,7 +24,7 @@ sorted.sort((a, b) => Number(isPausedStatus(b.status)) - Number(isPausedStatus(a
 
 ### D3 「去审核」主操作：WorkCard 可选 prop，不污染共用组件
 
-WorkCard 新增 `reviewTo?: string`；仅当传入且 `isPausedStatus(play.status)` 时，hover 操作区在「打开」「助手」前插入「去审核」Link（`{reviewTo}`）。/plays 对 paused 剧传 `/console/${p.id}?action=review`；其它页面（/create 最近作品）不传 prop，行为与 DOM 不变。
+WorkCard 新增 `reviewTo?: string`；仅当传入且 `isPausedStatus(play.status)` 时，hover 操作区在「打开」「助手」前插入「去审核」Link（`{reviewTo}`）。/plays 对 paused 剧传 `/console/${p.id}?action=review`；其它页面不传 prop，行为与 DOM 不变（当前 WorkCard 仅被 /plays 使用；/create 最近作品用 WorkMediaItem，不涉及）。viewer 等无写权限成员不传 `reviewTo`，不显示「去审核」（审核弹窗对只读成员不可写）。
 
 理由：WorkCard 被 /plays、/create 共用；直接在组件内写死「去审核」会把该入口带到不该出现的页面（R10 同类扫描）。可选 prop 让入口由页面语义决定。
 

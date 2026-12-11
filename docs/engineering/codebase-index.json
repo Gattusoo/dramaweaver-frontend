@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-09T03:43:33.781Z",
+  "generatedAt": "2026-12-11T13:22:34.772Z",
   "root": ".",
   "scope": "前端源码结构；不是后端 API 契约或测试通过证明",
   "entry": "src/main.tsx",
   "router": "src/router/index.tsx",
   "summary": {
-    "sourceFiles": 201,
-    "reachableSourceFiles": 198,
+    "sourceFiles": 200,
+    "reachableSourceFiles": 197,
     "routeEntries": 39,
     "pageRoutes": 33,
     "redirectRoutes": 4,
@@ -516,7 +516,7 @@
     },
     "src/api/client.ts": {
       "lines": 576,
-      "sha256": "bfc508ab20539e8272d2b08335f70bfff6af14c09ca4a86df2ee9df17ca8931b",
+      "sha256": "a372a30cb535d0e116d66c302e1918b7d87de6af63e58ed9b3f84c4e58f02bce",
       "exports": [
         {
           "name": "USE_MOCK",
@@ -661,6 +661,7 @@
         "src/components/creator-flow/CreatorFlowPanel.tsx",
         "src/components/creator-flow/QuickModelConfigModal.tsx",
         "src/components/creator-flow/ScriptDraftModal.tsx",
+        "src/hooks/useAssistantRealtime.ts",
         "src/hooks/useAssistantSession.ts",
         "src/pages/admin/assets/AssetLibraryPage.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
@@ -4016,20 +4017,20 @@
       "endpoints": []
     },
     "src/components/creator-flow/CreatorFlowPanel.tsx": {
-      "lines": 618,
-      "sha256": "8abed09a27e41e88fe544e5f957817a453d782fe8e4be2b47bf64247d39995cb",
+      "lines": 619,
+      "sha256": "43927b47cbfe148260afcb51a538a6458c8cb4d97f419c8bddb0a2bdbe65574c",
       "exports": [
         {
           "name": "EpisodeTarget",
-          "line": 58
+          "line": 59
         },
         {
           "name": "CreatorFlowPanelProps",
-          "line": 166
+          "line": 167
         },
         {
           "name": "CreatorFlowPanel",
-          "line": 199
+          "line": 200
         }
       ],
       "imports": [
@@ -4066,42 +4067,42 @@
         {
           "specifier": "@/hooks/useRequest",
           "resolved": "src/hooks/useRequest.ts",
-          "line": 17
+          "line": 18
         },
         {
           "specifier": "@/hooks/useCreatorFlow",
           "resolved": "src/hooks/useCreatorFlow.ts",
-          "line": 18
+          "line": 19
         },
         {
           "specifier": "@/types/models",
           "resolved": "src/types/models.ts",
-          "line": 19
+          "line": 20
         },
         {
           "specifier": "@/types/creatorFlow",
           "resolved": "src/types/creatorFlow.ts",
-          "line": 20
+          "line": 21
         },
         {
           "specifier": "@/components/asset/AssetDownloadButton",
           "resolved": "src/components/asset/AssetDownloadButton.tsx",
-          "line": 27
+          "line": 28
         },
         {
           "specifier": "@/utils/labels",
           "resolved": "src/utils/labels.ts",
-          "line": 28
+          "line": 29
         },
         {
           "specifier": "./ScriptDraftModal",
           "resolved": "src/components/creator-flow/ScriptDraftModal.tsx",
-          "line": 29
+          "line": 30
         },
         {
           "specifier": "./creator-flow.css",
           "resolved": "src/components/creator-flow/creator-flow.css",
-          "line": 30
+          "line": 31
         }
       ],
       "dependencies": [
@@ -4227,7 +4228,7 @@
     },
     "src/components/creator-flow/ScriptDraftModal.tsx": {
       "lines": 438,
-      "sha256": "e8df5f21c4ea0578ee8a69247096753a8d05781da67569a477b1308abf986413",
+      "sha256": "f97137f99d46847b062a7b0599c79a2dbb9f45645a7bbfe4844bf66396e612db",
       "exports": [
         {
           "name": "ScriptDraftModal",
@@ -5021,32 +5022,32 @@
       "endpoints": []
     },
     "src/hooks/useAssistantRealtime.ts": {
-      "lines": 335,
-      "sha256": "58bc1ae692bbcf782a0dc80f05f032311a25f3d4c8c69bdf93c5248341053bf5",
+      "lines": 336,
+      "sha256": "ab40d30e123dd8b8150a8a386532585d0d9c1687354a4e6640d7d308064ef369",
       "exports": [
         {
           "name": "RealtimeStatus",
-          "line": 19
+          "line": 20
         },
         {
           "name": "probeRealtimeConfig",
-          "line": 24
+          "line": 25
         },
         {
           "name": "resetRealtimeConfigCache",
-          "line": 32
+          "line": 33
         },
         {
           "name": "AssistantRealtimeOptions",
-          "line": 48
+          "line": 49
         },
         {
           "name": "AssistantRealtimeController",
-          "line": 59
+          "line": 60
         },
         {
           "name": "useAssistantRealtime",
-          "line": 72
+          "line": 73
         }
       ],
       "imports": [
@@ -5061,18 +5062,24 @@
           "line": 2
         },
         {
+          "specifier": "@/api/client",
+          "resolved": "src/api/client.ts",
+          "line": 3
+        },
+        {
           "specifier": "@/stores/authStore",
           "resolved": "src/stores/authStore.ts",
-          "line": 3
+          "line": 4
         },
         {
           "specifier": "@/types/assistant",
           "resolved": "src/types/assistant.ts",
-          "line": 4
+          "line": 5
         }
       ],
       "dependencies": [
         "src/api/assistant.ts",
+        "src/api/client.ts",
         "src/stores/authStore.ts",
         "src/types/assistant.ts"
       ],
@@ -5086,7 +5093,7 @@
       "endpoints": [
         {
           "file": "src/hooks/useAssistantRealtime.ts",
-          "line": 192,
+          "line": 193,
           "owner": "useAssistantRealtime.useEffect",
           "kind": "websocket",
           "method": "WS",
@@ -5096,7 +5103,7 @@
     },
     "src/hooks/useAssistantSession.ts": {
       "lines": 587,
-      "sha256": "cbdf667f38225207954a449506efe480196d7c639f352b7e9e4e217721ac8b73",
+      "sha256": "257e152f8692092844e9fed93b3071245eb80702328d9a4ea3bcecf4188af8a2",
       "exports": [
         {
           "name": "PendingQuestions",
@@ -5419,7 +5426,7 @@
     },
     "src/layouts/MainLayout.tsx": {
       "lines": 298,
-      "sha256": "c244d31e59de0385a3544ae3f2fe92ced7f0ece87301a42e07c2238633777503",
+      "sha256": "a895f78b84924aaef1145cfc2791f95c83c5cfe5911f84bfff8b55a26a08effc",
       "exports": [
         {
           "name": "MainLayout",
@@ -8106,12 +8113,12 @@
       "endpoints": []
     },
     "src/pages/admin/plays/PlayListPage.tsx": {
-      "lines": 247,
-      "sha256": "eec30d0f7cc46cbbdce5c14a610f6bae802339529e561a68e0b4ee3059e3cc9b",
+      "lines": 257,
+      "sha256": "a3e5c756259d7f2d66c347416903514bed1171aebc01f67cdcb76c6e7bf2473e",
       "exports": [
         {
           "name": "PlayListPage",
-          "line": 47
+          "line": 49
         }
       ],
       "imports": [
@@ -8161,19 +8168,29 @@
           "line": 9
         },
         {
+          "specifier": "@/stores/authStore",
+          "resolved": "src/stores/authStore.ts",
+          "line": 10
+        },
+        {
+          "specifier": "@/utils/permissions",
+          "resolved": "src/utils/permissions.ts",
+          "line": 11
+        },
+        {
           "specifier": "@/utils/statusMap",
           "resolved": "src/utils/statusMap.ts",
-          "line": 10
+          "line": 12
         },
         {
           "specifier": "./ImportPlayModal",
           "resolved": "src/pages/admin/plays/ImportPlayModal.tsx",
-          "line": 11
+          "line": 13
         },
         {
           "specifier": "./MyInvitationsCard",
           "resolved": "src/pages/admin/plays/MyInvitationsCard.tsx",
-          "line": 12
+          "line": 14
         }
       ],
       "dependencies": [
@@ -8184,6 +8201,8 @@
         "src/hooks/useRequest.ts",
         "src/pages/admin/plays/ImportPlayModal.tsx",
         "src/pages/admin/plays/MyInvitationsCard.tsx",
+        "src/stores/authStore.ts",
+        "src/utils/permissions.ts",
         "src/utils/statusMap.ts"
       ],
       "unresolvedImports": [],
@@ -12290,32 +12309,6 @@
       ],
       "endpoints": []
     },
-    "src/pages/studio/lastVisited.ts": {
-      "lines": 31,
-      "sha256": "c3b7bf8828d31e3e2807392007c0a154f5d99325a0be49197c2652c219994509",
-      "exports": [
-        {
-          "name": "LastVisited",
-          "line": 2
-        },
-        {
-          "name": "readLastVisited",
-          "line": 12
-        },
-        {
-          "name": "rememberLastVisited",
-          "line": 24
-        }
-      ],
-      "imports": [],
-      "dependencies": [],
-      "unresolvedImports": [],
-      "externalDependencies": [],
-      "importedBy": [
-        "src/pages/studio/StudioWorkspace.tsx"
-      ],
-      "endpoints": []
-    },
     "src/pages/studio/mentions.ts": {
       "lines": 46,
       "sha256": "589fc048f62fcded698ce7de84b65e3234fc8cffd6517ac8dfbe340e4668f3a4",
@@ -12577,7 +12570,7 @@
     },
     "src/pages/studio/StudioPage.tsx": {
       "lines": 38,
-      "sha256": "e4bdbd38784a99885aa4f35271d26e555a267421d56d631a2a72ceaaf5ca75f8",
+      "sha256": "0427f4f967bca9e3ec16fbf2f097a542ef1a1037b99b2b678cad92ef0d6972ba",
       "exports": [
         {
           "name": "StudioPage",
@@ -12639,16 +12632,16 @@
       "endpoints": []
     },
     "src/pages/studio/StudioWorkspace.tsx": {
-      "lines": 515,
-      "sha256": "059cdd78587211ea1ea03fd80a3aef7da5d27c287da01d5d526a37ae7fad4139",
+      "lines": 509,
+      "sha256": "a8ec02287bda86fa6f13caa73e7fc89bb27692e5f15dd581a33a315e928e3abc",
       "exports": [
         {
           "name": "StudioWorkspaceProps",
-          "line": 37
+          "line": 36
         },
         {
           "name": "StudioWorkspace",
-          "line": 53
+          "line": 52
         }
       ],
       "imports": [
@@ -12788,29 +12781,24 @@
           "line": 27
         },
         {
-          "specifier": "./lastVisited",
-          "resolved": "src/pages/studio/lastVisited.ts",
-          "line": 28
-        },
-        {
           "specifier": "./SelectionQuote",
           "resolved": "src/pages/studio/SelectionQuote.tsx",
-          "line": 29
+          "line": 28
         },
         {
           "specifier": "./StudioCanvas",
           "resolved": "src/pages/studio/StudioCanvas.tsx",
-          "line": 30
+          "line": 29
         },
         {
           "specifier": "./StudioNavigator",
           "resolved": "src/pages/studio/StudioNavigator.tsx",
-          "line": 31
+          "line": 30
         },
         {
           "specifier": "./useSplitter",
           "resolved": "src/pages/studio/useSplitter.ts",
-          "line": 32
+          "line": 31
         }
       ],
       "dependencies": [
@@ -12833,7 +12821,6 @@
         "src/pages/studio/SelectionQuote.tsx",
         "src/pages/studio/StudioCanvas.tsx",
         "src/pages/studio/StudioNavigator.tsx",
-        "src/pages/studio/lastVisited.ts",
         "src/pages/studio/mentions.ts",
         "src/pages/studio/useSplitter.ts",
         "src/types/assistant.ts",
@@ -13376,6 +13363,7 @@
         "src/pages/admin/plays/MyInvitationsCard.tsx",
         "src/pages/admin/plays/PlayAccessPage.tsx",
         "src/pages/admin/plays/PlayDetailPage.tsx",
+        "src/pages/admin/plays/PlayListPage.tsx",
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/admin/wallets/AdminWalletsPage.tsx",
         "src/pages/console/ai-providers/AIProviderPage.tsx",
@@ -15118,6 +15106,7 @@
         "src/pages/admin/episodes/EpisodeEditorPage.tsx",
         "src/pages/admin/plays/PlayAccessPage.tsx",
         "src/pages/admin/plays/PlayDetailPage.tsx",
+        "src/pages/admin/plays/PlayListPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/distribution/EpisodeOutputsPage.tsx",
@@ -21592,7 +21581,7 @@
     },
     {
       "file": "src/hooks/useAssistantRealtime.ts",
-      "line": 192,
+      "line": 193,
       "owner": "useAssistantRealtime.useEffect",
       "kind": "websocket",
       "method": "WS",
