@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-11T13:22:34.772Z",
+  "generatedAt": "2026-12-11T13:37:40.478Z",
   "root": ".",
   "scope": "前端源码结构；不是后端 API 契约或测试通过证明",
   "entry": "src/main.tsx",
@@ -12633,7 +12633,7 @@
     },
     "src/pages/studio/StudioWorkspace.tsx": {
       "lines": 509,
-      "sha256": "a8ec02287bda86fa6f13caa73e7fc89bb27692e5f15dd581a33a315e928e3abc",
+      "sha256": "375704f7e06064c3b57600df71a9640eb257302e2c89263550fc5aabdcb0faae",
       "exports": [
         {
           "name": "StudioWorkspaceProps",

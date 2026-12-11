@@ -72,7 +72,7 @@ export function StudioWorkspace({ play, onPlayChanged }: StudioWorkspaceProps) {
   const menu = useMemo(() => mentionMenu(play), [play])
   const pending = useMemo(() => a.proposals.filter((p) => p.status === 'PENDING').length, [a.proposals])
 
-  // ?episode=<id> 来自 /studio 首页的「继续创作」：优先恢复到上次的分集
+  // ?episode=<id>：兼容历史 /studio 首页「继续创作」链接，优先恢复到上次的分集
   const [focus, setFocus] = useState<CanvasFocus>(() => {
     const ep = play.episodes.find((e) => e.id === Number(params.get('episode')))
     return ep ? { type: 'episode', id: ep.id } : defaultFocus(play)

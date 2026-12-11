@@ -214,7 +214,7 @@ try {
   const fallbackPath = await page.evaluate(() => window.location.pathname)
   record('studio-404-back-to-plays', fallbackPath === '/plays', fallbackPath)
 
-  // viewer 上下文：只读成员不应看到「去审核」
+  // viewer 上下文：建立真实 viewer 成员关系后，只读成员不应看到「去审核」
   const viewerContext = await browser.newContext({ viewport: { width: 1440, height: 900 } })
   await viewerContext.addInitScript(() => {
     localStorage.setItem('shortplay-auth', JSON.stringify({
@@ -224,11 +224,27 @@ try {
   })
   const viewerPage = await viewerContext.newPage()
   try {
-    await viewerPage.goto(`${base}/plays`, { waitUntil: 'domcontentloaded' })
+    await viewerPage.goto(`${base}/create`, { waitUntil: 'domcontentloaded' })
+    const viewerSeed = await viewerPage.evaluate(async () => {
+      const mod = await import('/src/mock/adapter.ts')
+      const db = mod.state.db
+      const paused = db.plays.find((p) => p.status === 'PAUSED_AT_OUTLINE' || p.status === 'PAUSED_AT_SCRIPT' || p.status === 'PAUSED_AT_ASSETS')
+      if (!paused) return { ok: false }
+      paused.members.push({ user: 2, username: 'viewer', role: 'viewer', accepted_at: new Date().toISOString() })
+      return { ok: true, id: paused.id, members: paused.members.map((m) => `${m.user}:${m.role}`) }
+    })
+    record('viewer-member-seeded', viewerSeed.ok, JSON.stringify(viewerSeed))
+    await viewerPage.evaluate(() => {
+      window.history.pushState({}, '', '/plays')
+      window.dispatchEvent(new PopStateEvent('popstate'))
+    })
     await viewerPage.waitForSelector('.sp-work__cover-link', { timeout: 15000 })
-    const viewerPaused = viewerPage.locator('.sp-work.is-paused').first()
-    const viewerReviewCount = await viewerPaused.locator('a[aria-label="去审核"]').count()
-    record('plays-viewer-no-review-link', viewerReviewCount === 0, `去审核链接 ${viewerReviewCount} 个`)
+    const viewerPausedCount = await viewerPage.locator('.sp-work.is-paused').count()
+    record('plays-viewer-paused-card-present', viewerPausedCount > 0, `暂停卡 ${viewerPausedCount} 张`)
+    const viewerReviewCount = viewerPausedCount
+      ? await viewerPage.locator('.sp-work.is-paused').first().locator('a[aria-label="去审核"]').count()
+      : -1
+    record('plays-viewer-no-review-link', viewerPausedCount > 0 && viewerReviewCount === 0, `暂停卡 ${viewerPausedCount} 张，去审核链接 ${viewerReviewCount} 个`)
   } finally {
     await viewerContext.close()
   }
