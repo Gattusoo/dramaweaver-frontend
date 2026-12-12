@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-11T13:41:43.721Z",
+  "generatedAt": "2026-12-12T09:37:02.822Z",
   "root": ".",
   "scope": "前端源码结构；不是后端 API 契约或测试通过证明",
   "entry": "src/main.tsx",
@@ -3067,7 +3067,7 @@
     },
     "src/components/assistant/lineDiff.ts": {
       "lines": 109,
-      "sha256": "8d4df9a51dc94e8e84907057cc39a64fb3e8c7d9a19bcd366ed53ed041841e82",
+      "sha256": "71bac93c72378dc08f8f508ef0bdb2f25a332ed939f7b6a578dc0afb098af48a",
       "exports": [
         {
           "name": "DiffLine",
@@ -6216,7 +6216,7 @@
     },
     "src/mock/tools.ts": {
       "lines": 561,
-      "sha256": "aa91927870574ff984caa11ae359d2b94a047db84ff5c8aec8e5fbc01131e465",
+      "sha256": "42300dd6f05ec77afb41b30b58ab4882376ef32a12bb1ed204dea0bc21d1c8ce",
       "exports": [
         {
           "name": "toolRoutes",
@@ -7021,7 +7021,7 @@
     },
     "src/pages/admin/episodes/ScriptVersionsDrawer.tsx": {
       "lines": 505,
-      "sha256": "5c67eece3abc7519c25100511748ded19078fc8e5e361187bb27a87ff3e1a8b8",
+      "sha256": "50a3bb6553533e76c0b78ffd253b50c2ce45b5633e7694aa43ccd975e2f32a72",
       "exports": [
         {
           "name": "ScriptVersionsDrawerProps",
@@ -7914,7 +7914,7 @@
     },
     "src/pages/admin/plays/PlayDetailPage.tsx": {
       "lines": 703,
-      "sha256": "4ef30130c5507627bd0a7f77c23394b3b1b5ceb870453b1b96e80d16823a8bf0",
+      "sha256": "1f0ca5aec53206568abc78ceffc254af5c8c50814da0f002ac5fb596b4609078",
       "exports": [
         {
           "name": "PlayDetailPage",
@@ -9086,7 +9086,7 @@
     },
     "src/pages/console/assistant/EvaluationPage.tsx": {
       "lines": 272,
-      "sha256": "809a4b6bc2cbf1dd5a3571d7b677c8c479fe4cb456fdc8c6c935ad0bd843e990",
+      "sha256": "9be8d9d98b39e426c30d2528a9969762ad5f74d521235f60838fde0d9444b8cd",
       "exports": [
         {
           "name": "EvaluationPage",
@@ -9167,7 +9167,7 @@
     },
     "src/pages/console/assistant/ExperimentsPage.tsx": {
       "lines": 377,
-      "sha256": "ab2fed3009b5cb27af9ddbe2ab4dd42f72c25c10c8769eef8e7dc9ca0fb30711",
+      "sha256": "a6662d343565cdeb5d571afd3f66a49407ebb6a9aabe953903bc52a890c5083c",
       "exports": [
         {
           "name": "ExperimentsPage",
@@ -9264,7 +9264,7 @@
     },
     "src/pages/console/assistant/SkillsPage.tsx": {
       "lines": 466,
-      "sha256": "67772fb7e3e7d040166de6b59297102d96c10055309e7d5871fc0f7f37d6fd26",
+      "sha256": "363a71eef74de332946a20768c209f6e66bed816241ce9952caebc384f5ce5e2",
       "exports": [
         {
           "name": "SkillsPage",
@@ -9573,7 +9573,7 @@
     },
     "src/pages/console/assistant/ToolsPage.tsx": {
       "lines": 510,
-      "sha256": "426d1e22ff15bb2b587bebdc6d69928a4efe3596d94e4d880b3b87c51af3489a",
+      "sha256": "a7bb265a88d5c2330e18be40559a01a7d43b76ceed8f3de699fb830cdd8cc764",
       "exports": [
         {
           "name": "ToolsPage",
@@ -10707,7 +10707,7 @@
     },
     "src/pages/dashboard/cost/CostDashboardPage.tsx": {
       "lines": 174,
-      "sha256": "2443094ad409d8d31727a9e9002f18f751709f9977bfd006cc1d6516c134e364",
+      "sha256": "35473ee6bb4e26cd28c610d35567e7433c036748e4277b9dc2667952497f60ce",
       "exports": [
         {
           "name": "CostDashboardPage",
@@ -10806,7 +10806,7 @@
     },
     "src/pages/dashboard/dashboard.css": {
       "lines": 107,
-      "sha256": "36842589ae0c73040f66665b4f9795e6e8838038abe6b4c93f1837422573b4ce",
+      "sha256": "44d7997aec7918feb46e8e1130927c1a13925eddcbc1f7499adcba567aa69a68",
       "exports": [],
       "imports": [],
       "dependencies": [],
@@ -10940,7 +10940,7 @@
     },
     "src/pages/dashboard/provider/provider.css": {
       "lines": 33,
-      "sha256": "734140c978e11e457f2c12f37917af799579a70c7545da3d5fd0c375dade3384",
+      "sha256": "56222825451253258c8c2ae50603842721546920eda08e245515cdc8adf65000",
       "exports": [],
       "imports": [],
       "dependencies": [],
@@ -11064,7 +11064,7 @@
     },
     "src/pages/dashboard/publication/PublicationDashboardPage.tsx": {
       "lines": 89,
-      "sha256": "c7f176036c34346098a2c48feb705baa8b35f41684df1ab494702bd24372cc26",
+      "sha256": "7fc0ba73fc52e56db93009036936e801bc246cad0306466e4f201d5294825a0a",
       "exports": [
         {
           "name": "PublicationDashboardPage",
