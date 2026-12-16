@@ -29,11 +29,13 @@
 
 ## 备注
 
-- 证据：`tests/asset_optimization_smoke.mjs`（mock，Playwright/Edge）24/24 passed（2026-11-25）：质检四形态、预览 201/409/404 收起、版本清单+字段 diff+费用差额、三桶、冻结 4003、计费闸、跨剧 400、跨位置 400、viewer 入口隐藏。
-- 6.3 尚未执行：真实后端隔离联调待做；预览按钮需要后端 `ENABLE_ASSET_PREVIEW=True` 才可验证 201 路径。
+- 证据：`tests/asset_optimization_smoke.mjs`（mock，Playwright/Edge）40/40 passed（2026-12-16）：质检四形态、预览 201/409/404 收起 + TaskRecord 探针、404 镜头不存在不收起入口与核对失败 warning 故障注入、版本清单+字段 diff+费用差额、三桶、冻结 4003、计费闸、跨剧 400、跨位置 400、viewer 入口隐藏 + 抽屉只读（对白角色 Select 禁用，先断言对白非空）+ 编辑场景隐藏、`tts_disabled` 文案、mock 权限矩阵（viewer 预览 403 / 非成员预览·批量·任务详情·资产详情·compare 404）。
+- 6.3 真实后端联调（2026-12-16）：`tests/smoke_asset_optimization.py`（seeder，`ENABLE_ASSET_PREVIEW=True`、`ENABLE_BILLING_HOLD=true`）+ `tests/asset_optimization_backend_smoke.mjs`，`npm run smoke:backend -- --test asset_optimization_backend_smoke` 52/52 passed，见 `evidence.md`；review 修复项（批量 hold 精确扣减/流水链、`tts_disabled` 文案与枚举、预览计费闸前端失败提示、viewer 写入口隐藏与表单只读（含对白角色 Select / 编辑场景入口）、editor/平台管理员权限分支、三桶逐条断言、预览 404 开关关闭与镜头不存在的区分）已随套件回归。
 
 ## 6. Mock 与收尾
 
 - [x] 6.1 `src/mock`：preview-generate（404 开关/409 去重/201）、compare（versions 清单/against diff/identical/400）、batch-generate（三桶/4003/400）、资产 metadata.quality 四形态种子数据；验证：mock 全流程演示
 - [x] 6.2 静态门：`npx tsc -b` / `npm run lint` / `npm run build` 全通过；`openspec validate` 通过
-- [ ] 6.3 真实后端联调：compare 与 batch-generate 无开关直接联调；preview 需后端开 `ENABLE_ASSET_PREVIEW`；验证 402（计费闸）/4003 业务码提示链路；记录契约差异
+- [x] 6.3 真实后端联调：compare 与 batch-generate 无开关直接联调；preview 需后端开 `ENABLE_ASSET_PREVIEW`；验证计费闸异步契约（无同步 HTTP 402：201+FAILED / skipped(billing_gate)）与 4003 业务码提示链路；记录契约差异
+  - 证据：`npm run smoke:backend -- --test asset_optimization_backend_smoke` 51/51 passed（2026-12-16，隔离 Django + 临时 sqlite + stub Celery + 非 mock Vite）；视觉截图见 `test-results/visual-frontend-asset-generation-optimization-consumption/{page,drawer,batch-modal}/manifest.json`（桌面 1440×900 + 移动 390×844 各 2 张）。
+  - 契约差异：计费闸为**异步契约**——批量生成钱包余额 0 返回 `skipped(billing_gate)` 且派发的 TaskRecord 置 FAILED（`error_message` 前缀「钱包余额不足：」），预览生成返回 201 后 TaskRecord 置 FAILED，**不是同步 HTTP 402**（前端预览提交后查询 TaskRecord，FAILED 时按 `billingFailureHint` 弹失败提示，不弹「已提交」）；冻结剧为 `403 + business_code=4003 + reason=play_frozen`；预览资产行 `shot=null`，前端按 `metadata.preview_of_shot` 关联；预览开关关闭返回 404（前端本会话收起按钮）；批量 skipped 枚举含 `tts_disabled`（剧级 `gen_params.tts_enabled=false`），前端已补中文文案。

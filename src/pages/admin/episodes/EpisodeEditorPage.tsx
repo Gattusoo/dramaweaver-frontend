@@ -230,9 +230,11 @@ export default function EpisodeEditorPage() {
                       批量生成素材
                     </Button>
                   )}
-                  <Button size="small" icon={<EditOutlined />} onClick={() => setEditingScene(scene)}>
-                    编辑场景
-                  </Button>
+                  {canWrite && (
+                    <Button size="small" icon={<EditOutlined />} onClick={() => setEditingScene(scene)}>
+                      编辑场景
+                    </Button>
+                  )}
                 </span>
               </div>
               {scene.description && (

@@ -102,7 +102,7 @@ export interface BatchGenerateEntry {
   shot_id: number
   asset_type: BatchAssetType
   task_record_id?: number
-  reason?: 'already_ready' | 'in_progress' | 'no_dialogue' | 'billing_gate' | string
+  reason?: 'already_ready' | 'in_progress' | 'no_dialogue' | 'billing_gate' | 'tts_disabled' | string
   error?: string
 }
 

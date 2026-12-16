@@ -226,6 +226,8 @@ export const assetApi = {
 }
 
 export const taskRecordApi = {
+  /** 单条任务（预览提交后核对是否被异步计费闸置 FAILED，避免假成功提示） */
+  get: (id: number) => http.get<TaskRecord>(`/task-records/${id}/`),
   /** 分集产出页：完整读取后本地筛选，避免最近十条任务漏掉仍在运行的旧任务。 */
   forEpisode: async (episodeId: number) =>
     (await fetchAll<TaskRecord>('/task-records/', { limit: 200 }, PLAY_SCOPED_MAX_PAGES)).filter((task) => task.episode === episodeId),

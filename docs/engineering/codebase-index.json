@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-12T09:37:02.822Z",
+  "generatedAt": "2026-12-16T16:04:22.682Z",
   "root": ".",
   "scope": "前端源码结构；不是后端 API 契约或测试通过证明",
   "entry": "src/main.tsx",
@@ -11,7 +11,7 @@
     "routeEntries": 39,
     "pageRoutes": 33,
     "redirectRoutes": 4,
-    "endpoints": 170,
+    "endpoints": 171,
     "unresolvedImports": 0
   },
   "files": {
@@ -1252,8 +1252,8 @@
       "endpoints": []
     },
     "src/api/plays.ts": {
-      "lines": 272,
-      "sha256": "ee4d25a086385b925a67222a6331d60dc0aa0edef0b94480362e5ba4c522c4d9",
+      "lines": 274,
+      "sha256": "93b317db3de187d00a06437481267ce3644225aab90811f512d6bcf23bc6f7c9",
       "exports": [
         {
           "name": "PlayPayload",
@@ -1333,11 +1333,11 @@
         },
         {
           "name": "AdminPlayReview",
-          "line": 247
+          "line": 249
         },
         {
           "name": "adminPlayApi",
-          "line": 264
+          "line": 266
         }
       ],
       "imports": [
@@ -1667,7 +1667,15 @@
         },
         {
           "file": "src/api/plays.ts",
-          "line": 231,
+          "line": 230,
+          "owner": "taskRecordApi.get",
+          "kind": "REST",
+          "method": "GET",
+          "path": "/task-records/{id}/"
+        },
+        {
+          "file": "src/api/plays.ts",
+          "line": 233,
           "owner": "taskRecordApi.forEpisode",
           "kind": "REST",
           "method": "GET",
@@ -1675,7 +1683,7 @@
         },
         {
           "file": "src/api/plays.ts",
-          "line": 235,
+          "line": 237,
           "owner": "taskRecordApi.recentForPlay",
           "kind": "REST",
           "method": "GET",
@@ -1683,7 +1691,7 @@
         },
         {
           "file": "src/api/plays.ts",
-          "line": 240,
+          "line": 242,
           "owner": "taskRecordApi.recoveryForPlay",
           "kind": "REST",
           "method": "GET",
@@ -1691,7 +1699,7 @@
         },
         {
           "file": "src/api/plays.ts",
-          "line": 266,
+          "line": 268,
           "owner": "adminPlayApi.review",
           "kind": "REST",
           "method": "GET",
@@ -1699,7 +1707,7 @@
         },
         {
           "file": "src/api/plays.ts",
-          "line": 268,
+          "line": 270,
           "owner": "adminPlayApi.freeze",
           "kind": "REST",
           "method": "POST",
@@ -1707,7 +1715,7 @@
         },
         {
           "file": "src/api/plays.ts",
-          "line": 270,
+          "line": 272,
           "owner": "adminPlayApi.unfreeze",
           "kind": "REST",
           "method": "POST",
@@ -6041,12 +6049,12 @@
       "endpoints": []
     },
     "src/mock/routes.ts": {
-      "lines": 1473,
-      "sha256": "cf8c292fc4124c3368026373b57e18569b58aafec1dc5e15374e1a697475608f",
+      "lines": 1503,
+      "sha256": "7caf019080b039b8d5bc5a4145c38a2019258075e7e3426ea204a58f13791238",
       "exports": [
         {
           "name": "routes",
-          "line": 392
+          "line": 400
         }
       ],
       "imports": [
@@ -6749,16 +6757,16 @@
       "endpoints": []
     },
     "src/pages/admin/episodes/BatchGenerateModal.tsx": {
-      "lines": 195,
-      "sha256": "226b685ceb5214be011ea65dad7bb2e4f8d4a0711a2fc61ea7386b2e77146b15",
+      "lines": 196,
+      "sha256": "fec6780e7c1ff1f1fa6ede1f680dd4185f1757fba57eefac76dfd1d14a34d12c",
       "exports": [
         {
           "name": "BatchGenerateModalProps",
-          "line": 28
+          "line": 29
         },
         {
           "name": "BatchGenerateModal",
-          "line": 42
+          "line": 43
         }
       ],
       "imports": [
@@ -6824,8 +6832,8 @@
       "endpoints": []
     },
     "src/pages/admin/episodes/EpisodeEditorPage.tsx": {
-      "lines": 327,
-      "sha256": "5eaa1d062ec6d207570512198e510cb162eb290b66f7972f0c7955e71e464cf7",
+      "lines": 329,
+      "sha256": "3ecac03cdb398419f2f8249c92dccf6897a3b6e73671ba3725db4cdf8d8c56e2",
       "exports": [
         {
           "name": "EpisodeEditorPage",
@@ -7170,8 +7178,8 @@
       "endpoints": []
     },
     "src/pages/admin/episodes/ShotEditDrawer.tsx": {
-      "lines": 264,
-      "sha256": "46c6c575d63205df349c58372f8fec6f06f7ebd774fa3b48556877af8c43852a",
+      "lines": 304,
+      "sha256": "7f4cb6db4fc749c5cd9b30c3153eed84df214234eca636ba48ff9730de60597f",
       "exports": [
         {
           "name": "ShotEditDrawerProps",
@@ -13590,7 +13598,7 @@
     },
     "src/types/assetOptimization.ts": {
       "lines": 120,
-      "sha256": "c3082dd9290eb15c8006b1bd4ba67f2877c9c480226610b2820fe12b8413bc46",
+      "sha256": "e9038d609f62b02fa05cb85f05dd18ce02b39940bf9e4cb6871753d1d13a7f40",
       "exports": [
         {
           "name": "PreviewGenerateResponse",
@@ -19293,7 +19301,64 @@
     },
     {
       "file": "src/api/plays.ts",
-      "line": 231,
+      "line": 230,
+      "owner": "taskRecordApi.get",
+      "kind": "REST",
+      "method": "GET",
+      "path": "/task-records/{id}/",
+      "directConsumers": [
+        "src/components/asset/AssetCompareModal.tsx",
+        "src/components/asset/AssetDownloadButton.tsx",
+        "src/components/assistant/ProposalCard.tsx",
+        "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
+        "src/layouts/MainLayout.tsx",
+        "src/pages/admin/assets/VoiceProfilePage.tsx",
+        "src/pages/admin/episodes/BatchGenerateModal.tsx",
+        "src/pages/admin/episodes/EpisodeEditorPage.tsx",
+        "src/pages/admin/episodes/SceneEditModal.tsx",
+        "src/pages/admin/episodes/ShotEditDrawer.tsx",
+        "src/pages/admin/plays/AdminReviewPage.tsx",
+        "src/pages/admin/plays/CharacterList.tsx",
+        "src/pages/admin/plays/MyInvitationsCard.tsx",
+        "src/pages/admin/plays/PlayAccessPage.tsx",
+        "src/pages/admin/plays/PlayDetailPage.tsx",
+        "src/pages/admin/plays/PlayListPage.tsx",
+        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
+        "src/pages/console/assistant/EvaluationPage.tsx",
+        "src/pages/console/assistant/SkillsPage.tsx",
+        "src/pages/console/generation/ConsoleIndexPage.tsx",
+        "src/pages/console/generation/GenerationConsolePage.tsx",
+        "src/pages/console/generation/RedoModal.tsx",
+        "src/pages/console/generation/ReviewModal.tsx",
+        "src/pages/create/CreateHomePage.tsx",
+        "src/pages/distribution/EpisodeOutputsPage.tsx",
+        "src/pages/distribution/PublicationPage.tsx",
+        "src/pages/distribution/SubtitlePage.tsx",
+        "src/pages/studio/StudioPage.tsx",
+        "src/pages/studio/StudioWorkspace.tsx"
+      ],
+      "routes": [
+        "/admin/review",
+        "/assistant/evaluation",
+        "/assistant/skills",
+        "/console",
+        "/console/:playId",
+        "/create",
+        "/plays",
+        "/plays/:id",
+        "/plays/:id/access",
+        "/plays/:id/episodes/:episodeId",
+        "/plays/:id/episodes/:episodeId/outputs",
+        "/plays/:id/episodes/:episodeId/subtitles",
+        "/publications",
+        "/studio/:playId",
+        "/voice-profiles"
+      ]
+    },
+    {
+      "file": "src/api/plays.ts",
+      "line": 233,
       "owner": "taskRecordApi.forEpisode",
       "kind": "REST",
       "method": "GET",
@@ -19350,7 +19415,7 @@
     },
     {
       "file": "src/api/plays.ts",
-      "line": 235,
+      "line": 237,
       "owner": "taskRecordApi.recentForPlay",
       "kind": "REST",
       "method": "GET",
@@ -19407,7 +19472,7 @@
     },
     {
       "file": "src/api/plays.ts",
-      "line": 240,
+      "line": 242,
       "owner": "taskRecordApi.recoveryForPlay",
       "kind": "REST",
       "method": "GET",
@@ -19464,7 +19529,7 @@
     },
     {
       "file": "src/api/plays.ts",
-      "line": 266,
+      "line": 268,
       "owner": "adminPlayApi.review",
       "kind": "REST",
       "method": "GET",
@@ -19521,7 +19586,7 @@
     },
     {
       "file": "src/api/plays.ts",
-      "line": 268,
+      "line": 270,
       "owner": "adminPlayApi.freeze",
       "kind": "REST",
       "method": "POST",
@@ -19578,7 +19643,7 @@
     },
     {
       "file": "src/api/plays.ts",
-      "line": 270,
+      "line": 272,
       "owner": "adminPlayApi.unfreeze",
       "kind": "REST",
       "method": "POST",
@@ -21633,6 +21698,7 @@
       "tests/membership_identities.mjs"
     ],
     "backendDrivers": [
+      "tests/smoke_asset_optimization.py",
       "tests/smoke_assistant.py",
       "tests/smoke_backend.py",
       "tests/smoke_billing.py",
@@ -21641,6 +21707,7 @@
       "tests/smoke_error_envelope.py",
       "tests/smoke_gen_params.py",
       "tests/smoke_harness.py",
+      "tests/smoke_learning.py",
       "tests/smoke_membership.py",
       "tests/smoke_model_quick_config.py",
       "tests/smoke_provider_discovery.py",

@@ -73,6 +73,14 @@ function findAsset(assetId: number) {
 /** 预览开关（mock 演示用；off 时按后端 ENABLE_ASSET_PREVIEW 关闭语义返回 404） */
 const previewEnabled = () => typeof localStorage === 'undefined' || localStorage.getItem('sp-mock-asset-preview') !== 'off'
 
+/** 剧级配音开关（对齐后端 dispatcher.tts_enabled：缺省 true，false/0/no/off 关闭） */
+function ttsEnabledMock(play: Play) {
+  const raw = play.gen_params?.tts_enabled
+  if (typeof raw === 'boolean') return raw
+  if (raw == null) return true
+  return !['false', '0', 'no', 'off'].includes(String(raw).trim().toLowerCase())
+}
+
 /** 追加一条任务记录（mock 任务表与后端 TaskRecord 同形） */
 function pushTask(play: Play, taskType: string, extra: Partial<TaskRecord> = {}): TaskRecord {
   const record: TaskRecord = {
@@ -771,10 +779,10 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     play.characters = play.characters.filter((c: { id: number }) => c.id !== +params[0])
     return null
   },
-  'GET /assets/': ({ query }) => S.paginate(S.db.plays.flatMap((p) => S.assetsOf(p)), query),
+  'GET /assets/': ({ query }) => S.paginate(S.db.plays.filter(canReadPlay).flatMap((p) => S.assetsOf(p)), query),
   'GET /assets/(\\d+)/': ({ params }) => {
     const found = findAsset(+params[0])
-    if (!found) throw S.httpError(404, { detail: '未找到。' })
+    if (!found || !canReadPlay(found.play)) throw S.httpError(404, { detail: '未找到。' })
     return found.asset
   },
   'PATCH /assets/(\\d+)/': ({ params, body }) => {
@@ -785,7 +793,8 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   // 资产版本对比：无 against → 同位置版本清单；有 against → 字段级 diff
   'GET /assets/(\\d+)/compare/': ({ params, query }) => {
     const found = findAsset(+params[0])
-    if (!found) throw S.httpError(404, { detail: '未找到。' })
+    // AssetViewSet(PlayScopedViewSet)：非成员不可见（404）
+    if (!found || !canReadPlay(found.play)) throw S.httpError(404, { detail: '未找到。' })
     const { play, asset } = found
     const versions = S.assetsOf(play).filter((a) => samePosition(a, asset)).sort((a, b) => a.version - b.version)
     const against = query.against == null ? undefined : Number(query.against)
@@ -829,6 +838,8 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     const found = findShot(shotId)
     if (!found) throw S.httpError(404, { detail: '镜头不存在' })
     const { play, episode, scene, shot } = found
+    // 后端预览端点：读不到即 404（不泄露他剧镜头存在性）；读得到但无写权限 403
+    if (!canReadPlay(play)) throw S.httpError(404, { detail: '镜头不存在' })
     if (!writablePlay(play)) throw S.httpError(403, { detail: '无权修改该短剧' })
     if (frozen[play.id]) throw frozenError(play)
     const active = S.tasksOf(play).some(
@@ -870,6 +881,8 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   // 智能批量生成：逐镜头逐类型走既有守卫，三桶聚合
   'POST /plays/(\\d+)/batch-generate/': ({ params, body }) => {
     const play = S.findPlay(+params[0])
+    // 后端 PlayViewSet.get_object 按成员可见范围过滤：非成员 404，成员但无写权限 403
+    if (!canReadPlay(play)) throw S.httpError(404, { detail: '未找到。' })
     if (!writablePlay(play)) throw S.httpError(403, { detail: '无权修改该短剧' })
     if (frozen[play.id]) throw frozenError(play)
     const scope = body?.scope
@@ -902,6 +915,10 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
         const assets = S.assetsOf(play)
         if (assets.some((a) => a.shot === shot.id && a.asset_type === assetType && a.status === 'READY')) {
           reused.push({ ...entry, reason: 'already_ready' })
+          continue
+        }
+        if (assetType === 'AUDIO' && !ttsEnabledMock(play)) {
+          skipped.push({ ...entry, reason: 'tts_disabled' })
           continue
         }
         if (assetType === 'AUDIO' && !(shot.dialogue ?? '').trim()) {
@@ -981,12 +998,25 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
       ...(isPreview ? { 'x-artifact-kind': 'preview' } : {}),
     })
   },
-  'GET /task-records/': ({ query }) => S.paginate(S.db.plays.flatMap((p) => S.tasksOf(p)).sort((a, b) => b.created_at.localeCompare(a.created_at)), query),
+  'GET /task-records/': ({ query }) => S.paginate(
+    S.db.plays.filter(canReadPlay).flatMap((p) => S.tasksOf(p)).sort((a, b) => b.created_at.localeCompare(a.created_at)),
+    query,
+  ),
+  'GET /task-records/(\\d+)/': ({ params }) => {
+    // 测试钩子：模拟任务状态核对失败（验证预览提交后的降级提示）
+    if (typeof localStorage !== 'undefined' && localStorage.getItem('sp-mock-task-probe-down') === '1') {
+      throw S.httpError(500, { detail: '任务状态核对故障' })
+    }
+    const found = findTaskRecord(+params[0])
+    // PlayScopedViewSet.get_queryset：非成员不可见（404），成员按读权限可见
+    if (!found || !canReadPlay(found.play)) throw S.httpError(404, { detail: '未找到。' })
+    return found.task
+  },
 
   // ---- 本地工作台任务动作：取消 / 失败重派 / 崩溃恢复 ----
   'POST /task-records/(\\d+)/cancel/': ({ params }) => {
     const found = findTaskRecord(+params[0])
-    if (!found) throw S.httpError(404, { detail: '未找到。' })
+    if (!found || !canReadPlay(found.play)) throw S.httpError(404, { detail: '未找到。' })
     if (!writablePlay(found.play)) throw S.httpError(403, { detail: '无权操作该短剧的任务' })
     if (found.task.status === 'SUCCESS' || found.task.status === 'CANCELLED') {
       throw S.httpError(400, { detail: `任务已终态（${found.task.status}），无需取消` })
@@ -997,7 +1027,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   },
   'POST /task-records/(\\d+)/retry-failed/': ({ params }) => {
     const found = findTaskRecord(+params[0])
-    if (!found) throw S.httpError(404, { detail: '未找到。' })
+    if (!found || !canReadPlay(found.play)) throw S.httpError(404, { detail: '未找到。' })
     if (!writablePlay(found.play)) throw S.httpError(403, { detail: '无权操作该短剧的任务' })
     if (found.task.status !== 'FAILED') throw S.httpError(400, { detail: `仅失败任务可重派（当前 ${found.task.status}）` })
     const record = pushTask(found.play, found.task.task_type, {
@@ -1015,7 +1045,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   },
   'POST /task-records/(\\d+)/issue-recovery-token/': ({ params }) => {
     const found = findTaskRecord(+params[0])
-    if (!found) throw S.httpError(404, { detail: '未找到。' })
+    if (!found || !canReadPlay(found.play)) throw S.httpError(404, { detail: '未找到。' })
     if (!writablePlay(found.play)) throw S.httpError(403, { detail: '无权操作该短剧的任务' })
     if (found.task.status !== 'RECOVERY_REQUIRED') throw S.httpError(400, { detail: '仅待恢复确认的任务可签发恢复令牌' })
     const existing = recoveryTokens.get(found.task.id)
@@ -1034,7 +1064,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   },
   'POST /task-records/(\\d+)/confirm-recovery/': ({ params, body }) => {
     const found = findTaskRecord(+params[0])
-    if (!found) throw S.httpError(404, { detail: '未找到。' })
+    if (!found || !canReadPlay(found.play)) throw S.httpError(404, { detail: '未找到。' })
     if (!writablePlay(found.play)) throw S.httpError(403, { detail: '无权操作该短剧的任务' })
     const token = String(body?.recovery_token ?? '')
     const issued = recoveryTokens.get(found.task.id)

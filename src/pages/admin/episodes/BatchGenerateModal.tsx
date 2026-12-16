@@ -20,6 +20,7 @@ const REASON_LABEL: Record<string, string> = {
   already_ready: '已就绪，无需重复生成',
   in_progress: '同类任务进行中，本次跳过',
   no_dialogue: '镜头无对白，无需配音',
+  tts_disabled: '本剧已关闭配音，跳过配音',
   billing_gate: '计费闸拒绝，未进入生成队列',
 }
 

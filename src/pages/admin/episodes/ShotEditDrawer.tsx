@@ -2,8 +2,8 @@ import { DiffOutlined, PictureOutlined, ReloadOutlined } from '@ant-design/icons
 import { App, Button, Drawer, Form, Input, InputNumber, Select, Space, Tag } from 'antd'
 import { isAxiosError } from 'axios'
 import { useEffect, useState } from 'react'
-import { getErrorMessage } from '@/api/client'
-import { assetApi, shotApi } from '@/api/plays'
+import { billingFailureHint, getErrorMessage } from '@/api/client'
+import { assetApi, shotApi, taskRecordApi } from '@/api/plays'
 import { AssetCompareModal } from '@/components/asset/AssetCompareModal'
 import { AssetQualityPanel } from '@/components/asset/AssetQualityPanel'
 import { ImageViewer } from '@/components/asset/ImageViewer'
@@ -114,15 +114,53 @@ export function ShotEditDrawer({ shot, playId, canWrite, characters, ttsEnabled,
     setPreviewBusy(true)
     try {
       const result = await assetApi.previewGenerate(shot.id)
-      message.success(`预览任务 #${result.task_record_id} 已提交，产出后自动刷新`)
+      // 真实后端计费闸是异步契约：201 后 TaskRecord 可能已置 FAILED；
+      // 提交后核对任务状态，避免对计费拒绝弹「已提交」假成功提示
+      let record: { status: string; error_message?: string } | undefined
+      let probeFailed = false
+      try {
+        record = await taskRecordApi.get(result.task_record_id)
+      } catch {
+        // 状态核对失败不阻断提交结果（轮询仍会刷新素材），但不能再断言「已提交成功」
+        probeFailed = true
+      }
+      if (record?.status === 'FAILED') {
+        const hint = billingFailureHint(record.error_message)
+        message.error(
+          hint
+            ? `${hint.label}：${record.error_message || '预览任务失败'}`
+            : record.error_message || '预览任务失败',
+        )
+        return
+      }
+      if (probeFailed) {
+        message.warning(`预览任务 #${result.task_record_id} 已提交，但状态核对失败，请在下方素材区确认结果`)
+      } else {
+        message.success(`预览任务 #${result.task_record_id} 已提交，产出后自动刷新`)
+      }
       setPreviewTaskId(result.task_record_id)
     } catch (e) {
-      if (isAxiosError(e) && e.response?.status === 404) {
-        sessionStorage.setItem(PREVIEW_UNSUPPORTED_KEY, '1')
-        setPreviewUnsupported(true)
-      } else if (isAxiosError(e) && e.response?.status === 409) {
+      const axiosErr = isAxiosError(e) ? e : undefined
+      const status = axiosErr?.response?.status
+      if (status === 404) {
+        // 后端 404 有两种：预览开关关闭（detail=资产预览生成未启用）与镜头不存在。
+        // 只有开关关闭才收起入口；镜头不存在按普通错误提示，不污染本会话的能力判断。
+        const detail = String((axiosErr?.response?.data as { detail?: unknown } | undefined)?.detail ?? '')
+        if (!detail || /未启用|not enabled/i.test(detail)) {
+          sessionStorage.setItem(PREVIEW_UNSUPPORTED_KEY, '1')
+          setPreviewUnsupported(true)
+        } else {
+          message.error(getErrorMessage(e, '预览任务提交失败'))
+        }
+      } else if (status === 409) {
         message.warning('该镜头已有进行中的预览任务，请等它完成')
-      } else {
+      } else if (
+        status === 401 || status === 403 || (status !== undefined && status >= 500) ||
+        (!status && axiosErr && axiosErr.code !== 'ERR_CANCELED')
+      ) {
+        // 全局响应拦截器已统一提示（登录失效/无权限/服务器错误/网络异常），这里不重复 toast
+      } else if (!axiosErr || axiosErr.code !== 'ERR_CANCELED') {
+        // 其余业务 4xx（如 402/429 网关或限流）拦截器不提示，必须就地反馈
         message.error(getErrorMessage(e, '预览任务提交失败'))
       }
     } finally {
@@ -148,13 +186,15 @@ export function ShotEditDrawer({ shot, playId, canWrite, characters, ttsEnabled,
         extra={
           <Space>
             <Button onClick={onClose}>取消</Button>
-            <Button type="primary" loading={saving} onClick={save}>
-              保存
-            </Button>
+            {canWrite && (
+              <Button type="primary" loading={saving} onClick={save}>
+                保存
+              </Button>
+            )}
           </Space>
         }
       >
-        <Form form={form} layout="vertical" requiredMark="optional">
+        <Form form={form} layout="vertical" requiredMark="optional" disabled={!canWrite}>
           <Space.Compact block>
             <Form.Item label="镜头类型" name="shot_type" rules={[{ required: true }]} style={{ flex: 1 }}>
               <Select options={SHOT_TYPE_OPTIONS} />
@@ -186,7 +226,7 @@ export function ShotEditDrawer({ shot, playId, canWrite, characters, ttsEnabled,
           >
             <Select
               allowClear
-              disabled={!dialogue}
+              disabled={!canWrite || !dialogue}
               placeholder={dialogue ? '选择说话角色' : '无对白时无需选择'}
               options={characters.map((c) => ({ value: c.id, label: c.name }))}
             />
@@ -228,7 +268,7 @@ export function ShotEditDrawer({ shot, playId, canWrite, characters, ttsEnabled,
             {assetsReq.error !== undefined && !assetsReq.data && (
               <p className="sp-muted" style={{ fontSize: 12 }}>素材加载失败，质检与预览信息暂不可用。</p>
             )}
-            <AssetQualityPanel quality={quality} onRedo={onRedo} />
+            <AssetQualityPanel quality={quality} onRedo={canWrite ? onRedo : undefined} />
             {previews.length > 0 && (
               <div style={{ marginTop: 12 }}>
                 <div className="sp-toolbar" style={{ marginBottom: 8 }}>
@@ -246,7 +286,7 @@ export function ShotEditDrawer({ shot, playId, canWrite, characters, ttsEnabled,
                     </div>
                   ))}
                 </div>
-                {onRedo && (
+                {canWrite && onRedo && (
                   <Button type="link" size="small" style={{ paddingInline: 0 }} onClick={onRedo}>
                     满意画面方向后去重做正式图
                   </Button>
