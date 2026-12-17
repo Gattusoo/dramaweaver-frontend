@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-17T11:35:10.041Z",
+  "generatedAt": "2026-12-17T14:53:34.121Z",
   "root": ".",
   "scope": "前端源码结构；不是后端 API 契约或测试通过证明",
   "entry": "src/main.tsx",
   "router": "src/router/index.tsx",
   "summary": {
-    "sourceFiles": 200,
-    "reachableSourceFiles": 197,
+    "sourceFiles": 202,
+    "reachableSourceFiles": 199,
     "routeEntries": 39,
     "pageRoutes": 33,
     "redirectRoutes": 4,
-    "endpoints": 171,
+    "endpoints": 172,
     "unresolvedImports": 0
   },
   "files": {
     "src/api/agentConfigDefaults.ts": {
-      "lines": 212,
-      "sha256": "bec83cc077b4c8f0839a8b2c12861117ebfa559974443770070eb107ba149d9f",
+      "lines": 233,
+      "sha256": "abc8bde7df0e0d3728128804f2c8bfb3a26b759ea0bf02537934166d6822f991",
       "exports": [
         {
           "name": "DEFAULT_RECIPE_NAME",
@@ -28,32 +28,36 @@
           "line": 19
         },
         {
+          "name": "normalizeAssistantModels",
+          "line": 55
+        },
+        {
           "name": "agentConfigToPayload",
-          "line": 48
+          "line": 68
         },
         {
           "name": "DefaultModelIds",
-          "line": 66
+          "line": 87
         },
         {
           "name": "isModelUsable",
-          "line": 78
+          "line": 99
         },
         {
           "name": "pickDefaultModelIds",
-          "line": 95
+          "line": 116
         },
         {
           "name": "isDefaultRecipe",
-          "line": 124
+          "line": 145
         },
         {
           "name": "ensureDefaultRecipeForNewPlay",
-          "line": 147
+          "line": 168
         },
         {
           "name": "saveDefaultRecipeModels",
-          "line": 196
+          "line": 217
         }
       ],
       "imports": [
@@ -693,6 +697,7 @@
         "src/pages/console/generation/ReviewModal.tsx",
         "src/pages/console/generation/TaskRecoveryModal.tsx",
         "src/pages/create/CreateHomePage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/distribution/ChannelPage.tsx",
         "src/pages/distribution/EpisodeOutputsPage.tsx",
         "src/pages/distribution/PublicationEditor.tsx",
@@ -1724,60 +1729,60 @@
       ]
     },
     "src/api/resources.ts": {
-      "lines": 158,
-      "sha256": "9e5ceca41e759fdca21f00f6e47dcc26b5255e6f82f6c1dc1a6ecb85df0dfbb5",
+      "lines": 162,
+      "sha256": "b789246a136d9a9e5ddbc855d298bf8931d600487f18ea320afa36c3b6b34b7e",
       "exports": [
         {
           "name": "LibraryAssetPayload",
-          "line": 31
+          "line": 32
         },
         {
           "name": "assetLibraryApi",
-          "line": 35
+          "line": 36
         },
         {
           "name": "VoiceProfilePayload",
-          "line": 43
+          "line": 44
         },
         {
           "name": "voiceProfileApi",
-          "line": 45
+          "line": 46
         },
         {
           "name": "AgentConfigPayload",
-          "line": 55
+          "line": 56
         },
         {
           "name": "agentConfigApi",
-          "line": 66
+          "line": 67
         },
         {
           "name": "AIProviderPayload",
-          "line": 80
+          "line": 81
         },
         {
           "name": "aiProviderApi",
-          "line": 101
+          "line": 102
         },
         {
           "name": "aiModelApi",
-          "line": 111
+          "line": 112
         },
         {
           "name": "gatewayApi",
-          "line": 125
+          "line": 126
         },
         {
           "name": "channelApi",
-          "line": 139
+          "line": 140
         },
         {
           "name": "DateRange",
-          "line": 147
+          "line": 148
         },
         {
           "name": "analyticsApi",
-          "line": 152
+          "line": 153
         }
       ],
       "imports": [
@@ -1809,7 +1814,7 @@
         {
           "specifier": "@/types/models",
           "resolved": "src/types/models.ts",
-          "line": 18
+          "line": 19
         }
       ],
       "dependencies": [
@@ -1838,6 +1843,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -1848,7 +1854,7 @@
       "endpoints": [
         {
           "file": "src/api/resources.ts",
-          "line": 36,
+          "line": 37,
           "owner": "assetLibraryApi.list",
           "kind": "REST",
           "method": "GET",
@@ -1856,7 +1862,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 37,
+          "line": 38,
           "owner": "assetLibraryApi.create",
           "kind": "REST",
           "method": "POST",
@@ -1864,7 +1870,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 38,
+          "line": 39,
           "owner": "assetLibraryApi.update",
           "kind": "REST",
           "method": "PUT",
@@ -1872,7 +1878,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 39,
+          "line": 40,
           "owner": "assetLibraryApi.remove",
           "kind": "REST",
           "method": "DELETE",
@@ -1880,7 +1886,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 47,
+          "line": 48,
           "owner": "voiceProfileApi.list",
           "kind": "REST",
           "method": "GET",
@@ -1888,7 +1894,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 48,
+          "line": 49,
           "owner": "voiceProfileApi.create",
           "kind": "REST",
           "method": "POST",
@@ -1896,7 +1902,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 49,
+          "line": 50,
           "owner": "voiceProfileApi.update",
           "kind": "REST",
           "method": "PUT",
@@ -1904,7 +1910,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 50,
+          "line": 51,
           "owner": "voiceProfileApi.remove",
           "kind": "REST",
           "method": "DELETE",
@@ -1912,7 +1918,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 67,
+          "line": 68,
           "owner": "agentConfigApi.list",
           "kind": "REST",
           "method": "GET",
@@ -1920,7 +1926,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 69,
+          "line": 70,
           "owner": "agentConfigApi.get",
           "kind": "REST",
           "method": "GET",
@@ -1928,7 +1934,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 70,
+          "line": 71,
           "owner": "agentConfigApi.create",
           "kind": "REST",
           "method": "POST",
@@ -1936,7 +1942,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 71,
+          "line": 72,
           "owner": "agentConfigApi.update",
           "kind": "REST",
           "method": "PUT",
@@ -1944,7 +1950,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 74,
+          "line": 75,
           "owner": "agentConfigApi.patch",
           "kind": "REST",
           "method": "PATCH",
@@ -1952,7 +1958,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 75,
+          "line": 76,
           "owner": "agentConfigApi.remove",
           "kind": "REST",
           "method": "DELETE",
@@ -1960,7 +1966,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 76,
+          "line": 77,
           "owner": "agentConfigApi.clone",
           "kind": "REST",
           "method": "POST",
@@ -1968,7 +1974,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 102,
+          "line": 103,
           "owner": "aiProviderApi.list",
           "kind": "REST",
           "method": "GET",
@@ -1976,7 +1982,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 103,
+          "line": 104,
           "owner": "aiProviderApi.create",
           "kind": "REST",
           "method": "POST",
@@ -1984,7 +1990,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 104,
+          "line": 105,
           "owner": "aiProviderApi.update",
           "kind": "REST",
           "method": "PATCH",
@@ -1992,7 +1998,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 105,
+          "line": 106,
           "owner": "aiProviderApi.remove",
           "kind": "REST",
           "method": "DELETE",
@@ -2000,7 +2006,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 108,
+          "line": 109,
           "owner": "aiProviderApi.test",
           "kind": "REST",
           "method": "POST",
@@ -2008,7 +2014,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 112,
+          "line": 113,
           "owner": "aiModelApi.list",
           "kind": "REST",
           "method": "GET",
@@ -2016,7 +2022,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 118,
+          "line": 119,
           "owner": "aiModelApi.creationList",
           "kind": "REST",
           "method": "GET",
@@ -2024,7 +2030,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 122,
+          "line": 123,
           "owner": "aiModelApi.bulk",
           "kind": "REST",
           "method": "POST",
@@ -2032,7 +2038,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 126,
+          "line": 127,
           "owner": "gatewayApi.status",
           "kind": "REST",
           "method": "GET",
@@ -2040,7 +2046,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 129,
+          "line": 130,
           "owner": "gatewayApi.adapters",
           "kind": "REST",
           "method": "GET",
@@ -2048,7 +2054,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 132,
+          "line": 133,
           "owner": "gatewayApi.providerModels",
           "kind": "REST",
           "method": "GET",
@@ -2056,7 +2062,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 136,
+          "line": 137,
           "owner": "gatewayApi.importProviderModels",
           "kind": "REST",
           "method": "POST",
@@ -2064,7 +2070,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 140,
+          "line": 141,
           "owner": "channelApi.list",
           "kind": "REST",
           "method": "GET",
@@ -2072,7 +2078,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 141,
+          "line": 142,
           "owner": "channelApi.create",
           "kind": "REST",
           "method": "POST",
@@ -2080,7 +2086,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 142,
+          "line": 143,
           "owner": "channelApi.update",
           "kind": "REST",
           "method": "PATCH",
@@ -2088,7 +2094,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 143,
+          "line": 144,
           "owner": "channelApi.remove",
           "kind": "REST",
           "method": "DELETE",
@@ -2096,7 +2102,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 153,
+          "line": 154,
           "owner": "analyticsApi.costByProvider",
           "kind": "REST",
           "method": "GET",
@@ -2104,7 +2110,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 154,
+          "line": 155,
           "owner": "analyticsApi.costByModel",
           "kind": "REST",
           "method": "GET",
@@ -2112,7 +2118,15 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 155,
+          "line": 158,
+          "owner": "analyticsApi.costOptimizationReport",
+          "kind": "REST",
+          "method": "GET",
+          "path": "/analytics/cost-optimization/report/"
+        },
+        {
+          "file": "src/api/resources.ts",
+          "line": 159,
           "owner": "analyticsApi.production",
           "kind": "REST",
           "method": "GET",
@@ -2120,7 +2134,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 156,
+          "line": 160,
           "owner": "analyticsApi.publications",
           "kind": "REST",
           "method": "GET",
@@ -4296,8 +4310,8 @@
       "endpoints": []
     },
     "src/components/form/FailoverChain.tsx": {
-      "lines": 146,
-      "sha256": "ed81965f5ad408d9c5310d09ce14ad51eed9f735c1104d32a90ae316fe59ca84",
+      "lines": 152,
+      "sha256": "b6a2425994ca3b5946c9ae03da2be7fe3835b74c33cdbb9a6c5225a903d09eb4",
       "exports": [
         {
           "name": "FailoverChainProps",
@@ -4394,8 +4408,8 @@
       "endpoints": []
     },
     "src/components/form/ModelSelector.tsx": {
-      "lines": 66,
-      "sha256": "ec153b28755b8a135db674e6f29c6b7243d6006edab94dd0a29beaeecfbc6e78",
+      "lines": 103,
+      "sha256": "adc81d24d5c7051874395d703772be001a76395398fa84f638fb4b78ff02c1d8",
       "exports": [
         {
           "name": "modelLabel",
@@ -5404,6 +5418,7 @@
         "src/pages/console/generation/ReviewModal.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -5618,20 +5633,20 @@
       "endpoints": []
     },
     "src/mock/adapter.ts": {
-      "lines": 216,
-      "sha256": "89251eec01eddd2df2571398ef390b55d09bdd0b70b6077e2a6a8762a0d80920",
+      "lines": 288,
+      "sha256": "f9c3903fa71a0f4dc744d6c530f9611d78f75088d53e6c9cda1b398eee81fcb8",
       "exports": [
         {
           "name": "mockResponse",
-          "line": 182
+          "line": 254
         },
         {
           "name": "state",
-          "line": 186
+          "line": 258
         },
         {
           "name": "mockAdapter",
-          "line": 188
+          "line": 260
         }
       ],
       "imports": [
@@ -5658,7 +5673,7 @@
         {
           "specifier": "./routes",
           "resolved": "src/mock/routes.ts",
-          "line": 189
+          "line": 261
         }
       ],
       "dependencies": [
@@ -6049,8 +6064,8 @@
       "endpoints": []
     },
     "src/mock/routes.ts": {
-      "lines": 1510,
-      "sha256": "29a7107c62c743504b479aa13aa82a9831beae7826aaf83a9cd9c86f696998cb",
+      "lines": 1589,
+      "sha256": "c6fc2d6c111fb2288b88b720e949c6572a5f536bd8648e69c18d57abd29634ee",
       "exports": [
         {
           "name": "routes",
@@ -6135,8 +6150,8 @@
       "endpoints": []
     },
     "src/mock/seed.ts": {
-      "lines": 466,
-      "sha256": "5a74d91399deb840ef0d3783d318451c0c49d69c8c07d811ee45696c5d4334e7",
+      "lines": 471,
+      "sha256": "ee8f41dffe7671f2fcc8938125391b0fc1d3cae024e95e618d6b6ec50c8183cb",
       "exports": [
         {
           "name": "ago",
@@ -6148,47 +6163,47 @@
         },
         {
           "name": "aiProviders",
-          "line": 137
+          "line": 139
         },
         {
           "name": "agentConfigs",
-          "line": 159
+          "line": 161
         },
         {
           "name": "voiceProfiles",
-          "line": 187
+          "line": 192
         },
         {
           "name": "libraryAssets",
-          "line": 201
+          "line": 206
         },
         {
           "name": "channels",
-          "line": 224
+          "line": 229
         },
         {
           "name": "mkCharacters",
-          "line": 246
+          "line": 251
         },
         {
           "name": "mkEpisodes",
-          "line": 255
+          "line": 260
         },
         {
           "name": "plays",
-          "line": 311
+          "line": 316
         },
         {
           "name": "mkAssets",
-          "line": 373
+          "line": 378
         },
         {
           "name": "linkCurrentShotAssets",
-          "line": 429
+          "line": 434
         },
         {
           "name": "mkTasks",
-          "line": 444
+          "line": 449
         }
       ],
       "imports": [
@@ -8416,12 +8431,12 @@
       "endpoints": []
     },
     "src/pages/console/agent-configs/AgentConfigEditorPage.tsx": {
-      "lines": 212,
-      "sha256": "42df6b270ca5698a13b452b1cba54d2e1abd38a6d688e4d3a9fbac926d1b43ec",
+      "lines": 214,
+      "sha256": "6be35cf18ffe1ec7221b4569bec566f28a24d408b7efa0d93dacc2acd7b72914",
       "exports": [
         {
           "name": "AgentConfigEditorPage",
-          "line": 46
+          "line": 48
         }
       ],
       "imports": [
@@ -8608,8 +8623,8 @@
       "endpoints": []
     },
     "src/pages/console/agent-configs/ModelSections.tsx": {
-      "lines": 225,
-      "sha256": "56077acc38f0c6267cb978a07122ee2cb00d939b723bcf4929613836a1bc0e0d",
+      "lines": 263,
+      "sha256": "4ea7825c66f2c072bc442b158f626473791db21b6c02f1e9f7242dbf6525e51f",
       "exports": [
         {
           "name": "ModelSection",
@@ -8629,7 +8644,7 @@
         },
         {
           "name": "PromptSection",
-          "line": 207
+          "line": 245
         }
       ],
       "imports": [
@@ -10701,8 +10716,8 @@
       "endpoints": []
     },
     "src/pages/dashboard/cost/cost.css": {
-      "lines": 6,
-      "sha256": "efb2d324e803f82d9c4b3c24a4048dc57d908d982eeb3c9f3372330e1c862ae3",
+      "lines": 14,
+      "sha256": "66dcc5d137777d8edfe2a9b76fb0660e642429dd956113647ed74dee7f2ce47a",
       "exports": [],
       "imports": [],
       "dependencies": [],
@@ -10714,12 +10729,12 @@
       "endpoints": []
     },
     "src/pages/dashboard/cost/CostDashboardPage.tsx": {
-      "lines": 174,
-      "sha256": "35473ee6bb4e26cd28c610d35567e7433c036748e4277b9dc2667952497f60ce",
+      "lines": 189,
+      "sha256": "b2ae6b84f27d671bb45ef3d1c56e1fedd0653c14ea23110bfc854a96c2405812",
       "exports": [
         {
           "name": "CostDashboardPage",
-          "line": 98
+          "line": 99
         }
       ],
       "imports": [
@@ -10787,6 +10802,11 @@
           "specifier": "../widgets",
           "resolved": "src/pages/dashboard/widgets.tsx",
           "line": 13
+        },
+        {
+          "specifier": "./CostOptimizationTab",
+          "resolved": "src/pages/dashboard/cost/CostOptimizationTab.tsx",
+          "line": 14
         }
       ],
       "dependencies": [
@@ -10794,6 +10814,7 @@
         "src/components/ui/PageHeader.tsx",
         "src/hooks/useRequest.ts",
         "src/pages/dashboard/DashboardTabs.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/cost/cost.css",
         "src/pages/dashboard/widgets.tsx",
         "src/theme/tokens.ts",
@@ -10809,6 +10830,87 @@
       ],
       "importedBy": [
         "src/router/index.tsx"
+      ],
+      "endpoints": []
+    },
+    "src/pages/dashboard/cost/CostOptimizationTab.tsx": {
+      "lines": 185,
+      "sha256": "3da5c8ef662dbd0abe2a32cd6019a5704001770a91c8dd76bfbca29c81d1ca6b",
+      "exports": [
+        {
+          "name": "CostOptimizationTab",
+          "line": 15
+        }
+      ],
+      "imports": [
+        {
+          "specifier": "antd",
+          "resolved": null,
+          "line": 1
+        },
+        {
+          "specifier": "dayjs",
+          "resolved": null,
+          "line": 2
+        },
+        {
+          "specifier": "react",
+          "resolved": null,
+          "line": 3
+        },
+        {
+          "specifier": "@/api/client",
+          "resolved": "src/api/client.ts",
+          "line": 4
+        },
+        {
+          "specifier": "@/api/resources",
+          "resolved": "src/api/resources.ts",
+          "line": 5
+        },
+        {
+          "specifier": "@/hooks/useRequest",
+          "resolved": "src/hooks/useRequest.ts",
+          "line": 6
+        },
+        {
+          "specifier": "@/types/api",
+          "resolved": "src/types/api.ts",
+          "line": 7
+        },
+        {
+          "specifier": "@/utils/labels",
+          "resolved": "src/utils/labels.ts",
+          "line": 8
+        },
+        {
+          "specifier": "@/utils/month",
+          "resolved": "src/utils/month.ts",
+          "line": 9
+        },
+        {
+          "specifier": "../widgets",
+          "resolved": "src/pages/dashboard/widgets.tsx",
+          "line": 10
+        }
+      ],
+      "dependencies": [
+        "src/api/client.ts",
+        "src/api/resources.ts",
+        "src/hooks/useRequest.ts",
+        "src/pages/dashboard/widgets.tsx",
+        "src/types/api.ts",
+        "src/utils/labels.ts",
+        "src/utils/month.ts"
+      ],
+      "unresolvedImports": [],
+      "externalDependencies": [
+        "antd",
+        "dayjs",
+        "react"
+      ],
+      "importedBy": [
+        "src/pages/dashboard/cost/CostDashboardPage.tsx"
       ],
       "endpoints": []
     },
@@ -11196,6 +11298,7 @@
       ],
       "importedBy": [
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx"
@@ -13451,8 +13554,8 @@
       "endpoints": []
     },
     "src/types/api.ts": {
-      "lines": 237,
-      "sha256": "aab3c56597ba57486e70902c593634536623b481b6cecc6ad94a4b453c7cf52a",
+      "lines": 268,
+      "sha256": "1d87d9e42658c3624f7b31a3f4a2fb7c998c6b91e0562440560ceefaf993fc4e",
       "exports": [
         {
           "name": "Paginated",
@@ -13567,8 +13670,16 @@
           "line": 222
         },
         {
+          "name": "CostOptimizationModelRow",
+          "line": 234
+        },
+        {
+          "name": "CostOptimizationReport",
+          "line": 245
+        },
+        {
           "name": "PublishResult",
-          "line": 233
+          "line": 264
         }
       ],
       "imports": [
@@ -13592,6 +13703,7 @@
         "src/pages/console/ai-providers/ProviderCard.tsx",
         "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx"
       ],
       "endpoints": []
@@ -14316,8 +14428,8 @@
       "endpoints": []
     },
     "src/types/models.ts": {
-      "lines": 502,
-      "sha256": "4c096a3ea291c094f31a45f449dceb06c320799d8961a64c71e94c3c05abc052",
+      "lines": 515,
+      "sha256": "36a534a8ab68ca5c58c564b2f07311bfc76f83e0db50873a94f0fb9284151905",
       "exports": [
         {
           "name": "PlayStatus",
@@ -14520,12 +14632,16 @@
           "line": 447
         },
         {
+          "name": "AssistantModels",
+          "line": 485
+        },
+        {
           "name": "AssistantBudget",
-          "line": 478
+          "line": 491
         },
         {
           "name": "DistributionChannel",
-          "line": 493
+          "line": 506
         }
       ],
       "imports": [],
@@ -14986,6 +15102,7 @@
         "src/pages/create/ArchiveItem.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/distribution/ChannelPage.tsx",
@@ -15081,6 +15198,28 @@
       "importedBy": [
         "src/pages/console/ai-providers/ProviderCard.tsx",
         "src/pages/console/ai-providers/ProviderModelDrawer.tsx"
+      ],
+      "endpoints": []
+    },
+    "src/utils/month.ts": {
+      "lines": 19,
+      "sha256": "c1f453067bce557fd2bd66801dfb756130aafb6d7ce2905b7efd1c1c660424e9",
+      "exports": [
+        {
+          "name": "utcMonthKey",
+          "line": 9
+        },
+        {
+          "name": "recentUtcMonthKeys",
+          "line": 14
+        }
+      ],
+      "imports": [],
+      "dependencies": [],
+      "unresolvedImports": [],
+      "externalDependencies": [],
+      "importedBy": [
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx"
       ],
       "endpoints": []
     },
@@ -19704,7 +19843,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 36,
+      "line": 37,
       "owner": "assetLibraryApi.list",
       "kind": "REST",
       "method": "GET",
@@ -19724,53 +19863,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
-        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
-        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
-        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
-        "src/pages/distribution/ChannelPage.tsx",
-        "src/pages/distribution/PublicationPage.tsx",
-        "src/pages/settings/CredentialsPage.tsx"
-      ],
-      "routes": [
-        "/agent-configs",
-        "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
-        "/console/:playId",
-        "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
-        "/plays/:id",
-        "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
-      ]
-    },
-    {
-      "file": "src/api/resources.ts",
-      "line": 37,
-      "owner": "assetLibraryApi.create",
-      "kind": "REST",
-      "method": "POST",
-      "path": "/asset-library/",
-      "directConsumers": [
-        "src/api/agentConfigDefaults.ts",
-        "src/components/creator-flow/QuickModelConfigModal.tsx",
-        "src/pages/admin/assets/AssetLibraryPage.tsx",
-        "src/pages/admin/assets/VoiceProfilePage.tsx",
-        "src/pages/admin/plays/CharacterList.tsx",
-        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
-        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
-        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
-        "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ProviderFormModal.tsx",
-        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
-        "src/pages/console/generation/GenerationConsolePage.tsx",
-        "src/pages/create/CreateHomePage.tsx",
-        "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -19799,10 +19892,10 @@
     {
       "file": "src/api/resources.ts",
       "line": 38,
-      "owner": "assetLibraryApi.update",
+      "owner": "assetLibraryApi.create",
       "kind": "REST",
-      "method": "PUT",
-      "path": "/asset-library/{id}/",
+      "method": "POST",
+      "path": "/asset-library/",
       "directConsumers": [
         "src/api/agentConfigDefaults.ts",
         "src/components/creator-flow/QuickModelConfigModal.tsx",
@@ -19818,6 +19911,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -19846,9 +19940,9 @@
     {
       "file": "src/api/resources.ts",
       "line": 39,
-      "owner": "assetLibraryApi.remove",
+      "owner": "assetLibraryApi.update",
       "kind": "REST",
-      "method": "DELETE",
+      "method": "PUT",
       "path": "/asset-library/{id}/",
       "directConsumers": [
         "src/api/agentConfigDefaults.ts",
@@ -19865,6 +19959,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -19892,11 +19987,11 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 47,
-      "owner": "voiceProfileApi.list",
+      "line": 40,
+      "owner": "assetLibraryApi.remove",
       "kind": "REST",
-      "method": "GET",
-      "path": "/voice-profiles/",
+      "method": "DELETE",
+      "path": "/asset-library/{id}/",
       "directConsumers": [
         "src/api/agentConfigDefaults.ts",
         "src/components/creator-flow/QuickModelConfigModal.tsx",
@@ -19912,6 +20007,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -19940,9 +20036,9 @@
     {
       "file": "src/api/resources.ts",
       "line": 48,
-      "owner": "voiceProfileApi.create",
+      "owner": "voiceProfileApi.list",
       "kind": "REST",
-      "method": "POST",
+      "method": "GET",
       "path": "/voice-profiles/",
       "directConsumers": [
         "src/api/agentConfigDefaults.ts",
@@ -19959,6 +20055,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -19987,10 +20084,10 @@
     {
       "file": "src/api/resources.ts",
       "line": 49,
-      "owner": "voiceProfileApi.update",
+      "owner": "voiceProfileApi.create",
       "kind": "REST",
-      "method": "PUT",
-      "path": "/voice-profiles/{id}/",
+      "method": "POST",
+      "path": "/voice-profiles/",
       "directConsumers": [
         "src/api/agentConfigDefaults.ts",
         "src/components/creator-flow/QuickModelConfigModal.tsx",
@@ -20006,6 +20103,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -20034,6 +20132,54 @@
     {
       "file": "src/api/resources.ts",
       "line": 50,
+      "owner": "voiceProfileApi.update",
+      "kind": "REST",
+      "method": "PUT",
+      "path": "/voice-profiles/{id}/",
+      "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
+        "src/pages/admin/assets/AssetLibraryPage.tsx",
+        "src/pages/admin/assets/VoiceProfilePage.tsx",
+        "src/pages/admin/plays/CharacterList.tsx",
+        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
+        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
+        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
+        "src/pages/console/ai-providers/AIProviderPage.tsx",
+        "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
+        "src/pages/console/generation/GenerationConsolePage.tsx",
+        "src/pages/create/CreateHomePage.tsx",
+        "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
+        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
+        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
+        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
+        "src/pages/distribution/ChannelPage.tsx",
+        "src/pages/distribution/PublicationPage.tsx",
+        "src/pages/settings/CredentialsPage.tsx"
+      ],
+      "routes": [
+        "/agent-configs",
+        "/agent-configs/:id",
+        "/ai-providers",
+        "/asset-library",
+        "/console/:playId",
+        "/create",
+        "/dashboard/cost",
+        "/dashboard/production",
+        "/dashboard/provider",
+        "/dashboard/publication",
+        "/distribution-channels",
+        "/plays/:id",
+        "/publications",
+        "/settings/credentials",
+        "/voice-profiles"
+      ]
+    },
+    {
+      "file": "src/api/resources.ts",
+      "line": 51,
       "owner": "voiceProfileApi.remove",
       "kind": "REST",
       "method": "DELETE",
@@ -20053,6 +20199,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -20080,7 +20227,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 67,
+      "line": 68,
       "owner": "agentConfigApi.list",
       "kind": "REST",
       "method": "GET",
@@ -20100,53 +20247,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
-        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
-        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
-        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
-        "src/pages/distribution/ChannelPage.tsx",
-        "src/pages/distribution/PublicationPage.tsx",
-        "src/pages/settings/CredentialsPage.tsx"
-      ],
-      "routes": [
-        "/agent-configs",
-        "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
-        "/console/:playId",
-        "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
-        "/plays/:id",
-        "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
-      ]
-    },
-    {
-      "file": "src/api/resources.ts",
-      "line": 69,
-      "owner": "agentConfigApi.get",
-      "kind": "REST",
-      "method": "GET",
-      "path": "/agent-configs/{id}/",
-      "directConsumers": [
-        "src/api/agentConfigDefaults.ts",
-        "src/components/creator-flow/QuickModelConfigModal.tsx",
-        "src/pages/admin/assets/AssetLibraryPage.tsx",
-        "src/pages/admin/assets/VoiceProfilePage.tsx",
-        "src/pages/admin/plays/CharacterList.tsx",
-        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
-        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
-        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
-        "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ProviderFormModal.tsx",
-        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
-        "src/pages/console/generation/GenerationConsolePage.tsx",
-        "src/pages/create/CreateHomePage.tsx",
-        "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -20175,10 +20276,10 @@
     {
       "file": "src/api/resources.ts",
       "line": 70,
-      "owner": "agentConfigApi.create",
+      "owner": "agentConfigApi.get",
       "kind": "REST",
-      "method": "POST",
-      "path": "/agent-configs/",
+      "method": "GET",
+      "path": "/agent-configs/{id}/",
       "directConsumers": [
         "src/api/agentConfigDefaults.ts",
         "src/components/creator-flow/QuickModelConfigModal.tsx",
@@ -20194,6 +20295,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -20222,10 +20324,10 @@
     {
       "file": "src/api/resources.ts",
       "line": 71,
-      "owner": "agentConfigApi.update",
+      "owner": "agentConfigApi.create",
       "kind": "REST",
-      "method": "PUT",
-      "path": "/agent-configs/{id}/",
+      "method": "POST",
+      "path": "/agent-configs/",
       "directConsumers": [
         "src/api/agentConfigDefaults.ts",
         "src/components/creator-flow/QuickModelConfigModal.tsx",
@@ -20241,6 +20343,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -20268,10 +20371,10 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 74,
-      "owner": "agentConfigApi.patch",
+      "line": 72,
+      "owner": "agentConfigApi.update",
       "kind": "REST",
-      "method": "PATCH",
+      "method": "PUT",
       "path": "/agent-configs/{id}/",
       "directConsumers": [
         "src/api/agentConfigDefaults.ts",
@@ -20288,6 +20391,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -20316,9 +20420,9 @@
     {
       "file": "src/api/resources.ts",
       "line": 75,
-      "owner": "agentConfigApi.remove",
+      "owner": "agentConfigApi.patch",
       "kind": "REST",
-      "method": "DELETE",
+      "method": "PATCH",
       "path": "/agent-configs/{id}/",
       "directConsumers": [
         "src/api/agentConfigDefaults.ts",
@@ -20335,6 +20439,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -20363,10 +20468,10 @@
     {
       "file": "src/api/resources.ts",
       "line": 76,
-      "owner": "agentConfigApi.clone",
+      "owner": "agentConfigApi.remove",
       "kind": "REST",
-      "method": "POST",
-      "path": "/agent-configs/{id}/clone/",
+      "method": "DELETE",
+      "path": "/agent-configs/{id}/",
       "directConsumers": [
         "src/api/agentConfigDefaults.ts",
         "src/components/creator-flow/QuickModelConfigModal.tsx",
@@ -20382,6 +20487,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -20409,11 +20515,11 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 102,
-      "owner": "aiProviderApi.list",
+      "line": 77,
+      "owner": "agentConfigApi.clone",
       "kind": "REST",
-      "method": "GET",
-      "path": "/ai-providers/",
+      "method": "POST",
+      "path": "/agent-configs/{id}/clone/",
       "directConsumers": [
         "src/api/agentConfigDefaults.ts",
         "src/components/creator-flow/QuickModelConfigModal.tsx",
@@ -20429,6 +20535,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -20457,9 +20564,9 @@
     {
       "file": "src/api/resources.ts",
       "line": 103,
-      "owner": "aiProviderApi.create",
+      "owner": "aiProviderApi.list",
       "kind": "REST",
-      "method": "POST",
+      "method": "GET",
       "path": "/ai-providers/",
       "directConsumers": [
         "src/api/agentConfigDefaults.ts",
@@ -20476,6 +20583,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -20504,10 +20612,10 @@
     {
       "file": "src/api/resources.ts",
       "line": 104,
-      "owner": "aiProviderApi.update",
+      "owner": "aiProviderApi.create",
       "kind": "REST",
-      "method": "PATCH",
-      "path": "/ai-providers/{id}/",
+      "method": "POST",
+      "path": "/ai-providers/",
       "directConsumers": [
         "src/api/agentConfigDefaults.ts",
         "src/components/creator-flow/QuickModelConfigModal.tsx",
@@ -20523,6 +20631,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -20551,6 +20660,54 @@
     {
       "file": "src/api/resources.ts",
       "line": 105,
+      "owner": "aiProviderApi.update",
+      "kind": "REST",
+      "method": "PATCH",
+      "path": "/ai-providers/{id}/",
+      "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
+        "src/pages/admin/assets/AssetLibraryPage.tsx",
+        "src/pages/admin/assets/VoiceProfilePage.tsx",
+        "src/pages/admin/plays/CharacterList.tsx",
+        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
+        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
+        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
+        "src/pages/console/ai-providers/AIProviderPage.tsx",
+        "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
+        "src/pages/console/generation/GenerationConsolePage.tsx",
+        "src/pages/create/CreateHomePage.tsx",
+        "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
+        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
+        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
+        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
+        "src/pages/distribution/ChannelPage.tsx",
+        "src/pages/distribution/PublicationPage.tsx",
+        "src/pages/settings/CredentialsPage.tsx"
+      ],
+      "routes": [
+        "/agent-configs",
+        "/agent-configs/:id",
+        "/ai-providers",
+        "/asset-library",
+        "/console/:playId",
+        "/create",
+        "/dashboard/cost",
+        "/dashboard/production",
+        "/dashboard/provider",
+        "/dashboard/publication",
+        "/distribution-channels",
+        "/plays/:id",
+        "/publications",
+        "/settings/credentials",
+        "/voice-profiles"
+      ]
+    },
+    {
+      "file": "src/api/resources.ts",
+      "line": 106,
       "owner": "aiProviderApi.remove",
       "kind": "REST",
       "method": "DELETE",
@@ -20570,6 +20727,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -20597,7 +20755,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 108,
+      "line": 109,
       "owner": "aiProviderApi.test",
       "kind": "REST",
       "method": "POST",
@@ -20617,6 +20775,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -20644,7 +20803,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 112,
+      "line": 113,
       "owner": "aiModelApi.list",
       "kind": "REST",
       "method": "GET",
@@ -20664,6 +20823,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -20691,7 +20851,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 118,
+      "line": 119,
       "owner": "aiModelApi.creationList",
       "kind": "REST",
       "method": "GET",
@@ -20711,6 +20871,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -20738,7 +20899,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 122,
+      "line": 123,
       "owner": "aiModelApi.bulk",
       "kind": "REST",
       "method": "POST",
@@ -20758,6 +20919,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -20785,7 +20947,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 126,
+      "line": 127,
       "owner": "gatewayApi.status",
       "kind": "REST",
       "method": "GET",
@@ -20805,6 +20967,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -20832,7 +20995,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 129,
+      "line": 130,
       "owner": "gatewayApi.adapters",
       "kind": "REST",
       "method": "GET",
@@ -20852,6 +21015,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -20879,7 +21043,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 132,
+      "line": 133,
       "owner": "gatewayApi.providerModels",
       "kind": "REST",
       "method": "GET",
@@ -20899,6 +21063,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -20926,7 +21091,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 136,
+      "line": 137,
       "owner": "gatewayApi.importProviderModels",
       "kind": "REST",
       "method": "POST",
@@ -20946,53 +21111,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
-        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
-        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
-        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
-        "src/pages/distribution/ChannelPage.tsx",
-        "src/pages/distribution/PublicationPage.tsx",
-        "src/pages/settings/CredentialsPage.tsx"
-      ],
-      "routes": [
-        "/agent-configs",
-        "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
-        "/console/:playId",
-        "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
-        "/plays/:id",
-        "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
-      ]
-    },
-    {
-      "file": "src/api/resources.ts",
-      "line": 140,
-      "owner": "channelApi.list",
-      "kind": "REST",
-      "method": "GET",
-      "path": "/distribution-channels/",
-      "directConsumers": [
-        "src/api/agentConfigDefaults.ts",
-        "src/components/creator-flow/QuickModelConfigModal.tsx",
-        "src/pages/admin/assets/AssetLibraryPage.tsx",
-        "src/pages/admin/assets/VoiceProfilePage.tsx",
-        "src/pages/admin/plays/CharacterList.tsx",
-        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
-        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
-        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
-        "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/ai-providers/ProviderFormModal.tsx",
-        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
-        "src/pages/console/generation/GenerationConsolePage.tsx",
-        "src/pages/create/CreateHomePage.tsx",
-        "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -21021,9 +21140,9 @@
     {
       "file": "src/api/resources.ts",
       "line": 141,
-      "owner": "channelApi.create",
+      "owner": "channelApi.list",
       "kind": "REST",
-      "method": "POST",
+      "method": "GET",
       "path": "/distribution-channels/",
       "directConsumers": [
         "src/api/agentConfigDefaults.ts",
@@ -21040,6 +21159,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -21068,10 +21188,10 @@
     {
       "file": "src/api/resources.ts",
       "line": 142,
-      "owner": "channelApi.update",
+      "owner": "channelApi.create",
       "kind": "REST",
-      "method": "PATCH",
-      "path": "/distribution-channels/{id}/",
+      "method": "POST",
+      "path": "/distribution-channels/",
       "directConsumers": [
         "src/api/agentConfigDefaults.ts",
         "src/components/creator-flow/QuickModelConfigModal.tsx",
@@ -21087,6 +21207,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -21115,9 +21236,9 @@
     {
       "file": "src/api/resources.ts",
       "line": 143,
-      "owner": "channelApi.remove",
+      "owner": "channelApi.update",
       "kind": "REST",
-      "method": "DELETE",
+      "method": "PATCH",
       "path": "/distribution-channels/{id}/",
       "directConsumers": [
         "src/api/agentConfigDefaults.ts",
@@ -21134,6 +21255,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -21161,11 +21283,11 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 153,
-      "owner": "analyticsApi.costByProvider",
+      "line": 144,
+      "owner": "channelApi.remove",
       "kind": "REST",
-      "method": "GET",
-      "path": "/analytics/cost/by-provider/",
+      "method": "DELETE",
+      "path": "/distribution-channels/{id}/",
       "directConsumers": [
         "src/api/agentConfigDefaults.ts",
         "src/components/creator-flow/QuickModelConfigModal.tsx",
@@ -21181,6 +21303,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -21209,10 +21332,10 @@
     {
       "file": "src/api/resources.ts",
       "line": 154,
-      "owner": "analyticsApi.costByModel",
+      "owner": "analyticsApi.costByProvider",
       "kind": "REST",
       "method": "GET",
-      "path": "/analytics/cost/by-model/",
+      "path": "/analytics/cost/by-provider/",
       "directConsumers": [
         "src/api/agentConfigDefaults.ts",
         "src/components/creator-flow/QuickModelConfigModal.tsx",
@@ -21228,6 +21351,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -21256,10 +21380,10 @@
     {
       "file": "src/api/resources.ts",
       "line": 155,
-      "owner": "analyticsApi.production",
+      "owner": "analyticsApi.costByModel",
       "kind": "REST",
       "method": "GET",
-      "path": "/analytics/production/stats/",
+      "path": "/analytics/cost/by-model/",
       "directConsumers": [
         "src/api/agentConfigDefaults.ts",
         "src/components/creator-flow/QuickModelConfigModal.tsx",
@@ -21275,6 +21399,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -21302,7 +21427,103 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 156,
+      "line": 158,
+      "owner": "analyticsApi.costOptimizationReport",
+      "kind": "REST",
+      "method": "GET",
+      "path": "/analytics/cost-optimization/report/",
+      "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
+        "src/pages/admin/assets/AssetLibraryPage.tsx",
+        "src/pages/admin/assets/VoiceProfilePage.tsx",
+        "src/pages/admin/plays/CharacterList.tsx",
+        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
+        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
+        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
+        "src/pages/console/ai-providers/AIProviderPage.tsx",
+        "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
+        "src/pages/console/generation/GenerationConsolePage.tsx",
+        "src/pages/create/CreateHomePage.tsx",
+        "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
+        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
+        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
+        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
+        "src/pages/distribution/ChannelPage.tsx",
+        "src/pages/distribution/PublicationPage.tsx",
+        "src/pages/settings/CredentialsPage.tsx"
+      ],
+      "routes": [
+        "/agent-configs",
+        "/agent-configs/:id",
+        "/ai-providers",
+        "/asset-library",
+        "/console/:playId",
+        "/create",
+        "/dashboard/cost",
+        "/dashboard/production",
+        "/dashboard/provider",
+        "/dashboard/publication",
+        "/distribution-channels",
+        "/plays/:id",
+        "/publications",
+        "/settings/credentials",
+        "/voice-profiles"
+      ]
+    },
+    {
+      "file": "src/api/resources.ts",
+      "line": 159,
+      "owner": "analyticsApi.production",
+      "kind": "REST",
+      "method": "GET",
+      "path": "/analytics/production/stats/",
+      "directConsumers": [
+        "src/api/agentConfigDefaults.ts",
+        "src/components/creator-flow/QuickModelConfigModal.tsx",
+        "src/pages/admin/assets/AssetLibraryPage.tsx",
+        "src/pages/admin/assets/VoiceProfilePage.tsx",
+        "src/pages/admin/plays/CharacterList.tsx",
+        "src/pages/admin/plays/PlaySettingsDrawer.tsx",
+        "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
+        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
+        "src/pages/console/ai-providers/AIProviderPage.tsx",
+        "src/pages/console/ai-providers/ProviderFormModal.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
+        "src/pages/console/generation/GenerationConsolePage.tsx",
+        "src/pages/create/CreateHomePage.tsx",
+        "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
+        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
+        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
+        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
+        "src/pages/distribution/ChannelPage.tsx",
+        "src/pages/distribution/PublicationPage.tsx",
+        "src/pages/settings/CredentialsPage.tsx"
+      ],
+      "routes": [
+        "/agent-configs",
+        "/agent-configs/:id",
+        "/ai-providers",
+        "/asset-library",
+        "/console/:playId",
+        "/create",
+        "/dashboard/cost",
+        "/dashboard/production",
+        "/dashboard/provider",
+        "/dashboard/publication",
+        "/distribution-channels",
+        "/plays/:id",
+        "/publications",
+        "/settings/credentials",
+        "/voice-profiles"
+      ]
+    },
+    {
+      "file": "src/api/resources.ts",
+      "line": 160,
       "owner": "analyticsApi.publications",
       "kind": "REST",
       "method": "GET",
@@ -21322,6 +21543,7 @@
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/cost/CostOptimizationTab.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
@@ -21699,13 +21921,15 @@
       "tests/local_workbench_smoke.mjs",
       "tests/tool_registry_smoke.mjs",
       "tests/realtime_trust_smoke.mjs",
-      "tests/membership_identities.mjs"
+      "tests/membership_identities.mjs",
+      "tests/cost_optimization_smoke.mjs"
     ],
     "backendDrivers": [
       "tests/smoke_asset_optimization.py",
       "tests/smoke_assistant.py",
       "tests/smoke_backend.py",
       "tests/smoke_billing.py",
+      "tests/smoke_cost_optimization.py",
       "tests/smoke_creator_flow.py",
       "tests/smoke_credentials.py",
       "tests/smoke_error_envelope.py",

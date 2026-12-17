@@ -55,6 +55,7 @@ const ALL_MOCK_TESTS = [
   'tool_registry_smoke.mjs',
   'realtime_trust_smoke.mjs',
   'membership_identities.mjs',
+  'cost_optimization_smoke.mjs',
 ]
 
 const colors = process.stdout.isTTY

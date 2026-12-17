@@ -473,6 +473,19 @@ export interface AgentConfig {
   assistant_model?: AIModel | null
   assistant_failover?: number[]
   assistant_budget?: AssistantBudget
+  /** 多级助手模型（backend-cost-optimization / assistant-models-wiring）：空档回退 assistant_model 单档 */
+  assistant_models?: AssistantModels
+}
+
+/**
+ * 助手多级模型三档（AgentConfigSerializer.validate_assistant_models）。
+ * 值均为 AIModel pk；字段可缺省或为 null（读侧可能为 {}）。
+ * 后端约束：small 档允许不支持工具调用的 LLM（摘要/压缩），medium/large 须 supports_tools=true。
+ */
+export interface AssistantModels {
+  small?: number | null
+  medium?: number | null
+  large?: number | null
 }
 
 export interface AssistantBudget {

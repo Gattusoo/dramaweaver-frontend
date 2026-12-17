@@ -47,10 +47,13 @@ check('路由入口来自真实懒加载，兼容 JSX 重定向写法', () => {
 
 check('API 查询保留方法、行号与真实消费者', () => {
   const endpoints = query('--endpoint', '/analytics/')
-  assert.equal(endpoints.length, 4)
+  assert.equal(endpoints.length, 5)
   assert.ok(endpoints.every((endpoint) => endpoint.file === 'src/api/resources.ts'))
   assert.ok(endpoints.some((endpoint) => endpoint.owner === 'analyticsApi.costByProvider'))
-  assert.ok(endpoints.some((endpoint) => endpoint.directConsumers.includes('src/pages/dashboard/cost/CostDashboardPage.tsx')))
+  assert.ok(endpoints.some((endpoint) => endpoint.owner === 'analyticsApi.costOptimizationReport'
+    && endpoint.directConsumers.includes('src/pages/dashboard/cost/CostOptimizationTab.tsx')))
+  assert.ok(endpoints.some((endpoint) => endpoint.owner === 'analyticsApi.costByProvider'
+    && endpoint.directConsumers.includes('src/pages/dashboard/cost/CostDashboardPage.tsx')))
 })
 
 check('反向依赖与入口可达性已记录', () => {
@@ -60,9 +63,9 @@ check('反向依赖与入口可达性已记录', () => {
   assert.ok(index.unreachableSourceFiles.includes('src/pages/admin/plays/EpisodeTable.tsx'))
 })
 
-check('默认 8 / 扩展 19 套件保留 CORE 展开关系', () => {
+check('默认 8 / 扩展 20 套件保留 CORE 展开关系', () => {
   assert.equal(index.tests.coreMockSuites.length, 8)
-  assert.equal(index.tests.allMockSuites.length, 19)
+  assert.equal(index.tests.allMockSuites.length, 20)
   for (const suite of index.tests.coreMockSuites) assert.ok(index.tests.allMockSuites.includes(suite))
 })
 

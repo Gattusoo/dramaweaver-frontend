@@ -122,6 +122,8 @@ const positiveRule = (integer: boolean) => [
 
 export function AssistantSection({ models, providers, loading, credentialedProviderIds }: ModelProps & { loading: boolean }) {
   const toolModels = models.filter(supportsTools)
+  // small 档允许不支持工具调用的 LLM（后端 validate_assistant_models：摘要/压缩路径消费 small）
+  const smallModels = models.filter((m) => m.model_type === 'LLM')
   return (
     <Card
       variant="outlined"
@@ -198,6 +200,42 @@ export function AssistantSection({ models, providers, loading, credentialedProvi
               </Form.Item>
             </Col>
           </Row>
+        </Col>
+      </Row>
+      <div style={{ borderTop: '1px solid var(--sp-color-border)', margin: '4px 0 16px' }} />
+      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 12 }}>
+        <strong style={{ fontSize: 14 }}>多级模型（成本优化）</strong>
+        <span className="sp-muted" style={{ fontSize: 12 }}>
+          按任务复杂度自动选档：&lt;0.4 轻量 / 0.4–0.7 标准 / &gt;0.7 复杂；留空回退助手主模型
+        </span>
+      </div>
+      <Row gutter={[16, 0]}>
+        <Col xs={24} lg={8}>
+          <Form.Item
+            label="轻量档 · small"
+            name={['assistant_models', 'small']}
+            extra="复杂度 < 0.4；摘要/压缩可用，允许不支持工具调用的 LLM"
+          >
+            <ModelSelector models={smallModels} providers={providers} modelType="LLM" loading={loading} credentialedProviderIds={credentialedProviderIds} />
+          </Form.Item>
+        </Col>
+        <Col xs={24} lg={8}>
+          <Form.Item
+            label="标准档 · medium"
+            name={['assistant_models', 'medium']}
+            extra="复杂度 0.4–0.7；须为支持工具调用的 LLM"
+          >
+            <ModelSelector models={toolModels} providers={providers} modelType="LLM" loading={loading} credentialedProviderIds={credentialedProviderIds} />
+          </Form.Item>
+        </Col>
+        <Col xs={24} lg={8}>
+          <Form.Item
+            label="复杂档 · large"
+            name={['assistant_models', 'large']}
+            extra="复杂度 > 0.7；须为支持工具调用的 LLM"
+          >
+            <ModelSelector models={toolModels} providers={providers} modelType="LLM" loading={loading} credentialedProviderIds={credentialedProviderIds} />
+          </Form.Item>
         </Col>
       </Row>
     </Card>

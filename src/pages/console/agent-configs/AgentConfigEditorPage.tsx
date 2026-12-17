@@ -3,7 +3,7 @@ import { App, Button, Card, Col, Form, Input, Result, Row, Skeleton, Tag } from 
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { getErrorMessage } from '@/api/client'
-import { AGENT_CONFIG_DEFAULTS as DEFAULTS, agentConfigToPayload as toForm } from '@/api/agentConfigDefaults'
+import { AGENT_CONFIG_DEFAULTS as DEFAULTS, agentConfigToPayload as toForm, normalizeAssistantModels } from '@/api/agentConfigDefaults'
 import { agentConfigApi, aiProviderApi, type AgentConfigPayload } from '@/api/resources'
 import { JSONEditor } from '@/components/form/JSONEditor'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
@@ -32,6 +32,8 @@ function toPayload(base: AgentConfigPayload, values: Partial<AgentConfigPayload>
     ...base,
     ...values,
     prompt_templates: mergePromptTemplates(base.prompt_templates, values.prompt_templates),
+    // 表单未选/清空的档位为 null/undefined：统一丢弃空档，空对象=清空三档回退助手主模型
+    assistant_models: normalizeAssistantModels(values.assistant_models ?? base.assistant_models),
   }
   return (Object.keys(DEFAULTS) as (keyof AgentConfigPayload)[]).reduce(
     (acc, k) => ({ ...acc, [k]: merged[k] }),

@@ -1,4 +1,4 @@
-import { DatePicker, Table, Tag, type TableColumnsType } from 'antd'
+import { DatePicker, Table, Tabs, Tag, type TableColumnsType } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import { useEffect, useMemo, useState } from 'react'
 import './cost.css'
@@ -11,6 +11,7 @@ import type { ProviderType } from '@/types/models'
 import { formatMoney, PROVIDER_TYPE_LABEL, PROVIDER_TYPES } from '@/utils/labels'
 import { DashboardTabs } from '../DashboardTabs'
 import { KpiStrip, Panel, RankBars, ShareBar } from '../widgets'
+import { CostOptimizationTab } from './CostOptimizationTab'
 
 type ProviderRow = CostByProviderRow & { type?: ProviderType }
 
@@ -97,6 +98,7 @@ function useMonthStart() {
  */
 export default function CostDashboardPage() {
   const [range, setRange] = useState<[Dayjs, Dayjs] | null>(null)
+  const [activeTab, setActiveTab] = useState<'overview' | 'optimization'>('overview')
   const params: DateRange | undefined = range ? { start_date: toBackendDate(range[0]), end_date: toBackendDate(range[1]) } : undefined
   const key = params ? `${params.start_date}~${params.end_date}` : 'all'
 
@@ -121,16 +123,8 @@ export default function CostDashboardPage() {
   const calls = rows.reduce((n, r) => n + r.call_count, 0)
   const maxModel = Math.max(0, ...(byModel.data ?? []).map((r) => r.total_cost))
 
-  return (
+  const overview = (
     <>
-      <PageHeader
-        title="费用分析"
-        subtitle="按供应商类型、供应商与模型维度汇总 AI 调用费用"
-        extra={<DatePicker.RangePicker aria-label="时间范围" value={range} onChange={(v) => setRange(v && v[0] && v[1] ? [v[0], v[1]] : null)} allowClear />}
-      >
-        <DashboardTabs />
-      </PageHeader>
-
       <KpiStrip
         loading={loadingSummary}
         items={[
@@ -168,6 +162,27 @@ export default function CostDashboardPage() {
           <Table rowKey="model" columns={modelColumns(maxModel)} dataSource={byModel.data} loading={byModel.loading} pagination={false} size="middle" scroll={{ x: 560 }} />
         </Panel>
       </div>
+    </>
+  )
+
+  return (
+    <>
+      <PageHeader
+        title="费用分析"
+        subtitle="按供应商类型、供应商与模型维度汇总 AI 调用费用，并提供月度成本优化报告"
+        extra={activeTab === 'overview' ? <DatePicker.RangePicker aria-label="时间范围" value={range} onChange={(v) => setRange(v && v[0] && v[1] ? [v[0], v[1]] : null)} allowClear /> : undefined}
+      >
+        <DashboardTabs />
+      </PageHeader>
+
+      <Tabs
+        activeKey={activeTab}
+        onChange={(key) => setActiveTab(key as 'overview' | 'optimization')}
+        items={[
+          { key: 'overview', label: '费用总览', children: overview },
+          { key: 'optimization', label: '成本优化', children: <CostOptimizationTab /> },
+        ]}
+      />
     </>
   )
 }

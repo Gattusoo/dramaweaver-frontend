@@ -3,3 +3,11 @@
 .ct-cell-bar > span { flex: 1; max-width: 110px; height: 6px; border-radius: 3px; background: var(--sp-color-muted); overflow: hidden; }
 .ct-cell-bar i { display: block; height: 100%; border-radius: 3px; background: var(--sp-color-primary); }
 .ct-cell-bar strong { min-width: 72px; text-align: right; }
+
+/* 成本优化页签：月份工具条 + 指标格 */
+.ct-opt__bar { display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: var(--sp-space-4); }
+.ct-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 0; }
+.ct-stats > div { min-width: 0; padding: 12px 14px; border-radius: var(--sp-radius); background: var(--sp-color-elevated); }
+.ct-stats dt { font-size: 12px; color: var(--sp-color-muted-fg); }
+.ct-stats dd { margin: 6px 0 0; font-size: 22px; font-weight: 700; line-height: 1.2; color: var(--sp-color-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ct-stats dd small { margin-left: 2px; font-size: 12px; font-weight: 400; color: var(--sp-color-muted-fg); }

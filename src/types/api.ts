@@ -230,6 +230,37 @@ export interface PublicationSummary {
   by_channel: Record<string, number>
 }
 
+/** GET /api/analytics/cost-optimization/report/ 模型分布行（analytics.py:cost_optimization_report） */
+export interface CostOptimizationModelRow {
+  model: string
+  call_count: number
+  total_cost: number
+}
+
+/**
+ * GET /api/analytics/cost-optimization/report/?month=YYYY-MM（仅平台管理员）。
+ * 后端无数据月份返回全零计数；非法 month 静默回退当月（响应 month 为准）。
+ * cache.entries 是当前 SmartCache 全量条目数（非当月）；hit_count 是当月活跃缓存的累计命中数。
+ */
+export interface CostOptimizationReport {
+  month: string
+  total_calls: number
+  total_cost: number
+  avg_cost_per_call: number
+  cache: {
+    entries: number
+    hit_count: number
+    hit_rate: number
+  }
+  models: CostOptimizationModelRow[]
+  batch: {
+    batch_count: number
+    shot_count: number
+    estimated_saved_calls: number
+    estimated_saved_cost: number
+  }
+}
+
 export interface PublishResult {
   publication_ids: number[]
   play_status: string

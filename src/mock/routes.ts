@@ -1184,7 +1184,30 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     S.db.agentConfigs.push(copy)
     return copy
   },
-  ...S.crud(() => S.db.agentConfigs, (l) => (S.db.agentConfigs = l), '/agent-configs', S.mapAgentConfig),
+  ...S.crud(() => S.db.agentConfigs, (l) => (S.db.agentConfigs = l), '/agent-configs', S.mapAgentConfig, true),
+  // PATCH assistant_models 按档合并（null 删档、{} 清空全部、未提交档位保留），对齐 AgentConfigSerializer.update；
+  // 只校验本次提交的 incoming（旧档位即使引用已停用模型也不应阻塞其他档位删除），合并结果直接落库，
+  // 不再经过 mapAgentConfig 的 replace 全量校验。PUT 仍走 crud 的整体替换语义。其余字段行为与原 crud 一致。
+  'PATCH /agent-configs/(\\d+)/': ({ params, body }) => {
+    const list = S.db.agentConfigs
+    const index = list.findIndex((a) => a.id === +params[0])
+    if (index < 0) throw S.httpError(404, { detail: '未找到。' })
+    const old = list[index]
+    const patch: Record<string, unknown> = body && typeof body === 'object' ? { ...body } : {}
+    let assistantModels: Record<string, number | null> | undefined
+    if ('assistant_models' in patch) {
+      assistantModels = S.normalizeAgentModels(
+        patch.assistant_models,
+        'merge',
+        old.assistant_models as Record<string, unknown> | undefined,
+      )
+      delete patch.assistant_models
+    }
+    const updated = S.mapAgentConfig(patch, old)
+    if (assistantModels !== undefined) updated.assistant_models = assistantModels
+    list[index] = updated
+    return updated
+  },
   // 与后端 perform_create 对齐：POST 写入 created_by（默认配方归属判定依赖它）。
   // S.crud 的通用 POST 不写 created_by；这里用显式路由覆盖同名 key。
   'POST /agent-configs/': ({ body }) => {
@@ -1389,12 +1412,17 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
             refs.push({ config_id: cfg.id, config_name: cfg.name, field })
           }
         }
-        // assistant_models.small/medium/large（lifecycle.py:56-61）
+        // assistant_models.small/medium/large（lifecycle.py:56-61 用 _as_int(value) == model_pk）
         const assistantModels = (cfg as any).assistant_models
         if (assistantModels && typeof assistantModels === 'object') {
+          const refId = (value: unknown): number | null => {
+            if (value == null || typeof value === 'boolean') return null
+            if (typeof value !== 'number' && typeof value !== 'string') return null
+            const n = Number(value)
+            return Number.isInteger(n) ? n : null
+          }
           for (const slot of ['small', 'medium', 'large'] as const) {
-            const value = (assistantModels as Record<string, { id?: number } | null>)[slot]
-            if (value && typeof value === 'object' && value.id === id) {
+            if (refId((assistantModels as Record<string, unknown>)[slot]) === id) {
               refs.push({ config_id: cfg.id, config_name: cfg.name, field: `assistant_models.${slot}` })
             }
           }
@@ -1472,6 +1500,57 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   ],
   'GET /analytics/production/stats/': () => ({ total_plays: 50, completed: 22, published: 8, in_progress: 20, avg_cost_per_play: 125.5, avg_duration_hours: 0 }),
   'GET /analytics/publications/summary/': () => ({ total: 320, published: 250, reviewing: 20, rejected: 30, uploading: 8, pending: 12, by_channel: { douyin: 190, kuaishou: 130 } }),
+  // 月度成本优化报告（analytics.py:cost_optimization_report，仅平台管理员）：
+  // 当月返回示例数据，其余合法月份返回零计数；非法 month 与后端一致静默回退当月。
+  // 后端用 month[:4] / month[5:7] 切片 int() 解析（"2020-2" 也是 2020-02；无效/越界回退当月），mock 同口径。
+  'GET /analytics/cost-optimization/report/': ({ query }) => {
+    if (!mockIsAdmin()) throw S.httpError(403, { detail: '仅平台管理员可执行此操作。' })
+    const currentMonth = new Date(mockNow()).toISOString().slice(0, 7)
+    const parseMonth = (raw: unknown): string | null => {
+      if (typeof raw !== 'string' || !raw) return null
+      const yearPart = raw.slice(0, 4).trim()
+      const monPart = raw.slice(5, 7).trim()
+      if (!yearPart || !monPart) return null
+      const year = Number(yearPart)
+      const mon = Number(monPart)
+      if (!Number.isInteger(year) || !Number.isInteger(mon)) return null
+      if (year < 1 || year > 9999 || mon < 1 || mon > 12) return null
+      return `${String(year).padStart(4, '0')}-${String(mon).padStart(2, '0')}`
+    }
+    const month = parseMonth(query.month) ?? currentMonth
+    const hasData = month === currentMonth
+    const totalCalls = hasData ? 6 : 0
+    const totalCost = hasData ? 47.5 : 0
+    const avgRaw = totalCalls ? totalCost / totalCalls : 0
+    const cacheHit = hasData ? 30 : 0
+    const batchCount = hasData ? 2 : 0
+    const batchShots = hasData ? 8 : 0
+    const savedCalls = batchCount ? Math.max(0, batchShots - batchCount) : 0
+    return {
+      month,
+      total_calls: totalCalls,
+      total_cost: totalCost,
+      avg_cost_per_call: Number(avgRaw.toFixed(6)),
+      cache: {
+        // 与后端 analytics.py 同口径：entries 是 SmartCache 当前总条目数（全局，不随 month 变为 0）
+        entries: 12,
+        hit_count: cacheHit,
+        hit_rate: (cacheHit + totalCalls) ? Number((cacheHit / (cacheHit + totalCalls)).toFixed(4)) : 0,
+      },
+      models: hasData
+        ? [
+            { model: 'flux.1-dev', call_count: 2, total_cost: 32.5 },
+            { model: 'deepseek-v3', call_count: 4, total_cost: 15 },
+          ]
+        : [],
+      batch: {
+        batch_count: batchCount,
+        shot_count: batchShots,
+        estimated_saved_calls: savedCalls,
+        estimated_saved_cost: Number((savedCalls * avgRaw).toFixed(6)),
+      },
+    }
+  },
 
   // ---- 后端已有的字幕、发布与衍生品（覆盖旧简化演示路由） ----
   ...distributionRoutes,

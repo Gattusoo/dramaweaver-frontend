@@ -8,6 +8,7 @@ import type {
   ConnectionTestResult,
   CostByModelRow,
   CostByProviderRow,
+  CostOptimizationReport,
   GatewayStatus,
   ImportModelItem,
   ImportModelsResult,
@@ -152,6 +153,9 @@ export interface DateRange {
 export const analyticsApi = {
   costByProvider: (range?: DateRange) => http.get<CostByProviderRow[]>('/analytics/cost/by-provider/', { params: range }),
   costByModel: (range?: DateRange) => http.get<CostByModelRow[]>('/analytics/cost/by-model/', { params: range }),
+  /** 月度成本优化报告（analytics_views.py:cost_optimization_report_view，仅平台管理员）；month 缺省当月 */
+  costOptimizationReport: (month?: string) =>
+    http.get<CostOptimizationReport>('/analytics/cost-optimization/report/', { params: month ? { month } : undefined }),
   production: () => http.get<ProductionStats>('/analytics/production/stats/'),
   publications: () => http.get<PublicationSummary>('/analytics/publications/summary/'),
 }

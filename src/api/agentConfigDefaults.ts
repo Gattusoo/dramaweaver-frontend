@@ -1,6 +1,6 @@
 import { credentialApi } from './credentials'
 import { agentConfigApi, aiProviderApi, type AgentConfigPayload } from './resources'
-import type { AgentConfig, AIModel, AIProvider, ProviderType } from '@/types/models'
+import type { AgentConfig, AIModel, AIProvider, AssistantModels, ProviderType } from '@/types/models'
 
 /**
  * 默认配方（个人）—— 降低五步创作流程的配置门槛。
@@ -42,6 +42,26 @@ export const AGENT_CONFIG_DEFAULTS: AgentConfigPayload = {
     max_cost: 5, max_iterations: 8, max_tool_calls: 12,
     max_tool_attempts: 3, max_total_tool_attempts: 0, tool_retry_backoff_ms: 250,
   },
+  assistant_models: {},
+}
+
+const ASSISTANT_MODEL_TIERS = ['small', 'medium', 'large'] as const
+
+/**
+ * 归一 assistant_models 写侧对象：只保留三档中的正整数 pk，丢弃空档/null。
+ * 后端 PATCH 的 null 是“删除该档”语义，PUT 则是整体替换——前端统一提交“仅已配置档位”，
+ * 空对象 = 清空全部档位回退助手主模型（AgentConfigSerializer.validate_assistant_models/update）。
+ */
+export function normalizeAssistantModels(value: unknown): AssistantModels {
+  const source = value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {}
+  const out: AssistantModels = {}
+  for (const tier of ASSISTANT_MODEL_TIERS) {
+    const id = source[tier]
+    if (typeof id === 'number' && Number.isInteger(id) && id > 0) out[tier] = id
+  }
+  return out
 }
 
 /** 读侧（嵌套 AIModel）→ 写侧 payload（*_model_id）；剔除只读字段，供 PUT 全量提交 */
@@ -52,6 +72,7 @@ export function agentConfigToPayload(cfg: AgentConfig): AgentConfigPayload {
     ...rest,
     assistant_model_id: assistant_model?.id ?? null,
     assistant_budget: { ...AGENT_CONFIG_DEFAULTS.assistant_budget, ...rest.assistant_budget },
+    assistant_models: normalizeAssistantModels(rest.assistant_models ?? AGENT_CONFIG_DEFAULTS.assistant_models),
     llm_model_id: llm_model?.id ?? null,
     tts_model_id: tts_model?.id ?? null,
     image_model_id: image_model?.id ?? null,

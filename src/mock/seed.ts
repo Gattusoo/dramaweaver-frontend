@@ -30,6 +30,8 @@ export const aiModels: AIModel[] = [
   { ...mkModel(1, 1, 'DeepSeek-V3', 'LLM'), capabilities: { supports_tools: true, context_window: 128000 } },
   { ...mkModel(2, 2, 'GPT-4o', 'LLM'), capabilities: { supports_tools: true, supports_vision: true, context_window: 128000 } },
   { ...mkModel(3, 3, 'Qwen-Max', 'LLM'), capabilities: { context_window: 32768 } },
+  // 启用平台供应商上的无工具 LLM：多级助手模型 small 档（摘要/压缩）示例与校验用
+  { ...mkModel(8, 2, 'GPT-4.1-mini', 'LLM'), capabilities: { context_window: 128000 } },
   // TTS 带 capabilities.parameters 契约：模型工作台的参数 chip 据此渲染（model_catalog.py 参数契约形状）
   {
     ...mkModel(4, 4, 'CosyVoice-2', 'TTS'),
@@ -171,6 +173,7 @@ export const agentConfigs: AgentConfig[] = [
       assistant_system: '你是短剧创作助手。',
     },
     style_params: { aspect_ratio: '9:16', color_grade: 'cinematic', seed: 42 },
+    assistant_models: {},
     is_template: true, created_by: 1, created_at: ago(9000),
   },
   {
@@ -180,6 +183,8 @@ export const agentConfigs: AgentConfig[] = [
     retry_count: 2, retry_backoff: {}, fallback_on_limit: true,
     default_audit_mode: 'EVERY_STEP', default_redo_granularity: 'SCENE', consistency_mode: 'LORA',
     prompt_templates: {}, style_params: { aspect_ratio: '9:16', era: 'tang' },
+    // 三档示例：small 选用无工具 LLM（GPT-4.1-mini，后端允许摘要/压缩档无工具），medium/large 用工具模型
+    assistant_models: { small: 8, medium: 2, large: 2 },
     is_template: false, created_by: 1, created_at: ago(1600),
   },
 ]

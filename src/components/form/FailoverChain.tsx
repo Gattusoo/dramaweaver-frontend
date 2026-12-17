@@ -40,7 +40,13 @@ export function FailoverChain({ models, providers, modelType, value = [], onChan
     if (p?.visibility !== 'custom' || credentialedProviderIds === undefined) return undefined
     return credentialedProviderIds.has(p.id)
   }
-  const available = pool.filter((m) => !value.includes(m.id))
+  // 可添加候选同 ModelSelector：模型与供应商都须启用；pool 仍保留停用模型供已有值显示名称与来源标签
+  const selectable = pool.filter((m) => {
+    if (m.is_active === false) return false
+    const p = providers?.find((x) => x.id === m.provider)
+    return !p || p.is_active
+  })
+  const available = selectable.filter((m) => !value.includes(m.id))
 
   const move = (from: number, to: number) => {
     if (to < 0 || to >= value.length || from === to) return

@@ -141,7 +141,22 @@ function locate(kind: string, id: number): any {
   throw httpError(404, { detail: '未找到。' })
 }
 
-function crud<T extends { id: number }>(get: () => T[], set: (l: T[]) => void, base: string, map: (b: any, old?: T) => T = (b, old) => ({ ...old, ...b })) {
+function crud<T extends { id: number }>(
+  get: () => T[],
+  set: (l: T[]) => void,
+  base: string,
+  map: (b: any, old?: T) => T = (b, old) => ({ ...old, ...b }),
+  /** true 时 PUT/PATCH 各自注册为独立 key，供路由表只覆盖 PATCH（如 agent-configs 的合并语义） */
+  splitPatch = false,
+) {
+  const update = ({ params, body }: Ctx) => {
+    let updated: T | undefined
+    set(get().map((x) => (x.id === +params[0] ? (updated = map(body, x)) : x)))
+    return updated
+  }
+  const updateRoutes = splitPatch
+    ? { [`PUT ${base}/(\\d+)/`]: update, [`PATCH ${base}/(\\d+)/`]: update }
+    : { [`(?:PUT|PATCH) ${base}/(\\d+)/`]: update }
   return {
     [`GET ${base}/`]: ({ query }: Ctx) => paginate(get(), query),
     [`GET ${base}/(\\d+)/`]: ({ params }: Ctx) => get().find((x) => x.id === +params[0]) ?? (() => { throw httpError(404, { detail: '未找到。' }) })(),
@@ -150,11 +165,7 @@ function crud<T extends { id: number }>(get: () => T[], set: (l: T[]) => void, b
       set([...get(), item])
       return item
     },
-    [`(?:PUT|PATCH) ${base}/(\\d+)/`]: ({ params, body }: Ctx) => {
-      let updated: T | undefined
-      set(get().map((x) => (x.id === +params[0] ? (updated = map(body, x)) : x)))
-      return updated
-    },
+    ...updateRoutes,
     [`DELETE ${base}/(\\d+)/`]: ({ params }: Ctx) => {
       set(get().filter((x) => x.id !== +params[0]))
       return null
@@ -164,6 +175,65 @@ function crud<T extends { id: number }>(get: () => T[], set: (l: T[]) => void, b
 
 const modelOf = (id: number | null | undefined) => seed.aiModels.find((m) => m.id === id) ?? null
 
+const ASSISTANT_MODEL_TIERS = ['small', 'medium', 'large'] as const
+
+/**
+ * 校验并归一 assistant_models（对齐 AgentConfigSerializer.validate_assistant_models）：
+ * 未知档位 400；值为 AIModel pk 或 null；须启用 LLM；模型与所属供应商须启用（读运行时 db.providers，
+ * 模型导入/启停/供应商停用后校验与真实后端一致，不能读静态 seed）；
+ * small 档允许不支持工具调用的模型（摘要/压缩），medium/large 须 supports_tools=true。
+ * mode=replace（PUT/POST）整体替换并保留 null 键回显（后端 JSONField 原样落库）；
+ * mode=merge（PATCH）只校验本次提交值——null 删除该档、{} 清空全部、未提交档位保留。
+ */
+function normalizeAgentModels(
+  raw: unknown,
+  mode: 'replace' | 'merge',
+  old?: Record<string, unknown>,
+): Record<string, number | null> {
+  const invalid = (message: string) => httpError(400, { detail: '参数校验失败', errors: { assistant_models: [message] } })
+  if (raw == null || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw invalid('应为对象（{small|medium|large: 模型 id 或 null}）')
+  }
+  const entries = Object.entries(raw as Record<string, unknown>)
+  const unknown = entries.map(([tier]) => tier).filter((tier) => !ASSISTANT_MODEL_TIERS.includes(tier as (typeof ASSISTANT_MODEL_TIERS)[number]))
+  if (unknown.length) {
+    throw invalid(`未知档位 ${JSON.stringify(unknown)}；仅接受 ${JSON.stringify([...ASSISTANT_MODEL_TIERS])}`)
+  }
+  // 后端 update：PATCH incoming={} 表示清空全部（不是空操作）
+  if (mode === 'merge' && entries.length === 0) return {}
+  const merged: Record<string, number | null> = mode === 'merge'
+    ? { ...(old ?? {}) } as Record<string, number | null>
+    : {}
+  for (const [tier, mid] of entries) {
+    if (mid === null) {
+      if (mode === 'merge') delete merged[tier]
+      else merged[tier] = null
+      continue
+    }
+    if (typeof mid !== 'number' || !Number.isInteger(mid) || mid <= 0) {
+      throw invalid(`${tier} 档应为 AIModel id 或 null`)
+    }
+    const found = (() => {
+      for (const provider of db.providers) {
+        const model = provider.models?.find((m) => m.id === mid)
+        if (model) return { model, provider }
+      }
+      return null
+    })()
+    if (!found) throw invalid(`${tier} 档模型不存在: ${mid}`)
+    const { model, provider } = found
+    if (model.model_type !== 'LLM') throw invalid(`${tier} 档须为 LLM（当前 ${model.display_name} 不满足）`)
+    if (tier !== 'small' && model.capabilities?.supports_tools !== true) {
+      throw invalid(`${tier} 档须为支持工具调用的 LLM（当前 ${model.display_name} 不满足）`)
+    }
+    if (!model.is_active || !provider.is_active) {
+      throw invalid(`${tier} 档模型或供应商已停用`)
+    }
+    merged[tier] = mid
+  }
+  return merged
+}
+
 /** 配方写侧 *_model_id → 读侧嵌套 AIModel */
 function mapAgentConfig(body: any, old?: any) {
   const next = { ...old, ...body }
@@ -171,6 +241,8 @@ function mapAgentConfig(body: any, old?: any) {
     if (`${k}_model_id` in body) next[`${k}_model`] = modelOf(body[`${k}_model_id`])
     delete next[`${k}_model_id`]
   }
+  if ('assistant_models' in body) next.assistant_models = normalizeAgentModels(body.assistant_models, 'replace')
+  if (!next.assistant_models || typeof next.assistant_models !== 'object') next.assistant_models = {}
   return next
 }
 
@@ -183,7 +255,7 @@ export function mockResponse(data: unknown, headers: Record<string, string> = {}
   return { __mockResponse: true as const, data, headers, status }
 }
 
-export const state = { db, paginate, findPlay, assetsOf, tasksOf, setStatus, tick, locate, crud, mapAgentConfig, httpError, mockResponse, RESUME, REJECT_BACK, nextId: () => nextId++, nowIso }
+export const state = { db, paginate, findPlay, assetsOf, tasksOf, setStatus, tick, locate, crud, mapAgentConfig, normalizeAgentModels, httpError, mockResponse, RESUME, REJECT_BACK, nextId: () => nextId++, nowIso }
 
 export async function mockAdapter(config: InternalAxiosRequestConfig): Promise<AxiosResponse> {
   const { routes } = await import('./routes')

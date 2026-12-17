@@ -62,6 +62,7 @@ const SUITES = [
   { name: 'assistant_backend_smoke', seeder: 'smoke_assistant.py', needsFrontend: true, args: (be, fe) => [fe, be] },
   { name: 'harness_backend_smoke', seeder: 'smoke_harness.py', needsFrontend: true, args: (be, fe) => [fe, be] },
   { name: 'asset_optimization_backend_smoke', seeder: 'smoke_asset_optimization.py', needsFrontend: true, args: (be, fe) => [fe, be] },
+  { name: 'cost_optimization_backend_smoke', seeder: 'smoke_cost_optimization.py', needsFrontend: true, args: (be, fe) => [fe, be] },
 ]
 
 if (has('--list') || SUITES.length === 0) {
