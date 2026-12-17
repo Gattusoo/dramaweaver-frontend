@@ -86,6 +86,11 @@ with tempfile.TemporaryDirectory(prefix="shortplay-assistant-") as temp:
     from django.conf import settings
     settings.DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": str(Path(temp) / "smoke.sqlite3")}}
     settings.CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+    # 规划/ToT 会向会话树追加条目；树文件在 MEDIA_ROOT 下按 play/session 主键复用，
+    # 不改 MEDIA_ROOT 会跨 smoke 运行累积，污染后端仓库 media/（详见 smoke_harness.py 同处注释）
+    media_root = Path(temp) / "media"
+    media_root.mkdir(parents=True, exist_ok=True)
+    settings.MEDIA_ROOT = media_root
     settings.PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
     django.setup()
 

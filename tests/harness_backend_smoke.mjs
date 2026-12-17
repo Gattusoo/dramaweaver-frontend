@@ -161,6 +161,15 @@ try {
   await drawer(page).locator('.sp-harness-card').filter({ hasText: '上下文关键词' }).waitFor({ timeout: 10_000 })
   record('manual-compact', true, '真实后端生成摘要并在抽屉展示')
 
+  // 压缩条目必须先真实落盘到会话树（JSONL），再断言 UI 历史树渲染
+  const afterCompact = await db()
+  const compactionEntries = afterCompact.tree_entries.filter((e) => e.type === 'compaction')
+  record(
+    'tree-compaction-entry-backend',
+    compactionEntries.length >= 1,
+    `tree_entries=${JSON.stringify(afterCompact.tree_entries.map((e) => e.type))}`,
+  )
+
   await drawer(page).getByRole('tab', { name: '历史树' }).click()
   await drawer(page).locator('.sp-tree__node').filter({ hasText: '压缩摘要' }).first().waitFor({ timeout: 10_000 })
   record('tree-compaction-entry', true, '压缩后会话树出现 compaction 条目')
@@ -205,10 +214,7 @@ try {
   const nav403 = await apiCall('POST', `/assistant/sessions/${sessionId}/tree/navigate/`, { entry_id: someEntry })
   record('navigate-viewer-403', nav403.status === 403, `status=${nav403.status}`)
   const compactViewer = await apiCall('POST', `/assistant/sessions/${sessionId}/compact/`, { instructions: '' })
-  record('compact-viewer-permission', compactViewer.status === 403 || compactViewer.status === 200,
-    compactViewer.status === 403
-      ? 'status=403'
-      : `status=${compactViewer.status}（后端缺口已复现：compact 未校验写权限，已立项 2026-11-25-backend-assistant-compact-write-permission）`)
+  record('compact-viewer-403', compactViewer.status === 403, `status=${compactViewer.status}`)
   await smokePost('/__smoke__/role', { role: 'owner' })
 
   await smokePost('/__smoke__/running', { on: true })

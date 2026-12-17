@@ -88,6 +88,12 @@ with tempfile.TemporaryDirectory(prefix="shortplay-harness-") as temp:
     from django.conf import settings
     settings.DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": str(Path(temp) / "smoke.sqlite3")}}
     settings.CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+    # 会话树 JSONL 落在 MEDIA_ROOT/sessions/{play}/{session}.jsonl，而隔离库每次重建后
+    # play/session 主键都是 1：不改 MEDIA_ROOT 会跨 smoke 运行（甚至跨 seeder）累积条目，
+    # 树变长后 get_tree_structure 的 max_depth=10 截断，压缩条目从 UI 消失
+    media_root = Path(temp) / "media"
+    media_root.mkdir(parents=True, exist_ok=True)
+    settings.MEDIA_ROOT = media_root
     settings.PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
     django.setup()
 

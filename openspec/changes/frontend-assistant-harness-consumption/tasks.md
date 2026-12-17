@@ -30,15 +30,17 @@
 
 ## 5. 真实后端验收（不得由 mock 代替）
 
-- [ ] 5.1 后端 Phase 1 修复落地后，验证 trace 刷新恢复、计划恢复/取消、手动压缩与历史树；检查 403/409 权限与运行中语义。
+- [x] 5.1 后端 Phase 1 修复落地后，验证 trace 刷新恢复、计划恢复/取消、手动压缩与历史树；检查 403/409 权限与运行中语义。
   - 2026-11-25 真实验收（`tests/smoke_harness.py` + `tests/harness_backend_smoke.mjs`，隔离 Django）：trace 刷新恢复、计划恢复/取消、手动压缩、tree/fork/navigate、navigate 403/409、compact 409 均通过。
-  - **阻塞**：`POST /compact/` 对已降级为 viewer 的会话归属者返回 200（未校验 `can_write_play`，并真实执行摘要/写树）；已按惯例在后端仓库立项 `2026-11-25-backend-assistant-compact-write-permission`。2026-11-25 复核：该后端 change 的 tasks 全部未勾选，`assistant/views.py::compact` 仍无 `can_write_play` 校验，尚未实现；修复落地并复测 403 后再勾选。
+  - **阻塞（已解除）**：`POST /compact/` 曾对已降级为 viewer 的会话归属者返回 200（未校验 `can_write_play`）；后端仓库 change `2026-11-25-backend-assistant-compact-write-permission` 已落地——`apps/creation/assistant/views.py::compact`（484-495 行）先 `can_write_play` 再参数校验/运行中 409。2026-12-16 复测：`tests/harness_backend_smoke.mjs` 将 `compact-viewer-permission`（原接受 403||200）收紧为严格 `compact-viewer-403`（status===403），25/25 passed。
+  - 2026-12-17 当前树复验：`npm run smoke:backend -- --test harness_backend_smoke` **26/26 passed**，含 `compact-viewer-403 — status=403` 与新增 `tree-compaction-entry-backend`（UI 前先断言压缩条目落盘）。复验中发现并修复隔离缺陷：`MEDIA_ROOT` 未随临时库隔离，会话树 JSONL 按固定 play/session 主键跨运行累积，超过 `get_tree_structure(max_depth=10)` 后压缩条目从 UI 截断；`smoke_harness.py` / `smoke_assistant.py`（及 `smoke_learning.py`）已把 `MEDIA_ROOT` 指向临时目录，修复后 assistant_backend_smoke 24/24 回归通过。见 `evidence.md`。
 - [x] 5.2 真实后端验证“工具终止但轮次降级完成”与完整 trace；未复现的故障场景记录为未验证，不用脚本事件冒充。
   - `tests/smoke_harness.py` 注入真实 `ToolError`（`get_play_overview` 永久错误）与 `OperationalError`（`get_episode_script` 首次瞬时错误）：轮次 `outcome=done`，trace 8 spans（4 model / 3 tool），tool_retries=1，终止工具可见；前端摘要、trace 与刷新后查询均通过。
 - [x] 5.3 待后端 harness 预算接线变更完成后，再为 AgentConfig 增加 `max_tool_attempts`、`max_total_tool_attempts`、`tool_retry_backoff_ms` 并验证保存/读回；不在此前交付无效表单。
   - 前端三字段与校验已随本变更实现（类型、表单、默认值）；真实后端 PATCH/GET 读回一致：`max_tool_attempts=4`、`max_total_tool_attempts=21`、`tool_retry_backoff_ms=120`（隔离 Django `agent-configs/1/`）。
 - [ ] 5.4 与 P1 多 Agent 消费联调时验证协作轮次的 harness 摘要；`2026-11-15-phase2-multi-agent-budget-remediation` 未完成前不宣称协作预算已可靠生效。
   - 后端该变更已归档；本变更未开启 `ENABLE_MULTI_AGENT` 联调，故仍不勾选。
+  - **blocked（2026-12-16 复核）**：原因——前端 P1 多 Agent 消费（`frontend-assistant-p1-p2-consumption` 1.1）未开始：`src/hooks/useAssistantSession.ts` 未消费 `collaboration` / `agent_communication` 事件，`src/components/assistant/HarnessSummary.tsx:51-53` 的 `notable` 仅由 retries / repaired / fallbacks / terminated / compactions / reflections / evals 触发，纯协作轮产生的 `model_call` span 不会渲染本轮执行摘要；前端也没有协作轮入口，无法在真实后端发起并验收协作轮摘要。owner：前端 P1 消费（`frontend-assistant-p1-p2-consumption`）。下次验收条件：P1 落地协作轮入口与 `collaboration` / `agent_communication` 事件消费后，开启 `ENABLE_MULTI_AGENT` + `ENABLE_AGENT_COLLABORATION` 跑隔离真实后端协作轮，断言协作事件与 harness 摘要渲染，再勾选本项。
 
 ## Dependencies / Boundaries
 
