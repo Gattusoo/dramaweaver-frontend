@@ -56,8 +56,9 @@
 - [x] 6.2 真实后端：custom 供应商仅 HTTPS 公网可建，平台行普通用户只读；配方引用他人私有供应商被拒。
   - 2026-11-25 后端 `2026-11-25-backend-user-credentials-consumption-gaps` 实现后复测：custom 非 HTTPS 400；普通用户 POST platform 400；platform PATCH **403**（对象权限先于 serializer）；他人 custom 不可见（404）；配方引用他人私有模型 **400**（`llm_model_id` 字段错误）；为他人 custom 供应商建凭证 **400**（`provider` 字段错误）。
 - [ ] 6.3 真实后端：属主凭证解析与 `source=credential` 标注生效；无凭证节点被跳过；服务费按后端事件落流水（与计费变更联调）。
-  - 已完成（真实函数）：`annotate_chain_with_source` → platform / credential（`SERVICE_FEE_PER_CALL=5`）/ 无凭证及他人节点剔除；越权凭证删除后重新剔除。
-  - 2026-11-25 复测：AIProvider 读回 `service_fee_per_call`（platform=null、custom=5，只读披露）；重复凭证 400「已存在」。**仍缺**：消费端点未暴露 `source`/`price_points`（前端只能按 visibility 推导）；服务费事件落流水未做前端端到端验证。保持未勾选。
+  - 已完成（真实函数）：`annotate_chain_with_source` → platform / credential（`SERVICE_FEE_PER_CALL`）/ 无凭证及他人节点剔除；删除凭证后重新注解节点被剔除（2026-12-17 真实后端套件覆盖）。
+  - 2026-11-25 复测：AIProvider 读回 `service_fee_per_call`（platform=null；custom=部署配置 `SERVICE_FEE_PER_CALL`，默认 0，隔离套件 override 5，只读披露）；重复凭证 400「已存在」。**仍缺**：消费端点未暴露 `source`/`price_points`（前端只能按 visibility 推导）；服务费事件落流水未做前端端到端验证。保持未勾选。
+  - **blocked（2026-12-17 复核）**：原因——服务费事件落流水链路后端未接线：`apps/ai_gateway/gateway.py::_emit_service_fee` 把事件写入 `ai_gateway:service_fee_events`（当前写点在 421-429 行），但 `apps/billing/services/wallet.py::consume_service_fee_events()` 在全后端仓库无任何生产调用方（仅定义、`services/__init__.py` 导出与后端归档 tasks 提及，无测试）。owner：后端（billing/ai_gateway 接线）。退出条件拆分：**硬阻塞**——`consume_service_fee_events` 接入真实计费触发点后，用真实调用路径（fake adapter，不触发付费）断言服务费事件生成 FEE 流水（金额/引用与 `SERVICE_FEE_PER_CALL` 一致、事件幂等清理）；**source 展示**不阻塞——后端已明确消费端点不新增 `source`/`price_points`（`2026-11-25-backend-billing-error-contract-alignment` D4、`2026-11-25-backend-user-credentials-consumption-gaps`），前端继续按 visibility 推导，验收不得只用 `__smoke__/annotate` 钩子证明生产链路；若产品确需展示服务费率，先在后端立项。前端无扣费逻辑、不伪造 FEE 流水（符合 4.3）。详见 `evidence.md`。
 - [x] 6.4 把验收结果回写本变更与 `PROGRESS.md`；后端 4.4 的“前端消费清单已落”可在本变更目录存在后确认。
   - 证据：本文件 §6 与 `PROGRESS.md` §2.11；后端缺口变更目录已创建并通过 `openspec validate --strict`。
 

@@ -351,10 +351,25 @@ record('接线 1.1 显式 {} 清空全部档位',
 
 if (ownConfig.status === 201) await api(owner.token, 'DELETE', `/agent-configs/${configId}/`)
 
+// 删除凭证后重新注解：先把 6.1 停用的凭证重新启用，确认有凭证时节点存在
+const reactivate = await api(owner.token, 'PATCH', `/user-credentials/${API_CRED.id}/`, { is_active: true })
+record('6.3 凭证重新启用', reactivate.status === 200 && reactivate.body?.data?.is_active === true,
+  JSON.stringify(reactivate.body?.data))
+const annBeforeDelete = await annotate(OWNER, OWNER_MODEL.id, [API_CUSTOM.id])
+record('6.3 属主 custom 有凭证 → credential 节点',
+  annBeforeDelete.status === 200 && annBeforeDelete.body.length === 1 &&
+    annBeforeDelete.body[0].source === 'credential',
+  JSON.stringify(annBeforeDelete.body))
+
 // 清理 API 凭证，留给 UI 重建
 record('6.1 删除凭证 204 且此后 404',
   (await api(owner.token, 'DELETE', `/user-credentials/${API_CRED.id}/`)).status === 204 &&
     (await api(owner.token, 'GET', `/user-credentials/${API_CRED.id}/`)).status === 404)
+
+const annAfterDelete = await annotate(OWNER, OWNER_MODEL.id, [API_CUSTOM.id])
+record('6.3 删除凭证后重新注解 → 节点被剔除',
+  annAfterDelete.status === 200 && annAfterDelete.body.length === 0,
+  JSON.stringify(annAfterDelete.body))
 
 // ================= UI（普通用户 / 管理员） =================
 const browser = await chromium.launch({ executablePath: EDGE, headless: true })
