@@ -2,8 +2,8 @@ import { Alert, Descriptions, Modal, Skeleton, Table } from 'antd'
 import { useEffect, useState } from 'react'
 import { assistantApi } from '@/api/assistant'
 import { getErrorMessage } from '@/api/client'
-import { IMPACT_TYPE_LABEL } from './labels'
-import type { AssistantProposal, CostBreakdownItem, ProposalPreview } from '@/types/assistant'
+import { IMPACT_TYPE_LABEL, canRedo } from './labels'
+import type { AssistantProposal, CostBreakdownItem, ProposalPreview, RawCostBreakdownItem } from '@/types/assistant'
 
 export interface ProposalPreviewModalProps {
   proposal: AssistantProposal
@@ -17,6 +17,22 @@ const show = (v: unknown) => {
   if (v == null) return '—'
   if (typeof v === 'object') return JSON.stringify(v)
   return String(v)
+}
+
+/** 后端两种 breakdown 形状归一化：redo_* 用 asset_type/unit_cost；
+ *  preview_episode 直接透传成本估算器的 provider_type/unit/count_unit（按秒时 count 即秒数）。 */
+function normalizeBreakdown(items: RawCostBreakdownItem[]): CostBreakdownItem[] {
+  return items.map((r) => {
+    const seconds =
+      r.seconds ?? (r.count_unit === 'seconds' || r.unit_per === 'second' ? String(r.count) : undefined)
+    return {
+      asset_type: r.asset_type ?? r.provider_type ?? 'UNKNOWN',
+      count: Number(r.count),
+      unit_cost: r.unit_cost ?? r.unit ?? '0',
+      subtotal: r.subtotal,
+      ...(seconds != null ? { seconds: String(seconds) } : {}),
+    }
+  })
 }
 
 /**
@@ -132,22 +148,35 @@ export function ProposalPreviewModal({ proposal, onClose, onRegenerate }: Propos
             </section>
           )}
 
-          {preview.cost_estimate.estimated_cost !== '0' && (
+          {/* 成本估算只对会产生费用的动作有意义：GENERATION 派发，或可「应用并重做」的 kind。
+              OUTLINE / SHOT_DELETE 后端虽按受影响资产返回金额，但没有重做入口，应用不会触发重生成。 */}
+          {preview.cost_estimate.estimated_cost !== '0' &&
+            (proposal.kind === 'GENERATION' || canRedo(proposal.kind)) && (
             <section aria-label="重生成成本估算" style={{ marginBottom: 16 }}>
               <h4 style={{ margin: '0 0 8px' }}>
                 重生成成本估算
                 {preview.cost_estimate.requires_confirm && (
-                  <span style={{ color: '#faad14', marginLeft: 8 }}>费用较高，应用「并重做」前请确认</span>
+                  <span style={{ color: 'var(--sp-color-warning)', marginLeft: 8 }}>
+                    {proposal.kind === 'GENERATION'
+                      ? '费用较高，派发生成前请确认'
+                      : '费用较高，应用「并重做」前请确认'}
+                  </span>
                 )}
               </h4>
               <Table<CostBreakdownItem>
                 rowKey={(r) => r.asset_type}
-                dataSource={preview.cost_estimate.breakdown}
+                dataSource={normalizeBreakdown(preview.cost_estimate.breakdown)}
                 pagination={false}
                 size="small"
                 columns={[
                   { title: '资产类型', dataIndex: 'asset_type', render: (t: string) => IMPACT_TYPE_LABEL[t] ?? t },
                   { title: '数量', dataIndex: 'count', className: 'sp-num' },
+                  {
+                    title: '时长',
+                    dataIndex: 'seconds',
+                    className: 'sp-num',
+                    render: (v?: string) => (v != null ? `${v}s` : '—'),
+                  },
                   {
                     title: '单价',
                     dataIndex: 'unit_cost',
@@ -158,7 +187,7 @@ export function ProposalPreviewModal({ proposal, onClose, onRegenerate }: Propos
                 ]}
                 summary={() => (
                   <Table.Summary.Row>
-                    <Table.Summary.Cell index={0} colSpan={3} align="right">
+                    <Table.Summary.Cell index={0} colSpan={4} align="right">
                       合计
                     </Table.Summary.Cell>
                     <Table.Summary.Cell index={1} className="sp-num">

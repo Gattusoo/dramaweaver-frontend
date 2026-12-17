@@ -490,6 +490,8 @@
 .sp-proposal__field { font-size: 12px; color: var(--sp-color-muted-fg); margin-bottom: 2px; }
 .sp-proposal__impact { margin: 0; font-size: 12px; color: var(--sp-color-muted-fg); }
 .sp-proposal__blocked { margin: 0; font-size: 12px; color: var(--sp-color-muted-fg); }
+.sp-proposal__cost-hint { margin: 0; font-size: 12px; color: var(--sp-color-warning); }
+.sp-proposal__cost-hint--muted { color: var(--sp-color-muted-fg); }
 
 /* diff：+/- 前缀与颜色同时区分（新增 6.8:1，删除 7.6:1） */
 .sp-diff { margin: 0; border: 1px solid var(--sp-color-border); border-radius: 6px; overflow: hidden; }

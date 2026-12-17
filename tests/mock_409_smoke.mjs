@@ -48,6 +48,8 @@ try {
   const composer = page.locator('#sp-composer-input')
   await composer.waitFor({ state: 'visible', timeout: 15000 })
   await composer.fill('第 1 集剧本结尾反转再狠一点')
+  // 输入区初挂载时发送按钮可能仍禁用（会话加载中）；等可发送再按 Enter，避免消息被吞
+  await page.locator('button[aria-label="发送"]:not([disabled])').waitFor({ state: 'visible', timeout: 15000 })
   await composer.press('Enter')
   await page.getByRole('button', { name: /在工作区审阅|查看修改/ }).first().waitFor({ state: 'visible', timeout: 25000 })
   await page.waitForTimeout(800)

@@ -26,6 +26,6 @@
 - **依赖**：无新增（复用 antd Progress/Steps/Tooltip/Table、现有 IMPACT_TYPE_LABEL）
 - **前置**：后端 `backend-play-assistant` 已提供 preview 端点与 plan/tot 事件（已验证）；前端 `frontend-play-assistant` 已提供面板骨架与事件轮询基础设施（未归档，但代码已就绪）
 
-## 状态（2026-11-14）
+## 状态（2026-12-17）
 
-前端实现全部完成（tasks 1.1–4.1 + mock 验证路径，见 tasks.md 逐条完成注记与 design.md 四处实现适配 D1'–D4'）。build ✓ / oxlint 0 error。唯一待办 4.2：真实后端联调——需后端开启 `ENABLE_PLANNING` + `ENABLE_PLANNING_TOT`（复杂度 > 0.5 走计划、> 0.7 且开关开走 ToT）。
+前端实现与真实后端联调全部完成（tasks 1.1–4.2，见 tasks.md 逐条完成注记与 evidence.md Gate 报告）。build ✓ / oxlint 0 error。4.2 已在隔离 Django（`ENABLE_PLANNING` + `ENABLE_PLANNING_TOT=true`）下通过真实后端验收；review 修复了 plan_progress 单位（后端 0–1）、preview_episode 成本 breakdown 形状归一化与高成本 requires_confirm 提示。

@@ -181,7 +181,10 @@ export function useAssistantSession(playId: number, initialSessionId: number | n
       }
       case 'plan_progress': {
         const d = ev.data as PlanProgress
-        setPlanState((cur) => (cur && cur.planId === d.plan_id ? { ...cur, steps: d.steps, progress: d.progress } : cur))
+        // 后端 Plan.get_progress 为 0–1；PlanState.progress 统一用 0–100
+        setPlanState((cur) =>
+          cur && cur.planId === d.plan_id ? { ...cur, steps: d.steps, progress: d.progress * 100 } : cur,
+        )
         return false
       }
       case 'plan_finished': {

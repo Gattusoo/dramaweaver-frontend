@@ -146,6 +146,7 @@ export interface PlanCreated {
 export interface PlanProgress {
   plan_id: number
   steps: PlanStep[]
+  /** 0–1（后端 Plan.get_progress）；前端 PlanState 转成 0–100 */
   progress: number
 }
 
@@ -357,11 +358,27 @@ export interface CostBreakdownItem {
   seconds?: string
 }
 
+/** 后端原始 breakdown 形状（preview.py 两条路径不一致）：
+ *  - redo_shot / redo_scene：asset_type / unit_cost
+ *  - preview_episode：直接透传 cost_estimator 的 provider_type / unit / count_unit（按秒时 count=秒数）
+ *  页面消费前统一归一化为 CostBreakdownItem。 */
+export interface RawCostBreakdownItem {
+  asset_type?: string
+  provider_type?: string
+  count: number
+  unit_cost?: string
+  unit?: string
+  subtotal: string
+  seconds?: string
+  unit_per?: string
+  count_unit?: string
+}
+
 /** 重生成成本估算（preview.py cost_estimate；estimated_cost 为字符串 Decimal） */
 export interface CostEstimate {
   assets: Record<string, number>
   estimated_cost: string
-  breakdown: CostBreakdownItem[]
+  breakdown: RawCostBreakdownItem[]
   requires_confirm: boolean
 }
 
@@ -397,7 +414,7 @@ export type AssistantEvent =
   | { type: 'plan_created'; seq: string; data: PlanCreated }
   | { type: 'plan_progress'; seq: string; data: PlanProgress }
   | { type: 'plan_finished'; seq: string; data: PlanFinished }
-  | { type: 'plan_abandoned'; seq: string; data: { plan_id: number; goal: string } }
+  | { type: 'plan_abandoned'; seq: string; data: { plan_id: number; goal?: string; reason?: string } }
   | { type: 'tot_explored'; seq: string; data: TotExplored }
   | { type: 'compaction'; seq: string; data: CompactionData }
   | { type: 'reflection'; seq: string; data: ReflectionData }

@@ -43,6 +43,9 @@ export function PlanProgressIndicator({ plan, onCancel }: PlanProgressIndicatorP
           </Button>
         )}
       </header>
+      <p className="sp-plan__goal" title={plan.goal}>
+        {plan.goal}
+      </p>
       <Progress
         percent={Math.round(plan.progress)}
         size="small"

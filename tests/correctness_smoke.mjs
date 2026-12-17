@@ -42,6 +42,8 @@ try {
       state: { token: 'mock-access', refreshToken: 'mock-refresh', user: { id: 1, username: 'admin', email: 'a@b.c', role: 'admin' } },
       version: 0,
     }))
+    // 验收用：给 mock 提案注入受影响资产，验证 OUTLINE（不支持重做）的预览不渲染成本表
+    localStorage.setItem('sp-mock-impacted-ids', '21')
   })
   const page = await context.newPage()
   const errors = []
@@ -135,7 +137,7 @@ try {
   await page.keyboard.press('Escape')
   await sleep(500)
   await spaGo('/studio/4')
-  await page.waitForSelector('#sp-composer-input', { timeout: 15000 })
+  await page.waitForSelector('#sp-composer-input', { timeout: 30000 })
   // mock 模式下请求不走网络（page.route 拦不到），直接替换模块单例上的方法。
   // 注意 main.tsx 用了 StrictMode：挂载时 effect 会执行两次，所以首次打开实际发 2 个请求，
   // 必须让这两个都失败，点「重试」后的请求才放行。
@@ -151,17 +153,20 @@ try {
       return orig(id)
     }
   })
-  // 让助手产出一个大纲提案
+  // 让助手产出一个大纲提案。等发送按钮可点再回车：会话历史/模型列表加载期间 composer
+  // 可能暂不可发送，直接 Enter 会被吞掉，表现为「提案永不到达」的偶发超时
   await page.fill('#sp-composer-input', '帮我把大纲结尾改得更有反转')
+  await page.waitForSelector('button[aria-label="发送"]:not([disabled])', { timeout: 30000 })
   await page.keyboard.press('Enter')
-  await page.waitForSelector('button:has-text("预览")', { timeout: 20000 })
+  // 首个套件在冷启动 Vite 上跑：按需编译会拖慢首轮交互，等待窗口放宽（断言本身不变）
+  await page.waitForSelector('button:has-text("预览")', { timeout: 45000 })
   await page.locator('button:has-text("预览")').first().click()
   await page.waitForSelector('.ant-modal-body .ant-alert-error', { timeout: 15000 })
   record('preview-error-shown', true, '首次预览请求失败并展示错误')
   await page.locator('.ant-modal-body .ant-alert-error a:has-text("重试")').first().click()
   let previewRendered = false
   try {
-    await page.waitForSelector('.ant-modal-body .ant-descriptions, .ant-modal-body h4', { timeout: 15000 })
+    await page.waitForSelector('.ant-modal-body .ant-descriptions, .ant-modal-body h4', { timeout: 30000 })
     previewRendered = true
   } catch {
     previewRendered = false
@@ -169,6 +174,13 @@ try {
   const stillError = (await page.locator('.ant-modal-body .ant-alert-error').count()) > 0
   const previewCalls = await page.evaluate(() => window.__previewCalls)
   record('preview-retry-refetches', previewRendered && !stillError && previewCalls >= 3, `请求次数 ${previewCalls}（StrictMode 首开 2 次均失败）`)
+  // OUTLINE 不支持「应用并重做」：即使后端按受影响资产返回金额，也不应渲染成本表与重做提示
+  const previewBody = await page.locator('.ant-modal-body').innerText()
+  record(
+    'preview-no-redo-hides-cost',
+    !previewBody.includes('重生成成本估算') && !previewBody.includes('应用「并重做」'),
+    previewBody.replace(/\s+/g, ' ').slice(0, 100),
+  )
   await page.keyboard.press('Escape')
   await sleep(500)
 
@@ -200,9 +212,14 @@ try {
   record('plays-owner-review-link', ownerReviewCount === 1, `去审核链接 ${ownerReviewCount} 个`)
   const ownerReviewHref = ownerReviewCount ? await ownerReview.first().getAttribute('href') : ''
   record('plays-owner-review-href', /^\/console\/\d+\?action=review$/.test(ownerReviewHref ?? ''), ownerReviewHref ?? '')
-  await pausedCard.hover()
-  await sleep(300)
-  const actionsOpacity = await pausedCard.locator('.sp-work__actions').evaluate((el) => getComputedStyle(el).opacity)
+  // hover 后等过渡完成；机器负载高时单次读取可能停在过渡帧，轮询直到 opacity 到位（断言不变）
+  let actionsOpacity = '0'
+  for (let i = 0; i < 20; i++) {
+    await pausedCard.hover()
+    await sleep(150)
+    actionsOpacity = await pausedCard.locator('.sp-work__actions').evaluate((el) => getComputedStyle(el).opacity)
+    if (actionsOpacity === '1') break
+  }
   record('plays-review-hover-visible', actionsOpacity === '1', `opacity=${actionsOpacity}`)
 
   await spaGo('/studio/999')

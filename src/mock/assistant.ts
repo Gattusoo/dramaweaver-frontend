@@ -256,10 +256,18 @@ function staleFor(pr: AssistantProposal, p: Play): boolean {
 
 /** 生成一个只改一处的提案（mock 不调用模型）；按 prompt 关键词选择提案类型 */
 function buildProposal(s: AssistantSession, p: Play, prompt: string, msgId: number): AssistantProposal | null {
+  // 验收用：`sp-mock-impacted-ids` 注入受影响资产数（真实后端由 READY 资产推导），
+  // 用于覆盖非 GENERATION 提案「应用并重做」的高成本提示；未设置时不注入。
+  const injectedImpact =
+    typeof localStorage !== 'undefined' ? Number(localStorage.getItem('sp-mock-impacted-ids')) : NaN
+  const impactedIds =
+    Number.isFinite(injectedImpact) && injectedImpact > 0
+      ? Array.from({ length: injectedImpact }, (_, i) => 900000 + i)
+      : []
   const base = {
     id: S.nextId(), session: s.id, message: msgId, play: p.id,
     target_asset: null, target_episode: null, target_scene: null, target_shot: null, target_character: null,
-    base_version: null, impacted_asset_ids: [], result: {}, status: 'PENDING' as const,
+    base_version: null, impacted_asset_ids: impactedIds, result: {}, status: 'PENDING' as const,
     applied_asset: null, applied_by: null, applied_at: null, created_at: S.nowIso(),
   }
   const ep = p.episodes.find((e) => e.scenes.length) ?? p.episodes[0]
@@ -469,7 +477,7 @@ function runTurn(s: AssistantSession, p: Play, prompt: string) {
       }
       if (isPlanning) {
         const progressSteps = planSteps.map((st, i) => (i < 2 ? { ...st, status: 'COMPLETED' as const } : { ...st, status: 'IN_PROGRESS' as const }))
-        emit(s, 'plan_progress', { plan_id: planId, steps: progressSteps, progress: 66 })
+        emit(s, 'plan_progress', { plan_id: planId, steps: progressSteps, progress: 0.66 })
         updatePlan(s.id, planId, { steps: progressSteps, progress: 0.66 })
       }
       if (isAskUser) emit(s, 'tool_call', { tool_use_id: askId, name: 'ask_user', input: { questions: QUESTIONS } })
@@ -511,7 +519,7 @@ function runTurn(s: AssistantSession, p: Play, prompt: string) {
       }
       if (isPlanning && !keepPlanActive) {
         const doneSteps = planSteps.map((st) => ({ ...st, status: 'COMPLETED' as const }))
-        emit(s, 'plan_progress', { plan_id: planId, steps: doneSteps, progress: 100 })
+        emit(s, 'plan_progress', { plan_id: planId, steps: doneSteps, progress: 1 })
         emit(s, 'plan_finished', { plan_id: planId, status: 'COMPLETED' })
         updatePlan(s.id, planId, { steps: doneSteps, progress: 1, status: 'COMPLETED' })
       }
@@ -824,7 +832,14 @@ export const assistantRoutes: Record<string, (ctx: Ctx) => unknown> = {
   },
 
   // 提案预览（preview.py proposal_preview 的 mock 形状）：before/after + 字段级 diff + 成本估算
-  'GET /assistant/proposals/(\\d+)/preview/': ({ params }) => {
+  'GET /assistant/proposals/(\\d+)/preview/': async ({ params }) => {
+    // 验收用故障注入：`sp-mock-preview-down=1` 模拟预览端点不可用（费用提示应降级为「未加载」）
+    // `sp-mock-preview-delay` 延迟响应，用于验证费用请求期间防重与卸载后不弹旧确认框
+    const delay = typeof localStorage !== 'undefined' ? Number(localStorage.getItem('sp-mock-preview-delay')) : NaN
+    if (Number.isFinite(delay) && delay > 0) await new Promise((resolve) => setTimeout(resolve, delay))
+    if (typeof localStorage !== 'undefined' && localStorage.getItem('sp-mock-preview-down') === '1') {
+      throw S.httpError(500, { detail: '预览服务暂不可用' })
+    }
     const pr = findProposal(+params[0])
     const stale = staleFor(pr, S.findPlay(pr.play))
     // before 取 mock 当前的真实数据（currentFields），after = before + payload
@@ -839,18 +854,20 @@ export const assistantRoutes: Record<string, (ctx: Ctx) => unknown> = {
         change: !(k in before) ? 'added' : !(k in after) ? 'removed' : 'modified',
       }))
     const impacted = pr.impacted_asset_ids.length
+    // 与后端 preview.py 一致：requires_confirm 由合计金额 >= ALERT_THRESHOLD(1.00) 决定
+    const estimated = impacted ? (0.05 * (impacted - 1) + 0.02).toFixed(4) : '0'
     return {
       id: pr.id, kind: pr.kind, summary: pr.summary, status: pr.status,
       before, after, diff,
       cost_estimate: impacted
         ? {
             assets: { IMAGE: impacted - 1, AUDIO: 1 },
-            estimated_cost: (0.05 * (impacted - 1) + 0.02).toFixed(4),
+            estimated_cost: estimated,
             breakdown: [
               { asset_type: 'IMAGE', count: impacted - 1, unit_cost: '0.05', subtotal: (0.05 * (impacted - 1)).toFixed(4) },
-              { asset_type: 'AUDIO', count: 1, unit_cost: '0.01', seconds: '2.0', subtotal: '0.0200' },
+              { asset_type: 'AUDIO', count: 1, unit_cost: '0.02', seconds: '2.0', subtotal: '0.0200' },
             ],
-            requires_confirm: impacted >= 5,
+            requires_confirm: Number(estimated) >= 1,
           }
         : { assets: {}, estimated_cost: '0', breakdown: [], requires_confirm: false },
       stale_reason: stale ? '目标内容已被更新' : null,

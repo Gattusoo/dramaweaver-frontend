@@ -196,6 +196,7 @@ export const IMPACT_TYPE_LABEL: Record<string, string> = {
   IMAGE: '图片',
   AUDIO: '配音',
   VIDEO: '视频',
+  PREVIEW: '整集预览',
   SUBTITLE: '字幕',
   CHARACTER_REF: '定妆照',
 }

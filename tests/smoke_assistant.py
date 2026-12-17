@@ -9,15 +9,20 @@
   - 1 部 PAUSED_AT_SCRIPT 短剧，仅第 3 集：1 个场景 + 1 个既有镜头 + v1 剧本资产
 
 为了让「真实后端」在没有外部模型与 Celery 的情况下可验收：
-  - AIGateway.chat 按脚本返回：第 1 次调用给出 propose_episode_script_edit
-    （改写第 3 集剧本并更新场景 1 描述），第 2 次调用结束本轮；
+  - AIGateway.chat 按脚本返回：第 1 轮第 1 次给出 propose_episode_script_edit
+    （改写第 3 集剧本并更新场景 1 描述），第 2 次给出 request_generation(redo_shot)，
+    第 3 次结束本轮；后续轮次第 4 次给出 request_generation(preview_episode)
+    （整集预览 ¥30，requires_confirm=true，用于高成本提示与成本表归一化），第 5 次结束；
   - tasks._gateway 返回固定分镜 JSON，供审核通过后真实 generate_storyboard 落镜头；
   - dispatcher.send_task 就地执行 ASSISTANT_TURN / STORYBOARD，跳过 IMAGE/TTS
     等付费媒体任务（只留 TaskRecord，不产生文件与外部调用）。
-  - ENABLE_BILLING_HOLD=false、planning/collab/compaction 等开关保持默认关闭。
+  - ENABLE_BILLING_HOLD=false；ENABLE_PLANNING / ENABLE_PLANNING_TOT=true
+    （真实 plan/tot 事件链路）；其余 collab/compaction/eval 等开关保持默认关闭。
 
 额外验收端点（仅本测试使用）：
-  - GET /__smoke__/db：短剧、提案、资产版本、任务状态（含分镜场景与错误）
+  - GET  /__smoke__/db：短剧、提案、资产版本、任务状态（含分镜场景与错误）
+  - POST /__smoke__/play-status {"status": "PAUSED_AT_ASSETS"}：把短剧放到指定暂停态
+    （隔离环境跳过媒体任务，素材就绪回调不会执行，高成本提案的应用门禁需要暂停态夹具）
 
 启动时打印一行 ASSISTANT_SEED JSON（短剧/分集/场景/剧本资产 id 与登录口令）。
 """
@@ -65,9 +70,9 @@ with tempfile.TemporaryDirectory(prefix="shortplay-assistant-") as temp:
         "CREATION_TASK_BACKEND": "local",
         "DEPLOYMENT_MODE": "shared",
         "ENABLE_BILLING_HOLD": "false",
-        # 助手高级能力保持默认关闭，脚本只覆盖基础 agent 循环
-        "ENABLE_PLANNING": "false",
-        "ENABLE_PLANNING_TOT": "false",
+        # 任务 4.2：开启规划 + ToT，验证进度条与 ToT 徽标真实事件链路
+        "ENABLE_PLANNING": "true",
+        "ENABLE_PLANNING_TOT": "true",
         "ENABLE_AGENT_COLLABORATION": "false",
         "ENABLE_CONTEXT_COMPACTION": "false",
         "ENABLE_MEMORY_SYSTEM": "false",
@@ -136,9 +141,29 @@ with tempfile.TemporaryDirectory(prefix="shortplay-assistant-") as temp:
     from apps.creation.tasks import _TASK_FUNCS
 
     turn_calls = {"n": 0}
+    PLAN_JSON = [
+        {"id": 1, "description": "读取第 3 集剧本与场景", "depends_on": []},
+        {"id": 2, "description": "分析结尾冲突并设计反击方案", "depends_on": [1]},
+        {"id": 3, "description": "生成剧本与场景修改提案", "depends_on": [2]},
+        {"id": 4, "description": "审阅并应用提案", "depends_on": [3]},
+    ]
+    TOT_JSON = {
+        "candidates": [
+            {"id": "A", "description": "当众播放录音反击", "rationale": "冲突升级更直接", "score": 0.86},
+            {"id": "B", "description": "录音留到审核现场", "rationale": "悬念更强", "score": 0.72},
+        ]
+    }
 
     def fake_chat(self, agent_config, *, messages=None, system=None, tools=None, play=None,
                   task_record=None, model=None, **kwargs):
+        if system and "planner" in system:
+            return {"content_blocks": [{"type": "text", "text": json.dumps(PLAN_JSON, ensure_ascii=False)}],
+                    "stop_reason": "end_turn",
+                    "usage": {"input_tokens": 60, "output_tokens": 50}, "model": "smoke-tools"}
+        if system and "策略生成器" in system:
+            return {"content_blocks": [{"type": "text", "text": json.dumps(TOT_JSON, ensure_ascii=False)}],
+                    "stop_reason": "end_turn",
+                    "usage": {"input_tokens": 60, "output_tokens": 50}, "model": "smoke-tools"}
         turn_calls["n"] += 1
         if turn_calls["n"] == 1:
             blocks = [
@@ -154,6 +179,25 @@ with tempfile.TemporaryDirectory(prefix="shortplay-assistant-") as temp:
             ]
             return {"content_blocks": blocks, "stop_reason": "tool_use",
                     "usage": {"input_tokens": 120, "output_tokens": 80}, "model": "smoke-tools"}
+        if turn_calls["n"] == 2:
+            blocks = [
+                {"type": "text", "text": "再给镜头 1 一个带成本估算的重做提案，便于预览费用。"},
+                {"type": "tool_use", "id": "toolu_smoke_regen", "name": "request_generation",
+                 "input": {"action": "redo_shot", "target_id": shot.pk,
+                           "summary": "重做镜头 1 画面与配音"}},
+            ]
+            return {"content_blocks": blocks, "stop_reason": "tool_use",
+                    "usage": {"input_tokens": 100, "output_tokens": 60}, "model": "smoke-tools"}
+        if turn_calls["n"] == 4:
+            # 独立轮次：整集预览成本 ¥30（0.5/秒 × 60s），requires_confirm=true
+            blocks = [
+                {"type": "text", "text": "整集预览费用较高，先给出金额与成本明细供确认。"},
+                {"type": "tool_use", "id": "toolu_smoke_preview", "name": "request_generation",
+                 "input": {"action": "preview_episode", "target_id": ep.pk,
+                           "summary": "为第 3 集生成整集低分辨率预览"}},
+            ]
+            return {"content_blocks": blocks, "stop_reason": "tool_use",
+                    "usage": {"input_tokens": 100, "output_tokens": 60}, "model": "smoke-tools"}
         return {"content_blocks": [{"type": "text", "text": "提案已生成，确认 diff 后可以应用。"}],
                 "stop_reason": "end_turn",
                 "usage": {"input_tokens": 80, "output_tokens": 20}, "model": "smoke-tools"}
@@ -215,6 +259,15 @@ with tempfile.TemporaryDirectory(prefix="shortplay-assistant-") as temp:
 
     def debug_app(environ, start_response):
         if environ.get("PATH_INFO") == "/__smoke__/db" and environ.get("REQUEST_METHOD") == "GET":
+            return json_response(start_response, db_state())
+        if environ.get("PATH_INFO") == "/__smoke__/play-status" and environ.get("REQUEST_METHOD") == "POST":
+            length = int(environ.get("CONTENT_LENGTH") or 0)
+            body = json.loads(environ["wsgi.input"].read(length) or b"{}")
+            target = body.get("status")
+            allowed = {"PAUSED_AT_OUTLINE", "PAUSED_AT_SCRIPT", "PAUSED_AT_ASSETS", "COMPLETED"}
+            if target not in allowed:
+                return json_response(start_response, {"detail": "unsupported status"}, status="400 Bad Request")
+            Play.objects.filter(pk=play.pk).update(status=target)
             return json_response(start_response, db_state())
         return django_app(environ, start_response)
 

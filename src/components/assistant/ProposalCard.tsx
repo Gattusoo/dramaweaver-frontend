@@ -1,7 +1,7 @@
 import { CheckCircleOutlined, ClockCircleOutlined, ExclamationCircleOutlined, EyeOutlined, MinusCircleOutlined, RightOutlined, ThunderboltOutlined } from '@ant-design/icons'
 import { App, Button, Space, Tag } from 'antd'
 import { isAxiosError } from 'axios'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { assistantApi } from '@/api/assistant'
 import { getErrorMessage } from '@/api/client'
 import { assetApi } from '@/api/plays'
@@ -172,6 +172,45 @@ export function ProposalCard({
   const [diffOpen, setDiffOpen] = useState(true)
   // 提案预览弹窗（before/after + 成本估算，PENDING 时可打开）
   const [previewOpen, setPreviewOpen] = useState(false)
+  // 高成本提案：GENERATION 应用即派发；其他可重做提案走「应用并重做」。
+  // 预览端点在 impacted_asset_ids 非空时对所有 kind 都计价并置 requires_confirm，
+  // 所以这两类 PENDING 卡都要拉一次预览，把费用提示放到操作按钮旁。
+  const [costGate, setCostGate] = useState<string | null>(null)
+  const [costGateFailed, setCostGateFailed] = useState(false)
+  // ensureCost 的异步生命周期保护：卸载后不 setState/不弹旧提案确认；请求期间防重
+  const [costPending, setCostPending] = useState(false)
+  const mountedRef = useRef(true)
+  const costPendingRef = useRef(false)
+  const confirmingRef = useRef(false)
+  // await 期间提案可能已被应用/丢弃/过期；回调恢复后以最新状态为准
+  const statusRef = useRef(p.status)
+  statusRef.current = p.status
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const needsCostPreview =
+    variant === 'full' && p.status === 'PENDING' && (p.kind === 'GENERATION' || canRedo(p.kind))
+  useEffect(() => {
+    if (!needsCostPreview) return
+    let alive = true
+    setCostGate(null)
+    setCostGateFailed(false)
+    assistantApi
+      .getProposalPreview(p.id)
+      .then((res) => {
+        if (!alive) return
+        if (res.cost_estimate?.requires_confirm) setCostGate(res.cost_estimate.estimated_cost)
+      })
+      .catch(() => {
+        if (alive) setCostGateFailed(true)
+      })
+    return () => {
+      alive = false
+    }
+  }, [needsCostPreview, p.id])
   const meta = PROPOSAL_STATUS_META[p.status]
   const impact = impactText(p)
   const shape = proposalShape(p.kind)
@@ -207,32 +246,86 @@ export function ProposalCard({
     }
   }
 
-  const confirmRedo = () => {
+  // 确认前确保拿到费用：effect 未返回或失败时现场重拉，避免无提示地触发付费动作。
+  // 请求期间防重（返回 null 表示已有请求在跑），卸载后不再 setState/弹窗。
+  const ensureCost = async (): Promise<{ amount: string | null; failed: boolean } | null> => {
+    if (costGate) return { amount: costGate, failed: false }
+    if (costPendingRef.current) return null
+    costPendingRef.current = true
+    setCostPending(true)
+    try {
+      const res = await assistantApi.getProposalPreview(p.id)
+      if (!mountedRef.current) return null
+      const amount = res.cost_estimate?.requires_confirm ? res.cost_estimate.estimated_cost : null
+      setCostGate(amount)
+      setCostGateFailed(false)
+      return { amount, failed: false }
+    } catch {
+      if (!mountedRef.current) return null
+      setCostGateFailed(true)
+      return { amount: null, failed: true }
+    } finally {
+      costPendingRef.current = false
+      if (mountedRef.current) setCostPending(false)
+    }
+  }
+
+  const confirmRedo = async () => {
+    if (confirmingRef.current) return
+    const cost = await ensureCost()
+    // await 后二次检查：金额已缓存时同 tick 连点也只能有一个确认框；
+    // 期间提案被应用/丢弃时不再弹旧快照的确认
+    if (!cost || !mountedRef.current || statusRef.current !== 'PENDING' || confirmingRef.current) return
+    confirmingRef.current = true
+    const { amount, failed } = cost
     modal.confirm({
       title: '应用并重做受影响的资产？',
       icon: <ThunderboltOutlined />,
       content: (
         <div>
           <p style={{ margin: '0 0 8px' }}>将先应用修改，再重新生成以下资产，会产生生成费用：</p>
-          <p className="sp-num" style={{ margin: 0 }}>{impact?.detail || `共 ${impact?.total ?? 0} 个`}</p>
+          <p className="sp-num" style={{ margin: amount || failed ? '0 0 8px' : 0 }}>
+            {impact?.detail || `共 ${impact?.total ?? 0} 个`}
+          </p>
+          {amount && <p className="sp-num" style={{ margin: 0 }}>预计费用 ¥{amount}（超过单次确认阈值）</p>}
+          {failed && <p style={{ margin: 0 }}>费用估算未加载，建议先在「预览」中确认费用</p>}
         </div>
       ),
       okText: `应用并重做 ${impact?.total ?? ''} 个资产`,
       cancelText: '取消',
       onOk: () => apply(true),
+      afterClose: () => {
+        confirmingRef.current = false
+      },
     })
   }
 
   // 生成请求：应用即派发任务、产生费用，先确认
-  const confirmGenerate = () => {
+  const confirmGenerate = async () => {
     const action = String(p.payload.action ?? '')
+    if (confirmingRef.current) return
+    const cost = await ensureCost()
+    if (!cost || !mountedRef.current || statusRef.current !== 'PENDING' || confirmingRef.current) return
+    confirmingRef.current = true
+    const { amount, failed } = cost
     modal.confirm({
       title: `${GENERATION_ACTION_LABEL[action] ?? '派发生成'}？`,
       icon: <ThunderboltOutlined />,
-      content: `将派发约 ${Number(p.payload.estimated_tasks ?? 0)} 个生成任务，会产生生成费用。`,
+      content: (
+        <div>
+          <p style={{ margin: '0 0 8px' }}>
+            将派发约 {Number(p.payload.estimated_tasks ?? 0)} 个生成任务，会产生生成费用。
+          </p>
+          {amount && <p className="sp-num" style={{ margin: 0 }}>预计费用 ¥{amount}（超过单次确认阈值）</p>}
+          {failed && <p style={{ margin: 0 }}>费用估算未加载，建议先在「预览」中确认费用</p>}
+        </div>
+      ),
       okText: '派发',
       cancelText: '取消',
       onOk: () => apply(false),
+      afterClose: () => {
+        confirmingRef.current = false
+      },
     })
   }
 
@@ -295,7 +388,8 @@ export function ProposalCard({
     )
   }
 
-  const disabled = !!blockedReason || busy !== null
+  // 费用预检期间锁定所有会改状态的按钮：避免先被「应用/丢弃」改掉状态、旧确认框随后才弹
+  const disabled = !!blockedReason || busy !== null || costPending
   return (
     <article className={`sp-proposal sp-proposal--${p.status.toLowerCase()}`} aria-label={`修改提案：${p.target_label}，${meta.label}`}>
       <header className="sp-proposal__head">
@@ -332,21 +426,48 @@ export function ProposalCard({
       {p.status === 'PENDING' && canWrite && (
         <>
           <Space size={8} wrap>
-            <Button type="primary" size="small" danger={shape === 'delete'} loading={busy === 'apply'} disabled={disabled} onClick={() => (shape === 'action' ? confirmGenerate() : apply(false))}>
+            <Button
+              type="primary"
+              size="small"
+              danger={shape === 'delete'}
+              loading={busy === 'apply' || (shape === 'action' && costPending)}
+              disabled={disabled}
+              onClick={() => (shape === 'action' ? confirmGenerate() : apply(false))}
+            >
               {shape === 'action' ? '派发生成' : shape === 'delete' ? '确认删除' : '应用'}
             </Button>
             {canRedo(p.kind) && !!impact && (
-              <Button size="small" icon={<ThunderboltOutlined />} loading={busy === 'redo'} disabled={disabled} onClick={confirmRedo}>
+              <Button
+                size="small"
+                icon={<ThunderboltOutlined />}
+                loading={busy === 'redo' || costPending}
+                disabled={disabled}
+                onClick={confirmRedo}
+              >
                 应用并重做
               </Button>
             )}
             <Button size="small" icon={<EyeOutlined />} onClick={() => setPreviewOpen(true)}>
               预览
             </Button>
-            <Button type="text" size="small" loading={busy === 'discard'} disabled={busy !== null} onClick={discard}>
+            <Button type="text" size="small" loading={busy === 'discard'} disabled={busy !== null || costPending} onClick={discard}>
               丢弃
             </Button>
           </Space>
+          {needsCostPreview && costGate && (
+            <p className="sp-proposal__cost-hint">
+              {p.kind === 'GENERATION'
+                ? `预计费用 ¥${costGate}，超过单次确认阈值，派发前请确认`
+                : `应用并重做预计费用 ¥${costGate}，超过单次确认阈值`}
+            </p>
+          )}
+          {needsCostPreview && costGateFailed && (
+            <p className="sp-proposal__cost-hint sp-proposal__cost-hint--muted">
+              {p.kind === 'GENERATION'
+                ? '费用估算未加载，派发前请先点「预览」确认费用'
+                : '费用估算未加载，应用并重做前请先点「预览」确认费用'}
+            </p>
+          )}
           {blockedReason && <p className="sp-proposal__blocked">{blockedReason}</p>}
         </>
       )}

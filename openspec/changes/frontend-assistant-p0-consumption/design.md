@@ -4,7 +4,7 @@
 
 见 proposal.md - Why。前端已具备 `frontend-play-assistant` 提供的面板骨架（~~AssistantDrawer~~ StudioWorkspace/MessageList/ProposalCard）与事件轮询基础设施（`useAssistantSession.applyEvent`/`pollEvents`）；后端已提供 `GET /api/assistant/proposals/{id}/preview/`（preview.py `proposal_preview`）与 `plan_created`/`tot_explored`/`plan_progress`/`plan_finished` 事件（runner/planning 已 emit，验证绿）。本设计仅补齐前端消费层。
 
-> **2026-11-14 实现落地**：全部实现完成（1.x–4.1，见 tasks.md 各条的完成注记）；4.2 真实后端联调待后端开启 ENABLE_PLANNING / ENABLE_PLANNING_TOT。实现相对本设计有四处适配（实现时按现状修正，见 D1'–D4' 注记）。
+> **2026-12-17 联调收口**：1.x–4.2 全部完成（见 tasks.md 与 evidence.md）；真实后端在隔离 Django 下开启 ENABLE_PLANNING / ENABLE_PLANNING_TOT 验收通过。review 修复：plan_progress 0–1 → 百分比换算、preview_episode breakdown 归一化、requires_confirm 高成本提示。
 
 ## Goals / Non-Goals
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-16T16:04:22.682Z",
+  "generatedAt": "2026-12-17T04:42:21.909Z",
   "root": ".",
   "scope": "前端源码结构；不是后端 API 契约或测试通过证明",
   "entry": "src/main.tsx",
@@ -2992,8 +2992,8 @@
       "endpoints": []
     },
     "src/components/assistant/labels.ts": {
-      "lines": 205,
-      "sha256": "e2ef787147f3e7eaa4f2bf54ebd9a861e5ef226135d51a96ac5c6b154373551f",
+      "lines": 206,
+      "sha256": "26b2063861661f0b350dc2111fd832b2162116d59c83ac28416fd29c23e68429",
       "exports": [
         {
           "name": "rememberToolCategories",
@@ -3037,7 +3037,7 @@
         },
         {
           "name": "canRedo",
-          "line": 204
+          "line": 205
         }
       ],
       "imports": [
@@ -3268,8 +3268,8 @@
       "endpoints": []
     },
     "src/components/assistant/PlanProgressIndicator.tsx": {
-      "lines": 64,
-      "sha256": "512f8b10fe87bdf3d4d753d41e6d1df7ee9be21f168c4a6708ac7910bc94eff2",
+      "lines": 67,
+      "sha256": "f5f8ec044ff4c3b5bfcc10a6de27a87438a7b7247b5a2b25c7558cf90216cd12",
       "exports": [
         {
           "name": "PlanProgressIndicatorProps",
@@ -3312,8 +3312,8 @@
       "endpoints": []
     },
     "src/components/assistant/ProposalCard.tsx": {
-      "lines": 367,
-      "sha256": "e6b9a4f1a03fe9c45cc2157f241044e5f6e838cadb3cd8687c7db5a9933d79c2",
+      "lines": 488,
+      "sha256": "c315741b21c97f742e6b30eff85b5671a4c9503dc7fc09d787ef06e90ff8df4f",
       "exports": [
         {
           "name": "ProposalCardProps",
@@ -3403,8 +3403,8 @@
       "endpoints": []
     },
     "src/components/assistant/ProposalPreviewModal.tsx": {
-      "lines": 201,
-      "sha256": "90365b75c9e0a63b74f9a680def05736bd6315012ae07c6c0488ad00494c4c2c",
+      "lines": 230,
+      "sha256": "5fc9d177c582b1d0005aec55fec74b5368f316633d0ede8dfa83b6182c1ddc93",
       "exports": [
         {
           "name": "ProposalPreviewModalProps",
@@ -3412,7 +3412,7 @@
         },
         {
           "name": "ProposalPreviewModal",
-          "line": 27
+          "line": 43
         }
       ],
       "imports": [
@@ -5110,8 +5110,8 @@
       ]
     },
     "src/hooks/useAssistantSession.ts": {
-      "lines": 587,
-      "sha256": "257e152f8692092844e9fed93b3071245eb80702328d9a4ea3bcecf4188af8a2",
+      "lines": 590,
+      "sha256": "3424eae85e96ff9ea0d07018a07c4a2f1c625939797dfd6fbf2661bad40a0b20",
       "exports": [
         {
           "name": "PendingQuestions",
@@ -5685,12 +5685,12 @@
       "endpoints": []
     },
     "src/mock/assistant.ts": {
-      "lines": 878,
-      "sha256": "fc36a00b302c920e2993e003f5d0e65b31f2c3d1a8b91b2c254f3afc4626ffea",
+      "lines": 895,
+      "sha256": "266ad06adfbf6b5caacf498e83cc5e95ff62e59460ed05c0d41b102fbc729502",
       "exports": [
         {
           "name": "assistantRoutes",
-          "line": 561
+          "line": 569
         }
       ],
       "imports": [
@@ -12421,8 +12421,8 @@
       "endpoints": []
     },
     "src/pages/studio/studio.css": {
-      "lines": 347,
-      "sha256": "fbaf7f6d2d41adef0dcc2cff97338bbe99938b3b98e4574e0f7c9ec34a400e88",
+      "lines": 352,
+      "sha256": "06bc403c542e3fcd9cc6545fb8f2b3493a1369c466ecb7657522fb60520e6488",
       "exports": [],
       "imports": [],
       "dependencies": [],
@@ -13394,8 +13394,8 @@
       "endpoints": []
     },
     "src/styles/components.css": {
-      "lines": 534,
-      "sha256": "b861147d6ea21474574f02bedcdac9dbc790c86375b670fe78f4934ec7b1f6d1",
+      "lines": 536,
+      "sha256": "7c098a1c5a669eb5477549285e928fb0ba4c830246ea72498f39f0b45283df6e",
       "exports": [],
       "imports": [],
       "dependencies": [],
@@ -13680,8 +13680,8 @@
       "endpoints": []
     },
     "src/types/assistant.ts": {
-      "lines": 513,
-      "sha256": "513883759ac52f38556dcc94fbe325a0239564af72b447c9faff82e9c1f40705",
+      "lines": 530,
+      "sha256": "10a7cfe83b94c9c3dbc2e817ad36f6fb919d0e7d706aed36b0bb79e8bb4f9e92",
       "exports": [
         {
           "name": "TextBlock",
@@ -13765,167 +13765,171 @@
         },
         {
           "name": "PlanFinished",
-          "line": 153
+          "line": 154
         },
         {
           "name": "TotCandidate",
-          "line": 159
+          "line": 160
         },
         {
           "name": "TotExplored",
-          "line": 167
+          "line": 168
         },
         {
           "name": "ReflectionData",
-          "line": 175
+          "line": 176
         },
         {
           "name": "CompactionData",
-          "line": 184
+          "line": 185
         },
         {
           "name": "HarnessSpanAttributes",
-          "line": 195
+          "line": 196
         },
         {
           "name": "HarnessSpan",
-          "line": 217
+          "line": 218
         },
         {
           "name": "ToolErrorData",
-          "line": 230
+          "line": 231
         },
         {
           "name": "EvalResult",
-          "line": 242
+          "line": 243
         },
         {
           "name": "EvalData",
-          "line": 248
+          "line": 249
         },
         {
           "name": "TurnTraceTotals",
-          "line": 254
+          "line": 255
         },
         {
           "name": "TurnTrace",
-          "line": 264
+          "line": 265
         },
         {
           "name": "TurnTraceResponse",
-          "line": 276
+          "line": 277
         },
         {
           "name": "SessionTreeEntryNode",
-          "line": 282
+          "line": 283
         },
         {
           "name": "SessionTreeResponse",
-          "line": 290
+          "line": 291
         },
         {
           "name": "TreeBranchEntry",
-          "line": 297
+          "line": 298
         },
         {
           "name": "TreeNavigateResponse",
-          "line": 304
+          "line": 305
         },
         {
           "name": "TreeForkResponse",
-          "line": 311
+          "line": 312
         },
         {
           "name": "PlanSnapshot",
-          "line": 317
+          "line": 318
         },
         {
           "name": "PlanResponse",
-          "line": 328
+          "line": 329
         },
         {
           "name": "PlanCancelResponse",
-          "line": 334
+          "line": 335
         },
         {
           "name": "ProposalDiff",
-          "line": 344
+          "line": 345
         },
         {
           "name": "CostBreakdownItem",
-          "line": 352
+          "line": 353
+        },
+        {
+          "name": "RawCostBreakdownItem",
+          "line": 365
         },
         {
           "name": "CostEstimate",
-          "line": 361
+          "line": 378
         },
         {
           "name": "ProposalPreview",
-          "line": 369
+          "line": 386
         },
         {
           "name": "AssistantEvent",
-          "line": 385
+          "line": 402
         },
         {
           "name": "EventsResponse",
-          "line": 408
-        },
-        {
-          "name": "SendMessageResponse",
-          "line": 413
-        },
-        {
-          "name": "ToolType",
           "line": 425
         },
         {
+          "name": "SendMessageResponse",
+          "line": 430
+        },
+        {
+          "name": "ToolType",
+          "line": 442
+        },
+        {
           "name": "ToolReviewAction",
-          "line": 426
+          "line": 443
         },
         {
           "name": "ToolRegistryEntry",
-          "line": 431
+          "line": 448
         },
         {
           "name": "MarketplaceTool",
-          "line": 454
+          "line": 471
         },
         {
           "name": "ToolListResponse",
-          "line": 463
+          "line": 480
         },
         {
           "name": "MarketplaceResponse",
-          "line": 469
+          "line": 486
         },
         {
           "name": "ToolReviewQueueResponse",
-          "line": 474
+          "line": 491
         },
         {
           "name": "ToolTryRunResult",
-          "line": 479
+          "line": 496
         },
         {
           "name": "ToolCreatePayload",
-          "line": 485
+          "line": 502
         },
         {
           "name": "ToolUpdatePayload",
-          "line": 495
+          "line": 512
         },
         {
           "name": "ToolInstallResult",
-          "line": 497
+          "line": 514
         },
         {
           "name": "ToolRateResult",
-          "line": 504
+          "line": 521
         },
         {
           "name": "ToolDocsResponse",
-          "line": 510
+          "line": 527
         }
       ],
       "imports": [],
