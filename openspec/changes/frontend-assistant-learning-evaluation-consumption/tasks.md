@@ -34,10 +34,10 @@
 
 - 5.4 冲突向导：merge 409 时后端只返回 `{detail: "存在 N 处未解决冲突"}`，不返回冲突路径/数量明细，无法驱动逐冲突选择 UI。已实现 `resolutions` JSON 显式输入作为兜底，并在 409 文案中说明后端限制；逐冲突 UI 待后端在 409 响应中返回冲突路径后再补。
 - 证据：`tests/learning_smoke.mjs`（mock，Playwright/Edge）17/17 passed（2026-11-25）：技能库列表/过滤/新建/归档恢复、两种实验报告与 outcome、评估指标/趋势/周期、版本分组/快照/对比/分支/合并。
-- 6.3 尚未执行：技能库/实验/评估/剧本版本真实后端隔离联调仍待做。
+- 6.3 已完成（2026-12-17）：`npm run smoke:backend -- --test learning_backend_smoke` → **52/52 passed**（隔离 Django + 临时 sqlite + 临时 MEDIA_ROOT + stub Celery，日志 `test-results/smoke-learning-backend.log`）；契约差异与风险见 `evidence.md`。剩余未完成项仅 5.4（409 冲突明细缺口，待后端响应带冲突路径）。
 
 ## 6. Mock 与收尾
 
 - [x] 6.1 `src/mock`：skill-library（GLOBAL 可见性/archive）、experiments（两种 report 形状）、evaluation（含空态）、script versions（branch/diff/merge 冲突）路由；验证：mock 全流程演示
 - [x] 6.2 静态门：`npx tsc -b` / `npm run lint` / `npm run build` 全通过；`openspec validate` 通过
-- [ ] 6.3 真实后端联调：技能库/实验/评估 REST 无开关直接联调；剧本版本全操作（快照/分支/diff/合并）走通剧内三层权限（owner/editor/viewer/非成员 404）；记录契约差异
+- [x] 6.3 真实后端联调：技能库/实验/评估 REST 无开关直接联调；剧本版本全操作（快照/分支/diff/合并）走通剧内三层权限（owner/editor/viewer/非成员 404）；记录契约差异——证据：`tests/smoke_learning.py` + `tests/learning_backend_smoke.mjs` **52/52 passed**（2026-12-17，`npm run smoke:backend -- --test learning_backend_smoke`，日志 `test-results/smoke-learning-backend.log`）；契约差异见 `evidence.md`

@@ -48,6 +48,7 @@ const SUITES = [
   { name: 'billing_backend_smoke', seeder: 'smoke_billing.py', needsFrontend: true, args: (be, fe) => [be, fe] },
   { name: 'creator_flow_backend_smoke', seeder: 'smoke_creator_flow.py', needsFrontend: false, args: (be) => [be] },
   { name: 'credentials_backend_smoke', seeder: 'smoke_credentials.py', needsFrontend: true, args: (be, fe) => [be, fe] },
+  { name: 'learning_backend_smoke', seeder: 'smoke_learning.py', needsFrontend: true, args: (be, fe) => [fe, be] },
   { name: 'provider_management_backend_smoke', seeder: 'smoke_provider_management.py', needsFrontend: false, args: (be) => [be] },
   { name: 'provider_management_ui_backend_smoke', seeder: 'smoke_provider_management.py', needsFrontend: true, args: (be, fe) => [fe, be] },
   { name: 'model_quick_config_backend_smoke', seeder: 'smoke_model_quick_config.py', needsFrontend: true, args: (be, fe) => [fe, be] },
