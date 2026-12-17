@@ -8,7 +8,7 @@ export interface HealthCardProps {
   loading?: boolean
   error?: unknown
   onRefresh: () => void
-  /** 队列有 recovery_required 时跳转到待恢复任务筛选 */
+  /** 队列有 recovery_records 时跳转到本剧待恢复任务筛选（local 令牌入口） */
   onShowRecovery?: () => void
 }
 
@@ -21,7 +21,9 @@ const okTag = (ok: boolean, okText = '正常', badText = '异常') => (
  * 每 60s 轮询由页面持有请求，这里只负责展示与手动刷新。
  */
 export function HealthCard({ health, loading, error, onRefresh, onShowRecovery }: HealthCardProps) {
-  const recoveryCount = health?.queue.recovery_required ?? 0
+  // 用户可见口径按任务记录数（recovery_records）；recovery_required 是执行级计数，
+  // 确认恢复后执行行不会回退（后端现状），直接展示会让告警永不消失。
+  const recoveryCount = health?.queue.recovery_records ?? 0
   return (
     <Card
       variant="outlined"
@@ -52,21 +54,25 @@ export function HealthCard({ health, loading, error, onRefresh, onShowRecovery }
         <>
           {recoveryCount > 0 && (
             <Alert
-              type="error"
+              type={health.deployment_mode === 'local' ? 'error' : 'warning'}
               showIcon
               style={{ marginBottom: 12 }}
-              title={`有 ${recoveryCount} 个任务等待恢复确认`}
-              description="后台工作进程可能在付费请求后中断；确认恢复会创建关联新执行（可能重复计费），原任务保留审计。"
+              title={health.deployment_mode === 'local'
+                ? `全站有 ${recoveryCount} 个任务等待恢复确认`
+                : `全站有 ${recoveryCount} 个任务处于待恢复状态`}
+              description={health.deployment_mode === 'local'
+                ? '后台工作进程可能在付费请求后中断；确认恢复会创建关联新执行（可能重复计费），原任务保留审计。此计数为全站范围，「查看本剧待恢复任务」只筛选当前短剧。'
+                : 'shared 后端任务没有本地执行记录，不支持本地恢复令牌；记录保留在任务列表中供审计，恢复入口以后端 shared 恢复能力为准。'}
               action={
-                onShowRecovery ? (
+                health.deployment_mode === 'local' && onShowRecovery ? (
                   <Button size="small" danger onClick={onShowRecovery}>
-                    查看待恢复任务
+                    查看本剧待恢复任务
                   </Button>
                 ) : undefined
               }
             />
           )}
-          {!health.worker.alive && (
+          {health.deployment_mode === 'local' && !health.worker.alive && (
             <Alert
               type="warning"
               showIcon
@@ -89,13 +95,16 @@ export function HealthCard({ health, loading, error, onRefresh, onShowRecovery }
               {
                 key: 'worker',
                 label: 'Worker',
-                children: (
+                children: health.deployment_mode === 'local' ? (
                   <Space size={4} wrap>
                     {okTag(health.worker.alive, '运行中', '未运行')}
                     <span className="sp-muted" style={{ fontSize: 12 }}>
                       活跃租约 {health.worker.active_leases} / 过期 {health.worker.stale_leases}
                     </span>
                   </Space>
+                ) : (
+                  // shared 模式下租约是 local 执行行口径，这里无意义；由 Celery 托管
+                  <span className="sp-muted" style={{ fontSize: 12 }}>由 Celery 托管</span>
                 ),
               },
               {
@@ -103,7 +112,7 @@ export function HealthCard({ health, loading, error, onRefresh, onShowRecovery }
                 label: '队列',
                 children: (
                   <span className="sp-num">
-                    排队 {health.queue.queued} · 可执行 {health.queue.ready_now} · 待恢复 {health.queue.recovery_required}
+                    排队 {health.queue.queued} · 可执行 {health.queue.ready_now} · 待恢复任务 {health.queue.recovery_records}
                   </span>
                 ),
               },

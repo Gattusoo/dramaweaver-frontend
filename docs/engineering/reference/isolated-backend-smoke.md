@@ -44,6 +44,37 @@
 - `django.views.static.serve` 在 wsgiref 下会炸，故 smoke_backend 自己读字节回 WSGI 响应。
 - 幂等：字幕轨 `(episode,language)` 唯一，脚本用时间戳生成唯一 language；同集并发预览任务被后端 busy-guard 拒（首跑 202，重跑 400/409），两者都算「提交链路已验证」。
 
+## 本地工作台 / 恢复流（2026-12-17 核实）
+
+- **seeder 必须显式设置 `CREATION_TASK_BACKEND`**：runner 只传 `DEPLOYMENT_MODE`；父进程环境若残留
+  `CREATION_TASK_BACKEND=local`，shared seeder 的健康报告会返回 `task_backend=local`（已实际踩中）。
+  local/shared seeder 分别显式写 `local` / `celery`。
+- 独立 worker 用子进程：`subprocess.run([sys.executable, <backend>/manage.py, 'run_local_worker', '--once'],
+  cwd=<backend>, env=os.environ.copy(), encoding='utf-8', errors='replace')`；回收标志是 stdout
+  「死租约回收: 重领 0, 待恢复 N」。
+- 确认恢复后：原 **TaskRecord** 置 FAILED、新建 PENDING 关联任务（新记录
+  `input_summary.recovery_of=原 id`）；旧 **LocalTaskExecution** 的 `claim_status` 仍是
+  RECOVERY_REQUIRED → health `queue.recovery_required`（执行级）不归零。用户口径必须用
+  `queue.recovery_records`（TaskRecord 级），否则告警永不消失。前端必须对「已被 recovery_of 指向」
+  的原 FAILED 行隐藏「重试」，否则会绕开恢复知情确认再建一条付费执行——但这只是入口层：
+  `apps/creation/views/operations.py::retry_failed` 只校验 `status=FAILED`，不查 recovery_of，
+  直接调 API 仍返回 200（2026-12-17 隔离后端实测），是后端缺口；smoke 用
+  `known-gap-recovered-original-retry-api` 钉现状，后端修好后改为 400 断言。
+- shared assistant 轮次也可能被 `run_journal._mark_recovery` 置 RECOVERY_REQUIRED，但没有本地执行行；
+  `issue-recovery-token` 必 400「该任务无本地执行记录」。前端在 shared 下不得展示 local 恢复入口。
+- 恢复权限：非成员/跨剧被 PlayScoped 归属过滤成 404；只读成员 403；令牌不绑定签发者，剧内写成员可确认。
+- local worker 子进程的 `MEDIA_ROOT` 不受父进程 `settings.MEDIA_ROOT` 影响（settings 硬编码
+  `BASE_DIR/media`）：用临时 settings 包装模块 + `DJANGO_SETTINGS_MODULE`/`PYTHONPATH` 覆盖，防未来
+  种子资产或 assistant 路径写进后端仓库 `media/`。包装模块里还要显式覆盖 `CACHES=locmem`（避免继承
+  redis 配置），并写一个 sentinel 文件证明 worker 真加载了临时 settings；控制端点回传
+  `media_root_ok`，suite 断言它，否则包装模块静默未生效时测试仍是绿的。
+- 导入：`import-confirm` 只建 Play/结构，**不建 PlayMember** → 导入者 `GET /plays/{id}/` 404
+  （后端缺口，前端 4.3 真实跳转 blocked）；恢复结果需查 seeder DB 快照验证。
+- 自定义 action 错误走 `CustomJSONRenderer`：HTTP 400/409 + `{code:4000/4090,msg,data:null}`
+  （不是裸 `{detail}`）；断言同时兼容 `msg`/`detail`，HTTP 状态仍要单独校验。
+- antd 恢复按钮：`getByRole('button', {name:'恢复'})` 会先命中「查看待恢复任务」；应在
+  `.ant-table-row` 内取第一个 button，或使用带空格容错的名称匹配。
+
 ## 演示媒体
 
 放 `tests/fixtures`（`.gitignore` 忽略），**别放 `public/`**——`.ts` HLS 分片会被 oxlint 误当 TS 源码扫描报 UTF-8 错。

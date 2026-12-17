@@ -65,8 +65,10 @@ export interface TaskTableProps {
   loading?: boolean
   /** edit 权限：取消 / 重试 / 恢复入口 */
   canWrite?: boolean
-  /** 健康检查 worker.alive；false 时 PENDING 显示「排队中」 */
+  /** 健康检查 worker.alive（仅 local 模式传入）；false 时 PENDING 显示「排队中」 */
   workerAlive?: boolean
+  /** 恢复令牌是 local 后端能力；shared 任务无本地执行行，隐藏「恢复」入口 */
+  localRecoveryEnabled?: boolean
   /** 动作成功后的静默刷新 */
   onChanged?: () => void
   /** 打开恢复令牌确认弹窗 */
@@ -84,13 +86,13 @@ function durationOf(t: TaskRecord) {
   return ms > 0 ? `${(ms / 1000).toFixed(1)}s` : '—'
 }
 
-export function TaskTable({ tasks, providers, episodes, loading, canWrite = false, workerAlive, onChanged, onRecover, highlightId, emptyText }: TaskTableProps) {
+export function TaskTable({ tasks, providers, episodes, loading, canWrite = false, workerAlive, localRecoveryEnabled = false, onChanged, onRecover, highlightId, emptyText }: TaskTableProps) {
   const { message } = App.useApp()
   const [acting, setActing] = useState<number>()
   const [localHighlightId, setLocalHighlightId] = useState<number>()
   const highlighted = highlightId ?? localHighlightId
   // 5s 轮询每次都会重渲染：供应商名与目标定位串按「任务 → 文本」预先算好，行渲染时只查表
-  const { providerNames, targets } = useMemo(() => {
+  const { providerNames, targets, recoveredTo } = useMemo(() => {
     const providerNames = new Map(providers.map((p) => [p.id, p.name]))
     const eps = new Map(episodes.map((e) => [e.id, e]))
     // 主键全局唯一，按 id 建索引即可还原「集 → 场 → 镜」的逐级查找
@@ -107,7 +109,14 @@ export function TaskTable({ tasks, providers, episodes, loading, canWrite = fals
         return [t.id, ep ? formatTarget(ep.episode_number, sc?.scene_number, sh?.shot_number) : '全剧'] as const
       }),
     )
-    return { providerNames, targets }
+    // 恢复确认后原记录回 FAILED，但已有 input_summary.recovery_of 指向它的新任务；
+    // 原行不能再显示「重试」，否则会绕过恢复知情确认再建一条付费执行。
+    const recoveredTo = new Map<number, number>()
+    for (const t of tasks) {
+      const originalId = t.input_summary?.recovery_of
+      if (typeof originalId === 'number') recoveredTo.set(originalId, t.id)
+    }
+    return { providerNames, targets, recoveredTo }
   }, [providers, episodes, tasks])
   const providerName = (id: number | null) => (id ? (providerNames.get(id) ?? `#${id}`) : '—')
   const target = (t: TaskRecord) => targets.get(t.id) ?? '全剧'
@@ -167,6 +176,9 @@ export function TaskTable({ tasks, providers, episodes, loading, canWrite = fals
                 {typeof recoveryOf === 'number' && (
                   <Tag color="geekblue" style={{ marginLeft: 6 }}>恢复 #{recoveryOf}</Tag>
                 )}
+                {recoveredTo.has(t.id) && (
+                  <Tag color="geekblue" style={{ marginLeft: 6 }}>已恢复 #{recoveredTo.get(t.id)}</Tag>
+                )}
               </span>
             )
           },
@@ -221,14 +233,16 @@ export function TaskTable({ tasks, providers, episodes, loading, canWrite = fals
             if (t.status === 'RECOVERY_REQUIRED') {
               return (
                 <Space size={0} wrap>
-                  <Button
-                    type="link"
-                    size="small"
-                    icon={<SafetyCertificateOutlined />}
-                    onClick={() => onRecover?.(t)}
-                  >
-                    恢复
-                  </Button>
+                  {localRecoveryEnabled && (
+                    <Button
+                      type="link"
+                      size="small"
+                      icon={<SafetyCertificateOutlined />}
+                      onClick={() => onRecover?.(t)}
+                    >
+                      恢复
+                    </Button>
+                  )}
                   <Popconfirm
                     title="取消该待恢复任务？"
                     description="取消后原任务进入终态，不会自动恢复；如需重新生成请走重做链路。"
@@ -242,6 +256,9 @@ export function TaskTable({ tasks, providers, episodes, loading, canWrite = fals
               )
             }
             if (t.status === 'FAILED') {
+              // 已确认恢复的原任务不再提供重试：恢复向导已创建关联新执行，
+              // 这里再重试会绕开「可能重复计费」的知情确认。
+              if (recoveredTo.has(t.id)) return <span className="sp-muted">—</span>
               return (
                 <Button
                   type="link"

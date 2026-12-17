@@ -142,6 +142,9 @@ function precheckFile(body: unknown) {
   if (!(file instanceof File)) throw S.httpError(400, { detail: '缺少 file 字段（multipart 上传 ZIP）' })
   if (/bad/i.test(file.name)) throw S.httpError(400, { detail: '不是合法的项目 ZIP 归档' })
   if (/path|traversal/i.test(file.name)) throw S.httpError(400, { detail: '包内路径包含非法字符（绝对路径/穿越）' })
+  // 与后端 import_precheck.py 文案一致：缺失清单 / 不支持的 schema_version
+  if (/no-?manifest|missing/i.test(file.name)) throw S.httpError(400, { detail: '缺少 MANIFEST.sha256 校验清单' })
+  if (/schema/i.test(file.name)) throw S.httpError(400, { detail: '不支持的清单版本 schema_version=2（当前支持 1）' })
   const title = file.name.replace(/\.zip$/i, '') || '导入项目'
   return {
     file,
@@ -427,6 +430,10 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
 
   // ---- 本地工作台健康检查（GET /api/health/）----
   'GET /health/': () => {
+    // 测试钩子：模拟首次健康检查失败（验证恢复入口不被一次失败锁死）
+    if (typeof localStorage !== 'undefined' && localStorage.getItem('sp-mock-health-down') === '1') {
+      throw S.httpError(500, { detail: '健康检查故障' })
+    }
     const tasks = S.db.plays.flatMap((p) => S.tasksOf(p))
     const queued = tasks.filter((t) => t.status === 'PENDING').length
     const recovery = tasks.filter((t) => t.status === 'RECOVERY_REQUIRED').length

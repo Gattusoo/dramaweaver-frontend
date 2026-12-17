@@ -3,9 +3,9 @@
  *
  * 覆盖：
  * 1. 健康卡（60s 轮询 + 手动刷新）/ worker 停机时 PENDING 显示「排队中」。
- * 2. 任务取消（RUNNING 提示费用不退）/ FAILED 重试（retry_of + 新任务高亮）/ 崩溃恢复令牌。
+ * 2. 任务取消（RUNNING 提示费用不退；PENDING/RETRYING 可取消；终态无入口）/ FAILED 重试（retry_of + 新任务高亮）/ 崩溃恢复令牌。
  * 3. 手动保存（版本摘要 + 连续保存判重）/ 项目 ZIP 导出（排除项与响应头摘要）。
- * 4. 导入预检 → 确认创建 DRAFT → 同 UUID 409；坏包 400。
+ * 4. 导入预检（坏包/路径穿越/缺清单/版本不支持 400）→ 确认创建 DRAFT → 同 UUID 409。
  * 5. VIDEO/PREVIEW 鉴权下载；VIDEO 历史版本；410 明确不可下载。
  *
  * 用法：node tests/local_workbench_smoke.mjs <frontend-url>
@@ -120,6 +120,26 @@ try {
   await page.getByText('已取消', { exact: true }).first().waitFor({ timeout: 8000 })
   record('cancel-running-applied', true)
 
+  // PENDING / RETRYING 可取消（后端从队列移除）；SUCCESS 等终态无取消入口
+  const pendingRow = page.locator('.ant-table-tbody tr').filter({ hasText: 'VIDEO_COMPOSE' }).filter({ hasText: '等待中' }).first()
+  await pendingRow.waitFor({ timeout: 8000 })
+  await pendingRow.getByRole('button', { name: '取消' }).click()
+  await page.locator('.ant-popconfirm:visible').getByRole('button', { name: '取消任务' }).click()
+  await page.getByText('任务已取消', { exact: true }).first().waitFor({ timeout: 8000 })
+  record('cancel-pending-applied', true)
+
+  const retryingRow = page.locator('.ant-table-tbody tr').filter({ hasText: '重试中' }).first()
+  await retryingRow.waitFor({ timeout: 8000 })
+  await retryingRow.getByRole('button', { name: '取消' }).click()
+  await page.locator('.ant-popconfirm:visible').getByRole('button', { name: '取消任务' }).click()
+  await page.getByText('任务已取消', { exact: true }).last().waitFor({ timeout: 8000 })
+  record('cancel-retrying-applied', true)
+
+  const successRow = page.locator('.ant-table-tbody tr').filter({ hasText: 'TTS_GEN' }).first()
+  await successRow.waitFor({ timeout: 8000 })
+  record('success-no-cancel-entry',
+    (await successRow.getByRole('button', { name: '取消' }).count()) === 0)
+
   // ---- 3. FAILED 重试：retry_of 标记 + 新任务高亮 ----
   const failedRow = page.locator('.ant-table-tbody tr').filter({ hasText: 'VIDEO_COMPOSE' }).filter({ hasText: '失败' }).first()
   await failedRow.waitFor({ timeout: 8000 })
@@ -134,11 +154,28 @@ try {
     const { taskRecordApi } = await import('/src/api/plays.ts')
     return (await taskRecordApi.recoveryForPlay(1))[0]?.id
   })
-  await page.getByText(/有 \d+ 个任务等待恢复确认/).waitFor({ timeout: 8000 })
-  await page.getByRole('button', { name: '查看待恢复任务' }).click()
+  // 首次健康检查失败时按 local 保留恢复入口（避免一次失败锁死恢复）
+  await page.evaluate(() => localStorage.setItem('sp-mock-health-down', '1'))
+  await spa(page, '/console')
+  await spa(page, '/console/1')
+  await page.getByText('健康检查不可用', { exact: true }).waitFor({ timeout: 8000 })
+  await page.getByRole('button', { name: '仅看待恢复' }).click()
+  await page.getByText(/待恢复任务（\d+）/).waitFor({ timeout: 8000 })
+  // 用 .ant-table-row 排除空态占位行（空态文案「暂无待恢复任务」也含「待恢复」）
+  const healthDownRecoveryRow = page.locator('.ant-table-row').filter({ hasText: '待恢复' }).first()
+  await healthDownRecoveryRow.waitFor({ timeout: 8000 })
+  record('recovery-entry-kept-on-health-failure',
+    (await healthDownRecoveryRow.getByRole('button', { name: '恢复' }).count()) === 1,
+    (await healthDownRecoveryRow.innerText()).replace(/\n/g, ' '))
+  await page.evaluate(() => localStorage.removeItem('sp-mock-health-down'))
+  await page.getByRole('button', { name: '重新检查工作台健康' }).click()
+  await page.getByText(/全站有 \d+ 个任务等待恢复确认/).waitFor({ timeout: 8000 })
+  await page.getByRole('button', { name: '查看本剧待恢复任务' }).click()
   await page.getByText(/待恢复任务（\d+）/).waitFor({ timeout: 8000 })
   const recoveryRow = page.locator('.ant-table-tbody tr').filter({ hasText: '待恢复' }).first()
   await recoveryRow.getByRole('button', { name: '恢复' }).click()
+  record('recovery-row-has-cancel',
+    (await recoveryRow.getByRole('button', { name: '取消' }).count()) === 1)
   const recoveryModal = page.locator('.ant-modal:visible')
   await recoveryModal.getByText('后台执行中崩溃，原任务的付费请求可能已被受理').waitFor({ timeout: 8000 })
   await recoveryModal.getByRole('button', { name: '签发一次性恢复令牌' }).click()
@@ -149,8 +186,11 @@ try {
   await recoveryModal.getByRole('checkbox').check()
   await recoveryModal.getByRole('button', { name: '确认恢复并创建新执行' }).click()
   await page.getByText(/已确认恢复，新任务 #\d+ 已进入队列/).waitFor({ timeout: 8000 })
-  await page.getByText(/恢复 #\d+/).first().waitFor({ timeout: 8000 })
-  record('recovery-confirm-new-execution', true)
+  // 高亮行必须是本次确认产生的新任务，且 Tag 指向原任务 id（不能用 /恢复 #\d+/ 泛匹配「已恢复 #N」）
+  const recoveryHighlight = page.locator('tr.sp-row-highlight').filter({ hasText: `恢复 #${initialRecoveryId}` })
+  await recoveryHighlight.waitFor({ timeout: 8000 })
+  record('recovery-confirm-new-execution', (await recoveryHighlight.count()) === 1,
+    `highlight 行含「恢复 #${initialRecoveryId}」`)
 
   // 令牌 400：非待恢复任务不可签发；缺失/重复令牌不可确认（后端文案原样展示）
   const recoveryErrors = await page.evaluate(async (taskId) => {
@@ -314,6 +354,16 @@ try {
   await importFooter.getByRole('button', { name: /预\s*检/ }).click()
   await importModal.getByText('包内路径包含非法字符（绝对路径/穿越）', { exact: true }).waitFor({ timeout: 8000 })
   record('import-path-traversal-400', true)
+
+  await fileInput.setInputFiles({ name: 'missing-manifest.zip', mimeType: 'application/zip', buffer: zip })
+  await importFooter.getByRole('button', { name: /预\s*检/ }).click()
+  await importModal.getByText('缺少 MANIFEST.sha256 校验清单', { exact: true }).waitFor({ timeout: 8000 })
+  record('import-missing-manifest-400', true)
+
+  await fileInput.setInputFiles({ name: 'schema-v2.zip', mimeType: 'application/zip', buffer: zip })
+  await importFooter.getByRole('button', { name: /预\s*检/ }).click()
+  await importModal.getByText(/不支持的清单版本 schema_version=2/).waitFor({ timeout: 8000 })
+  record('import-schema-version-400', true)
 
   await fileInput.setInputFiles({ name: 'demo-project.zip', mimeType: 'application/zip', buffer: zip })
   await importFooter.getByRole('button', { name: /预\s*检/ }).click()

@@ -79,6 +79,7 @@ export const TASK_TYPE_LABEL: Record<string, string> = {
   BGM_SELECT: 'BGM 选择',
   VIDEO_COMPOSE: '视频合成',
   PUBLISH: '发布',
+  ASSISTANT_TURN: '创作助手对话',
 }
 export const FAILOVER_REASON_LABEL: Record<string, string> = {
   circuit_breaker_open: '熔断器打开',

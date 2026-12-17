@@ -14,13 +14,14 @@
 
 - [x] 3.1 取消：PENDING/RETRYING/RECOVERY_REQUIRED 任务显示「取消」；RUNNING 提示「将在当前步骤后停止」（后端不抢占）；已终态 400 提示后刷新；验证：mock 各状态取消（RUNNING 弹窗明示「已产生的费用不退」；SUCCESS/CANCELLED 不显示取消入口）
 - [x] 3.2 失败重派：FAILED 任务「重派」→ `{retried, new_task_id}` 成功后列表刷新并高亮新任务（`input_summary.retry_of` 审计链在详情展示「重派自 #旧id」）；RECOVERY_REQUIRED 不显示重派（须走恢复令牌）；验证：mock 重派链路（UI 文案「重试」，新行 Tag「重试 #旧id」+ 高亮行；RECOVERY_REQUIRED 只显示恢复/取消）
-- [x] 3.3 恢复向导：RECOVERY_REQUIRED → 「签发恢复令牌」（响应令牌 + expires_at + disclosure 部分产物摘要）→ 令牌一次性展示「仅显示一次请立即复制」→ confirm-recovery 输入令牌 → `{recovered, new_record_id}` 跳转新任务；令牌 400（过期/重复/跨用户）逐条文案；验证：mock 恢复全流程 + 三种 400（签发/重复/错误令牌；已有未过期令牌时 UI 降级为手动粘贴；跨用户由后端 403 兜底。另覆盖非 RECOVERY_REQUIRED 签发 400、正确令牌确认创建新执行）
+- [x] 3.3 恢复向导：RECOVERY_REQUIRED → 「签发恢复令牌」（响应令牌 + expires_at + disclosure 部分产物摘要）→ 令牌一次性展示「仅显示一次请立即复制」→ confirm-recovery 输入令牌 → `{recovered, new_record_id}` 跳转新任务；令牌 400（过期/重复/无效）逐条文案；验证：mock 恢复全流程 + 三种 400（签发/重复/错误令牌；已有未过期令牌时 UI 降级为手动粘贴。真实后端权限：非成员/跨剧被归属过滤 404，只读成员 403；令牌不绑定签发者，剧内写成员可用。另覆盖非 RECOVERY_REQUIRED 签发 400、正确令牌确认创建新执行）
 
 ## 4. 项目导出/导入
 
 - [x] 4.1 导出：Play 详情「导出项目」→ blob 下载 ZIP（文件名 project-<uuid>.zip 对齐后端）；完成后 toast 展示 `X-Export-Excluded` 摘要（「会话/提案/凭证等未包含」）；验证：mock 导出（实现为结果弹窗，逐项列出 `X-Export-Excluded`、打包资产数、跳过远程数，比 toast 更持久）
-- [x] 4.2 导入预检：导入入口（控制台新建区）上传 ZIP → precheck 面板（project_uuid/标题/schema_version/episodes/characters/assets/files_verified/bytes_total）；限额与恶意归档 400 原因逐条展示且**不进入确认步**；验证：mock 正常与四种拒绝分支（已覆盖非 ZIP、路径穿越；缺失清单/版本不兼容由后端 detail 原样展示。入口在「我的作品」与「生成控制台」页头）
-- [x] 4.3 导入确认：confirm → `{play_id, ...}` 成功跳转新 play 详情（DRAFT 状态提示「导入项目从头开始」）；`409` 同 UUID 冲突明示「该项目已存在，不覆盖」；`assets_remote` 非空时列表标注「远程资产（PENDING，需自行下载外部文件）」；验证：mock 导入成功与 409（详情页 Alert 明示 DRAFT 从头开始与远程资产占位）
+- [x] 4.2 导入预检：导入入口（控制台新建区）上传 ZIP → precheck 面板（project_uuid/标题/schema_version/episodes/characters/assets/files_verified/bytes_total）；限额与恶意归档 400 原因逐条展示且**不进入确认步**；验证：mock 正常与四种拒绝分支（非 ZIP、路径穿越、缺失 `MANIFEST.sha256`、`schema_version` 不支持；mock 这四条均按**文件名**触发，只演示弹窗对后端同文案 detail 的展示，不做 ZIP 内容校验，`tests/local_workbench_smoke.mjs` 断言展示）。真实后端内容校验（按 ZIP 内容）由 6.3 的 API 级 `import-precheck-missing-manifest-400` / `import-precheck-schema-version-400` 覆盖；ImportPlayModal 对真实后端的组件级集成仍未验证。入口在「我的作品」与「生成控制台」页头）
+- [x] 4.3 导入确认（mock 实现与跳转）：confirm → `{play_id, ...}` 成功跳转新 play 详情（DRAFT 状态提示「导入项目从头开始」）；`409` 同 UUID 冲突明示「该项目已存在，不覆盖」；`assets_remote` 非空时列表标注「远程资产（PENDING，需自行下载外部文件）」；验证：mock 导入成功与 409（详情页 Alert 明示 DRAFT 从头开始与远程资产占位）。
+- [ ] 4.3b 导入确认真实后端验收（blocked）：真实后端 confirm 成功后跳转新 play 详情（DRAFT 提示）不 404；blocked 原因/owner/下次验收条件见 6.3（后端 `_restore_play` 未创建 PlayMember）。
 
 ## 5. 保存、缓存与下载
 
@@ -33,10 +34,18 @@
 - [x] 6.1 `src/mock`：health（deployment_mode 切换、worker 停止态种子）、task-records 四动作（一次性令牌语义、400 分支）、save/export（带 X-Export-Excluded 头模拟）/import 两端点（恶意归档 400、409 冲突）、clear-cache、download（含响应头）；验证：mock 全流程演示（health 支持 `sp-mock-deployment-mode=shared`；`mockResponse(data, headers)` 支持二进制响应头）
 - [x] 6.2 静态门：`npx tsc -b` / `npm run lint` / `npm run build` 全通过；`openspec validate` 通过（`npm run lint` = oxlint src，0 error、仅既有 warning）
 - [ ] 6.3 真实后端联调：local 模式（DEPLOYMENT_MODE=local + run_local_worker 双进程）验证健康面板跨进程读数、恢复流（人为 kill worker 制造 RECOVERY_REQUIRED）、导入导出往返（export → 删除 play → import 恢复）；shared 模式回归既有路径零变化；记录契约差异
+  - 2026-12-17 已通过：local `workbench_backend_smoke` **36/36**（跨进程 health、死租约回收 + worker settings sentinel（`media_root_ok`）、权限 403/404、UI/API 恢复令牌与确认（owner 签发/editor 确认，令牌不绑签发者）、恢复后前端隐藏原任务重试、导出 ZIP 含真实资产字节、导入预检/确认/资产恢复（含按 ZIP 内容的 `import-precheck-missing-manifest-400` / `import-precheck-schema-version-400`）、重复导入 409、无页面/API 错误）；shared `workbench_shared_backend_smoke` **12/12**（shared/celery 展示、无 local worker 误报、PENDING 不被标「排队中」、shared RECOVERY_REQUIRED 不暴露 local 恢复入口）。日志见 `test-results/smoke-workbench-backend.log` / `test-results/smoke-workbench-shared-backend.log`（运行记录同时追加到 `test-results/observability/smoke-backend.jsonl`）。
+  - **blocked（后端）**：导入确认成功（play_id、标题、1 集、1 个 READY 资产已落库）但 `apps/creation/workspace/import_service.py::_restore_play` 未创建 `PlayMember(owner)`；访问判定唯一来源是 PlayMember active → 导入者 GET `/plays/{new_id}/` 返回 404，4.3b 的「成功跳转新 play 详情」在真实后端不可完成。owner：后端修复 import_service 创建 owner 成员（或权限判定兼容 `created_by`）；下次验收条件：import-confirm 后 GET `/plays/{id}/` 200（episodes=1、assets=1），UI 跳转详情无 404，且 `workbench_backend_smoke` 的 `known-gap-import-membership` 改为 200 断言后全绿。
+  - **blocked（后端，重复计费风险）**：「恢复后原任务禁重试」当前只在前端入口层生效：确认恢复后原任务回 FAILED，前端隐藏「重试」，但 `apps/creation/views/operations.py::retry_failed` 只校验 `status=FAILED`，不检查是否已有 `input_summary.recovery_of` 指向它的新任务 → 直接调 API 仍可再建一条 PENDING 付费执行（隔离后端实测 owner 返回 200 / `new_task_id=5`，套件 `known-gap-recovered-original-retry-api` 钉住）。owner：后端 `retry_failed` 增加「已被恢复确认」守卫（或恢复确认时写入不可重派标记）；下次验收条件：该 known-gap 断言改为 400 后全绿。tasks/evidence 不得把「禁重试」写成已完整实现。
+  - 契约差异（非阻塞，已固化进前端）：确认恢复后 execution 级 `queue.recovery_required` 不归零（旧执行 claim 仍 RECOVERY_REQUIRED），HealthCard 用户口径改用 TaskRecord 级 `queue.recovery_records`，并注明计数为全站范围、筛选为本剧；import-confirm summary 的 `characters` 把 char_map 双键计入（1 角色回报 2），precheck 正确，前端只用 precheck 值。
+  - shared 恢复入口缺口（记录，不阻塞本 change）：shared assistant 轮次也可能被 `run_journal._mark_recovery` 置 RECOVERY_REQUIRED，但没有 LocalTaskExecution，`issue-recovery-token` 必 400；前端在 shared 下只显示待恢复状态、隐藏 local 恢复按钮。shared 的恢复路径需后端/助手会话 resume 能力接入后再补。
+  - 未验证：前端 `ImportPlayModal`/导出按钮对真实后端的组件级集成（blob 下载、multipart 上传）仍仅有 mock 证据；6.3 的 API 级 export→delete→import 往返与资产字节恢复已验证。
 
 ## 验证记录
 
+- 2026-12-17：`tests/local_workbench_smoke.mjs` **38/38 passed**（mock + Edge headless）：新增 RUNNING/PENDING/RETRYING 取消与 SUCCESS 无取消入口、RECOVERY_REQUIRED 行保留取消、恢复高亮行精确匹配「恢复 #原id」（不再用 `/恢复 #\d+/` 泛匹配「已恢复 #N」）、首次健康检查失败仍保留恢复入口（`sp-mock-health-down` 钩子）、导入缺失清单/schema_version 不支持两条 400（mock 按文件名触发，仅演示弹窗文案）。
+- 2026-12-17：真实后端 local `workbench_backend_smoke` **36/36**、shared `workbench_shared_backend_smoke` **12/12**；`npm run smoke` 核心 **8/8**；`npm run gate:full` exit 0。汇总见 `openspec/changes/frontend-local-workbench-consumption/evidence.md`。
 - 2026-11-25：`tests/local_workbench_smoke.mjs` **31/31 passed**（mock + Edge headless）：健康卡/worker 停机排队中、取消含 RUNNING 费用提示、失败重试 retry_of+高亮、恢复令牌全流程与 400 分支、保存判重、导出响应头摘要、缓存释放空间与 owner 权限、VIDEO 当前/历史与 PREVIEW 下载、410、导入坏包/路径穿越/成功 DRAFT/远程资产标注/同 UUID 409、控制台导入入口。
 - 2026-11-25：回归 `tests/asset_optimization_smoke.mjs` **24/24 passed**。修复测试中 mock 模块实例问题：Vite 会给模块 URL 加 `?t=`，测试必须复用页面已加载的 `/src/mock/adapter.ts?t=...` 实例，否则改到另一份内存库。
 - `npx tsc -b` 通过；`npm run build` 通过；`npm run lint` 0 error。
-- 已知待办：6.3 真实 local/shared 后端联调（需要刻意 kill worker、真实文件系统与导出 ZIP 往返）。
+- 已知待办：6.3 真实后端验收已执行并覆盖核心链路，但因「导入不给导入者建成员」「retry-failed 未拦截已恢复任务」两个后端缺口保持 `[ ]`；4.3b 同因 blocked。修复后按 6.3 的下次验收条件复跑。

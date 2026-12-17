@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-17T09:39:52.598Z",
+  "generatedAt": "2026-12-17T11:35:10.041Z",
   "root": ".",
   "scope": "前端源码结构；不是后端 API 契约或测试通过证明",
   "entry": "src/main.tsx",
@@ -6049,12 +6049,12 @@
       "endpoints": []
     },
     "src/mock/routes.ts": {
-      "lines": 1503,
-      "sha256": "7caf019080b039b8d5bc5a4145c38a2019258075e7e3426ea204a58f13791238",
+      "lines": 1510,
+      "sha256": "29a7107c62c743504b479aa13aa82a9831beae7826aaf83a9cd9c86f696998cb",
       "exports": [
         {
           "name": "routes",
-          "line": 400
+          "line": 403
         }
       ],
       "imports": [
@@ -9827,8 +9827,8 @@
       "endpoints": []
     },
     "src/pages/console/generation/ConsoleSections.tsx": {
-      "lines": 277,
-      "sha256": "7ddec87dde394ed414f6f4bc7aa62479c9b64f771085b9d13a5d0c5cfa981d14",
+      "lines": 294,
+      "sha256": "2432398eea6be0669aab289765b57b4173fa626045281b47859048258215f746",
       "exports": [
         {
           "name": "PipelineSteps",
@@ -9844,7 +9844,7 @@
         },
         {
           "name": "TaskTable",
-          "line": 87
+          "line": 89
         }
       ],
       "imports": [
@@ -9920,8 +9920,8 @@
       "endpoints": []
     },
     "src/pages/console/generation/GenerationConsolePage.tsx": {
-      "lines": 336,
-      "sha256": "c1fe85a5145a6afc3f8e5904db0f81cfcc1d6cea5fce68225b3ef4b615c45a89",
+      "lines": 340,
+      "sha256": "fca5a139e22ceed9bb6adf01a48eab5345185c83b0c3579e987105205167a67d",
       "exports": [
         {
           "name": "GenerationConsolePage",
@@ -10103,8 +10103,8 @@
       "endpoints": []
     },
     "src/pages/console/generation/HealthCard.tsx": {
-      "lines": 150,
-      "sha256": "1647f743445120c79debdb19750ebaaf9476ce2f740e8496ac53f2d8a5b3bb59",
+      "lines": 159,
+      "sha256": "1c3985b64da93902132387275ec0d5bb7c1af8e4f33adfca9e7ef3aacf03e009",
       "exports": [
         {
           "name": "HealthCardProps",
@@ -14781,8 +14781,8 @@
       "endpoints": []
     },
     "src/utils/labels.ts": {
-      "lines": 196,
-      "sha256": "783a7e777495b3a3554be7c4a5ebac83b87adc166d51a000eeea99dc9801cf90",
+      "lines": 197,
+      "sha256": "e6e3e3a839920fd6386ed97afaad77b738fbe840c158196fd9b6fc40ecb3088f",
       "exports": [
         {
           "name": "GENRES",
@@ -14838,91 +14838,91 @@
         },
         {
           "name": "FAILOVER_REASON_LABEL",
-          "line": 83
+          "line": 84
         },
         {
           "name": "WALLET_ENTRY_TYPE_LABEL",
-          "line": 93
+          "line": 94
         },
         {
           "name": "WALLET_ENTRY_STATUS_LABEL",
-          "line": 102
+          "line": 103
         },
         {
           "name": "AUDIT_MODE_OPTIONS",
-          "line": 108
-        },
-        {
-          "name": "REDO_GRANULARITY_OPTIONS",
           "line": 109
         },
         {
-          "name": "CONSISTENCY_MODE_OPTIONS",
+          "name": "REDO_GRANULARITY_OPTIONS",
           "line": 110
         },
         {
-          "name": "GENDER_OPTIONS",
+          "name": "CONSISTENCY_MODE_OPTIONS",
           "line": 111
         },
         {
-          "name": "SHOT_TYPE_OPTIONS",
+          "name": "GENDER_OPTIONS",
           "line": 112
         },
         {
-          "name": "TIME_OF_DAY_OPTIONS",
+          "name": "SHOT_TYPE_OPTIONS",
           "line": 113
         },
         {
-          "name": "CHARACTER_ROLE_OPTIONS",
+          "name": "TIME_OF_DAY_OPTIONS",
           "line": 114
         },
         {
-          "name": "PROVIDER_TYPES",
+          "name": "CHARACTER_ROLE_OPTIONS",
           "line": 115
         },
         {
-          "name": "LIBRARY_TYPES",
+          "name": "PROVIDER_TYPES",
           "line": 116
         },
         {
+          "name": "LIBRARY_TYPES",
+          "line": 117
+        },
+        {
           "name": "formatMoney",
-          "line": 118
+          "line": 119
         },
         {
           "name": "formatCentsYuan",
-          "line": 126
+          "line": 127
         },
         {
           "name": "formatPoints",
-          "line": 132
+          "line": 133
         },
         {
           "name": "timeAgo",
-          "line": 136
+          "line": 137
         },
         {
           "name": "formatDateTime",
-          "line": 149
+          "line": 150
         },
         {
           "name": "completedEpisodes",
-          "line": 154
+          "line": 155
         },
         {
           "name": "episodeProgress",
-          "line": 163
+          "line": 164
         },
         {
           "name": "initialChar",
-          "line": 170
+          "line": 171
         },
         {
           "name": "formatDuration",
-          "line": 175
+          "line": 176
         },
         {
           "name": "formatTarget",
-          "line": 183
+          "line": 184
         }
       ],
       "imports": [
@@ -21718,7 +21718,9 @@
       "tests/smoke_provider_management.py",
       "tests/smoke_realtime.py",
       "tests/smoke_shot_status.py",
-      "tests/smoke_tools.py"
+      "tests/smoke_tools.py",
+      "tests/smoke_workbench.py",
+      "tests/smoke_workbench_shared.py"
     ],
     "visual": {
       "runner": "tests/visual_audit.mjs",

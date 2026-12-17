@@ -117,6 +117,11 @@ function GenerationConsoleWorkspace({ playId }: { playId: number }) {
   const done = completedEpisodes(play)
   const noEpisodes = play.episodes.length === 0
   const canWrite = canWritePlay(user, play)
+  // health 的 queue 计数是实例级；任务表恢复入口只属于 local 执行行。
+  // health 未返回/失败时按 local 保留入口（否则一次健康检查失败会锁死恢复）；仅明确 shared 时隐藏。
+  // 代价：shared 首屏 health 未返回/失败期间可能短暂显示「恢复」，点击会收到后端 400 提示；health 返回后隐藏。
+  const deploymentMode = health.data?.deployment_mode
+  const localMode = deploymentMode !== 'shared'
   // start/publish 属后端 manage_actions（仅 owner）；审核/重做属 edit 层（owner/editor）
   const canManage = canManagePlay(user, play)
   const displayTasks = recoveryOnly ? (recoveryTasks.data ?? []) : (tasks.data ?? [])
@@ -279,9 +284,7 @@ function GenerationConsoleWorkspace({ playId }: { playId: number }) {
           <Space size={8}>
             {recoveryOnly && <Tag color="red">筛选：仅待恢复</Tag>}
             <Button size="small" onClick={() => setRecoveryOnly((v) => !v)}>
-              {recoveryOnly
-                ? '显示最近任务'
-                : `仅看待恢复${(health.data?.queue.recovery_required ?? 0) > 0 ? ` (${health.data?.queue.recovery_required})` : ''}`}
+              {recoveryOnly ? '显示最近任务' : '仅看待恢复'}
             </Button>
           </Space>
         }
@@ -292,7 +295,8 @@ function GenerationConsoleWorkspace({ playId }: { playId: number }) {
           providers={providers}
           episodes={play.episodes}
           canWrite={canWrite}
-          workerAlive={health.data?.worker.alive}
+          workerAlive={localMode ? health.data?.worker.alive : undefined}
+          localRecoveryEnabled={localMode}
           onChanged={refreshTasks}
           onRecover={setRecovering}
           highlightId={recoveryHighlight}
