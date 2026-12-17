@@ -16,25 +16,26 @@
 
 - [x] 3.1 市场列表：分类过滤 + 关键词搜索；每条展示 avg_rating（两位小数）/rating_count/install_count/has_docs 标记；点开详情渲染 docs Markdown（`GET /{id}/docs/`）；验证：mock 市场浏览（`4.50` + 2 人评分 + 已安装 1 次 + 含参数文档；搜索 q、分类精确过滤；`src/components/ui/Markdown.tsx` 安全渲染标题/表格/代码，无 `dangerouslySetInnerHTML`，文档不含源码）
 - [x] 3.2 安装流：安装按钮 → `POST /{id}/marketplace/install/`；`{installed: true}` 提示「已安装副本」并引导去我的工具激活；`{installed: false, id}` 提示「已安装过」；409（副本名占用）提示改名；验证：mock 幂等分支（首次 installed=true 且安装数 +1；重复 installed=false；预置同名副本后 409 文案含「改名后再安装」）
-- [x] 3.3 评分：1-5 星 + 评论（≤200，可置空撤评）；自评 400 / 不可见 404 分流提示；`my_rating` 回显当前值；验证：mock 评分 upsert（评分后均分 4.67、我的评分 Tag；自评 400 与不可见 404 经 API 断言；Rate `allowClear=false` 防止 0 星提交）
+- [ ] 3.3 评分：1-5 星 + 评论（≤200，可置空撤评）；自评 400 / 不可见 404 分流提示；`my_rating` 回显当前值；验证：mock 评分 upsert（评分后均分 4.67、我的评分 Tag；自评 400 与不可见 404 经 API 断言；Rate `allowClear=false` 防止 0 星提交）——**blocked（后端契约缺口）**：真实后端 marketplace/list 序列化上下文不带 `request`，`my_rating` 恒 null，刷新后「我的评分」Tag 不显示（2026-12-17 真实后端确认）。owner：后端 `AssistantToolViewSet` 的 list/marketplace 序列化传 `request`（或显式回显 `my_rating`）。下次验收：真实后端 rate 后 GET marketplace 的 `my_rating` 等于本次评分。
 
 ## 4. 审核工作台（平台管理员）
 
 - [x] 4.1 审核队列：`GET /api/assistant/tools/reviews/` 列表（附送审时间与附注）；verify（note 可选）/reject（note 必填）/revoke（note 必填）三个动作，全部带提交确认（审计提示）；验证：mock 审核流转（队列展示送审说明；验证后移出队列；驳回/下架空原因被拦截；下架已上架工具后市场消失；「已上架」Tab 提供 revoke 入口）
-- [x] 4.2 驳回原因可见性：作者视角的工具详情显示 `review_action`/`review_note`（最新驳回原因）；非作者不可见；验证：mock 两种视角对照（作者/管理员列表回显「审核意见」；非管理员看不到他人未验证条目，天然不泄露）。**后端契约缺口**：`AssistantToolViewSet` 没有 retrieve 端点，list 也未传 `show_review_note`，真实后端作者无法读到历史驳回原因（见 5.4）
+- [ ] 4.2 驳回原因可见性：作者视角的工具详情显示 `review_action`/`review_note`（最新驳回原因）；非作者不可见；验证：mock 两种视角对照（作者/管理员列表回显「审核意见」；非管理员看不到他人未验证条目，天然不泄露）。**blocked（后端契约缺口）**：`AssistantToolViewSet` 没有 retrieve 端点，list 也未传 `show_review_note`，真实后端作者无法读到历史驳回原因（2026-12-17 真实后端确认）。owner：后端 list/retrieve 传 `show_review_note`（作者/管理员）。下次验收：真实后端驳回后作者 GET list 得到 `review_action`/`review_note`；届时删除真实后端套件中的 `known-gap-reject-note-hidden-in-author-list` 并改正向断言。
 
 ## 5. 对话流标注与 mock
 
 - [x] 5.1 `src/components/assistant/labels.ts`：`toolLabel` 补 `chain_tools`（「链式调用工具」）、`web_fetch`（「抓取网页资料」）、`pipeline_status`/`pipeline_next_steps`（「查看流水线状态」/「给出下一步建议」）、`inspiration_save`/`inspiration_search`/`inspiration_recommend`（灵感库三件套）、`memory_record_save`/`memory_record_search`（结构化记忆）、`list_skills`/`load_skill`（检索技能库）、`analyze_generated_image`（分析生成图片）、`story_asset_read`/`story_asset_search_chapters`/`story_asset_propose`（小说设定三件套）、`propose_multiple`（拟定多方案）；未知名兜底按 category 给通用短语（`rememberToolCategories` 登记 + 第三参显式分类；`__u` 副本回落「调用已安装工具」）；验证：mock 触发各工具事件渲染中文短语（labels 单测：10 个新工具名 + 分类兜底 + 已安装副本）
 - [x] 5.2 `src/mock`：tools CRUD/try_run/marketplace/install/rate/docs/reviews 全套路由（开关关闭空态、expected_version 409、自评 400、非作者源码不回显）；验证：mock 演示全流程（`src/mock/tools.ts`；localStorage `sp-mock-tool-registry=off` 空态；列表只回作者源码；审核日志与驳回原因按作者/管理员回显）
 - [x] 5.3 静态门：`npx tsc -b` / `npm run lint` / `npm run build` 全通过；`openspec validate` 通过
-- [ ] 5.4 真实后端联调（需后端开 `ENABLE_TOOL_REGISTRY`）：创建→试运行→送审→verify→市场可见→安装→评分→对话中调用链路全走通；记录契约差异
+- [x] 5.4 真实后端联调（需后端开 `ENABLE_TOOL_REGISTRY`）：创建→试运行→送审→verify→市场可见→安装→评分→对话中调用链路全走通；记录契约差异——证据：`tests/smoke_tools.py` + `tests/tool_registry_backend_smoke.mjs` **90/90 passed**（2026-12-17，`npm run smoke:backend -- --test tool_registry_backend_smoke`，日志 `test-results/smoke-tools-backend.log`）；契约差异见 `evidence.md`
   - 已核对的契约差异（2026-11-25，对照 views.py/serializers.py，未改后端）：
     1. 试运行路径是 `/try_run/`；proposal 的 `/try/` 不存在。
     2. 沙箱失败返回 HTTP 200 `{ok:false,error}`（不是 4xx/5xx）。
     3. 后端没有 `GET /tools/{id}/` 详情；list 不传 `show_review_note`，作者的驳回原因目前无法经 REST 读取（API.md 的「详情」表述与实现不符）。
     4. list 的序列化上下文 `is_admin=False`：管理员列表也只对本人条目回 `handler_code`；前端已支持「管理员编辑他人条目时源码留空=保留」。
-    5. 市场 `avg_rating` 为两位小数字符串或 null；`has_docs` 仅表示 input_schema 有 properties，不代表文档端点不可用。
+    5. 市场 `avg_rating` 为两位小数字符串或 null；`has_docs` 仅表示 input_schema 为非空对象（后端 `bool(input_schema)`，不要求有 properties），不代表文档端点不可用。
+  - 真实后端确认（2026-12-17）：list/marketplace 的手工序列化上下文不带 `request`，`mine` 恒 false、`my_rating` 恒 null；3.3/4.2 的用户可见展示因此仍 blocked（见对应任务），其余联调项由 5.4 证据覆盖。
 
 ## 验证记录
 
