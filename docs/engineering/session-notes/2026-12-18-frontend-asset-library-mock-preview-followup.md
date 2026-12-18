@@ -9,7 +9,7 @@
 - **mock 契约补齐**：`src/mock/assetLibrary.ts` `ASSET_TYPES` 补后端合法枚举 `SFX`；`fieldErrors` 新增 `NON_NULL_FIELDS`（9 个可写字段显式 `null` → `该字段不能为 null。`，DRF `allow_null=False` 同构）与 `license`≤100 / `source`≤500（trim 后长度；`attribution` TextField 无上限）；长度/null 校验与既有 `name`/`asset_type`/`file_url`/`thumbnail_url` 校验同函数，错误先于 `licenseErrors` 抛出（字段级先于对象级 `validate()`）。
 - **抽屉预览类型分派**：`src/utils/library.ts` 新增 `isAudioAssetType`（`BGM`/`SFX`/`AUDIO`）与 `isImageAssetType`（`BG_IMAGE`/`IMAGE`）；`LibraryCard.tsx` `LibraryCover` 改用 `isAudioAssetType`；`LibraryDrawer.tsx` 预览改为 图片（有 `file_url||thumbnail_url`）→ `ImageViewer`、音频 → `LibraryCover` + `AudioWaveform`、其余有 `file_url` → `<video>`、否则 `LibraryCover`。
 - **测试**：`tests/asset_library_smoke.mjs` 新增 `api-sfx-length-null-validation`（SFX 创建成功；POST license 101 / source 501 / PATCH license 101 → 400 精确键；null 四字段 → 400）、`drawer-preview-sfx-audio-image`（SFX/AUDIO 抽屉 `.sp-lib-drawer__audio` + `<audio>` 且无 `<video>`；IMAGE 抽屉 `img[alt]` 且无 `<video>`）；`tests/bgm_library_backend_smoke.mjs` 新增 `api-sfx-length-null-400` 验证真实后端同构行为。
-- **review**：待补。
+- **review**：独立 `code-reviewer` **通过**（无阻断/重要 findings；3 条 nit 已顺手修复：交接/PROGRESS 数字、补齐既有 `BG_IMAGE`/`TRANSITION` 预览与封面回归、`LibraryCover` 封面复用 `isImageAssetType`）；记录 `test-results/review-frontend-asset-library-mock-preview-followup.md`（gitignore，不入库）。
 
 ## 关键决策
 
@@ -31,7 +31,7 @@
 
 ## 下一步
 
-1. 独立 review 通过后：勾 tasks（9 项）、更新 `openspec/PROGRESS.md`（归档前 active 16 / tasks 124/247 / open 123 / 真实联调 13），`npm run gate -- --change frontend-asset-library-mock-preview-followup --require-complete --require-evidence`，commit（message 含 change 名）→ `npx openspec archive frontend-asset-library-mock-preview-followup --yes` → 更新 PROGRESS 归档后快照 → tag `frontend-asset-library-mock-preview-followup-archived`。
+1. 已归档（2026-12-18）：实现 commit `bea87a2`，归档目录 `openspec/changes/archive/2026-12-18-frontend-asset-library-mock-preview-followup/`（`skip_specs: true`），`openspec/PROGRESS.md` 已更新为归档后快照（specs 27 / archived 28 / active 15 tasks 115/238 open 123 / 真实联调 13），tag `frontend-asset-library-mock-preview-followup-archived`。
 
 ## 阻塞
 
