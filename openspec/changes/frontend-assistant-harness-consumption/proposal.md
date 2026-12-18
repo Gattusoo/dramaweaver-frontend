@@ -13,7 +13,7 @@
 - **会话树与历史分支**：提供只读树视图，标注当前活动条目与 compaction / reflection / branch_summary；提供导航与 fork 操作。导航是改变后续模型上下文，而非仅筛选可见消息，界面必须明确提示；树形数据与现有线性消息保持来源分离。操作受后端权限、运行中轮次及开关约束，失败不篡改当前分支。
 - **压缩、计划与上下文反馈**：支持手动压缩及聚焦说明；工作台进入或刷新时调用 `GET /plan/` 恢复活跃计划，支持取消活跃计划；展示压缩与反思摘要。`eval` 仅作为轮次诊断数据，不包装成未经验证的质量评分。
 - **mock 与验证**：补齐上述事件、trace、树、压缩和计划接口的 mock，覆盖刷新恢复、轮次/会话切换、空 trace、409/403、树操作失败和键盘可达性；与真实后端联调后再勾选联调任务。
-- **进度同步**：P1 的多 Agent 与多方案后端功能已勾选完成，解除旧文档中的统一“等待后端”标记；实时协作仍等待 WebSocket 和降级链路。
+- **进度同步**：P1 的多 Agent 与多方案后端功能已勾选完成，解除旧文档中的统一“等待后端”标记；实时协作后端也已交付（`2026-11-20-backend-realtime-events` 已归档），消费细化见 `frontend-assistant-realtime-trust-consumption`。
 
 ## Non-goals
 
@@ -31,14 +31,14 @@
 
 ### Modified Capabilities
 
-- `frontend/assistant-p1-p2-consumption`：仅更新前置能力状态；实时协作仍为待后端项。该能力尚未建立主 spec，本次保持活动变更的 `skip_specs`，不虚增 MODIFIED delta。
+- `frontend/assistant-p1-p2-consumption`：仅更新前置能力状态（多 Agent / 多方案 / 实时协作后端均已交付；D-036 后多 Agent 后置）。该能力尚未建立主 spec，本次保持活动变更的 `skip_specs`，不虚增 MODIFIED delta。
 
 ## Impact
 
 - **前端**：`src/types/assistant.ts`、`src/api/assistant.ts`、`src/hooks/useAssistantSession.ts`、`src/pages/studio/*`、`src/components/assistant/*`、`src/mock/assistant.ts`、`src/mock/routes.ts`。
 - **后端参考**：归档的 `2026-11-11-backend-assistant-harness-resilience`、`2026-11-12-assistant-aux-loop-fixes`、`2026-11-14-backend-multi-agent`、`2026-11-14-backend-proposal-tree-versions` 及当前 `2026-11-11-agent-maturity-upgrade`。
 - **后端修复前置**：~~`2026-11-15-phase1-max-review-remediation` 的分支导航权限、压缩与计划缺陷；`2026-11-15-phase2-multi-agent-budget-remediation` 的协作预算缺陷~~ **2026-11-24 复查：两者均已归档（35/35、15/15），真实联调前置全部解除**。
-- **后端接线规划**：~~已立项，待实施~~ **`2026-11-16-backend-assistant-harness-budget-wiring` 已归档（7/7），`AgentConfigSerializer` 白名单已含韧性三字段与 `max_collab_cost`**；前端表单（任务 5.3）前置解除，可开工。
+- **后端接线规划**：~~已立项，待实施~~ **`2026-11-16-backend-assistant-harness-budget-wiring` 已归档（7/7），`AgentConfigSerializer` 白名单已含韧性三字段与 `max_collab_cost`**；前端表单（任务 5.3）已实现并通过真实后端读回验证。
 
 ## Rollout
 

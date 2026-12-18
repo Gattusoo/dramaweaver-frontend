@@ -30,12 +30,12 @@ trace 按需加载，轮次尚未产出 trace 时展示运行状态而非错误�
 
 手动压缩完成后刷新树和当前上下文提示；`compaction` 事件保留摘要，`reflection` 显示为诊断折叠项，不插入持久用户/助手消息。
 
-### D5: 预算 UI 等待后端契约接线
+### D5: 预算 UI 已接线（原“等待后端契约接线”已解除）
 
-runner 的 `DEFAULT_BUDGET` 不是可写 API 契约。序列化器目前拒绝三个 harness 预算字段，前端不得提前添加保存必失败的控件，也不得静默删除服务端拒绝的字段。另立后端 `backend-assistant-harness-budget-wiring`，完成后再评估与 `max_collab_cost` 表单的合并。
+`2026-11-16-backend-assistant-harness-budget-wiring` 已归档（7/7），`AgentConfigSerializer` 白名单已含 `max_tool_attempts`、`max_total_tool_attempts`、`tool_retry_backoff_ms` 与 `max_collab_cost`；前端表单已实现并通过真实后端保存/读回验证（任务 5.3）。协作预算修复 `2026-11-15-phase2-multi-agent-budget-remediation` 也已归档（15/15）；仅剩 5.4 多 Agent 协作轮摘要联调，因 D-036（2026-12-16）后置 + P1 1.1 未开始保持 blocked。
 
 ## Verification Boundaries
 
 - mock 验证状态归并、空/错误响应、跨会话隔离、分支操作和键盘交互。
-- 真实后端验证刷新 trace、计划恢复、手动压缩和分支导航；后端已立项修复项未落地时记录阻塞，不勾选通过。
-- 多 Agent 与多方案属于 P1 消费变更；这里只消费普通/协作轮次共同的 harness 可观测性，不实现角色时间线。
+- 真实后端验证刷新 trace、计划恢复、手动压缩和分支导航；后端缺口/未落地项记录阻塞，不勾选通过（当前仅 5.4 多 Agent 后置）。
+- 多 Agent 与多方案属于 P1 消费变更（D-036 后置/待裁决）；这里只消费普通/协作轮次共同的 harness 可观测性，不实现角色时间线。

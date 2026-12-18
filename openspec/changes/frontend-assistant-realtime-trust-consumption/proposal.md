@@ -4,7 +4,7 @@
 
 后端 `2026-11-20-backend-realtime-events` 已归档（Phase 3.2 轨道 2 第二项）：WebSocket 事件通道（`/api/assistant/sessions/{id}/ws/?token=<JWT>&cursor=`，断线用最后事件 id 重连不丢不重）、实时中断（WS `{"type": "interrupt"}` → `interrupt_ack`）、运行中指令队列（运行中发消息 `202 {queued: true}` / 队列满 `409 queue_full`）、降级判据端点 `GET /api/assistant/realtime/config/` → `{enabled, mode}`。后端 `2026-11-22-backend-trust-autonomy` 已归档：`GET /api/assistant/trust/`（本人信任分/分档标签，只读）、渐进自主 `payload.auto_applied` 标记（自动应用与手动 apply 区分角标）。
 
-前端 `frontend-assistant-p1-p2-consumption` 3.1 仍写「后端未开始，保持占位」——**描述已过时**，本变更承接实时协作 UI（原 3.1 的消费端细化）与信任分级展示，并解除 p1-p2 3.1 的门控。
+前端 `frontend-assistant-p1-p2-consumption` 3.1 原写的「后端未开始，保持占位」已过时；本变更承接实时协作 UI（原 3.1 的消费端细化）与信任分级展示，并在其 3.1 注明实现载体与 3.4 阻塞关系。
 
 ## What Changes
 

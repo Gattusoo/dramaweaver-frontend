@@ -38,11 +38,11 @@
   - `tests/smoke_harness.py` 注入真实 `ToolError`（`get_play_overview` 永久错误）与 `OperationalError`（`get_episode_script` 首次瞬时错误）：轮次 `outcome=done`，trace 8 spans（4 model / 3 tool），tool_retries=1，终止工具可见；前端摘要、trace 与刷新后查询均通过。
 - [x] 5.3 待后端 harness 预算接线变更完成后，再为 AgentConfig 增加 `max_tool_attempts`、`max_total_tool_attempts`、`tool_retry_backoff_ms` 并验证保存/读回；不在此前交付无效表单。
   - 前端三字段与校验已随本变更实现（类型、表单、默认值）；真实后端 PATCH/GET 读回一致：`max_tool_attempts=4`、`max_total_tool_attempts=21`、`tool_retry_backoff_ms=120`（隔离 Django `agent-configs/1/`）。
-- [ ] 5.4 与 P1 多 Agent 消费联调时验证协作轮次的 harness 摘要；`2026-11-15-phase2-multi-agent-budget-remediation` 未完成前不宣称协作预算已可靠生效。
-  - 后端该变更已归档；本变更未开启 `ENABLE_MULTI_AGENT` 联调，故仍不勾选。
-  - **blocked（2026-12-16 复核）**：原因——前端 P1 多 Agent 消费（`frontend-assistant-p1-p2-consumption` 1.1）未开始：`src/hooks/useAssistantSession.ts` 未消费 `collaboration` / `agent_communication` 事件，`src/components/assistant/HarnessSummary.tsx:51-53` 的 `notable` 仅由 retries / repaired / fallbacks / terminated / compactions / reflections / evals 触发，纯协作轮产生的 `model_call` span 不会渲染本轮执行摘要；前端也没有协作轮入口，无法在真实后端发起并验收协作轮摘要。owner：前端 P1 消费（`frontend-assistant-p1-p2-consumption`）。下次验收条件：P1 落地协作轮入口与 `collaboration` / `agent_communication` 事件消费后，开启 `ENABLE_MULTI_AGENT` + `ENABLE_AGENT_COLLABORATION` 跑隔离真实后端协作轮，断言协作事件与 harness 摘要渲染，再勾选本项。
+- [ ] 5.4 与 P1 多 Agent 消费联调时验证协作轮次的 harness 摘要；D-036（2026-12-16）后多 Agent 后置，P1 1.1 未开始前本项保持 blocked，重新裁决前不开工。
+  - 预算修复前置已解除：后端 `2026-11-15-phase2-multi-agent-budget-remediation` 已归档（15/15）；本变更未开启 `ENABLE_MULTI_AGENT` 联调，故仍不勾选。
+  - **blocked（2026-12-18 复核）**：原因——前端 P1 多 Agent 消费（`frontend-assistant-p1-p2-consumption` 1.1）未开始，且 D-036（2026-12-16）已将多 Agent 后置为待证/包袱项：`src/hooks/useAssistantSession.ts` 未消费 `collaboration` / `agent_communication` 事件，`src/components/assistant/HarnessSummary.tsx:51-53` 的 `notable` 仅由 retries / repaired / fallbacks / terminated / compactions / reflections / evals 触发，纯协作轮产生的 `model_call` span 不会渲染本轮执行摘要；前端也没有协作轮入口，无法在真实后端发起并验收协作轮摘要。owner：产品重新裁决多 Agent 优先级（见 `docs/engineering/reference/backend-frontend-alignment.md` §7）。下次验收条件：多 Agent 重新立项且 P1 落地协作轮入口与 `collaboration` / `agent_communication` 事件消费后，开启 `ENABLE_MULTI_AGENT` + `ENABLE_AGENT_COLLABORATION` 跑隔离真实后端协作轮，断言协作事件与 harness 摘要渲染，再勾选本项。
 
 ## Dependencies / Boundaries
 
-- 后端已归档 harness 基础、tree/plan/compact API，但部分缺陷已有待实施修复规划；按任务逐项记录阻塞。
-- 多 Agent 角色可视化、多方案对比继续由 `frontend-assistant-p1-p2-consumption` 跟踪，WebSocket 实时协作不提前开工。
+- 后端已归档 harness 基础、tree/plan/compact API 及相关修复（含 `2026-11-15-phase1-max-review-remediation`、`2026-11-15-phase2-multi-agent-budget-remediation`）；按任务逐项记录阻塞。
+- 多 Agent 角色可视化、多方案对比继续由 `frontend-assistant-p1-p2-consumption` 跟踪（D-036 后多 Agent 已后置，重新裁决前不开工）；WebSocket 实时协作不提前开工。

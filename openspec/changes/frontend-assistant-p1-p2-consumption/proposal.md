@@ -26,8 +26,8 @@
 
 - **前端代码**：`src/hooks/useAssistantSession.ts`（新事件与状态）、`src/components/assistant/*`（可视化组件）、`src/api/assistant.ts`（新端点封装）
 - **依赖**（2026-11-16 对齐后端进度）：
-  - 多 Agent 协作 API（`POST /api/assistant/sessions/{id}/collaborate/` + `AgentCommunication` + `agent_communication` 事件）——**后端已交付**（`2026-11-14-backend-multi-agent` 已归档；默认开关 `ENABLE_MULTI_AGENT`/`ENABLE_AGENT_COLLABORATION` 关闭，联调需后端开启）。注意 `2026-11-15-phase2-multi-agent-budget-remediation` 已立项修复协作预算三层缺陷（含 `max_collab_cost` 序列化未接线），未实施前协作费用上限不可配置、默认行为将由该变更改变
-  - 提案树/对比/选择 API（`tree`/`compare`/`select`）——**后端已交付**（`2026-11-14-backend-proposal-tree-versions` 已归档），前端可开工
+  - 多 Agent 协作 API（`POST /api/assistant/sessions/{id}/collaborate/` + `AgentCommunication` + `agent_communication` 事件）——**后端已交付**（`2026-11-14-backend-multi-agent` 已归档；默认开关 `ENABLE_MULTI_AGENT`/`ENABLE_AGENT_COLLABORATION` 关闭，联调需后端开启）。`2026-11-15-phase2-multi-agent-budget-remediation` 已归档（15/15），协作预算三层缺陷（含 `max_collab_cost` 序列化）已修复；但 D-036（2026-12-16）已将多 Agent 后置，消费前需重新裁决（见 `docs/engineering/reference/backend-frontend-alignment.md`）
+  - 提案树/对比/选择 API（`tree`/`compare`/`select`）——**后端已交付**（`2026-11-14-backend-proposal-tree-versions` 已归档）；剧本版本 UI 已由 `frontend-assistant-learning-evaluation-consumption` 实现，多方案并排对比（任务 2.1）待产品裁决，重新裁决前不开工
   - WebSocket 实时协作——**后端已交付**（`2026-11-20-backend-realtime-events` 已归档，开关 `ENABLE_REALTIME_EVENTS` 默认关闭）；消费细化见 `frontend-assistant-realtime-trust-consumption`
 - **联动**：后端 `2026-11-11-agent-maturity-upgrade/tasks.md` 已删除 2.1.10 / 2.4.1.5 / 3.2.9 三条前端条目并加迁移注记；`proposal.md` 的「前端影响」改为指向本变更
 - **harness 可观测性**：协作轮次的 span/trace/工具摘要消费由 `frontend-assistant-harness-consumption` 统一承接（不重复实现），本变更只做角色与通信的可视化
