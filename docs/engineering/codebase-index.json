@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T07:58:52.667Z",
+  "generatedAt": "2026-12-18T09:54:54.803Z",
   "root": ".",
   "scope": "前端源码结构；不是后端 API 契约或测试通过证明",
   "entry": "src/main.tsx",
@@ -5892,12 +5892,12 @@
       "endpoints": []
     },
     "src/mock/assetLibrary.ts": {
-      "lines": 170,
-      "sha256": "5ae4f0f0b653ab0a475180795fc767cad0af88965d7cbfbdc5e627d4b1969449",
+      "lines": 190,
+      "sha256": "a68fc0e7eb7cc72fab1846571c5eb5cedd87a82bd7f850550a5375d188f61800",
       "exports": [
         {
           "name": "assetLibraryRoutes",
-          "line": 113
+          "line": 133
         }
       ],
       "imports": [
@@ -6664,7 +6664,7 @@
     },
     "src/pages/admin/assets/LibraryCard.tsx": {
       "lines": 140,
-      "sha256": "3c3e83ffbc5ac17461466d9dc23d751a1db5f2ca60e1245922bb9f30fd99f4fe",
+      "sha256": "3a6cc1fa8b9a300431bceefb5f4535a3e880ced244b1bf656b705455df34a450",
       "exports": [
         {
           "name": "TYPE_META",
@@ -6751,7 +6751,7 @@
     },
     "src/pages/admin/assets/LibraryDrawer.tsx": {
       "lines": 131,
-      "sha256": "e6c2fe27ec404e63110bede86e6cf8c643e7ef06d61864069a327141e82519fa",
+      "sha256": "9e193a78b1903850ce25b6a9357da0b43aaee2051e4388747c8bf3497953adec",
       "exports": [
         {
           "name": "LibraryDrawerProps",
@@ -15551,8 +15551,8 @@
       "endpoints": []
     },
     "src/utils/library.ts": {
-      "lines": 23,
-      "sha256": "1573a0d077abc938587328c4d6b10ee14aa0bd07bd30bdda63d4827a1077c3f7",
+      "lines": 31,
+      "sha256": "ed0d39270f029b7dc16e2410447d65284117fbdac53a26b5600ce81e9795eb67",
       "exports": [
         {
           "name": "BGM_LICENSE_FIELDS",
@@ -15569,6 +15569,14 @@
         {
           "name": "missingBgmLicenseFields",
           "line": 15
+        },
+        {
+          "name": "isAudioAssetType",
+          "line": 25
+        },
+        {
+          "name": "isImageAssetType",
+          "line": 29
         }
       ],
       "imports": [],

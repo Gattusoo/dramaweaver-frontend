@@ -20,3 +20,11 @@ export function missingBgmLicenseFields(
   if (!isPublicBgm(assetType, isPublic)) return []
   return BGM_LICENSE_FIELDS.filter((field) => !String(values[field] ?? '').trim())
 }
+
+/** 音频类素材（卡片波形与抽屉试听共用）；后端 AssetType 还含 SFX/AUDIO 等非 LibraryAssetType 枚举 */
+export const isAudioAssetType = (assetType: string | null | undefined): boolean =>
+  assetType === 'BGM' || assetType === 'SFX' || assetType === 'AUDIO'
+
+/** 图片类素材（抽屉大图预览：背景图与普通图片） */
+export const isImageAssetType = (assetType: string | null | undefined): boolean =>
+  assetType === 'BG_IMAGE' || assetType === 'IMAGE'

@@ -3,7 +3,7 @@ import { Alert, Button, Descriptions, Drawer, Space, Tag } from 'antd'
 import { AudioWaveform } from '@/components/asset/AudioWaveform'
 import { ImageViewer } from '@/components/asset/ImageViewer'
 import type { LibraryAsset } from '@/types/models'
-import { isPublicBgm, missingBgmLicenseFields } from '@/utils/library'
+import { isAudioAssetType, isImageAssetType, isPublicBgm, missingBgmLicenseFields } from '@/utils/library'
 import { formatDateTime, formatDuration } from '@/utils/labels'
 import { LibraryCover, typeLabelOf, typeMetaOf } from './LibraryCard'
 
@@ -26,14 +26,14 @@ const textOrPlaceholder = (value: string | null | undefined, className?: string)
 /** 素材详情：大图预览 / 试听 / 视频播放 + 元数据 + 用途说明 */
 export function LibraryDrawer({ asset, editable, onClose, onEdit, onDelete, onCopy }: LibraryDrawerProps) {
   const a = asset
-  const preview = !a ? null : a.asset_type === 'BG_IMAGE' && (a.file_url || a.thumbnail_url) ? (
+  const preview = !a ? null : isImageAssetType(a.asset_type) && (a.file_url || a.thumbnail_url) ? (
     <ImageViewer src={a.file_url || a.thumbnail_url} alt={a.name} aspectRatio="16 / 9" />
-  ) : a.asset_type === 'BGM' ? (
+  ) : isAudioAssetType(a.asset_type) ? (
     <div className="sp-lib-drawer__audio">
       <LibraryCover asset={a} size="large" />
       <AudioWaveform src={a.file_url || undefined} duration={a.metadata.duration} label={a.name} bars={40} />
     </div>
-  ) : a.file_url && a.asset_type !== 'BG_IMAGE' ? (
+  ) : a.file_url ? (
     <video className="sp-lib-drawer__video" src={a.file_url} poster={a.thumbnail_url || undefined} controls preload="metadata" aria-label={`${a.name} 预览`} />
   ) : (
     <LibraryCover asset={a} size="large" />

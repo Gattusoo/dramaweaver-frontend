@@ -440,6 +440,34 @@ try {
     `${apiBlankName.status}/${apiBadType.status}/${apiBadUrl.status}/${apiPatchBlankName.status}/${apiPatchBadUrl.status}`,
   )
 
+  // 后端合法枚举 SFX 可创建；license≤100 / source≤500 / null 拒绝与 DRF allow_null=False 同构
+  const apiSfx = await apiCall(page, 'create', {
+    name: 'API 音效 SFX', asset_type: 'SFX', file_url: 'https://e.test/sfx.mp3', metadata: {}, thumbnail_url: '',
+  })
+  const apiLongLicense = await apiCall(page, 'create', {
+    name: '超长协议 BGM', asset_type: 'BGM', file_url: 'https://e.test/long-lic.mp3', is_public: true,
+    license: 'x'.repeat(101), source: 'https://e.test/s', attribution: '署名', metadata: {}, thumbnail_url: '',
+  })
+  const apiLongSource = await apiCall(page, 'create', {
+    name: '超长来源 BGM', asset_type: 'BGM', file_url: 'https://e.test/long-src.mp3', is_public: true,
+    license: 'CC-BY-4.0', source: 'x'.repeat(501), attribution: '署名', metadata: {}, thumbnail_url: '',
+  })
+  const apiNullFields = await apiCall(page, 'create', {
+    name: 'null 字段转场', asset_type: 'TRANSITION', file_url: 'https://e.test/null.mp3', metadata: {},
+    thumbnail_url: null, license: null, source: null, attribution: null,
+  })
+  const apiPatchLongLicense = await apiCall(page, 'patch', { id: targetPublic.id, data: { license: 'x'.repeat(101) } })
+  record(
+    'api-sfx-length-null-validation',
+    apiSfx.ok && apiSfx.data?.asset_type === 'SFX' &&
+      !apiLongLicense.ok && apiLongLicense.status === 400 && Object.keys(apiLongLicense.data?.errors ?? {}).join(',') === 'license' &&
+      !apiLongSource.ok && apiLongSource.status === 400 && Object.keys(apiLongSource.data?.errors ?? {}).join(',') === 'source' &&
+      !apiNullFields.ok && apiNullFields.status === 400 &&
+      Object.keys(apiNullFields.data?.errors ?? {}).sort().join(',') === 'attribution,license,source,thumbnail_url' &&
+      !apiPatchLongLicense.ok && apiPatchLongLicense.status === 400 && Object.keys(apiPatchLongLicense.data?.errors ?? {}).join(',') === 'license',
+    `sfx=${apiSfx.ok} len=${apiLongLicense.status}/${apiLongSource.status}/${apiPatchLongLicense.status} null=${apiNullFields.status}`,
+  )
+
   await page.evaluate(() => window.__spAssetLibraryMock?.setAnonymous(true))
   const anonList = await page.evaluate(async () => {
     const { http } = await import('/src/api/client.ts')
@@ -567,7 +595,74 @@ try {
   const ownerPatchOwn = await apiCall(page, 'patch', { id: injected.authorized.id, data: { attribution: 'owner 更新署名' } })
   record('owner-patch-own-authorized-public', ownerPatchOwn.ok && ownerPatchOwn.data?.attribution === 'owner 更新署名', JSON.stringify(ownerPatchOwn.data?.attribution))
 
+  // 抽屉预览类型分派：SFX/AUDIO 走试听（非 <video>），IMAGE 走图片预览（非 <video>）
   await switchUser(page, ADMIN)
+  await refreshLibrary(page)
+  await page.evaluate(() => {
+    const mock = window.__spAssetLibraryMock
+    mock.inject({ name: '抽屉试听音效', asset_type: 'SFX', file_url: 'https://e.test/sfx.mp3', is_public: true, owner: 1 })
+    mock.inject({ name: '抽屉试听音频', asset_type: 'AUDIO', file_url: 'https://e.test/audio.mp3', is_public: true, owner: 1 })
+    mock.inject({ name: '抽屉预览图片', asset_type: 'IMAGE', file_url: 'https://e.test/image.png', is_public: true, owner: 1 })
+    mock.inject({ name: '抽屉背景图', asset_type: 'BG_IMAGE', file_url: 'https://e.test/bg.png', is_public: true, owner: 1 })
+    mock.inject({ name: '抽屉转场视频', asset_type: 'TRANSITION', file_url: 'https://e.test/transition.mp4', is_public: true, owner: 1 })
+  })
+  await refreshLibrary(page)
+  const imageCardCover = await page
+    .locator('.sp-lib-card')
+    .filter({ hasText: '抽屉预览图片' })
+    .first()
+    .locator('.sp-lib-cover img')
+    .getAttribute('src')
+  record(
+    'grid-cover-image-type-uses-file-url',
+    imageCardCover === 'https://e.test/image.png',
+    String(imageCardCover),
+  )
+  await page.getByRole('button', { name: '抽屉试听音效', exact: true }).click()
+  await drawer(page).waitFor({ timeout: 5000 })
+  const sfxPreview = {
+    audioBlock: (await drawer(page).locator('.sp-lib-drawer__audio').count()) === 1,
+    audio: (await drawer(page).locator('audio').count()) === 1,
+    video: (await drawer(page).locator('video').count()) === 0,
+  }
+  await closeDrawer(page)
+  await page.getByRole('button', { name: '抽屉试听音频', exact: true }).click()
+  await drawer(page).waitFor({ timeout: 5000 })
+  const audioPreview = {
+    audioBlock: (await drawer(page).locator('.sp-lib-drawer__audio').count()) === 1,
+    video: (await drawer(page).locator('video').count()) === 0,
+  }
+  await closeDrawer(page)
+  await page.getByRole('button', { name: '抽屉预览图片', exact: true }).click()
+  await drawer(page).waitFor({ timeout: 5000 })
+  const imagePreview = {
+    img: (await drawer(page).locator('img[alt="抽屉预览图片"]').count()) === 1,
+    video: (await drawer(page).locator('video').count()) === 0,
+  }
+  await closeDrawer(page)
+  await page.getByRole('button', { name: '抽屉背景图', exact: true }).click()
+  await drawer(page).waitFor({ timeout: 5000 })
+  const bgImagePreview = {
+    img: (await drawer(page).locator('img[alt="抽屉背景图"]').count()) === 1,
+    video: (await drawer(page).locator('video').count()) === 0,
+  }
+  await closeDrawer(page)
+  await page.getByRole('button', { name: '抽屉转场视频', exact: true }).click()
+  await drawer(page).waitFor({ timeout: 5000 })
+  const videoPreview = {
+    video: (await drawer(page).locator('video').count()) === 1,
+    audioBlock: (await drawer(page).locator('.sp-lib-drawer__audio').count()) === 0,
+  }
+  await closeDrawer(page)
+  record(
+    'drawer-preview-sfx-audio-image',
+    sfxPreview.audioBlock && sfxPreview.audio && sfxPreview.video &&
+      audioPreview.audioBlock && audioPreview.video &&
+      imagePreview.img && imagePreview.video &&
+      bgImagePreview.img && bgImagePreview.video &&
+      videoPreview.video && videoPreview.audioBlock,
+    JSON.stringify({ sfxPreview, audioPreview, imagePreview, bgImagePreview, videoPreview }),
+  )
   await refreshLibrary(page)
   const adminAfter = await apiCall(page, 'list')
   const adminAfterNames = adminAfter.data.map((a) => a.name)

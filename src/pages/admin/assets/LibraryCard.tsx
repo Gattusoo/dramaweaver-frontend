@@ -5,7 +5,7 @@ import {
 import { Button, Dropdown } from 'antd'
 import { useMemo } from 'react'
 import type { AssetType, LibraryAsset } from '@/types/models'
-import { isPublicBgm, missingBgmLicenseFields } from '@/utils/library'
+import { isAudioAssetType, isImageAssetType, isPublicBgm, missingBgmLicenseFields } from '@/utils/library'
 import { formatDuration, LIBRARY_TYPE_LABEL } from '@/utils/labels'
 
 /** 素材类型的视觉语义：图标 + 分类色（深底对比度均 ≥ 4.5:1）+ 用途说明。
@@ -57,9 +57,9 @@ function bars(key: string, n: number) {
 export function LibraryCover({ asset, size = 'card' }: { asset: LibraryAsset; size?: 'card' | 'large' }) {
   const meta = typeMetaOf(asset.asset_type)
   const heights = useMemo(() => bars(asset.name, size === 'large' ? 48 : 28), [asset.name, size])
-  const img = asset.thumbnail_url || (asset.asset_type === 'BG_IMAGE' ? asset.file_url : '')
+  const img = asset.thumbnail_url || (isImageAssetType(asset.asset_type) ? asset.file_url : '')
   const dur = formatDuration(asset.metadata.duration)
-  const isAudio = asset.asset_type === 'BGM' || asset.asset_type === 'SFX' || asset.asset_type === 'AUDIO'
+  const isAudio = isAudioAssetType(asset.asset_type)
   return (
     <div className={`sp-lib-cover sp-lib-cover--${size}`} style={{ '--sp-type': meta.color } as React.CSSProperties}>
       {img ? (

@@ -9,12 +9,20 @@ import { sessionUser } from './billing'
 type Ctx = { params: string[]; body: any; query: Record<string, any> }
 
 const LICENSE_ERROR = '公开 BGM 素材必须填写授权信息。'
-/** 后端 AssetType 枚举（apps/creation/models/asset.py） */
+const NULL_ERROR = '该字段不能为 null。'
+/** 后端 AssetType 枚举（apps/creation/models/asset.py：含 SFX） */
 const ASSET_TYPES = new Set([
   'OUTLINE', 'EPISODE_SCRIPT', 'STORYBOARD', 'CHARACTER_REF', 'IMAGE', 'AUDIO', 'BGM', 'VIDEO',
-  'SUBTITLE', 'TRANSITION', 'INTRO', 'OUTRO', 'BG_IMAGE', 'PREVIEW', 'TRAILER',
+  'SUBTITLE', 'TRANSITION', 'INTRO', 'OUTRO', 'BG_IMAGE', 'PREVIEW', 'TRAILER', 'SFX',
 ])
 const MAX_NAME_LEN = 200
+const MAX_LICENSE_LEN = 100
+const MAX_SOURCE_LEN = 500
+/** 后端 AssetLibrarySerializer 所有字段均 allow_null=False（null 显式提交即 400） */
+const NON_NULL_FIELDS = [
+  'name', 'asset_type', 'file_url', 'thumbnail_url', 'metadata',
+  'license', 'source', 'attribution', 'is_public',
+] as const
 
 let anonymous = false
 
@@ -34,29 +42,41 @@ const unauthorizedPublicBgm = (a: LibraryAsset): boolean =>
 const visibleTo = (a: LibraryAsset, userId: number): boolean =>
   a.owner === userId || (a.is_public === true && !unauthorizedPublicBgm(a))
 
-/** 与 DRF ModelSerializer 字段校验同构：必填（POST/PUT 全量、PATCH 仅已提供字段）、trim 后非空、URL/枚举/长度 */
+/** 与 DRF ModelSerializer 字段校验同构：必填（POST/PUT 全量、PATCH 仅已提供字段）、null 拒绝、trim 后非空/长度、URL/枚举 */
 function fieldErrors(body: any, partial: boolean): Record<string, string[]> {
   const errors: Record<string, string[]> = {}
   const has = (key: string) => body != null && Object.prototype.hasOwnProperty.call(body, key)
   const need = (key: string) => (partial ? has(key) : true)
-  if (need('name')) {
+  for (const key of NON_NULL_FIELDS) {
+    if (has(key) && body[key] === null) errors[key] = [NULL_ERROR]
+  }
+  if (!errors.name && need('name')) {
     const v = body?.name
     if (isBlank(v)) errors.name = [v == null || v === '' ? '此项必填' : '此项不能为空']
     else if (typeof v === 'string' && v.trim().length > MAX_NAME_LEN) errors.name = [`不能超过 ${MAX_NAME_LEN} 个字符`]
   }
-  if (need('asset_type')) {
+  if (!errors.asset_type && need('asset_type')) {
     const v = body?.asset_type
     if (isBlank(v)) errors.asset_type = ['此项必填']
     else if (!ASSET_TYPES.has(String(v))) errors.asset_type = ['无效选项']
   }
-  if (need('file_url')) {
+  if (!errors.file_url && need('file_url')) {
     const v = body?.file_url
     if (isBlank(v)) errors.file_url = [v == null || v === '' ? '此项必填' : '此项不能为空']
     else if (!isValidUrl(v)) errors.file_url = ['请输入有效的 URL']
   }
-  if (has('thumbnail_url')) {
+  if (!errors.thumbnail_url && has('thumbnail_url')) {
     const v = body?.thumbnail_url
     if (!isBlank(v) && !isValidUrl(v)) errors.thumbnail_url = ['请输入有效的 URL']
+  }
+  // license ≤100 / source ≤500（DRF max_length 在 trim_whitespace 之后校验）；attribution 为 TextField 无长度上限
+  if (!errors.license && has('license')) {
+    const v = body?.license
+    if (typeof v === 'string' && v.trim().length > MAX_LICENSE_LEN) errors.license = [`不能超过 ${MAX_LICENSE_LEN} 个字符`]
+  }
+  if (!errors.source && has('source')) {
+    const v = body?.source
+    if (typeof v === 'string' && v.trim().length > MAX_SOURCE_LEN) errors.source = [`不能超过 ${MAX_SOURCE_LEN} 个字符`]
   }
   return errors
 }

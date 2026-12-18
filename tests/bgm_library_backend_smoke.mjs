@@ -279,6 +279,33 @@ try {
     `${apiBlankName.status}/${apiBadType.status}/${apiBadUrl.status}/${apiPatchBlankName.status}/${apiPatchBadUrl.status}`,
   )
 
+  // 后端合法枚举 SFX 接受；license≤100 / source≤500 / null 拒绝（与 mock 校验对齐）
+  const apiSfx = await beApi(ownerAuth.token, 'POST', '/asset-library/', {
+    name: 'API 音效 SFX', asset_type: 'SFX', file_url: 'https://smoke.example.com/api-sfx.mp3', metadata: {},
+  })
+  const apiLongLicense = await beApi(ownerAuth.token, 'POST', '/asset-library/', {
+    name: '超长协议 BGM', asset_type: 'BGM', file_url: 'https://smoke.example.com/api-long-lic.mp3', is_public: true,
+    license: 'x'.repeat(101), source: 'https://smoke.example.com/s', attribution: '署名', metadata: {},
+  })
+  const apiLongSource = await beApi(ownerAuth.token, 'POST', '/asset-library/', {
+    name: '超长来源 BGM', asset_type: 'BGM', file_url: 'https://smoke.example.com/api-long-src.mp3', is_public: true,
+    license: 'CC-BY-4.0', source: 'x'.repeat(501), attribution: '署名', metadata: {},
+  })
+  const apiNull = await beApi(ownerAuth.token, 'POST', '/asset-library/', {
+    name: 'null 字段转场', asset_type: 'TRANSITION', file_url: 'https://smoke.example.com/api-null.mp3', metadata: {},
+    thumbnail_url: null, license: null, source: null, attribution: null,
+  })
+  record(
+    'api-sfx-length-null-400',
+    apiSfx.status === 201 &&
+      apiSfx.json?.data?.asset_type === 'SFX' &&
+      apiLongLicense.status === 400 && Object.keys(apiLongLicense.json?.data?.errors ?? {}).join(',') === 'license' &&
+      apiLongSource.status === 400 && Object.keys(apiLongSource.json?.data?.errors ?? {}).join(',') === 'source' &&
+      apiNull.status === 400 &&
+      Object.keys(apiNull.json?.data?.errors ?? {}).sort().join(',') === 'attribution,license,source,thumbnail_url',
+    `sfx=${apiSfx.status} len=${apiLongLicense.status}/${apiLongSource.status} null=${apiNull.status} keys=${Object.keys(apiNull.json?.data?.errors ?? {}).sort().join(',')}`,
+  )
+
   // 非 owner（other / admin）：列表隐藏私有与未授权公开，详情/写 404；写已授权公开 403
   for (const [label, auth] of [['other', otherAuth], ['admin', adminAuth]]) {
     const list = listOf(await beApi(auth.token, 'GET', '/asset-library/'))
