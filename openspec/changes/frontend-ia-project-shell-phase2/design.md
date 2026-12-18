@@ -31,7 +31,7 @@
 | `runs` | 流水线、任务表、健康卡、审核、重做、待恢复任务、计费提示 | 复用 `GenerationConsolePage` 的 sections 与弹窗；保留自动弹审核一次、状态播报与手动刷新 |
 | `publish` | 本剧发布记录与发布操作 | 复用 `PublicationPage` 的本剧筛选内容；通过 `playId` prop/`embedded` 传入，不依赖 shell URL 里的 `?play=` |
 | `settings` | 制作规则、授权、危险操作 | 复用 `PlaySettingsDrawer` 的 info/production 分段 + `PlayAccessPage` 的 access 内容；扩展 section 类型或新增 settings 子视图 |
-| `canvas` | 预留画布阶段 | 由 `frontend-creative-workbench-expansion` / `frontend-canvas-runtime-consumption` 提供；未实现时隐藏 |
+| `canvas` | 预留画布阶段 | 由 `frontend-creative-workbench-expansion` 提供；原 `frontend-canvas-runtime-consumption` 已 superseded（2026-12-18，D-036 后置），画布运行时重新立项前隐藏 |
 | `novel` / `director` / `timeline` | 预留扩展阶段 | 同上；本变更不实现 |
 
 阶段内容不能整页复渲染 `PlayDetailPage`；需要提取内容或加 `embedded` prop，避免双页头/双重请求。阶段切换若卸载当前阶段，不得静默丢失未提交表单/抽屉草稿；需要 keep-alive、状态提升或 dirty 确认。

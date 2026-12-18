@@ -1,7 +1,7 @@
 # Tasks: Phase 2 — 项目壳层骨架
 
 > 状态：规划阶段；实现按任务组小步 commit；未完成前不归档。
-> 依赖：`frontend-ia-project-shell-phase1`（一级导航与 hub 已完成）；`frontend-assistant-entry-consolidation`（已完成）；`frontend-creative-workbench-expansion`（画布/小说/导演台/剪辑台阶段槽位）；`frontend-canvas-runtime-consumption`（canvas 运行时）；`frontend-observability-replay-consumption`（运行摘要）。
+> 依赖：`frontend-ia-project-shell-phase1`（规划已完成，实现未完成：4/16）；`frontend-assistant-entry-consolidation`（已完成）；`frontend-creative-workbench-expansion`（画布/小说/导演台/剪辑台阶段槽位）。原 `frontend-canvas-runtime-consumption` 与 `frontend-observability-replay-consumption` 已 superseded（2026-12-18 归档，D-036 后置），不再作为依赖。
 
 ## 1. 规划与契约
 

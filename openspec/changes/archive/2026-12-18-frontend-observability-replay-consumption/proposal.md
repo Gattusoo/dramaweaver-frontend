@@ -1,5 +1,7 @@
 # Proposal: 可观测性回放与指标前端消费
 
+> **状态：superseded（2026-12-18 归档）**：所依赖的后端 `2026-11-29-backend-harness-observability` 已由后端 D-036（2026-12-16）废弃并删除（恢复点 `532f839`）；其规划的 `/replay` 与 metrics API 不存在。现存可用的运行侧 API 是 `2026-11-29-backend-harness-event-journal`（已归档）的 `GET /api/assistant/runs/{run_id}/` 与 `/events/?after_seq=`；如需展示运行摘要/journal，另立基于现存 API 的消费 change。本 change 从未实施，归档使用 `--skip-specs`，不合并本 change 的 spec delta。
+
 ## Why
 
 后端 `2026-11-29-backend-harness-observability` 定义了只读回放（事件 + 工具调用 + 审批 + 计划步骤 + 压缩，支持 `after_seq` / 类型过滤 / step 聚焦）与运行指标（工具成功率、p95 延迟、token、费用、审批等待、恢复），但前端回放页/指标看板契约原写在后端 tasks 7.4。该变更当前为规划态，后端 API 尚未实施。

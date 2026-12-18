@@ -1,7 +1,7 @@
 # Tasks: Phase 3 — 右侧 Agent 面板
 
 > 状态：规划阶段；实现按任务组小步 commit；未完成前不归档。
-> 依赖：`frontend-ia-project-shell-phase2`（项目壳层骨架已完成）；`frontend-assistant-entry-consolidation`（已完成）；`frontend-policy-approvals-consumption`（右侧 Agent 审批）；`frontend-observability-replay-consumption`（运行摘要）。
+> 依赖：`frontend-ia-project-shell-phase2`（规划已完成，实现未完成：4/19）；`frontend-assistant-entry-consolidation`（已完成）；`frontend-policy-approvals-consumption`（右侧 Agent 审批，2026-12-18 已归档）。原 `frontend-observability-replay-consumption` 已 superseded（2026-12-18 归档，D-036 后置）；如需运行摘要另立消费 `/runs/{run_id}` 的 change。
 
 ## 1. 规划与契约
 
@@ -25,9 +25,9 @@
 - [ ] 2.2 `script` 阶段与提案 diff 联动：点击提案定位资产/版本；`?episode=` 聚焦大纲/某集；不复制第二套 diff 状态
   - 保留 StudioCanvas 的 content/proposals/impact/memory 四个能力；MemoryPanel 切走再切回不卸载
   - 验收：提案应用/过期/重新生成路径不回归；记忆/影响范围/划选引用仍可用
-- [ ] 2.3 预留审批/变更集/运行摘要槽位；未实现前隐藏假按钮，依赖 change 注明
+- [ ] 2.3 预留变更集/运行摘要槽位（审批已由 `frontend-policy-approvals-consumption` 交付，按需挂载；变更集后端开关默认关闭；运行摘要原规划 change 已 superseded，如需展示另立 change）；未实现前隐藏假按钮
   - 验收：无假数据；对应 change 可挂载
-- [ ] 2.4 预留 `canvas` 阶段；与 `frontend-creative-workbench-expansion` / `frontend-canvas-runtime-consumption` 对齐
+- [ ] 2.4 预留 `canvas` 阶段；与 `frontend-creative-workbench-expansion` 对齐（原 `frontend-canvas-runtime-consumption` 已 superseded，2026-12-18）
   - 验收：未实现时阶段不渲染；实现后无需新增一级入口
 - [ ] 2.5 Phase 3 测试与视觉
   - 验收：assistant session/权限 smoke；桌面 + 移动面板截图

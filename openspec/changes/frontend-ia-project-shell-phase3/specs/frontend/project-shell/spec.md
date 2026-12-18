@@ -4,7 +4,7 @@
 
 ### Requirement: 项目右侧 Agent 面板
 
-系统 SHALL 在项目壳层提供可折叠的右侧 Agent 面板；桌面默认约 360px，窄屏变为标签页或抽屉。面板与 `script` 阶段 SHALL 共用壳层级单一 `useAssistantSession` 实例：面板首次打开才挂载，折叠只隐藏不卸载，playId 变化重置；SHALL NOT 创建第二个会话/事件订阅实例。`?assistant=1&session=<id>` SHALL 可恢复会话；`/studio/:playId?session=` 重定向后 SHALL 保留 `session`、`episode`、`mention`。只读成员 SHALL 可查看会话与提案，应用提案仍受 `gateReason` 与后端权限限制。审批、变更集、运行摘要槽位在依赖 change 落地前 SHALL 隐藏，不显示假按钮。面板或 `script` 阶段 SHALL 保留现有运行诊断、会话费用/预算、记忆、影响范围、划选引用、取消计划与结构树入口。
+系统 SHALL 在项目壳层提供可折叠的右侧 Agent 面板；桌面默认约 360px，窄屏变为标签页或抽屉。面板与 `script` 阶段 SHALL 共用壳层级单一 `useAssistantSession` 实例：面板首次打开才挂载，折叠只隐藏不卸载，playId 变化重置；SHALL NOT 创建第二个会话/事件订阅实例。`?assistant=1&session=<id>` SHALL 可恢复会话；`/studio/:playId?session=` 重定向后 SHALL 保留 `session`、`episode`、`mention`。只读成员 SHALL 可查看会话与提案，应用提案仍受 `gateReason` 与后端权限限制。审批槽位 SHALL 复用已交付的 `frontend-policy-approvals-consumption`（按需挂载）；变更集、运行摘要槽位在依赖 change 落地前 SHALL 隐藏，不显示假按钮。面板或 `script` 阶段 SHALL 保留现有运行诊断、会话费用/预算、记忆、影响范围、划选引用、取消计划与结构树入口。
 
 #### Scenario: 会话不重复订阅
 
@@ -32,9 +32,9 @@
 
 #### Scenario: 未落地槽位
 
-- **WHEN** 审批、变更集或运行摘要的依赖 change 尚未落地
+- **WHEN** 变更集或运行摘要的依赖 change 尚未落地
 - **THEN** 对应槽位不渲染假按钮或占位数据
-- **AND** 现有会话功能不受影响
+- **AND** 审批槽位按 `frontend-policy-approvals-consumption` 的已交付能力挂载，现有会话功能不受影响
 
 ---
 

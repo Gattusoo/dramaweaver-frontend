@@ -10,12 +10,12 @@
 - 面板与 `script` 阶段共用壳层级单一 `useAssistantSession` 实例。
 - `script` 阶段承载大纲 / 剧本文本、版本、提案 diff、记忆、影响范围、划选引用。
 - 保留运行诊断（HarnessDrawer）、会话费用/预算、取消计划、结构树入口。
-- 预留审批、变更集、运行摘要槽位；未实现前隐藏假按钮。
+- 审批槽位复用已交付的 `frontend-policy-approvals-consumption`（2026-12-18 归档，按需挂载）；预留变更集、运行摘要槽位，未实现前隐藏假按钮。
 - 面板与脚本阶段可用后，启用 `/studio/:playId` → `/plays/:id?stage=script&assistant=1` 重定向，保留 session/episode/mention。
 
 ## Non-goals
 
-- 不实现执行审批、变更集、运行摘要的前端 UI；只预留槽位，由依赖 change 落地。
+- 不实现变更集、运行摘要的前端 UI；只预留槽位，由对应 change 落地（审批不在本变更实现范围，复用已交付的 `frontend-policy-approvals-consumption`）。
 - 不实现小说、画布、导演台、剪辑台。
 - 不修改后端权限模型。
 

@@ -1,5 +1,7 @@
 # Proposal: 画布运行时前端消费
 
+> **状态：superseded（2026-12-18 归档）**：所依赖的后端 `2026-11-29-backend-harness-canvas-protocol` / `2026-11-29-backend-harness-canvas-web-runtime` 已由后端 D-036（2026-12-16）废弃并删除（恢复点 `532f839`）；画布运行时随 D-036 后置。本 change 从未实施，不再作为活跃规划；归档使用 `--skip-specs`，不合并本 change 的 spec delta。对齐背景见 `docs/engineering/reference/backend-frontend-alignment.md`。
+
 ## Why
 
 后端 P3 画布协议 `2026-11-29-backend-harness-canvas-protocol` 与画布运行时 `2026-11-29-backend-harness-canvas-web-runtime` 定义了节点/边、提案式批量操作、检查点/撤销、异步 run + SSE、多端只读与取消契约；但这两份后端变更里的前端契约（原 canvas-protocol 8.4、canvas-web-runtime §6 / spec「前端消费契约」）一直写在后端仓库，违反「后端 openspec 只放后端规划、前端规划落前端仓库」的分工。

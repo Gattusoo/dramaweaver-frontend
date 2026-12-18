@@ -41,7 +41,7 @@
 ## P3-D5 权限与槽位
 
 - 只读成员可看会话/提案但不能应用；写入门禁沿用 `gateReason`；应用后刷新壳层 play 与资产。
-- 审批（`frontend-policy-approvals-consumption`）、变更集、运行摘要（`frontend-observability-replay-consumption`）先留空位；未实现前不显示假按钮、不伪造状态。
+- 审批已由 `frontend-policy-approvals-consumption` 提供（2026-12-18 归档，按需挂载）；变更集后端开关 `ENABLE_CHANGE_SETS` 默认关闭、前端未消费；运行摘要原规划 `frontend-observability-replay-consumption` 已 superseded（2026-12-18，D-036），如需展示另立消费 `GET /api/assistant/runs/{run_id}/` 与 `/events/?after_seq=` 的 change。未实现前不显示假按钮、不伪造状态。
 
 ## P3-D6 旧工作台处理
 
