@@ -28,7 +28,7 @@ export interface ComposerProps {
   mentionMenu: MenuProps['items']
   onAddMention: (key: string) => void
   onRemoveMention: (key: string) => void
-  onSend: (text: string) => Promise<'ok' | 'queued' | 'busy' | 'queue_full' | 'budget' | 'error'>
+  onSend: (text: string) => Promise<'ok' | 'queued' | 'busy' | 'queue_full' | 'budget' | 'approval_pending' | 'error'>
   onStop: () => void
 }
 
@@ -55,6 +55,7 @@ export const Composer = forwardRef<TextAreaRef, ComposerProps>(function Composer
     } else if (res === 'queue_full') message.warning('运行中指令队列已满（每轮最多 3 条），请等当前轮次结束')
     else if (res === 'busy') message.warning('上一轮还在进行，请稍候或先停止') // 保留输入内容
     else if (res === 'budget') message.warning('本会话已达费用上限，请联系管理员调整') // 保留输入内容
+    else if (res === 'approval_pending') message.warning('本轮正在等待审批，请先批准或拒绝') // 保留输入内容，不自动重试
   }
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {

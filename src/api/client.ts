@@ -205,6 +205,8 @@ declare module 'axios' {
   interface AxiosRequestConfig {
     /** true 时 401/403/404 不触发全局副作用，直接 reject 交由调用方 .catch 降级 */
     optionalEndpoint?: boolean
+    /** true 时 403/5xx/网络错误不弹全局 toast，由调用方展示稳定业务文案（401 刷新流程不受影响） */
+    silentErrorToast?: boolean
   }
 }
 
@@ -284,6 +286,11 @@ instance.interceptors.response.use(
       }
       // 走到这里：刷新失败（token 已失效）或重试后仍 401 → 会话真正失效
       redirectToLogin()
+      return Promise.reject(error)
+    }
+
+    if (config?.silentErrorToast) {
+      // 调用方自带业务文案（审批 403/409、轮次取消等）：只规整错误体，不弹全局 toast
       return Promise.reject(error)
     }
 

@@ -25,6 +25,80 @@ export interface AssistantMessage {
   created_at: string
 }
 
+export type ApprovalStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'EXPIRED' | 'CONSUMED' | 'CANCELLED'
+
+/** 执行审批（AssistantApprovalSerializer）。
+ *  字段名是 run / session / play / payer（不是 run_id / payer_id）；
+ *  can_decide 由后端按请求用户计算：status=PENDING 且 payer=当前用户。
+ *  注意：会话 pending_approval 的序列化器未传 request context，can_decide 恒为 false，
+ *  前端需以当前登录用户 id 与 payer 比较兜底（见 canDecideApproval）。 */
+export interface AssistantApproval {
+  id: number
+  run: number
+  session: number
+  play: number
+  tool_name: string
+  tool_use_id: string
+  assistant_message: number | null
+  args_hash: string
+  args_summary: Record<string, unknown>
+  risk: string
+  effect: string
+  stage: string
+  status: ApprovalStatus
+  scope: string
+  policy_fingerprint: string
+  payer: number
+  requested_by: number | null
+  reason: string
+  requested_at: string
+  expires_at: string
+  decided_by: number | null
+  decided_at: string | null
+  decision_reason: string
+  consumed_at: string | null
+  resume_seq: number | null
+  can_decide: boolean
+  created_at: string
+  updated_at: string
+}
+
+/** GET /assistant/runs/{run_id}/approvals/ */
+export interface RunApprovalsResponse {
+  run_id: number
+  approvals: AssistantApproval[]
+}
+
+/** POST /assistant/approvals/{id}/approve|reject/ 的 resume 字段（run_journal.resume_run）。
+ *  ok=false 时仍需展示审批已记录但恢复失败的原因，不伪装为运行中。 */
+export interface ApprovalResume {
+  run_id?: number
+  task_record_id?: number
+  ok: boolean
+  dispatched?: boolean
+  reason?: string
+  status?: number
+  approval_id?: number
+  changes?: unknown[]
+  tools?: string[]
+  lease_epoch?: number
+  replayed_from_seq?: number
+  last_seq?: number
+  safe_retry_tools?: string[]
+}
+
+export interface ApprovalDecisionResponse {
+  approval: AssistantApproval
+  resume: ApprovalResume | null
+}
+
+/** POST /assistant/sessions/{id}/cancel/ */
+export interface CancelSessionResponse {
+  task_record_id: number
+  status: 'CANCELLED'
+  cancelled_approvals: number
+}
+
 export interface AssistantSession {
   id: number
   play: number
@@ -33,8 +107,12 @@ export interface AssistantSession {
   status: 'ACTIVE' | 'ARCHIVED'
   total_cost: string
   total_tokens: number
-  /** 运行中的轮次（TaskRecord id）；刷新页面后据此续接 */
+  /** 运行中的轮次（TaskRecord id）；刷新页面后据此续接。等待审批时为 null */
   running_task_id: number | null
+  /** 等待审批的轮次（TaskRecord id）；与 running_task_id 互斥 */
+  waiting_task_id: number | null
+  /** 当前待审批（无则 null）；后端序列化时缺 request context，can_decide 恒为 false */
+  pending_approval: AssistantApproval | null
   /** 事件流最后位置（Redis Stream ID `ms-seq`），续接起点 */
   last_cursor: string | null
   /** 会话预算上限（来自 AgentConfig.assistant_budget.max_cost），未配置为 null */
@@ -410,7 +488,13 @@ export type AssistantEvent =
   | { type: 'error'; seq: string; data: { detail: string } }
   | { type: 'budget_exceeded'; seq: string; data: { total_cost: string; max_cost: string; limit?: string } }
   | { type: 'cancelled'; seq: string; data: Record<string, never> }
-  | { type: 'done'; seq: string; data: { outcome: 'success' | 'error' | 'cancelled' | 'awaiting_user' } }
+  | { type: 'done'; seq: string; data: { outcome: 'success' | 'error' | 'cancelled' | 'awaiting_user' | 'failed' } }
+  /** 等待审批（事件 data 的键是 tool 不是 tool_name；不携带 args_hash/args_summary） */
+  | { type: 'approval_required'; seq: string; data: { approval_id: number; tool: string; tool_use_id: string; risk: string; effect: string; reason: string; expires_at: string } }
+  /** 审批决定（approved/rejected/expired/cancelled）；无 actor_id */
+  | { type: 'approval_decided'; seq: string; data: { approval_id: number; tool_use_id: string; decision: 'approved' | 'rejected' | 'expired' | 'cancelled'; reason: string } }
+  /** 审批过期（随后会发 done { outcome: 'failed' }） */
+  | { type: 'approval_expired'; seq: string; data: { approval_id: number; tool_use_id: string } }
   | { type: 'plan_created'; seq: string; data: PlanCreated }
   | { type: 'plan_progress'; seq: string; data: PlanProgress }
   | { type: 'plan_finished'; seq: string; data: PlanFinished }

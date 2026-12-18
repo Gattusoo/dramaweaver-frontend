@@ -36,7 +36,7 @@ export function SubtitleEditor({ track, episodeId, onClose, onSaved }: {
   return (
     <Modal open title={track ? `编辑 ${track.language} 字幕` : '新建字幕轨'} width={920}
       onCancel={() => !saving && onClose()} onOk={() => form.submit()} confirmLoading={saving}
-      cancelButtonProps={{ disabled: saving }} closable={!saving} maskClosable={!saving} keyboard={!saving}
+      cancelButtonProps={{ disabled: saving }} closable={!saving} mask={{ closable: !saving }} keyboard={!saving}
       okText="保存字幕" cancelText="取消">
       <Form form={form} layout="vertical" initialValues={{ language: track?.language ?? 'zh-CN', cues: track?.subtitle_data ?? [{ start: 0, end: 2, text: '' }] }} onFinish={save} disabled={saving}>
         {error && <Alert type="error" showIcon title={error} style={{ marginBottom: 16 }} />}

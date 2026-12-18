@@ -7,7 +7,7 @@ export interface QuestionCardProps {
   questions: AssistantQuestion[]
   disabled?: boolean
   /** 回答拼成一条普通消息发送（后端 ask_user 约定：下一轮模型从历史中看到问题与回答） */
-  onSubmit: (text: string) => Promise<'ok' | 'queued' | 'busy' | 'queue_full' | 'budget' | 'error'>
+  onSubmit: (text: string) => Promise<'ok' | 'queued' | 'busy' | 'queue_full' | 'budget' | 'approval_pending' | 'error'>
   /** 不回答，改为直接在输入框里说 */
   onSkip: () => void
 }

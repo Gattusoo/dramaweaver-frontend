@@ -1,12 +1,13 @@
 // 创作助手 mock：按脚本依次推送事件，长轮询用等待队列模拟 XREAD BLOCK
 import type {
-  AssistantEvent, AssistantMessage, AssistantProposal, AssistantSession, AssistantQuestion,
-  CompactionData, ContentBlock, EvalData, HarnessSpan, PlanSnapshot, ProposalFields,
-  ReflectionData, SessionTreeEntryNode, ToolErrorData, TreeBranchEntry, TurnTrace,
+  ApprovalResume, ApprovalStatus, AssistantApproval, AssistantEvent, AssistantMessage, AssistantProposal,
+  AssistantSession, AssistantQuestion, CompactionData, ContentBlock, EvalData, HarnessSpan, PlanSnapshot,
+  ProposalFields, ReflectionData, SessionTreeEntryNode, ToolErrorData, TreeBranchEntry, TurnTrace,
 } from '@/types/assistant'
 import type { CharacterRole, Play, Scene, ShotType, TimeOfDay } from '@/types/models'
 import { state as S } from './adapter'
-import { billingReject } from './billing'
+import { billingReject, sessionUser } from './billing'
+import { mockNow } from './deterministic'
 
 type Ctx = { params: string[]; body: any; query: Record<string, any> }
 type Ev = AssistantEvent
@@ -58,6 +59,352 @@ const harnessMock = {
 }
 if (typeof window !== 'undefined') {
   ;(window as Window & { __spHarnessMock?: typeof harnessMock }).__spHarnessMock = harnessMock
+}
+
+/** ── 执行审批（mock 状态机，与 backend approvals.py 对齐）──────────────────
+ *  PENDING → APPROVED/REJECTED → CONSUMED；PENDING → EXPIRED/CANCELLED。
+ *  等待审批时 session.running_task_id 为 null，waiting_task_id 指向等待的轮次。 */
+const APPROVAL_STATUSES: ApprovalStatus[] = ['PENDING', 'APPROVED', 'REJECTED', 'EXPIRED', 'CONSUMED', 'CANCELLED']
+const approvals: AssistantApproval[] = []
+type MockRun = { id: number; sessionId: number; playId: number; taskId: number }
+const runs = new Map<number, MockRun>()
+const taskRun = new Map<number, number>()
+const waitingTasks = new Map<number, number>()
+const approvalTask = new Map<number, number>()
+type PausedTurn = {
+  session: AssistantSession
+  play: Play
+  runId: number
+  taskId: number
+  approvalId: number
+  resume: (decision: 'approved' | 'rejected', reason: string) => void
+}
+const pausedTurns = new Map<number, PausedTurn>()
+const _SENSITIVE_HINTS = ['api_key', 'apikey', 'secret', 'password', 'authorization', 'credential', 'access_token', 'refresh_token', 'token']
+
+function redactApprovalValue(value: unknown, depth = 0): unknown {
+  if (depth > 4) return '…'
+  if (Array.isArray(value)) return value.slice(0, 20).map((v) => redactApprovalValue(v, depth + 1))
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {}
+    for (const [key, item] of Object.entries(value as Record<string, unknown>).slice(0, 50)) {
+      out[key] = _SENSITIVE_HINTS.some((hint) => key.toLowerCase().includes(hint))
+        ? '***'
+        : redactApprovalValue(item, depth + 1)
+    }
+    return out
+  }
+  if (typeof value === 'string' && value.length > 200) return `${value.slice(0, 200)}…`
+  return value
+}
+
+function approvalArgsSummary(input: Record<string, unknown>): Record<string, unknown> {
+  return redactApprovalValue(input) as Record<string, unknown>
+}
+
+/** 64 位确定性十六进制 hash（mock 用；真实后端是 sha256） */
+function approvalArgsHash(toolName: string, input: Record<string, unknown>): string {
+  const text = `${toolName}:${JSON.stringify(input)}`
+  return Array.from({ length: 8 }, (_, i) => revisionOf(`${i}:${text}`)).join('')
+}
+
+/** 审批有效期：localStorage `sp-mock-approval-ttl`（秒）仅用于验收过期流程，默认 900 */
+function approvalTtlMs(): number {
+  const raw = typeof localStorage !== 'undefined' ? Number(localStorage.getItem('sp-mock-approval-ttl')) : NaN
+  return (Number.isFinite(raw) && raw > 0 ? raw : 900) * 1000
+}
+
+const canReadPlay = (playId: number, user = sessionUser()) => {
+  if (user.is_platform_admin) return true
+  return S.findPlay(playId).members.some((m) => m.user === user.id)
+}
+
+/** 列表/详情/run approvals 的角度：can_decide 按当前请求用户准确计算 */
+const serializeApproval = (a: AssistantApproval, user = sessionUser()): AssistantApproval => ({
+  ...a,
+  can_decide: a.status === 'PENDING' && a.payer === user.id,
+})
+
+/** 会话上的 pending_approval 复现后端序列化器缺 request context 的现状：can_decide 恒为 false */
+const serializeSessionPending = (a: AssistantApproval): AssistantApproval => ({ ...a, can_decide: false })
+
+function sessionView(s: AssistantSession): AssistantSession {
+  const pending = approvals.find((a) => a.session === s.id && a.status === 'PENDING')
+  return {
+    ...s,
+    waiting_task_id: waitingTasks.get(s.id) ?? null,
+    pending_approval: pending ? serializeSessionPending(pending) : null,
+  }
+}
+
+function emitApprovalDecided(a: AssistantApproval, decision: 'approved' | 'rejected' | 'expired' | 'cancelled', reason = '') {
+  const s = sessions.find((x) => x.id === a.session)
+  if (!s) return
+  emit(s, 'approval_decided', {
+    approval_id: a.id,
+    tool_use_id: a.tool_use_id,
+    decision,
+    reason: (reason || '').slice(0, 500),
+  })
+}
+
+/** 过期/作废：失败等待中的任务（approval_expired + done failed） */
+function failWaitingTurn(a: AssistantApproval) {
+  const taskId = approvalTask.get(a.id)
+  const paused = taskId != null ? pausedTurns.get(taskId) : undefined
+  const s = paused?.session ?? sessions.find((x) => x.id === a.session)
+  if (!paused || !s) return
+  pausedTurns.delete(paused.taskId)
+  if (waitingTasks.get(s.id) === paused.taskId) waitingTasks.delete(s.id)
+  if (s.running_task_id === paused.taskId) s.running_task_id = null
+  turnTraces.set(paused.taskId, { status: 'FAILED' })
+  emit(s, 'approval_expired', { approval_id: a.id, tool_use_id: a.tool_use_id })
+  emit(s, 'done', { outcome: 'failed' })
+}
+
+/** 惰性过期：GET session / run approvals / messages / cancel 等入口调用（与后端一致，GET 列表不调用） */
+function expireStale(sessionId?: number) {
+  const now = mockNow()
+  const stale = approvals
+    .filter((a) => a.status === 'PENDING' && (sessionId == null || a.session === sessionId) && Date.parse(a.expires_at) <= now)
+    .sort((a, b) => Date.parse(a.requested_at) - Date.parse(b.requested_at) || a.id - b.id)
+  for (const a of stale) {
+    if (a.status !== 'PENDING') continue
+    const at = new Date(now).toISOString()
+    a.status = 'EXPIRED'
+    a.decided_at = at
+    a.decision_reason = '审批已过期'
+    a.updated_at = at
+    emitApprovalDecided(a, 'expired', '审批已过期')
+    failWaitingTurn(a)
+  }
+}
+
+/** 作废某任务下所有未消费审批（PENDING/APPROVED → CANCELLED），返回作废数量 */
+function cancelApprovalsForTask(taskId: number, reason: string): number {
+  const runId = taskRun.get(taskId)
+  if (runId == null) return 0
+  let count = 0
+  for (const a of approvals) {
+    if (a.run !== runId || (a.status !== 'PENDING' && a.status !== 'APPROVED')) continue
+    a.status = 'CANCELLED'
+    a.decided_at = new Date(mockNow()).toISOString()
+    a.decision_reason = reason
+    a.updated_at = a.decided_at
+    emitApprovalDecided(a, 'cancelled', reason)
+    count += 1
+  }
+  return count
+}
+
+function mockApprovalById(id: number): AssistantApproval | null {
+  return approvals.find((a) => a.id === id) ?? null
+}
+
+/** mock 故障注入 / 验收辅助（浏览器验收用）：window.__spApprovalMock */
+const approvalMock = {
+  failNextDecide: null as null | { status?: number; body?: Record<string, unknown> },
+  /** 下一次批准/拒绝已落库但不恢复执行（模拟后端 200 + resume.ok=false） */
+  failNextResume: null as string | null,
+  /** 调整会话累计费用（验收等待期间预算耗尽的上下文失效分支） */
+  setSessionCost(sessionId: number, totalCost: number | string) {
+    const s = sessions.find((x) => x.id === sessionId)
+    if (!s) return false
+    s.total_cost = String(totalCost)
+    return true
+  },
+  list() {
+    return approvals.map((a) => ({ ...a }))
+  },
+  /** 进行中的 mock 请求数（含模拟延迟）：等待本轮收尾刷新（run approvals / getSession）落地后再做时间敏感操作 */
+  inflight() {
+    return S.inflight()
+  },
+  expireNow(approvalId: number) {
+    const a = mockApprovalById(approvalId)
+    if (!a) return false
+    a.expires_at = new Date(mockNow() - 1000).toISOString()
+    expireStale(a.session)
+    return true
+  },
+  /** 仅把 PENDING 审批的 expires_at 置为过去（不触发惰性过期），验收 decide 的「过期优先」分支 */
+  markExpiryPassed(approvalId: number) {
+    const a = mockApprovalById(approvalId)
+    if (!a || a.status !== 'PENDING') return false
+    a.expires_at = new Date(mockNow() - 1000).toISOString()
+    return true
+  },
+  /** 把所有 PENDING 审批置为过期并触发惰性过期（视觉审计「过期只读」用） */
+  expireAll() {
+    const sessionsToExpire = new Set<number>()
+    for (const a of approvals) {
+      if (a.status !== 'PENDING') continue
+      a.expires_at = new Date(mockNow() - 1000).toISOString()
+      sessionsToExpire.add(a.session)
+    }
+    for (const sid of sessionsToExpire) expireStale(sid)
+    return approvals.filter((a) => a.status === 'EXPIRED').length
+  },
+  /** 重复投递 approval_required 事件：验证前端事件幂等（不重复弹层/不重复条目） */
+  duplicateRequired(approvalId: number) {
+    const a = mockApprovalById(approvalId)
+    const s = a ? sessions.find((x) => x.id === a.session) : undefined
+    if (!a || !s) return false
+    emit(s, 'approval_required', {
+      approval_id: a.id, tool: a.tool_name, tool_use_id: a.tool_use_id,
+      risk: a.risk, effect: a.effect, reason: a.reason, expires_at: a.expires_at,
+    })
+    return true
+  },
+  setPayer(approvalId: number, payer: number) {
+    const a = mockApprovalById(approvalId)
+    if (!a) return false
+    a.payer = payer
+    return true
+  },
+  /** 调整成员角色（验收非付款方只读 / 权限撤销导致的 approval_invalidated）；role=null 移出成员 */
+  setMemberRole(playId: number, userId: number, role: 'owner' | 'editor' | 'viewer' | null) {
+    let play: Play
+    try {
+      play = S.findPlay(playId)
+    } catch {
+      return false
+    }
+    const idx = play.members.findIndex((m) => m.user === userId)
+    if (role == null) {
+      if (idx >= 0) play.members.splice(idx, 1)
+    } else if (idx >= 0) {
+      play.members[idx] = { ...play.members[idx], role }
+    } else {
+      play.members.push({ user: userId, username: `user${userId}`, role, accepted_at: S.nowIso() })
+    }
+    return true
+  },
+  reset() {
+    approvals.length = 0
+    runs.clear()
+    taskRun.clear()
+    waitingTasks.clear()
+    approvalTask.clear()
+    pausedTurns.clear()
+    approvalMock.failNextDecide = null
+    approvalMock.failNextResume = null
+  },
+}
+if (typeof window !== 'undefined') {
+  ;(window as Window & { __spApprovalMock?: typeof approvalMock }).__spApprovalMock = approvalMock
+}
+
+/** ── 视觉审计场景种子（window.__spApprovalScenario，由 tests/visual_audit.mjs 注入）──
+ *  mode=dialog：等待审批会话（弹层自动打开 + 等待条）；
+ *  mode=inbox：同上 + 已消费/已拒绝历史（关闭弹层后切「审批」页签看待办与历史）；
+ *  mode=expired：无 PENDING，含已消费/已拒绝/已过期历史（展开历史点「查看」看只读弹层）。 */
+type ApprovalVisualMode = 'dialog' | 'inbox' | 'expired'
+declare global {
+  interface Window {
+    __spApprovalScenario?: { mode?: ApprovalVisualMode; playId?: number }
+  }
+}
+let approvalScenarioSeeded = false
+
+function ensureApprovalScenario() {
+  if (approvalScenarioSeeded || typeof window === 'undefined') return
+  const scenario = window.__spApprovalScenario
+  const mode = scenario?.mode
+  if (mode !== 'dialog' && mode !== 'inbox' && mode !== 'expired') return
+  approvalScenarioSeeded = true
+  const playId = scenario?.playId ?? 1
+  let p: Play
+  try {
+    p = S.findPlay(playId)
+  } catch {
+    return
+  }
+  const user = sessionUser()
+  const now = mockNow()
+  const at = new Date(now).toISOString()
+  const sid = S.nextId()
+  const s: AssistantSession = {
+    id: sid, play: p.id, user: user.id, title: '保存记忆：女主当众反击设定', status: 'ACTIVE',
+    total_cost: '0.004200', total_tokens: 480, running_task_id: null, waiting_task_id: null,
+    pending_approval: null, last_cursor: null, max_cost: '0.050000', created_at: at, updated_at: at,
+  }
+  sessions.push(s)
+  const content = '# 短剧创作约定\n\n- 女主在结尾当众反击，强化反转'
+  const args = { content, revision: EMPTY_REVISION }
+  const toolUseId = `toolu_seed_${sid}`
+  pushMessage(s, 'user', '请保存记忆：女主当众反击设定')
+  const assistantMsg = pushMessage(s, 'assistant', [
+    { type: 'text', text: '这个操作需要你的执行审批，批准后才会继续。' },
+    { type: 'tool_use', id: toolUseId, name: 'memory_save', input: args },
+  ])
+  const seedApproval = (
+    id: number, runId: number, toolUse: string, inputArgs: Record<string, unknown>,
+    status: ApprovalStatus, requestedAt: number, expiresAt: number,
+    extra: Partial<AssistantApproval> = {},
+  ): AssistantApproval => ({
+    id, run: runId, session: sid, play: p.id, tool_name: 'memory_save', tool_use_id: toolUse,
+    assistant_message: assistantMsg.id,
+    args_hash: approvalArgsHash('memory_save', inputArgs), args_summary: approvalArgsSummary(inputArgs),
+    risk: 'high', effect: 'write', stage: 'execution', status, scope: 'once',
+    policy_fingerprint: 'mock-policy-v1', payer: user.id, requested_by: user.id,
+    reason: 'execution_approval_required',
+    requested_at: new Date(requestedAt).toISOString(), expires_at: new Date(expiresAt).toISOString(),
+    decided_by: null, decided_at: null, decision_reason: '', consumed_at: null, resume_seq: 0,
+    can_decide: false, created_at: new Date(requestedAt).toISOString(), updated_at: new Date(expiresAt).toISOString(),
+    ...extra,
+  })
+  const registerRun = (runId: number, approvalId: number, taskId: number) => {
+    runs.set(runId, { id: runId, sessionId: sid, playId: p.id, taskId })
+    taskRun.set(taskId, runId)
+    approvalTask.set(approvalId, taskId)
+  }
+  if (mode === 'dialog' || mode === 'inbox') {
+    const runId = S.nextId()
+    const taskId = S.nextId()
+    const approvalId = S.nextId()
+    approvals.push(seedApproval(approvalId, runId, toolUseId, args, 'PENDING', now, now + 15 * 60_000))
+    registerRun(runId, approvalId, taskId)
+    waitingTasks.set(sid, taskId)
+  }
+  if (mode === 'inbox' || mode === 'expired') {
+    const rejRun = S.nextId()
+    const rejTask = S.nextId()
+    const rejId = S.nextId()
+    approvals.push(seedApproval(
+      rejId, rejRun, `toolu_seed_${sid}_rej`,
+      { content: '# 短剧创作约定\n\n- 这条不需要写入', revision: EMPTY_REVISION },
+      'REJECTED', now - 12 * 60_000, now + 3 * 60_000,
+      {
+        decided_by: user.id, decided_at: new Date(now - 11 * 60_000).toISOString(),
+        decision_reason: '这条不需要写入',
+      },
+    ))
+    registerRun(rejRun, rejId, rejTask)
+    const conRun = S.nextId()
+    const conTask = S.nextId()
+    const conId = S.nextId()
+    approvals.push(seedApproval(
+      conId, conRun, `toolu_seed_${sid}_con`,
+      { content: '# 短剧创作约定\n\n- 女主当众反击设定', revision: EMPTY_REVISION },
+      'CONSUMED', now - 6 * 60_000, now + 9 * 60_000,
+      {
+        decided_by: user.id, decided_at: new Date(now - 5 * 60_000).toISOString(),
+        consumed_at: new Date(now - 5 * 60_000).toISOString(), decision_reason: '同意写入记忆',
+      },
+    ))
+    registerRun(conRun, conId, conTask)
+  }
+  if (mode === 'expired') {
+    const expRun = S.nextId()
+    const expTask = S.nextId()
+    const expId = S.nextId()
+    approvals.push(seedApproval(
+      expId, expRun, toolUseId, args, 'EXPIRED', now - 16 * 60_000, now - 60_000,
+      { decided_at: new Date(now - 1000).toISOString(), decision_reason: '审批已过期' },
+    ))
+    registerRun(expRun, expId, expTask)
+  }
 }
 
 function planProgress(steps: PlanSnapshot['steps']) {
@@ -366,6 +713,124 @@ function runTurn(s: AssistantSession, p: Play, prompt: string) {
   const evalDemo = /评估|诊断/.test(prompt)
   const compactDemo = /压缩/.test(prompt)
   const duplicateSpanDemo = /重复事件/.test(prompt)
+  // 执行审批演示：memory_save（stage=execution / effect=write / risk=high）触发等待审批
+  const isApprovalDemo = /审批|保存记忆|写入记忆|直接写入|更新记忆|更新长期记忆/.test(prompt)
+
+  if (isApprovalDemo) {
+    const step = stepMs()
+    const toolUseId = `toolu_${S.nextId()}`
+    const runId = S.nextId()
+    const content = `用户要求：${prompt.slice(0, 80)}`
+    const args: Record<string, unknown> = {
+      content,
+      revision: (memories.get(p.id) ?? { revision: EMPTY_REVISION }).revision,
+    }
+    const approvalId = S.nextId()
+    let assistantMsgId: number | null = null
+    let approvalCreated = false
+    const steps: (() => void)[] = [
+      () => {
+        pushSpan({
+          span_id: 's1', parent_id: null, kind: 'model_call', name: 'mock-tools', duration_ms: 320, status: 'ok',
+          attributes: { provider: 'Mock', model: 'mock-tools', iteration: 1, input_tokens: 320, output_tokens: 96, cost: 0.0032, triggered_by_tool: null },
+        })
+        const msg = pushMessage(s, 'assistant', [
+          { type: 'text', text: '这个操作需要你的执行审批，批准后才会继续。' },
+          { type: 'tool_use', id: toolUseId, name: 'memory_save', input: args },
+        ])
+        assistantMsgId = msg.id
+        emit(s, 'message', msg)
+        emit(s, 'tool_call', { tool_use_id: toolUseId, name: 'memory_save', input: args })
+      },
+      () => {
+        if (assistantMsgId == null || approvalCreated) return
+        approvalCreated = true
+        const now = mockNow()
+        const at = new Date(now).toISOString()
+        const approval: AssistantApproval = {
+          id: approvalId, run: runId, session: s.id, play: p.id,
+          tool_name: 'memory_save', tool_use_id: toolUseId, assistant_message: assistantMsgId,
+          args_hash: approvalArgsHash('memory_save', args),
+          args_summary: approvalArgsSummary(args),
+          risk: 'high', effect: 'write', stage: 'execution', status: 'PENDING', scope: 'once',
+          policy_fingerprint: 'mock-policy-v1', payer: s.user, requested_by: s.user,
+          reason: 'execution_approval_required', requested_at: at,
+          expires_at: new Date(now + approvalTtlMs()).toISOString(),
+          decided_by: null, decided_at: null, decision_reason: '', consumed_at: null,
+          resume_seq: 0, can_decide: false, created_at: at, updated_at: at,
+        }
+        approvals.push(approval)
+        runs.set(runId, { id: runId, sessionId: s.id, playId: p.id, taskId: recordId })
+        taskRun.set(recordId, runId)
+        approvalTask.set(approval.id, recordId)
+        waitingTasks.set(s.id, recordId)
+        s.running_task_id = null
+        pausedTurns.set(recordId, {
+          session: s, play: p, runId, taskId: recordId, approvalId: approval.id,
+          resume: (decision, reasonText) => {
+            const approved = decision === 'approved'
+            pausedTurns.delete(recordId)
+            if (waitingTasks.get(s.id) === recordId) waitingTasks.delete(s.id)
+            s.running_task_id = recordId
+            const timer = window.setTimeout(() => {
+              if (approved) {
+                approval.status = 'CONSUMED'
+                approval.consumed_at = new Date(mockNow()).toISOString()
+                approval.updated_at = approval.consumed_at
+                memories.set(p.id, {
+                  content,
+                  revision: revisionOf(content),
+                  updated_at: approval.consumed_at,
+                })
+              }
+              const result: ContentBlock = approved
+                ? { type: 'tool_result', tool_use_id: toolUseId, content: JSON.stringify({ saved: true }) }
+                : {
+                    type: 'tool_result', tool_use_id: toolUseId, is_error: true,
+                    content: JSON.stringify({ error: 'approval_rejected', reason: reasonText || '用户拒绝了该操作' }),
+                  }
+              emit(s, 'message', pushMessage(s, 'tool', [result]))
+              emit(s, 'tool_result', { tool_use_id: toolUseId, is_error: !approved })
+              pushSpan({
+                span_id: 's2', parent_id: null, kind: 'tool_call', name: 'memory_save', duration_ms: 120,
+                status: approved ? 'ok' : 'error',
+                attributes: {
+                  tool: 'memory_save', args_summary: JSON.stringify(approvalArgsSummary(args)), is_error: !approved,
+                  attempts: 1, retries: 0, repaired: false, error_class: approved ? null : 'REJECTED',
+                  fallback_chain: [], terminated: false, stop_reason: null,
+                },
+              })
+              pushSpan({
+                span_id: 's3', parent_id: null, kind: 'model_call', name: 'mock-tools', duration_ms: 210, status: 'ok',
+                attributes: {
+                  provider: 'Mock', model: 'mock-tools', iteration: 2, input_tokens: 300, output_tokens: 80,
+                  cost: 0.0021, triggered_by_tool: 'memory_save',
+                },
+              })
+              const text = approved ? '已完成「更新长期记忆」。' : '已收到拒绝，未执行该操作。'
+              emit(s, 'message', pushMessage(s, 'assistant', [{ type: 'text', text }]))
+              saveTrace('success')
+              finish(s, 'success')
+            }, step)
+            timers.set(s.id, [timer])
+          },
+        })
+        emit(s, 'approval_required', {
+          approval_id: approval.id, tool: approval.tool_name, tool_use_id: approval.tool_use_id,
+          risk: approval.risk, effect: approval.effect, reason: approval.reason, expires_at: approval.expires_at,
+        })
+        // 重复投递同一 approval_required：验证前端按 approval_id 幂等（不重复弹层/不重复条目）
+        if (localStorage.getItem('sp-mock-dup-approval-event') === '1') {
+          emit(s, 'approval_required', {
+            approval_id: approval.id, tool: approval.tool_name, tool_use_id: approval.tool_use_id,
+            risk: approval.risk, effect: approval.effect, reason: approval.reason, expires_at: approval.expires_at,
+          })
+        }
+      },
+    ]
+    timers.set(s.id, steps.map((fn, i) => window.setTimeout(fn, step * (i + 1))))
+    return
+  }
 
   const planId = S.nextId()
   const overviewId = `toolu_${S.nextId()}`
@@ -566,6 +1031,119 @@ const findProposal = (id: number) => {
 /** 与后端一致：大纲、删除镜头、生成请求不支持 redo（redo=true 返回 400） */
 const NO_REDO = new Set(['OUTLINE', 'SHOT_DELETE', 'GENERATION'])
 
+/** 审批列表过滤：status 大小写不敏感，非法值 → 空；session/run/play 非数字 → 空 */
+function filterApprovalList(list: AssistantApproval[], query: Record<string, any>, user = sessionUser()): AssistantApproval[] {
+  let rows = list.filter((a) => canReadPlay(a.play, user))
+  if (query.status) {
+    const upper = String(query.status).toUpperCase()
+    rows = APPROVAL_STATUSES.includes(upper as ApprovalStatus)
+      ? rows.filter((a) => a.status === upper)
+      : []
+  }
+  for (const [param, field] of [['session', 'session'], ['run', 'run'], ['play', 'play']] as const) {
+    const value = query[param]
+    if (!value) continue
+    const text = String(value).trim()
+    rows = /^\d+$/.test(text) ? rows.filter((a) => a[field] === Number(text)) : []
+  }
+  return rows
+}
+
+function decideMockApproval(approvalId: number, decision: 'approved' | 'rejected', body: any) {
+  const user = sessionUser()
+  const a = mockApprovalById(approvalId)
+  // 非成员 / 不存在：与后端 get_object 一致返回 404
+  if (!a || !canReadPlay(a.play, user)) throw S.httpError(404, { detail: '未找到。' })
+  const reason = body?.reason ?? ''
+  if (typeof reason !== 'string') {
+    throw S.httpError(400, { detail: '参数校验失败', errors: { reason: ['应为字符串'] } })
+  }
+  if (reason.length > 2000) {
+    throw S.httpError(400, { detail: '参数校验失败', errors: { reason: ['过长（上限2000字）'] } })
+  }
+  const expected = body?.expected_args_hash ?? ''
+  if (typeof expected !== 'string' || expected.length > 64) {
+    throw S.httpError(400, { detail: '参数校验失败', errors: { expected_args_hash: ['应为不超过64字符的字符串'] } })
+  }
+  if (approvalMock.failNextDecide) {
+    const injected = approvalMock.failNextDecide
+    approvalMock.failNextDecide = null
+    throw S.httpError(injected.status ?? 409, injected.body ?? { detail: '审批操作失败', reason: 'approval_policy_changed' })
+  }
+  const now = mockNow()
+  const nowIso = new Date(now).toISOString()
+  // 后端 decide 顺序：过期优先于付款方/状态校验（过期 → 409 approval_expired）
+  if (a.status === 'PENDING' && Date.parse(a.expires_at) <= now) {
+    a.status = 'EXPIRED'
+    a.decided_at = nowIso
+    a.decision_reason = '审批已过期'
+    a.updated_at = nowIso
+    emitApprovalDecided(a, 'expired', '审批已过期')
+    failWaitingTurn(a)
+    throw S.httpError(409, { detail: '审批已过期', reason: 'approval_expired' })
+  }
+  if (user.id !== a.payer) {
+    throw S.httpError(403, { detail: '只有付款方可以审批', reason: 'approval_payer_mismatch' })
+  }
+  if (a.status !== 'PENDING') {
+    const code = a.status === 'CONSUMED' ? 'approval_consumed' : 'approval_not_pending'
+    throw S.httpError(409, { detail: '审批已处理', reason: code })
+  }
+  if (expected.trim() && expected.trim() !== a.args_hash) {
+    // 参数不匹配：审批保持 PENDING，不标记为已批准
+    throw S.httpError(409, { detail: '审批参数已变化', reason: 'approval_invalidated' })
+  }
+  // validate_context（对齐后端 approvals.py）：payer/play 未变、仍有写权限（成员表 owner/editor）、未超预算
+  const play = S.findPlay(a.play)
+  const session = sessions.find((x) => x.id === a.session)
+  const member = play.members.find((m) => m.user === a.payer)
+  const canWrite = Boolean(member && (member.role === 'owner' || member.role === 'editor'))
+  const overBudget = Boolean(session?.max_cost && Number(session.total_cost) >= Number(session.max_cost))
+  let invalidReason = ''
+  if (!session || session.user !== a.payer) invalidReason = 'approval_payer_changed'
+  else if (a.play !== session.play) invalidReason = 'approval_play_changed'
+  else if (!canWrite) invalidReason = 'approval_permission_revoked'
+  else if (overBudget) invalidReason = 'approval_budget_exceeded'
+  if (invalidReason) {
+    a.status = 'CANCELLED'
+    a.decided_at = nowIso
+    a.decision_reason = `审批上下文已变化：${invalidReason}`
+    a.updated_at = nowIso
+    emitApprovalDecided(a, 'cancelled', a.decision_reason)
+    failWaitingTurn(a)
+    throw S.httpError(409, { detail: '审批上下文已变化，请重新发起', reason: 'approval_invalidated' })
+  }
+  a.status = decision === 'approved' ? 'APPROVED' : 'REJECTED'
+  a.decided_by = user.id
+  a.decided_at = nowIso
+  a.decision_reason = reason.slice(0, 2000)
+  a.updated_at = nowIso
+  emitApprovalDecided(a, decision, a.decision_reason)
+  const taskId = approvalTask.get(a.id)
+  const paused = taskId != null ? pausedTurns.get(taskId) : undefined
+  let resume: ApprovalResume
+  if (paused) {
+    const failReason = approvalMock.failNextResume
+    if (failReason) {
+      // 审批决定已落库，但恢复失败（对齐后端 resume.ok=false：任务转恢复确认，不再等待审批）
+      approvalMock.failNextResume = null
+      pausedTurns.delete(paused.taskId)
+      if (waitingTasks.get(paused.session.id) === paused.taskId) waitingTasks.delete(paused.session.id)
+      turnTraces.set(paused.taskId, { status: 'FAILED' })
+      resume = { run_id: paused.runId, task_record_id: paused.taskId, ok: false, reason: failReason, status: 409 }
+    } else {
+      paused.resume(decision, reason)
+      resume = {
+        run_id: paused.runId, task_record_id: paused.taskId, ok: true, dispatched: true,
+        lease_epoch: 1, replayed_from_seq: 0, last_seq: 0, safe_retry_tools: [], status: 202,
+      }
+    }
+  } else {
+    resume = { run_id: a.run, task_record_id: taskId, ok: false, reason: 'not_resumable', status: 409 }
+  }
+  return { approval: serializeApproval(a, user), resume }
+}
+
 export const assistantRoutes: Record<string, (ctx: Ctx) => unknown> = {
   // 实时通道降级判据与本人信任分级（mock 开关：sp-mock-realtime / sp-mock-trust）
   'GET /assistant/realtime/config/': () => {
@@ -580,21 +1158,66 @@ export const assistantRoutes: Record<string, (ctx: Ctx) => unknown> = {
       level: score < 0.3 ? 'cautious' : score <= 0.7 ? 'standard' : 'trusted',
     }
   },
-  'GET /assistant/sessions/': ({ query }) => S.paginate(sessions.filter((s) => s.play === Number(query.play)).toReversed(), query),
+  'GET /assistant/sessions/': ({ query }) => {
+    ensureApprovalScenario()
+    return S.paginate(
+      sessions.filter((s) => s.play === Number(query.play)).toReversed().map(sessionView),
+      query,
+    )
+  },
   'POST /assistant/sessions/': ({ body }) => {
     S.findPlay(body.play_id)
-    const s: AssistantSession = { id: S.nextId(), play: body.play_id, user: 1, title: '新会话', status: 'ACTIVE', total_cost: '0', total_tokens: 0, running_task_id: null, last_cursor: null, max_cost: '0.050000', created_at: S.nowIso(), updated_at: S.nowIso() }
+    const s: AssistantSession = {
+      id: S.nextId(), play: body.play_id, user: sessionUser().id, title: '新会话', status: 'ACTIVE',
+      total_cost: '0', total_tokens: 0, running_task_id: null, waiting_task_id: null, pending_approval: null,
+      last_cursor: null, max_cost: '0.050000', created_at: S.nowIso(), updated_at: S.nowIso(),
+    }
     sessions.push(s)
-    return s
+    return sessionView(s)
   },
   'GET /assistant/sessions/(\\d+)/': ({ params }) => {
     const s = findSession(+params[0])
-    return { ...s, messages: messages.get(s.id) ?? [] }
+    // 后端序列化 running_task_id / waiting_task_id / pending_approval 时触发惰性过期
+    expireStale(s.id)
+    return { ...sessionView(s), messages: messages.get(s.id) ?? [] }
   },
   'POST /assistant/sessions/(\\d+)/messages/': ({ params, body }) => {
     const s = findSession(+params[0])
     const content = String(body.text ?? '').trim()
     if (!content) throw S.httpError(400, { text: ['消息不能为空'] })
+    expireStale(s.id)
+    // 等待审批中：新消息返回 409 approval_pending，不创建新轮次（与后端 _approval_pending_response 对齐）
+    const waiting = waitingTasks.get(s.id)
+    if (waiting != null) {
+      const pending = approvals.find((a) => a.session === s.id && a.status === 'PENDING')
+      const payload: Record<string, unknown> = {
+        detail: '当前轮次等待审批，请先批准或拒绝',
+        reason: 'approval_pending',
+        task_record_id: waiting,
+      }
+      if (pending) {
+        payload.approval_id = pending.id
+        payload.tool_name = pending.tool_name
+        payload.expires_at = pending.expires_at
+        throw S.httpError(409, payload)
+      }
+      const runId = taskRun.get(waiting)
+      const run = runId != null ? runs.get(runId) : undefined
+      if (run) payload.run_id = run.id
+      const runApprovals = run ? approvals.filter((a) => a.run === run.id) : []
+      const decided = runApprovals.some((a) => a.status === 'APPROVED' || a.status === 'REJECTED')
+      payload.can_resume = decided
+      if (!decided) {
+        const statuses = new Set(runApprovals.map((a) => a.status))
+        payload.can_resume_reason = statuses.has('EXPIRED')
+          ? 'approval_expired'
+          : statuses.has('CANCELLED')
+            ? 'approval_cancelled'
+            : 'approval_missing'
+        payload.detail = '当前轮次等待审批但没有可用的审批决定，无法恢复；可用 task_record_id 调用取消接口结束该轮次'
+      }
+      throw S.httpError(409, payload)
+    }
     // Phase 3.2（realtime D5）：运行中 → 有界指令队列（开关关闭保持既有 409）
     if (s.running_task_id) {
       if (!realtimeEnabled()) throw S.httpError(409, { detail: '上一轮还在进行，请稍候或先停止' })
@@ -630,12 +1253,68 @@ export const assistantRoutes: Record<string, (ctx: Ctx) => unknown> = {
   },
   'POST /assistant/sessions/(\\d+)/cancel/': ({ params }) => {
     const s = findSession(+params[0])
+    expireStale(s.id)
+    let taskId: number | null = null
+    let mode: 'running' | 'waiting' | null = null
     if (s.running_task_id) {
-      // 取消后轮次可能没有 trace；trace 端点返回轮次状态而不是 404
-      turnTraces.set(s.running_task_id, { status: 'CANCELLED' })
-      finish(s, 'cancelled')
+      taskId = s.running_task_id
+      mode = 'running'
+    } else if (waitingTasks.get(s.id) != null) {
+      taskId = waitingTasks.get(s.id)!
+      mode = 'waiting'
     }
-    return null
+    if (taskId == null || mode == null) {
+      throw S.httpError(409, { detail: '没有运行中的轮次' })
+    }
+    const cancelledApprovals = cancelApprovalsForTask(taskId, '轮次已取消')
+    pausedTurns.delete(taskId)
+    turnTraces.set(taskId, { status: 'CANCELLED' })
+    if (mode === 'running') {
+      // 取消后轮次可能没有 trace；trace 端点返回轮次状态而不是 404
+      finish(s, 'cancelled')
+    } else {
+      waitingTasks.delete(s.id)
+      s.running_task_id = null
+      emit(s, 'cancelled', {})
+      emit(s, 'done', { outcome: 'cancelled' })
+    }
+    return { task_record_id: taskId, status: 'CANCELLED', cancelled_approvals: cancelledApprovals }
+  },
+
+  // ---- 执行审批（AssistantApprovalViewSet / AssistantRunViewSet.approvals）----
+  'GET /assistant/approvals/': ({ query }) => {
+    ensureApprovalScenario()
+    const user = sessionUser()
+    const rows = filterApprovalList(approvals, query, user)
+      .sort((a, b) => Date.parse(b.requested_at) - Date.parse(a.requested_at) || b.id - a.id)
+      .map((a) => serializeApproval(a, user))
+    return S.paginate(rows, query)
+  },
+  'GET /assistant/approvals/(\\d+)/': ({ params }) => {
+    const user = sessionUser()
+    const a = mockApprovalById(+params[0])
+    if (!a || !canReadPlay(a.play, user)) throw S.httpError(404, { detail: '未找到。' })
+    return serializeApproval(a, user)
+  },
+  'POST /assistant/approvals/(\\d+)/approve/': ({ params, body }) =>
+    decideMockApproval(+params[0], 'approved', body),
+  'POST /assistant/approvals/(\\d+)/reject/': ({ params, body }) =>
+    decideMockApproval(+params[0], 'rejected', body),
+  'GET /assistant/runs/(\\d+)/approvals/': ({ params, query }) => {
+    const user = sessionUser()
+    const run = runs.get(+params[0])
+    if (!run || !canReadPlay(run.playId, user)) throw S.httpError(404, { detail: '未找到。' })
+    // 该端点先对会话做惰性过期（对齐后端 AssistantRunViewSet.approvals）
+    expireStale(run.sessionId)
+    let rows = approvals.filter((a) => a.run === run.id)
+    if (query.status) {
+      const upper = String(query.status).toUpperCase()
+      rows = APPROVAL_STATUSES.includes(upper as ApprovalStatus)
+        ? rows.filter((a) => a.status === upper)
+        : []
+    }
+    rows = rows.sort((a, b) => Date.parse(a.requested_at) - Date.parse(b.requested_at) || a.id - b.id)
+    return { run_id: run.id, approvals: rows.map((a) => serializeApproval(a, user)) }
   },
 
   // ---- Harness：轮次 trace / 会话树 / 压缩 / 计划（与后端 views.py 同构）----

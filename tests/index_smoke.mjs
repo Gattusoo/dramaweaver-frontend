@@ -63,10 +63,33 @@ check('反向依赖与入口可达性已记录', () => {
   assert.ok(index.unreachableSourceFiles.includes('src/pages/admin/plays/EpisodeTable.tsx'))
 })
 
-check('默认 8 / 扩展 20 套件保留 CORE 展开关系', () => {
+check('默认 8 / 扩展 21 套件保留 CORE 展开关系', () => {
   assert.equal(index.tests.coreMockSuites.length, 8)
-  assert.equal(index.tests.allMockSuites.length, 20)
+  assert.equal(index.tests.allMockSuites.length, 21)
+  assert.ok(index.tests.allMockSuites.includes('tests/approval_smoke.mjs'))
+  assert.ok(index.tests.backendDrivers.includes('tests/smoke_approvals.py'))
   for (const suite of index.tests.coreMockSuites) assert.ok(index.tests.allMockSuites.includes(suite))
+})
+
+check('审批端点与审批组件索引可达（执行审批消费）', () => {
+  const approvals = [
+    ...query('--endpoint', '/assistant/approvals/'),
+    ...query('--endpoint', '/assistant/runs/{runId}/approvals/'),
+  ]
+  const owners = approvals
+    .filter((endpoint) => endpoint.path.startsWith('/assistant/approvals/') || endpoint.path === '/assistant/runs/{runId}/approvals/')
+    .map((endpoint) => endpoint.owner)
+  for (const owner of ['assistantApi.listApprovals', 'assistantApi.getApproval', 'assistantApi.listRunApprovals', 'assistantApi.approveApproval', 'assistantApi.rejectApproval']) {
+    assert.ok(owners.includes(owner), `缺端点 owner ${owner}`)
+  }
+  const consumed = approvals.find((endpoint) => endpoint.owner === 'assistantApi.approveApproval')
+  assert.ok(consumed?.directConsumers.includes('src/hooks/useAssistantSession.ts'))
+  const dialog = query('--file', 'src/components/assistant/ApprovalDialog.tsx')[0]
+  assert.ok(dialog.importedBy.includes('src/pages/studio/StudioWorkspace.tsx'))
+  const inbox = query('--file', 'src/components/assistant/ApprovalInbox.tsx')[0]
+  assert.ok(inbox.importedBy.includes('src/pages/studio/StudioCanvas.tsx'))
+  const util = query('--file', 'src/utils/approval.ts')[0]
+  assert.ok(util.importedBy.includes('src/hooks/useAssistantSession.ts'))
 })
 
 check('源码变化会让已提交索引过期', () => {

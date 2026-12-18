@@ -9,7 +9,11 @@
  *   node tests/visual_audit.mjs --routes create,plays   # Windows/MSYS 下不要写前导 /
  *   node tests/visual_audit.mjs --routes "plays/3?tab=flow" --full-page
  *   node tests/visual_audit.mjs --routes create --click "text=项目设置"   # 展开折叠面板后再截图
+ *   node tests/visual_audit.mjs --routes studio/1 --click ".ant-modal-close|?.sp-studio__switch .ant-segmented-item:has-text('工作区')|.ant-tabs-tab:has-text('审批')"
+ *                                                                        # 顺序点击；前缀 ? 为可选（仅该视口存在时点击，不存在跳过并记入 clickSkipped）
+ *                                                                        # 非可选 selector 未命中记为失败，不再静默吞掉
  *   node tests/visual_audit.mjs --routes "plays/7?tab=flow" --mock-scenario '{"noVoice":true}'  # 注入 mock 场景
+ *   node tests/visual_audit.mjs --routes studio/1 --mock-approval-scenario '{"mode":"dialog"}'  # 执行审批场景种子（dialog/inbox/expired）
  *   node tests/visual_audit.mjs --serve         # 自动起 mock Vite
  *
  * 说明：
@@ -36,7 +40,7 @@ const valuesOf = (name) => {
 }
 const valueOf = (name, fallback = null) => valuesOf(name)[0] ?? fallback
 
-const flagValues = new Set(['--base', '--out', '--routes', '--wait', '--edge', '--timeout', '--click', '--mock-scenario'])
+const flagValues = new Set(['--base', '--out', '--routes', '--wait', '--edge', '--timeout', '--click', '--mock-scenario', '--mock-approval-scenario'])
 const positional = argv.filter((a, i) => !a.startsWith('--') && !flagValues.has(argv[i - 1]))
 
 const DEFAULT_BASE = 'http://127.0.0.1:5199'
@@ -46,7 +50,7 @@ const waitMs = Number(valueOf('--wait', '1000'))
 const timeoutMs = Number(valueOf('--timeout', '30000'))
 const failOnConsole = has('--fail-on-console')
 const fullPage = has('--full-page')
-// 截图前依次点击的 selector（不存在的 selector 静默跳过），用于展开折叠面板等
+// 截图前依次点击的 selector（用于展开折叠/切换页签）；前缀 ? 为可选（不存在则跳过并记录），其余未命中记为失败
 const clickSelectors = valuesOf('--click').flatMap((x) => x.split('|')).map((x) => x.trim()).filter(Boolean)
 // mock 场景 JSON：注入 window.__spCreatorFlowScenario，creatorFlow.ts 在模块加载时读取
 const mockScenarioRaw = valueOf('--mock-scenario')
@@ -56,6 +60,16 @@ if (mockScenarioRaw) {
     mockScenario = JSON.parse(mockScenarioRaw)
   } catch {
     throw new Error(`--mock-scenario 不是合法 JSON：${mockScenarioRaw}`)
+  }
+}
+// 执行审批 mock 场景种子 JSON：注入 window.__spApprovalScenario，src/mock/assistant.ts 首次列表请求时种入
+const approvalScenarioRaw = valueOf('--mock-approval-scenario')
+let mockApprovalScenario = null
+if (approvalScenarioRaw) {
+  try {
+    mockApprovalScenario = JSON.parse(approvalScenarioRaw)
+  } catch {
+    throw new Error(`--mock-approval-scenario 不是合法 JSON：${approvalScenarioRaw}`)
   }
 }
 
@@ -158,10 +172,11 @@ async function createContext(browser, viewport) {
     isMobile: viewport.width <= 430,
     hasTouch: viewport.width <= 430,
   })
-  await context.addInitScript(({ state, scenario }) => {
+  await context.addInitScript(({ state, scenario, approvalScenario }) => {
     localStorage.setItem('shortplay-auth', JSON.stringify(state))
     if (scenario) window.__spCreatorFlowScenario = scenario
-  }, { state: AUTH_STATE, scenario: mockScenario })
+    if (approvalScenario) window.__spApprovalScenario = approvalScenario
+  }, { state: AUTH_STATE, scenario: mockScenario, approvalScenario: mockApprovalScenario })
   return context
 }
 
@@ -186,6 +201,7 @@ async function capture(context, route, viewportName, targetBase) {
     blank: false,
     consoleErrors,
     pageErrors,
+    clickSkipped: [],
     ok: true,
     error: null,
   }
@@ -204,8 +220,19 @@ async function capture(context, route, viewportName, targetBase) {
     await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {})
     await page.evaluate(() => document.fonts?.ready).catch(() => {})
     await page.waitForTimeout(Math.max(500, waitMs))
-    for (const selector of clickSelectors) {
-      await page.locator(selector).first().click({ timeout: 4000 }).catch(() => {})
+    for (const rawSelector of clickSelectors) {
+      const optional = rawSelector.startsWith('?')
+      const selector = optional ? rawSelector.slice(1).trim() : rawSelector
+      try {
+        await page.locator(selector).first().click({ timeout: 4000 })
+      } catch (error) {
+        if (optional) {
+          result.clickSkipped.push(selector)
+        } else {
+          const reason = String(error?.message ?? error).split('\n')[0].slice(0, 200)
+          throw new Error(`click selector 未命中：${selector}（${reason}）`)
+        }
+      }
     }
     if (clickSelectors.length) await page.waitForTimeout(600)
     result.title = await page.title().catch(() => '')
@@ -316,6 +343,7 @@ async function main() {
     fullPage,
     clickSelectors,
     mockScenario,
+    mockApprovalScenario,
     deterministicMock,
     viewports: viewports.map((v) => ({ name: v.name, ...v.size })),
     routes,

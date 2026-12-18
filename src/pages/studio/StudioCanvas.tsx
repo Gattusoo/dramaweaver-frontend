@@ -1,14 +1,15 @@
 import { FileSearchOutlined } from '@ant-design/icons'
 import { Empty, Skeleton, Tabs } from 'antd'
 import { useState, type ReactNode, type Ref } from 'react'
+import { ApprovalInbox } from '@/components/assistant/ApprovalInbox'
 import { IMPACT_TYPE_LABEL, PROPOSAL_STATUS_META, proposalShape } from '@/components/assistant/labels'
 import { MemoryPanel } from '@/components/assistant/MemoryPanel'
-import type { AssistantProposal } from '@/types/assistant'
+import type { AssistantApproval, AssistantProposal } from '@/types/assistant'
 import type { Asset, Play } from '@/types/models'
 import { latestReadyAsset } from '@/utils/assets'
 import type { CanvasFocus } from './StudioNavigator'
 
-export type CanvasTab = 'content' | 'proposals' | 'impact' | 'memory'
+export type CanvasTab = 'content' | 'proposals' | 'approvals' | 'impact' | 'memory'
 
 export interface StudioCanvasProps {
   play: Play
@@ -19,6 +20,10 @@ export interface StudioCanvasProps {
   onTab: (t: CanvasTab) => void
   proposals: AssistantProposal[]
   activeId: number | null
+  /** 当前会话执行审批（工作区「审批」页签） */
+  approvals: AssistantApproval[]
+  currentUserId: number | null
+  onOpenApproval: (approvalId: number) => void
   /** 渲染完整提案卡（含 diff 与应用/丢弃） */
   renderFull: (p: AssistantProposal) => ReactNode
   /** 渲染紧凑提案卡（列表里未选中的项） */
@@ -36,9 +41,12 @@ function versionsOf(assets: Asset[], focus: CanvasFocus) {
   return same.sort((a, b) => b.version - a.version)
 }
 
-/** 右栏工作区：内容（原文，挂着待处理提案时就地显示 diff）/ 提案 / 影响范围 */
+/** 右栏工作区：内容（原文，挂着待处理提案时就地显示 diff）/ 提案 / 审批 / 影响范围 / 记忆 */
 export function StudioCanvas(props: StudioCanvasProps) {
-  const { play, assets, assetsLoading, focus, tab, onTab, proposals, activeId, renderFull, renderCompact, canWrite, contentRef } = props
+  const {
+    play, assets, assetsLoading, focus, tab, onTab, proposals, activeId, approvals, currentUserId,
+    onOpenApproval, renderFull, renderCompact, canWrite, contentRef,
+  } = props
   // 记忆面板首次切到该页签才挂载（避免进工作台就多发一个请求），之后保持挂载：
   // 切走再切回不能卸载组件，否则未保存的草稿、版本基线与冲突状态会被静默丢弃
   const [memoryMounted, setMemoryMounted] = useState(false)
@@ -63,6 +71,7 @@ export function StudioCanvas(props: StudioCanvasProps) {
   // 当前打开的内容上若挂着待应用提案，直接在原文位置展示 diff（类似 Cursor 的就地审阅）
   const inline = asset ? proposals.find((p) => p.status === 'PENDING' && p.target_asset === asset.id) : undefined
   const pending = proposals.filter((p) => p.status === 'PENDING').length
+  const pendingApprovals = approvals.filter((a) => a.status === 'PENDING').length
   const active = proposals.find((p) => p.id === activeId) ?? proposals.find((p) => p.status === 'PENDING') ?? proposals.at(-1)
 
   const content = (
@@ -208,6 +217,17 @@ export function StudioCanvas(props: StudioCanvasProps) {
       items={[
         { key: 'content', label: '内容', children: content },
         { key: 'proposals', label: pending ? `提案 · ${pending}` : '提案', children: proposalPane },
+        {
+          key: 'approvals',
+          label: pendingApprovals ? `审批 · ${pendingApprovals}` : '审批',
+          children: (
+            <ApprovalInbox
+              approvals={approvals}
+              currentUserId={currentUserId}
+              onOpen={onOpenApproval}
+            />
+          ),
+        },
         { key: 'impact', label: '影响范围', children: impactPane },
         {
           key: 'memory',

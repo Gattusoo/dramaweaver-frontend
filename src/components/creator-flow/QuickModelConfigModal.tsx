@@ -168,7 +168,7 @@ export function QuickModelConfigModal({
       width={560}
       destroyOnHidden
       // 保存中禁止取消/遮罩/Esc 关闭：请求会继续完成绑定，关窗后弹出成功提示会让用户误判
-      maskClosable={!saving}
+      mask={{ closable: !saving }}
       closable={!saving}
       keyboard={!saving}
       onCancel={() => { if (!saving) onClose() }}

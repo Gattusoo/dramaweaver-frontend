@@ -1,8 +1,12 @@
 import type {
+  ApprovalDecisionResponse,
+  ApprovalStatus,
+  AssistantApproval,
   AssistantMemory,
   AssistantProposal,
   AssistantSession,
   AssistantSessionDetail,
+  CancelSessionResponse,
   CompactionData,
   EventsResponse,
   MarketplaceResponse,
@@ -11,6 +15,7 @@ import type {
   ProposalPreview,
   ProposalStatus,
   RealtimeConfig,
+  RunApprovalsResponse,
   SendMessageResponse,
   SessionTreeResponse,
   ToolCreatePayload,
@@ -47,7 +52,28 @@ export const assistantApi = {
       timeout: (POLL_WAIT_SECONDS + 10) * 1000,
       signal,
     }),
-  cancel: (sessionId: number) => http.post<void>(`/assistant/sessions/${sessionId}/cancel/`),
+  /** 取消运行中/等待审批的轮次；返回作废的未消费审批数（等待态 409 无轮次由 UI 兜底） */
+  cancel: (sessionId: number) =>
+    http.post<CancelSessionResponse>(`/assistant/sessions/${sessionId}/cancel/`, undefined, { silentErrorToast: true }),
+
+  /** 执行审批列表（可按 status/session/run/play 过滤；不触发惰性过期） */
+  listApprovals: (params?: { status?: ApprovalStatus; session?: number; run?: number; play?: number }) =>
+    fetchAll<AssistantApproval>('/assistant/approvals/', params),
+  /** 单条审批（非成员/无权 404） */
+  getApproval: (id: number) =>
+    http.get<AssistantApproval>(`/assistant/approvals/${id}/`, { silentErrorToast: true }),
+  /** 该运行的审批列表（后端会先对会话做惰性过期，返回按 requested_at 升序） */
+  listRunApprovals: (runId: number, status?: ApprovalStatus) =>
+    http.get<RunApprovalsResponse>(`/assistant/runs/${runId}/approvals/`, {
+      params: { status },
+      silentErrorToast: true,
+    }),
+  /** 批准：可带 expected_args_hash（不匹配 409 approval_invalidated，审批保持 PENDING） */
+  approveApproval: (id: number, payload: { expected_args_hash?: string; reason?: string } = {}) =>
+    http.post<ApprovalDecisionResponse>(`/assistant/approvals/${id}/approve/`, payload, { silentErrorToast: true }),
+  /** 拒绝：reason 会转告模型（≤2000 字） */
+  rejectApproval: (id: number, payload: { reason?: string } = {}) =>
+    http.post<ApprovalDecisionResponse>(`/assistant/approvals/${id}/reject/`, payload, { silentErrorToast: true }),
 
   /** 实时通道降级判据（认证可读；开关关闭时恰是要探测的场景） */
   getRealtimeConfig: () => http.get<RealtimeConfig>('/assistant/realtime/config/'),

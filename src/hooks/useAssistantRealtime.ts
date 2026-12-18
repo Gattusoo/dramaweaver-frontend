@@ -236,7 +236,13 @@ export function useAssistantRealtime(options: AssistantRealtimeOptions): Assista
             cursorRef.current = msg.id
             const ev = { ...msg, seq: msg.id } as AssistantEvent
             const terminal = cbRef.current.onEvent(ev)
-            if (ev.type === 'cancelled' || ev.type === 'done' || ev.type === 'error' || ev.type === 'budget_exceeded') {
+            if (
+              ev.type === 'cancelled' ||
+              ev.type === 'done' ||
+              ev.type === 'error' ||
+              ev.type === 'budget_exceeded' ||
+              ev.type === 'approval_required'
+            ) {
               setInterruptingSafe(false)
             }
             if (terminal) {

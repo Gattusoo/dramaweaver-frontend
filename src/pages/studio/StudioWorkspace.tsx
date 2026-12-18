@@ -6,10 +6,11 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { assetApi } from '@/api/plays'
 import { assistantApi } from '@/api/assistant'
 import { getErrorMessage } from '@/api/client'
+import { ApprovalDialog } from '@/components/assistant/ApprovalDialog'
 import { Composer, type Mention } from '@/components/assistant/Composer'
 import { gateReason, quickPrompts, useCanWrite } from '@/components/assistant/gate'
 import { HarnessDrawer } from '@/components/assistant/HarnessDrawer'
-import { PROPOSAL_KIND_LABEL } from '@/components/assistant/labels'
+import { PROPOSAL_KIND_LABEL, toolLabel } from '@/components/assistant/labels'
 import { MessageList } from '@/components/assistant/MessageList'
 import { PlanProgressIndicator } from '@/components/assistant/PlanProgressIndicator'
 import { ProposalCard } from '@/components/assistant/ProposalCard'
@@ -19,8 +20,10 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { useAssistantSession } from '@/hooks/useAssistantSession'
 import { useRequest } from '@/hooks/useRequest'
+import { useAuthStore } from '@/stores/authStore'
 import type { AssistantProposal } from '@/types/assistant'
 import type { Play } from '@/types/models'
+import { formatApprovalTime } from '@/utils/approval'
 import { latestReadyAsset } from '@/utils/assets'
 import { formatMoney } from '@/utils/labels'
 import { isPausedStatus, isRunningStatus } from '@/utils/statusMap'
@@ -61,6 +64,8 @@ export function StudioWorkspace({ play, onPlayChanged }: StudioWorkspaceProps) {
 
   const initialSession = Number(params.get('session')) || null
   const a = useAssistantSession(play.id, initialSession)
+  const currentUserId = useAuthStore((s) => s.user?.id ?? null)
+  const [cancellingWait, setCancellingWait] = useState(false)
   const canWrite = useCanWrite(play)
   const blocked = gateReason(play)
   const assets = useRequest(() => assetApi.listForPlay(play.id), [play.id])
@@ -158,6 +163,14 @@ export function StudioWorkspace({ play, onPlayChanged }: StudioWorkspaceProps) {
     const res = await a.send(`请基于${p.target_label}的最新版本，重新生成刚才的${PROPOSAL_KIND_LABEL[p.kind]}修改。`)
     if (res === 'busy') message.warning('上一轮还在进行，请稍候或先停止')
     else if (res === 'budget') message.warning('本会话已达费用上限，请联系管理员调整')
+    else if (res === 'approval_pending') message.warning('本轮正在等待审批，请先批准或拒绝')
+  }
+
+  const cancelWaitingRound = async () => {
+    if (cancellingWait) return
+    setCancellingWait(true)
+    await a.cancelWaiting()
+    setCancellingWait(false)
   }
 
   const onApplied = () => {
@@ -324,6 +337,7 @@ export function StudioWorkspace({ play, onPlayChanged }: StudioWorkspaceProps) {
             notice={a.notice}
             harness={a.harness}
             taskRecordOf={a.taskRecordOf}
+            pendingApprovalToolUseId={a.pendingApproval?.tool_use_id ?? null}
             onRetry={() => void a.retry()}
             renderProposal={(p) => card(p, 'compact')}
           />
@@ -338,6 +352,50 @@ export function StudioWorkspace({ play, onPlayChanged }: StudioWorkspaceProps) {
         </button>
       )}
       <div className="sp-studio__composer">
+        {a.waiting && !a.running && (() => {
+          const waitApproval = a.pendingApproval
+          const waitInfo = a.approvalPending
+          const waitToolName = waitApproval?.tool_name ?? waitInfo?.toolName ?? ''
+          const waitToolText = waitToolName
+            ? toolLabel(waitToolName, waitApproval?.args_summary ?? {})
+            : ''
+          const waitApprovalId = waitApproval?.id ?? waitInfo?.approvalId ?? null
+          const waitTaskId = waitInfo?.taskRecordId ?? a.waitingTaskId
+          const waitExpiresAt = waitApproval?.expires_at ?? waitInfo?.expiresAt ?? ''
+          return (
+            <div className="sp-approval-wait" role="status" aria-live="polite">
+              <div className="sp-approval-wait__body">
+                <strong className="sp-approval-wait__title">
+                  当前轮次等待审批{waitToolText ? `：${waitToolText}` : ''}
+                </strong>
+                <span className="sp-approval-wait__meta sp-muted">
+                  {waitApprovalId != null && <>审批 #{waitApprovalId}</>}
+                  {waitApprovalId != null && waitTaskId != null && ' · '}
+                  {waitTaskId != null && <>轮次 #{waitTaskId}</>}
+                  {waitExpiresAt && (
+                    <>
+                      {(waitApprovalId != null || waitTaskId != null) && ' · '}
+                      有效期至 {formatApprovalTime(waitExpiresAt)}
+                    </>
+                  )}
+                </span>
+                <span className="sp-approval-wait__detail sp-muted">
+                  {waitInfo?.detail ?? '批准或拒绝后助手才会继续执行；等待期间发送的新消息不会创建新轮次。'}
+                </span>
+              </div>
+              <div className="sp-approval-wait__actions">
+                {waitApprovalId != null && (
+                  <Button size="small" type="primary" onClick={() => a.openApproval(waitApprovalId)}>
+                    处理审批
+                  </Button>
+                )}
+                <Button size="small" danger loading={cancellingWait} onClick={() => void cancelWaitingRound()}>
+                  取消本轮
+                </Button>
+              </div>
+            </div>
+          )
+        })()}
         {a.questions && !a.running && (
           <QuestionCard
             key={a.questions.toolUseId}
@@ -399,6 +457,9 @@ export function StudioWorkspace({ play, onPlayChanged }: StudioWorkspaceProps) {
         onTab={setTab}
         proposals={a.proposals}
         activeId={activeId}
+        approvals={a.approvals}
+        currentUserId={currentUserId}
+        onOpenApproval={a.openApproval}
         renderFull={(p) => card(p, 'full')}
         renderCompact={(p) => card(p, 'compact')}
         canWrite={canWrite}
@@ -484,6 +545,21 @@ export function StudioWorkspace({ play, onPlayChanged }: StudioWorkspaceProps) {
           onAfterNavigate={() => a.refreshSession()}
           onAfterCompact={() => a.refreshSession()}
           onRequestCancelPlan={() => setCancelPlanOpen(true)}
+        />
+      )}
+
+      {a.dialogApproval && (
+        <ApprovalDialog
+          key={a.dialogApproval.id}
+          approval={a.dialogApproval}
+          currentUserId={currentUserId}
+          waiting={a.waiting}
+          resumeFailedReason={a.resumeFailures[a.dialogApproval.id] ?? null}
+          onClose={a.closeApproval}
+          onApprove={(ap, reason) => a.decideApproval(ap, 'approved', reason)}
+          onReject={(ap, reason) => a.decideApproval(ap, 'rejected', reason)}
+          onCancelRound={a.cancelWaiting}
+          onRefresh={() => void a.refreshApprovals()}
         />
       )}
 

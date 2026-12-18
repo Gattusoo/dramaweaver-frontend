@@ -18,6 +18,8 @@ export interface MessageListProps {
   harness: HarnessDiagnostics
   /** 用户消息 → 轮次 TaskRecord id（历史 task_record 优先） */
   taskRecordOf: (m: AssistantMessage) => number | null
+  /** 当前等待执行审批的 tool_use_id（该步骤显示「待审批」而非「失败」） */
+  pendingApprovalToolUseId?: string | null
   renderProposal: (p: AssistantProposal) => ReactNode
   onRetry: () => void
 }
@@ -77,7 +79,7 @@ function toItems(messages: AssistantMessage[], proposals: AssistantProposal[], t
   return items
 }
 
-export function MessageList({ sessionId, messages, proposals, running, activeTool, notice, harness, taskRecordOf, renderProposal, onRetry }: MessageListProps) {
+export function MessageList({ sessionId, messages, proposals, running, activeTool, notice, harness, taskRecordOf, pendingApprovalToolUseId, renderProposal, onRetry }: MessageListProps) {
   // 每条助手事件都会触发父级重渲染（tool_call/tool_result 不改变消息或提案），展开结果按输入缓存
   const items = useMemo(() => toItems(messages, proposals, taskRecordOf), [messages, proposals, taskRecordOf])
   const [trace, setTrace] = useState<{ sessionId: number; recordId: number } | null>(null)
@@ -121,7 +123,7 @@ export function MessageList({ sessionId, messages, proposals, running, activeToo
           if (it.kind === 'tools') {
             return (
               <li key={it.key} className="sp-chat__item sp-chat__item--tool">
-                <ToolCallGroup steps={it.steps} running={running} />
+                <ToolCallGroup steps={it.steps} running={running} pendingApprovalToolUseId={pendingApprovalToolUseId} />
               </li>
             )
           }
@@ -154,6 +156,13 @@ export function MessageList({ sessionId, messages, proposals, running, activeToo
               <Button size="small" onClick={onRetry}>
                 重试
               </Button>
+            </div>
+          </li>
+        )}
+        {!running && notice?.kind === 'failure' && (
+          <li className="sp-chat__item">
+            <div className="sp-chat__error" role="alert">
+              <span>{notice.text}</span>
             </div>
           </li>
         )}

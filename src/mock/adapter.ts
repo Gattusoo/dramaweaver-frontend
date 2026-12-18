@@ -255,33 +255,41 @@ export function mockResponse(data: unknown, headers: Record<string, string> = {}
   return { __mockResponse: true as const, data, headers, status }
 }
 
-export const state = { db, paginate, findPlay, assetsOf, tasksOf, setStatus, tick, locate, crud, mapAgentConfig, normalizeAgentModels, httpError, mockResponse, RESUME, REJECT_BACK, nextId: () => nextId++, nowIso }
+/** 进行中的 mock 请求数（含模拟延迟）：验收测试等待收尾刷新静默后再做时间敏感操作 */
+let inflight = 0
+
+export const state = { db, paginate, findPlay, assetsOf, tasksOf, setStatus, tick, locate, crud, mapAgentConfig, normalizeAgentModels, httpError, mockResponse, RESUME, REJECT_BACK, nextId: () => nextId++, nowIso, inflight: () => inflight }
 
 export async function mockAdapter(config: InternalAxiosRequestConfig): Promise<AxiosResponse> {
-  const { routes } = await import('./routes')
-  await new Promise((r) => setTimeout(r, MOCK_DETERMINISTIC ? 0 : 150 + Math.random() * 250))
-  const method = (config.method ?? 'get').toUpperCase()
-  const url = (config.url ?? '').split('?')[0]
-  const body = typeof config.data === 'string' && config.data ? JSON.parse(config.data) : config.data
-  const query = Object.fromEntries(Object.entries(config.params ?? {}).filter(([, v]) => v !== undefined && v !== ''))
-  const respond = (status: number, data: unknown, headers: Record<string, string> = {}): AxiosResponse => ({ data, status, statusText: String(status), headers, config })
+  inflight += 1
+  try {
+    const { routes } = await import('./routes')
+    await new Promise((r) => setTimeout(r, MOCK_DETERMINISTIC ? 0 : 150 + Math.random() * 250))
+    const method = (config.method ?? 'get').toUpperCase()
+    const url = (config.url ?? '').split('?')[0]
+    const body = typeof config.data === 'string' && config.data ? JSON.parse(config.data) : config.data
+    const query = Object.fromEntries(Object.entries(config.params ?? {}).filter(([, v]) => v !== undefined && v !== ''))
+    const respond = (status: number, data: unknown, headers: Record<string, string> = {}): AxiosResponse => ({ data, status, statusText: String(status), headers, config })
 
-  for (const [key, handler] of Object.entries(routes)) {
-    const [m, path] = key.split(' ')
-    const match = `${method} ${url}`.match(new RegExp(`^(?:${m}) ${path}$`))
-    if (!match) continue
-    try {
-      // await：长轮询等 handler 返回 Promise
-      const raw = await handler({ params: match.slice(1), body, query })
-      if (raw != null && typeof raw === 'object' && (raw as { __mockResponse?: boolean }).__mockResponse) {
-        const res = raw as { data: unknown; headers: Record<string, string>; status: number }
-        return respond(res.status, res.data, res.headers)
+    for (const [key, handler] of Object.entries(routes)) {
+      const [m, path] = key.split(' ')
+      const match = `${method} ${url}`.match(new RegExp(`^(?:${m}) ${path}$`))
+      if (!match) continue
+      try {
+        // await：长轮询等 handler 返回 Promise
+        const raw = await handler({ params: match.slice(1), body, query })
+        if (raw != null && typeof raw === 'object' && (raw as { __mockResponse?: boolean }).__mockResponse) {
+          const res = raw as { data: unknown; headers: Record<string, string>; status: number }
+          return respond(res.status, res.data, res.headers)
+        }
+        return respond(200, raw)
+      } catch (e: any) {
+        if (e?.__http) throw new AxiosError(`Mock ${e.status}`, String(e.status), config, null, respond(e.status, e.data))
+        throw e
       }
-      return respond(200, raw)
-    } catch (e: any) {
-      if (e?.__http) throw new AxiosError(`Mock ${e.status}`, String(e.status), config, null, respond(e.status, e.data))
-      throw e
     }
+    throw new AxiosError('Mock 404', '404', config, null, respond(404, { detail: `Mock 未实现: ${method} ${url}` }))
+  } finally {
+    inflight -= 1
   }
-  throw new AxiosError('Mock 404', '404', config, null, respond(404, { detail: `Mock 未实现: ${method} ${url}` }))
 }

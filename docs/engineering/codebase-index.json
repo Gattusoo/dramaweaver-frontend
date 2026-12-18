@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-17T14:53:34.121Z",
+  "generatedAt": "2026-12-18T05:51:04.215Z",
   "root": ".",
   "scope": "前端源码结构；不是后端 API 契约或测试通过证明",
   "entry": "src/main.tsx",
   "router": "src/router/index.tsx",
   "summary": {
-    "sourceFiles": 202,
-    "reachableSourceFiles": 199,
+    "sourceFiles": 205,
+    "reachableSourceFiles": 202,
     "routeEntries": 39,
     "pageRoutes": 33,
     "redirectRoutes": 4,
-    "endpoints": 172,
+    "endpoints": 177,
     "unresolvedImports": 0
   },
   "files": {
@@ -92,20 +92,20 @@
       "endpoints": []
     },
     "src/api/assistant.ts": {
-      "lines": 118,
-      "sha256": "fe57345d194f2f98ce264a4776e8a5fef99d088497ee17fce899f46ea84d4323",
+      "lines": 144,
+      "sha256": "123f34d2b393a131e0ebb5df35d85a8deca87f17d2579cdab3b39078d4131be8",
       "exports": [
         {
           "name": "POLL_WAIT_SECONDS",
-          "line": 34
+          "line": 39
         },
         {
           "name": "assistantApi",
-          "line": 36
+          "line": 41
         },
         {
           "name": "toolApi",
-          "line": 96
+          "line": 122
         }
       ],
       "imports": [
@@ -117,12 +117,12 @@
         {
           "specifier": "./client",
           "resolved": "src/api/client.ts",
-          "line": 30
+          "line": 35
         },
         {
           "specifier": "./list",
           "resolved": "src/api/list.ts",
-          "line": 31
+          "line": 36
         }
       ],
       "dependencies": [
@@ -148,7 +148,7 @@
       "endpoints": [
         {
           "file": "src/api/assistant.ts",
-          "line": 37,
+          "line": 42,
           "owner": "assistantApi.listSessions",
           "kind": "REST",
           "method": "GET",
@@ -156,7 +156,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 38,
+          "line": 43,
           "owner": "assistantApi.getSession",
           "kind": "REST",
           "method": "GET",
@@ -164,7 +164,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 39,
+          "line": 44,
           "owner": "assistantApi.createSession",
           "kind": "REST",
           "method": "POST",
@@ -172,7 +172,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 42,
+          "line": 47,
           "owner": "assistantApi.sendMessage",
           "kind": "REST",
           "method": "POST",
@@ -180,7 +180,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 45,
+          "line": 50,
           "owner": "assistantApi.pollEvents",
           "kind": "REST",
           "method": "GET",
@@ -188,7 +188,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 50,
+          "line": 57,
           "owner": "assistantApi.cancel",
           "kind": "REST",
           "method": "POST",
@@ -196,7 +196,47 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 53,
+          "line": 61,
+          "owner": "assistantApi.listApprovals",
+          "kind": "REST",
+          "method": "GET",
+          "path": "/assistant/approvals/"
+        },
+        {
+          "file": "src/api/assistant.ts",
+          "line": 64,
+          "owner": "assistantApi.getApproval",
+          "kind": "REST",
+          "method": "GET",
+          "path": "/assistant/approvals/{id}/"
+        },
+        {
+          "file": "src/api/assistant.ts",
+          "line": 67,
+          "owner": "assistantApi.listRunApprovals",
+          "kind": "REST",
+          "method": "GET",
+          "path": "/assistant/runs/{runId}/approvals/"
+        },
+        {
+          "file": "src/api/assistant.ts",
+          "line": 73,
+          "owner": "assistantApi.approveApproval",
+          "kind": "REST",
+          "method": "POST",
+          "path": "/assistant/approvals/{id}/approve/"
+        },
+        {
+          "file": "src/api/assistant.ts",
+          "line": 76,
+          "owner": "assistantApi.rejectApproval",
+          "kind": "REST",
+          "method": "POST",
+          "path": "/assistant/approvals/{id}/reject/"
+        },
+        {
+          "file": "src/api/assistant.ts",
+          "line": 79,
           "owner": "assistantApi.getRealtimeConfig",
           "kind": "REST",
           "method": "GET",
@@ -204,7 +244,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 55,
+          "line": 81,
           "owner": "assistantApi.getTrustLevel",
           "kind": "REST",
           "method": "GET",
@@ -212,7 +252,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 59,
+          "line": 85,
           "owner": "assistantApi.getTurnTrace",
           "kind": "REST",
           "method": "GET",
@@ -220,7 +260,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 61,
+          "line": 87,
           "owner": "assistantApi.getSessionTree",
           "kind": "REST",
           "method": "GET",
@@ -228,7 +268,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 64,
+          "line": 90,
           "owner": "assistantApi.navigateTree",
           "kind": "REST",
           "method": "POST",
@@ -236,7 +276,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 67,
+          "line": 93,
           "owner": "assistantApi.forkTree",
           "kind": "REST",
           "method": "POST",
@@ -244,7 +284,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 70,
+          "line": 96,
           "owner": "assistantApi.compactSession",
           "kind": "REST",
           "method": "POST",
@@ -252,7 +292,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 72,
+          "line": 98,
           "owner": "assistantApi.getPlan",
           "kind": "REST",
           "method": "GET",
@@ -260,7 +300,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 73,
+          "line": 99,
           "owner": "assistantApi.cancelPlan",
           "kind": "REST",
           "method": "POST",
@@ -268,7 +308,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 76,
+          "line": 102,
           "owner": "assistantApi.listProposals",
           "kind": "REST",
           "method": "GET",
@@ -276,7 +316,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 78,
+          "line": 104,
           "owner": "assistantApi.getProposalPreview",
           "kind": "REST",
           "method": "GET",
@@ -284,7 +324,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 80,
+          "line": 106,
           "owner": "assistantApi.applyProposal",
           "kind": "REST",
           "method": "POST",
@@ -292,7 +332,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 81,
+          "line": 107,
           "owner": "assistantApi.discardProposal",
           "kind": "REST",
           "method": "POST",
@@ -300,7 +340,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 83,
+          "line": 109,
           "owner": "assistantApi.getMemory",
           "kind": "REST",
           "method": "GET",
@@ -308,7 +348,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 86,
+          "line": 112,
           "owner": "assistantApi.saveMemory",
           "kind": "REST",
           "method": "PUT",
@@ -316,7 +356,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 97,
+          "line": 123,
           "owner": "toolApi.list",
           "kind": "REST",
           "method": "GET",
@@ -324,7 +364,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 98,
+          "line": 124,
           "owner": "toolApi.create",
           "kind": "REST",
           "method": "POST",
@@ -332,7 +372,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 99,
+          "line": 125,
           "owner": "toolApi.update",
           "kind": "REST",
           "method": "PATCH",
@@ -340,7 +380,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 100,
+          "line": 126,
           "owner": "toolApi.remove",
           "kind": "REST",
           "method": "DELETE",
@@ -348,7 +388,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 101,
+          "line": 127,
           "owner": "toolApi.activate",
           "kind": "REST",
           "method": "POST",
@@ -356,7 +396,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 102,
+          "line": 128,
           "owner": "toolApi.deactivate",
           "kind": "REST",
           "method": "POST",
@@ -364,7 +404,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 104,
+          "line": 130,
           "owner": "toolApi.tryRun",
           "kind": "REST",
           "method": "POST",
@@ -372,7 +412,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 106,
+          "line": 132,
           "owner": "toolApi.marketplace",
           "kind": "REST",
           "method": "GET",
@@ -380,7 +420,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 107,
+          "line": 133,
           "owner": "toolApi.install",
           "kind": "REST",
           "method": "POST",
@@ -388,7 +428,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 109,
+          "line": 135,
           "owner": "toolApi.rate",
           "kind": "REST",
           "method": "POST",
@@ -396,7 +436,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 110,
+          "line": 136,
           "owner": "toolApi.docs",
           "kind": "REST",
           "method": "GET",
@@ -404,7 +444,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 112,
+          "line": 138,
           "owner": "toolApi.reviews",
           "kind": "REST",
           "method": "GET",
@@ -412,7 +452,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 113,
+          "line": 139,
           "owner": "toolApi.submit",
           "kind": "REST",
           "method": "POST",
@@ -420,7 +460,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 114,
+          "line": 140,
           "owner": "toolApi.verify",
           "kind": "REST",
           "method": "POST",
@@ -428,7 +468,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 115,
+          "line": 141,
           "owner": "toolApi.reject",
           "kind": "REST",
           "method": "POST",
@@ -436,7 +476,7 @@
         },
         {
           "file": "src/api/assistant.ts",
-          "line": 116,
+          "line": 142,
           "owner": "toolApi.revoke",
           "kind": "REST",
           "method": "POST",
@@ -519,8 +559,8 @@
       ]
     },
     "src/api/client.ts": {
-      "lines": 576,
-      "sha256": "a372a30cb535d0e116d66c302e1918b7d87de6af63e58ed9b3f84c4e58f02bce",
+      "lines": 583,
+      "sha256": "25680fc9f0311f541dbd92132f2ccf1c979cfcc60cda071f7f718cd6bdde679c",
       "exports": [
         {
           "name": "USE_MOCK",
@@ -532,75 +572,75 @@
         },
         {
           "name": "http",
-          "line": 309
+          "line": 316
         },
         {
           "name": "BinaryResponse",
-          "line": 319
+          "line": 326
         },
         {
           "name": "filenameFromDisposition",
-          "line": 328
+          "line": 335
         },
         {
           "name": "parseBinaryError",
-          "line": 346
+          "line": 353
         },
         {
           "name": "httpBinary",
-          "line": 374
+          "line": 381
         },
         {
           "name": "isFrozenError",
-          "line": 392
+          "line": 399
         },
         {
           "name": "FlowErrorReason",
-          "line": 406
+          "line": 413
         },
         {
           "name": "FlowBlockerInfo",
-          "line": 423
-        },
-        {
-          "name": "FlowErrorInfo",
           "line": 430
         },
         {
+          "name": "FlowErrorInfo",
+          "line": 437
+        },
+        {
           "name": "flowErrorOf",
-          "line": 442
+          "line": 449
         },
         {
           "name": "flowErrorMessage",
-          "line": 460
+          "line": 467
         },
         {
           "name": "BillingErrorKind",
-          "line": 476
+          "line": 483
         },
         {
           "name": "BillingErrorInfo",
-          "line": 478
+          "line": 485
         },
         {
           "name": "billingErrorOf",
-          "line": 490
+          "line": 497
         },
         {
           "name": "billingErrorMessage",
-          "line": 517
+          "line": 524
         },
         {
           "name": "BillingFailureHint",
-          "line": 537
+          "line": 544
         },
         {
           "name": "billingFailureHint",
-          "line": 543
+          "line": 550
         },
         {
           "name": "getErrorMessage",
-          "line": 552
+          "line": 559
         }
       ],
       "imports": [
@@ -2717,6 +2757,128 @@
       ],
       "endpoints": []
     },
+    "src/components/assistant/ApprovalDialog.tsx": {
+      "lines": 292,
+      "sha256": "0e40030f0b795c13083b5a3992fb34ebfc7f2382b0085696be2266f4f8d20023",
+      "exports": [
+        {
+          "name": "ApprovalDialogProps",
+          "line": 17
+        },
+        {
+          "name": "ApprovalDialog",
+          "line": 38
+        }
+      ],
+      "imports": [
+        {
+          "specifier": "antd",
+          "resolved": null,
+          "line": 1
+        },
+        {
+          "specifier": "react",
+          "resolved": null,
+          "line": 2
+        },
+        {
+          "specifier": "@/hooks/useAssistantSession",
+          "resolved": "src/hooks/useAssistantSession.ts",
+          "line": 3
+        },
+        {
+          "specifier": "@/types/assistant",
+          "resolved": "src/types/assistant.ts",
+          "line": 4
+        },
+        {
+          "specifier": "@/utils/approval",
+          "resolved": "src/utils/approval.ts",
+          "line": 5
+        },
+        {
+          "specifier": "./labels",
+          "resolved": "src/components/assistant/labels.ts",
+          "line": 15
+        }
+      ],
+      "dependencies": [
+        "src/components/assistant/labels.ts",
+        "src/hooks/useAssistantSession.ts",
+        "src/types/assistant.ts",
+        "src/utils/approval.ts"
+      ],
+      "unresolvedImports": [],
+      "externalDependencies": [
+        "antd",
+        "react"
+      ],
+      "importedBy": [
+        "src/pages/studio/StudioWorkspace.tsx"
+      ],
+      "endpoints": []
+    },
+    "src/components/assistant/ApprovalInbox.tsx": {
+      "lines": 190,
+      "sha256": "db7d86e1d59f5775584e3ff43785689bd15598d2dc5be0285d5016e505c45103",
+      "exports": [
+        {
+          "name": "ApprovalInboxProps",
+          "line": 16
+        },
+        {
+          "name": "ApprovalInbox",
+          "line": 63
+        }
+      ],
+      "imports": [
+        {
+          "specifier": "@ant-design/icons",
+          "resolved": null,
+          "line": 1
+        },
+        {
+          "specifier": "antd",
+          "resolved": null,
+          "line": 2
+        },
+        {
+          "specifier": "react",
+          "resolved": null,
+          "line": 3
+        },
+        {
+          "specifier": "@/types/assistant",
+          "resolved": "src/types/assistant.ts",
+          "line": 4
+        },
+        {
+          "specifier": "@/utils/approval",
+          "resolved": "src/utils/approval.ts",
+          "line": 5
+        },
+        {
+          "specifier": "./labels",
+          "resolved": "src/components/assistant/labels.ts",
+          "line": 14
+        }
+      ],
+      "dependencies": [
+        "src/components/assistant/labels.ts",
+        "src/types/assistant.ts",
+        "src/utils/approval.ts"
+      ],
+      "unresolvedImports": [],
+      "externalDependencies": [
+        "@ant-design/icons",
+        "antd",
+        "react"
+      ],
+      "importedBy": [
+        "src/pages/studio/StudioCanvas.tsx"
+      ],
+      "endpoints": []
+    },
     "src/components/assistant/AssistantEntry.tsx": {
       "lines": 22,
       "sha256": "6a7e29935432eefd857810e9417cff4f60ae9356803b908e35861c33101a276a",
@@ -2769,8 +2931,8 @@
       "endpoints": []
     },
     "src/components/assistant/Composer.tsx": {
-      "lines": 159,
-      "sha256": "8bca0012dda646494155482dbcd8bc8354d0f74dd5dc8fa688dc35d01f041813",
+      "lines": 160,
+      "sha256": "ad1e0442661e670dbaaf246180f083e4adea9a2be2531844b6fa3f2a7efe084e",
       "exports": [
         {
           "name": "Mention",
@@ -3073,6 +3235,8 @@
       "unresolvedImports": [],
       "externalDependencies": [],
       "importedBy": [
+        "src/components/assistant/ApprovalDialog.tsx",
+        "src/components/assistant/ApprovalInbox.tsx",
         "src/components/assistant/HarnessSummary.tsx",
         "src/components/assistant/MessageList.tsx",
         "src/components/assistant/ProposalCard.tsx",
@@ -3203,8 +3367,8 @@
       "endpoints": []
     },
     "src/components/assistant/MessageList.tsx": {
-      "lines": 189,
-      "sha256": "b7bd979c4276f18e5fb13266d748de0cd5c19b714616b7d34768a0039c119a19",
+      "lines": 198,
+      "sha256": "9be882f2a256559338adb47ee216764ac4bbebbf69f46d706d5131faef8b5150",
       "exports": [
         {
           "name": "MessageListProps",
@@ -3212,7 +3376,7 @@
         },
         {
           "name": "MessageList",
-          "line": 80
+          "line": 82
         }
       ],
       "imports": [
@@ -3479,7 +3643,7 @@
     },
     "src/components/assistant/QuestionCard.tsx": {
       "lines": 111,
-      "sha256": "6b52f97b1fc3c68a021290f862dbf688cf64566129506bf2ed5070321031c724",
+      "sha256": "57dca854900cf7b6be1679f04029a1b46597482b96fcdc2afb7afc5578f3ec24",
       "exports": [
         {
           "name": "QuestionCardProps",
@@ -3564,8 +3728,8 @@
       "endpoints": []
     },
     "src/components/assistant/ToolCallChip.tsx": {
-      "lines": 88,
-      "sha256": "d528d2410b9627be44859a5d859656b8cd2b4dddd840fa5eb72654b5359b4087",
+      "lines": 117,
+      "sha256": "3a43c3989651835c9635cbd364d3ddd971561e3c742fdae06d6e4fae920813a4",
       "exports": [
         {
           "name": "ToolStep",
@@ -3573,7 +3737,7 @@
         },
         {
           "name": "ToolCallGroup",
-          "line": 60
+          "line": 78
         }
       ],
       "imports": [
@@ -4153,7 +4317,7 @@
     },
     "src/components/creator-flow/QuickModelConfigModal.tsx": {
       "lines": 274,
-      "sha256": "e4e761c6e69d5ae0151f2b131d6d2c383262c34c153f050fb07f65591ae79730",
+      "sha256": "becfadf652d91bec5246ab9a2b8d2cda3bc927e8b7e80aad91aad529d90c3f17",
       "exports": [
         {
           "name": "QuickModelConfigModalProps",
@@ -5044,8 +5208,8 @@
       "endpoints": []
     },
     "src/hooks/useAssistantRealtime.ts": {
-      "lines": 336,
-      "sha256": "ab40d30e123dd8b8150a8a386532585d0d9c1687354a4e6640d7d308064ef369",
+      "lines": 342,
+      "sha256": "cd7edca3932c81bcfcfa6bb7771914149d0f64e1fa939934345ae26bd641cd01",
       "exports": [
         {
           "name": "RealtimeStatus",
@@ -5124,32 +5288,48 @@
       ]
     },
     "src/hooks/useAssistantSession.ts": {
-      "lines": 590,
-      "sha256": "3424eae85e96ff9ea0d07018a07c4a2f1c625939797dfd6fbf2661bad40a0b20",
+      "lines": 1074,
+      "sha256": "1bbcc9c37edf7d16f96fe34f8af12fff2a93ddb8fa37fc75a5edfec7e24113b8",
       "exports": [
         {
           "name": "PendingQuestions",
-          "line": 14
+          "line": 15
         },
         {
           "name": "TurnNotice",
-          "line": 35
+          "line": 37
+        },
+        {
+          "name": "SendResult",
+          "line": 39
+        },
+        {
+          "name": "ApprovalPendingInfo",
+          "line": 42
+        },
+        {
+          "name": "ApprovalDecisionOutcome",
+          "line": 53
+        },
+        {
+          "name": "CancelWaitingOutcome",
+          "line": 57
         },
         {
           "name": "QueuedInstruction",
-          "line": 38
+          "line": 62
         },
         {
           "name": "PlanState",
-          "line": 41
+          "line": 65
         },
         {
           "name": "HarnessDiagnostics",
-          "line": 51
+          "line": 75
         },
         {
           "name": "useAssistantSession",
-          "line": 89
+          "line": 113
         }
       ],
       "imports": [
@@ -5187,13 +5367,19 @@
           "specifier": "@/types/assistant",
           "resolved": "src/types/assistant.ts",
           "line": 7
+        },
+        {
+          "specifier": "@/utils/approval",
+          "resolved": "src/utils/approval.ts",
+          "line": 12
         }
       ],
       "dependencies": [
         "src/api/assistant.ts",
         "src/api/client.ts",
         "src/hooks/useAssistantRealtime.ts",
-        "src/types/assistant.ts"
+        "src/types/assistant.ts",
+        "src/utils/approval.ts"
       ],
       "unresolvedImports": [],
       "externalDependencies": [
@@ -5202,6 +5388,7 @@
         "react"
       ],
       "importedBy": [
+        "src/components/assistant/ApprovalDialog.tsx",
         "src/components/assistant/HarnessDrawer.tsx",
         "src/components/assistant/HarnessSummary.tsx",
         "src/components/assistant/MessageList.tsx",
@@ -5633,8 +5820,8 @@
       "endpoints": []
     },
     "src/mock/adapter.ts": {
-      "lines": 288,
-      "sha256": "f9c3903fa71a0f4dc744d6c530f9611d78f75088d53e6c9cda1b398eee81fcb8",
+      "lines": 296,
+      "sha256": "ce611999ff3f5fb5aeb0b9cc9d576cef2e8bcad8694520ea00134600807b8906",
       "exports": [
         {
           "name": "mockResponse",
@@ -5642,11 +5829,11 @@
         },
         {
           "name": "state",
-          "line": 258
+          "line": 261
         },
         {
           "name": "mockAdapter",
-          "line": 260
+          "line": 263
         }
       ],
       "imports": [
@@ -5673,7 +5860,7 @@
         {
           "specifier": "./routes",
           "resolved": "src/mock/routes.ts",
-          "line": 261
+          "line": 266
         }
       ],
       "dependencies": [
@@ -5700,12 +5887,12 @@
       "endpoints": []
     },
     "src/mock/assistant.ts": {
-      "lines": 895,
-      "sha256": "266ad06adfbf6b5caacf498e83cc5e95ff62e59460ed05c0d41b102fbc729502",
+      "lines": 1574,
+      "sha256": "f74380f4a4bd45c34d18373df62ac4243b8a37914df6f2a0c52df62d03b52a39",
       "exports": [
         {
           "name": "assistantRoutes",
-          "line": 569
+          "line": 1147
         }
       ],
       "imports": [
@@ -5728,11 +5915,17 @@
           "specifier": "./billing",
           "resolved": "src/mock/billing.ts",
           "line": 9
+        },
+        {
+          "specifier": "./deterministic",
+          "resolved": "src/mock/deterministic.ts",
+          "line": 10
         }
       ],
       "dependencies": [
         "src/mock/adapter.ts",
         "src/mock/billing.ts",
+        "src/mock/deterministic.ts",
         "src/types/assistant.ts",
         "src/types/models.ts"
       ],
@@ -5955,6 +6148,7 @@
       "externalDependencies": [],
       "importedBy": [
         "src/mock/adapter.ts",
+        "src/mock/assistant.ts",
         "src/mock/billing.ts",
         "src/mock/creatorFlow.ts",
         "src/mock/learning.ts",
@@ -11939,7 +12133,7 @@
     },
     "src/pages/distribution/SubtitleEditor.tsx": {
       "lines": 87,
-      "sha256": "dd8f8ffaac2ab0eec56c196f8a57e39f56674f5bc62210b7a10dfd850d9121aa",
+      "sha256": "4521f53226e77f506f1013451963bde1ab416356cc49b65e0d2066e6aed0ce94",
       "exports": [
         {
           "name": "SubtitleEditor",
@@ -12524,8 +12718,8 @@
       "endpoints": []
     },
     "src/pages/studio/studio.css": {
-      "lines": 352,
-      "sha256": "06bc403c542e3fcd9cc6545fb8f2b3493a1369c466ecb7657522fb60520e6488",
+      "lines": 433,
+      "sha256": "264792c3041d87916158a2fa27246609f8fc4c5dfb9f17c0c69665bd5f6aa329",
       "exports": [],
       "imports": [],
       "dependencies": [],
@@ -12537,20 +12731,20 @@
       "endpoints": []
     },
     "src/pages/studio/StudioCanvas.tsx": {
-      "lines": 222,
-      "sha256": "f043f8682ee83d51e855e57eaa2a4d72dac769474f206a6f1ee249f72bcf7ff5",
+      "lines": 242,
+      "sha256": "6de683aef62be16c93b3006ae84ce197cdc4b22ed13970ef494c78322c5bffda",
       "exports": [
         {
           "name": "CanvasTab",
-          "line": 11
+          "line": 12
         },
         {
           "name": "StudioCanvasProps",
-          "line": 13
+          "line": 14
         },
         {
           "name": "StudioCanvas",
-          "line": 40
+          "line": 45
         }
       ],
       "imports": [
@@ -12570,37 +12764,43 @@
           "line": 3
         },
         {
+          "specifier": "@/components/assistant/ApprovalInbox",
+          "resolved": "src/components/assistant/ApprovalInbox.tsx",
+          "line": 4
+        },
+        {
           "specifier": "@/components/assistant/labels",
           "resolved": "src/components/assistant/labels.ts",
-          "line": 4
+          "line": 5
         },
         {
           "specifier": "@/components/assistant/MemoryPanel",
           "resolved": "src/components/assistant/MemoryPanel.tsx",
-          "line": 5
+          "line": 6
         },
         {
           "specifier": "@/types/assistant",
           "resolved": "src/types/assistant.ts",
-          "line": 6
+          "line": 7
         },
         {
           "specifier": "@/types/models",
           "resolved": "src/types/models.ts",
-          "line": 7
+          "line": 8
         },
         {
           "specifier": "@/utils/assets",
           "resolved": "src/utils/assets.ts",
-          "line": 8
+          "line": 9
         },
         {
           "specifier": "./StudioNavigator",
           "resolved": "src/pages/studio/StudioNavigator.tsx",
-          "line": 9
+          "line": 10
         }
       ],
       "dependencies": [
+        "src/components/assistant/ApprovalInbox.tsx",
         "src/components/assistant/MemoryPanel.tsx",
         "src/components/assistant/labels.ts",
         "src/pages/studio/StudioNavigator.tsx",
@@ -12743,16 +12943,16 @@
       "endpoints": []
     },
     "src/pages/studio/StudioWorkspace.tsx": {
-      "lines": 509,
-      "sha256": "375704f7e06064c3b57600df71a9640eb257302e2c89263550fc5aabdcb0faae",
+      "lines": 585,
+      "sha256": "acef2b4923f31cedfd9da079c22b2c88774ebbf862b6e9527f13e18a62bcebc2",
       "exports": [
         {
           "name": "StudioWorkspaceProps",
-          "line": 36
+          "line": 39
         },
         {
           "name": "StudioWorkspace",
-          "line": 52
+          "line": 55
         }
       ],
       "imports": [
@@ -12797,125 +12997,141 @@
           "line": 8
         },
         {
+          "specifier": "@/components/assistant/ApprovalDialog",
+          "resolved": "src/components/assistant/ApprovalDialog.tsx",
+          "line": 9
+        },
+        {
           "specifier": "@/components/assistant/Composer",
           "resolved": "src/components/assistant/Composer.tsx",
-          "line": 9
+          "line": 10
         },
         {
           "specifier": "@/components/assistant/gate",
           "resolved": "src/components/assistant/gate.ts",
-          "line": 10
+          "line": 11
         },
         {
           "specifier": "@/components/assistant/HarnessDrawer",
           "resolved": "src/components/assistant/HarnessDrawer.tsx",
-          "line": 11
+          "line": 12
         },
         {
           "specifier": "@/components/assistant/labels",
           "resolved": "src/components/assistant/labels.ts",
-          "line": 12
+          "line": 13
         },
         {
           "specifier": "@/components/assistant/MessageList",
           "resolved": "src/components/assistant/MessageList.tsx",
-          "line": 13
+          "line": 14
         },
         {
           "specifier": "@/components/assistant/PlanProgressIndicator",
           "resolved": "src/components/assistant/PlanProgressIndicator.tsx",
-          "line": 14
+          "line": 15
         },
         {
           "specifier": "@/components/assistant/ProposalCard",
           "resolved": "src/components/assistant/ProposalCard.tsx",
-          "line": 15
+          "line": 16
         },
         {
           "specifier": "@/components/assistant/QuestionCard",
           "resolved": "src/components/assistant/QuestionCard.tsx",
-          "line": 16
+          "line": 17
         },
         {
           "specifier": "@/components/assistant/TotExploredBadge",
           "resolved": "src/components/assistant/TotExploredBadge.tsx",
-          "line": 17
+          "line": 18
         },
         {
           "specifier": "@/components/ui/ConfirmDialog",
           "resolved": "src/components/ui/ConfirmDialog.tsx",
-          "line": 18
+          "line": 19
         },
         {
           "specifier": "@/components/ui/StatusBadge",
           "resolved": "src/components/ui/StatusBadge.tsx",
-          "line": 19
+          "line": 20
         },
         {
           "specifier": "@/hooks/useAssistantSession",
           "resolved": "src/hooks/useAssistantSession.ts",
-          "line": 20
+          "line": 21
         },
         {
           "specifier": "@/hooks/useRequest",
           "resolved": "src/hooks/useRequest.ts",
-          "line": 21
+          "line": 22
+        },
+        {
+          "specifier": "@/stores/authStore",
+          "resolved": "src/stores/authStore.ts",
+          "line": 23
         },
         {
           "specifier": "@/types/assistant",
           "resolved": "src/types/assistant.ts",
-          "line": 22
+          "line": 24
         },
         {
           "specifier": "@/types/models",
           "resolved": "src/types/models.ts",
-          "line": 23
+          "line": 25
+        },
+        {
+          "specifier": "@/utils/approval",
+          "resolved": "src/utils/approval.ts",
+          "line": 26
         },
         {
           "specifier": "@/utils/assets",
           "resolved": "src/utils/assets.ts",
-          "line": 24
+          "line": 27
         },
         {
           "specifier": "@/utils/labels",
           "resolved": "src/utils/labels.ts",
-          "line": 25
+          "line": 28
         },
         {
           "specifier": "@/utils/statusMap",
           "resolved": "src/utils/statusMap.ts",
-          "line": 26
+          "line": 29
         },
         {
           "specifier": "./mentions",
           "resolved": "src/pages/studio/mentions.ts",
-          "line": 27
+          "line": 30
         },
         {
           "specifier": "./SelectionQuote",
           "resolved": "src/pages/studio/SelectionQuote.tsx",
-          "line": 28
+          "line": 31
         },
         {
           "specifier": "./StudioCanvas",
           "resolved": "src/pages/studio/StudioCanvas.tsx",
-          "line": 29
+          "line": 32
         },
         {
           "specifier": "./StudioNavigator",
           "resolved": "src/pages/studio/StudioNavigator.tsx",
-          "line": 30
+          "line": 33
         },
         {
           "specifier": "./useSplitter",
           "resolved": "src/pages/studio/useSplitter.ts",
-          "line": 31
+          "line": 34
         }
       ],
       "dependencies": [
         "src/api/assistant.ts",
         "src/api/client.ts",
         "src/api/plays.ts",
+        "src/components/assistant/ApprovalDialog.tsx",
         "src/components/assistant/Composer.tsx",
         "src/components/assistant/HarnessDrawer.tsx",
         "src/components/assistant/MessageList.tsx",
@@ -12934,8 +13150,10 @@
         "src/pages/studio/StudioNavigator.tsx",
         "src/pages/studio/mentions.ts",
         "src/pages/studio/useSplitter.ts",
+        "src/stores/authStore.ts",
         "src/types/assistant.ts",
         "src/types/models.ts",
+        "src/utils/approval.ts",
         "src/utils/assets.ts",
         "src/utils/labels.ts",
         "src/utils/statusMap.ts"
@@ -13492,6 +13710,7 @@
         "src/pages/distribution/SubtitlePage.tsx",
         "src/pages/settings/CredentialsPage.tsx",
         "src/pages/settings/SettingsPage.tsx",
+        "src/pages/studio/StudioWorkspace.tsx",
         "src/pages/wallet/WalletPage.tsx"
       ],
       "endpoints": []
@@ -13792,8 +14011,8 @@
       "endpoints": []
     },
     "src/types/assistant.ts": {
-      "lines": 530,
-      "sha256": "10a7cfe83b94c9c3dbc2e817ad36f6fb919d0e7d706aed36b0bb79e8bb4f9e92",
+      "lines": 614,
+      "sha256": "134b3c9e792b876a83bb12fa6fb94e44cdf2980b87043b086e96c169ad7f2aaf",
       "exports": [
         {
           "name": "TextBlock",
@@ -13820,228 +14039,252 @@
           "line": 17
         },
         {
-          "name": "AssistantSession",
+          "name": "ApprovalStatus",
           "line": 28
         },
         {
+          "name": "AssistantApproval",
+          "line": 35
+        },
+        {
+          "name": "RunApprovalsResponse",
+          "line": 67
+        },
+        {
+          "name": "ApprovalResume",
+          "line": 74
+        },
+        {
+          "name": "ApprovalDecisionResponse",
+          "line": 90
+        },
+        {
+          "name": "CancelSessionResponse",
+          "line": 96
+        },
+        {
+          "name": "AssistantSession",
+          "line": 102
+        },
+        {
           "name": "AssistantSessionDetail",
-          "line": 46
+          "line": 124
         },
         {
           "name": "RealtimeConfig",
-          "line": 51
-        },
-        {
-          "name": "TrustLevel",
-          "line": 57
-        },
-        {
-          "name": "TrustLevelInfo",
-          "line": 59
-        },
-        {
-          "name": "ProposalKind",
-          "line": 65
-        },
-        {
-          "name": "ProposalStatus",
-          "line": 76
-        },
-        {
-          "name": "ProposalFields",
-          "line": 79
-        },
-        {
-          "name": "AssistantProposal",
-          "line": 81
-        },
-        {
-          "name": "AssistantQuestion",
-          "line": 113
-        },
-        {
-          "name": "AssistantMemory",
-          "line": 122
-        },
-        {
-          "name": "PlanStep",
           "line": 129
         },
         {
-          "name": "PlanCreated",
-          "line": 138
+          "name": "TrustLevel",
+          "line": 135
         },
         {
-          "name": "PlanProgress",
-          "line": 146
+          "name": "TrustLevelInfo",
+          "line": 137
         },
         {
-          "name": "PlanFinished",
+          "name": "ProposalKind",
+          "line": 143
+        },
+        {
+          "name": "ProposalStatus",
           "line": 154
         },
         {
+          "name": "ProposalFields",
+          "line": 157
+        },
+        {
+          "name": "AssistantProposal",
+          "line": 159
+        },
+        {
+          "name": "AssistantQuestion",
+          "line": 191
+        },
+        {
+          "name": "AssistantMemory",
+          "line": 200
+        },
+        {
+          "name": "PlanStep",
+          "line": 207
+        },
+        {
+          "name": "PlanCreated",
+          "line": 216
+        },
+        {
+          "name": "PlanProgress",
+          "line": 224
+        },
+        {
+          "name": "PlanFinished",
+          "line": 232
+        },
+        {
           "name": "TotCandidate",
-          "line": 160
+          "line": 238
         },
         {
           "name": "TotExplored",
-          "line": 168
+          "line": 246
         },
         {
           "name": "ReflectionData",
-          "line": 176
+          "line": 254
         },
         {
           "name": "CompactionData",
-          "line": 185
+          "line": 263
         },
         {
           "name": "HarnessSpanAttributes",
-          "line": 196
+          "line": 274
         },
         {
           "name": "HarnessSpan",
-          "line": 218
+          "line": 296
         },
         {
           "name": "ToolErrorData",
-          "line": 231
+          "line": 309
         },
         {
           "name": "EvalResult",
-          "line": 243
+          "line": 321
         },
         {
           "name": "EvalData",
-          "line": 249
+          "line": 327
         },
         {
           "name": "TurnTraceTotals",
-          "line": 255
+          "line": 333
         },
         {
           "name": "TurnTrace",
-          "line": 265
+          "line": 343
         },
         {
           "name": "TurnTraceResponse",
-          "line": 277
+          "line": 355
         },
         {
           "name": "SessionTreeEntryNode",
-          "line": 283
+          "line": 361
         },
         {
           "name": "SessionTreeResponse",
-          "line": 291
+          "line": 369
         },
         {
           "name": "TreeBranchEntry",
-          "line": 298
+          "line": 376
         },
         {
           "name": "TreeNavigateResponse",
-          "line": 305
+          "line": 383
         },
         {
           "name": "TreeForkResponse",
-          "line": 312
+          "line": 390
         },
         {
           "name": "PlanSnapshot",
-          "line": 318
+          "line": 396
         },
         {
           "name": "PlanResponse",
-          "line": 329
+          "line": 407
         },
         {
           "name": "PlanCancelResponse",
-          "line": 335
+          "line": 413
         },
         {
           "name": "ProposalDiff",
-          "line": 345
+          "line": 423
         },
         {
           "name": "CostBreakdownItem",
-          "line": 353
+          "line": 431
         },
         {
           "name": "RawCostBreakdownItem",
-          "line": 365
-        },
-        {
-          "name": "CostEstimate",
-          "line": 378
-        },
-        {
-          "name": "ProposalPreview",
-          "line": 386
-        },
-        {
-          "name": "AssistantEvent",
-          "line": 402
-        },
-        {
-          "name": "EventsResponse",
-          "line": 425
-        },
-        {
-          "name": "SendMessageResponse",
-          "line": 430
-        },
-        {
-          "name": "ToolType",
-          "line": 442
-        },
-        {
-          "name": "ToolReviewAction",
           "line": 443
         },
         {
-          "name": "ToolRegistryEntry",
-          "line": 448
+          "name": "CostEstimate",
+          "line": 456
         },
         {
-          "name": "MarketplaceTool",
-          "line": 471
+          "name": "ProposalPreview",
+          "line": 464
         },
         {
-          "name": "ToolListResponse",
+          "name": "AssistantEvent",
           "line": 480
         },
         {
-          "name": "MarketplaceResponse",
-          "line": 486
+          "name": "EventsResponse",
+          "line": 509
         },
         {
-          "name": "ToolReviewQueueResponse",
-          "line": 491
-        },
-        {
-          "name": "ToolTryRunResult",
-          "line": 496
-        },
-        {
-          "name": "ToolCreatePayload",
-          "line": 502
-        },
-        {
-          "name": "ToolUpdatePayload",
-          "line": 512
-        },
-        {
-          "name": "ToolInstallResult",
+          "name": "SendMessageResponse",
           "line": 514
         },
         {
+          "name": "ToolType",
+          "line": 526
+        },
+        {
+          "name": "ToolReviewAction",
+          "line": 527
+        },
+        {
+          "name": "ToolRegistryEntry",
+          "line": 532
+        },
+        {
+          "name": "MarketplaceTool",
+          "line": 555
+        },
+        {
+          "name": "ToolListResponse",
+          "line": 564
+        },
+        {
+          "name": "MarketplaceResponse",
+          "line": 570
+        },
+        {
+          "name": "ToolReviewQueueResponse",
+          "line": 575
+        },
+        {
+          "name": "ToolTryRunResult",
+          "line": 580
+        },
+        {
+          "name": "ToolCreatePayload",
+          "line": 586
+        },
+        {
+          "name": "ToolUpdatePayload",
+          "line": 596
+        },
+        {
+          "name": "ToolInstallResult",
+          "line": 598
+        },
+        {
           "name": "ToolRateResult",
-          "line": 521
+          "line": 605
         },
         {
           "name": "ToolDocsResponse",
-          "line": 527
+          "line": 611
         }
       ],
       "imports": [],
@@ -14050,6 +14293,8 @@
       "externalDependencies": [],
       "importedBy": [
         "src/api/assistant.ts",
+        "src/components/assistant/ApprovalDialog.tsx",
+        "src/components/assistant/ApprovalInbox.tsx",
         "src/components/assistant/HarnessDrawer.tsx",
         "src/components/assistant/HarnessSummary.tsx",
         "src/components/assistant/MemoryPanel.tsx",
@@ -14071,7 +14316,8 @@
         "src/pages/console/assistant/ToolsPage.tsx",
         "src/pages/studio/StudioCanvas.tsx",
         "src/pages/studio/StudioNavigator.tsx",
-        "src/pages/studio/StudioWorkspace.tsx"
+        "src/pages/studio/StudioWorkspace.tsx",
+        "src/utils/approval.ts"
       ],
       "endpoints": []
     },
@@ -14801,6 +15047,111 @@
         "src/pages/admin/plays/PlayDetailPage.tsx",
         "src/pages/console/generation/HealthCard.tsx",
         "src/pages/console/generation/TaskRecoveryModal.tsx"
+      ],
+      "endpoints": []
+    },
+    "src/utils/approval.ts": {
+      "lines": 175,
+      "sha256": "7eef9e0a91cc267fa3abc99a68087db7ed1d8be2abd1c590c2fe3ac820488b4b",
+      "exports": [
+        {
+          "name": "APPROVAL_STATUS_META",
+          "line": 4
+        },
+        {
+          "name": "APPROVAL_RISK_LABEL",
+          "line": 13
+        },
+        {
+          "name": "APPROVAL_EFFECT_LABEL",
+          "line": 20
+        },
+        {
+          "name": "APPROVAL_STAGE_LABEL",
+          "line": 27
+        },
+        {
+          "name": "APPROVAL_REASON_LABEL",
+          "line": 33
+        },
+        {
+          "name": "approvalRiskText",
+          "line": 39
+        },
+        {
+          "name": "approvalEffectText",
+          "line": 43
+        },
+        {
+          "name": "approvalStageText",
+          "line": 47
+        },
+        {
+          "name": "approvalReasonText",
+          "line": 51
+        },
+        {
+          "name": "APPROVAL_ACTION_ERROR_TEXT",
+          "line": 57
+        },
+        {
+          "name": "approvalErrorText",
+          "line": 69
+        },
+        {
+          "name": "RESUME_FAILURE_TEXT",
+          "line": 75
+        },
+        {
+          "name": "resumeFailureText",
+          "line": 92
+        },
+        {
+          "name": "statusFromDecision",
+          "line": 98
+        },
+        {
+          "name": "canDecideApproval",
+          "line": 118
+        },
+        {
+          "name": "approvalArgsPreview",
+          "line": 125
+        },
+        {
+          "name": "formatApprovalTime",
+          "line": 137
+        },
+        {
+          "name": "formatRemaining",
+          "line": 152
+        },
+        {
+          "name": "sortApprovalsAsc",
+          "line": 161
+        },
+        {
+          "name": "sortApprovalsDesc",
+          "line": 169
+        }
+      ],
+      "imports": [
+        {
+          "specifier": "@/types/assistant",
+          "resolved": "src/types/assistant.ts",
+          "line": 2
+        }
+      ],
+      "dependencies": [
+        "src/types/assistant.ts"
+      ],
+      "unresolvedImports": [],
+      "externalDependencies": [],
+      "importedBy": [
+        "src/components/assistant/ApprovalDialog.tsx",
+        "src/components/assistant/ApprovalInbox.tsx",
+        "src/hooks/useAssistantSession.ts",
+        "src/pages/studio/StudioWorkspace.tsx"
       ],
       "endpoints": []
     },
@@ -15799,7 +16150,7 @@
   "endpoints": [
     {
       "file": "src/api/assistant.ts",
-      "line": 37,
+      "line": 42,
       "owner": "assistantApi.listSessions",
       "kind": "REST",
       "method": "GET",
@@ -15826,7 +16177,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 38,
+      "line": 43,
       "owner": "assistantApi.getSession",
       "kind": "REST",
       "method": "GET",
@@ -15853,7 +16204,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 39,
+      "line": 44,
       "owner": "assistantApi.createSession",
       "kind": "REST",
       "method": "POST",
@@ -15880,7 +16231,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 42,
+      "line": 47,
       "owner": "assistantApi.sendMessage",
       "kind": "REST",
       "method": "POST",
@@ -15907,7 +16258,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 45,
+      "line": 50,
       "owner": "assistantApi.pollEvents",
       "kind": "REST",
       "method": "GET",
@@ -15934,7 +16285,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 50,
+      "line": 57,
       "owner": "assistantApi.cancel",
       "kind": "REST",
       "method": "POST",
@@ -15961,7 +16312,142 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 53,
+      "line": 61,
+      "owner": "assistantApi.listApprovals",
+      "kind": "REST",
+      "method": "GET",
+      "path": "/assistant/approvals/",
+      "directConsumers": [
+        "src/components/assistant/HarnessDrawer.tsx",
+        "src/components/assistant/MemoryPanel.tsx",
+        "src/components/assistant/ProposalCard.tsx",
+        "src/components/assistant/ProposalPreviewModal.tsx",
+        "src/components/assistant/TurnTraceModal.tsx",
+        "src/hooks/useAssistantRealtime.ts",
+        "src/hooks/useAssistantSession.ts",
+        "src/pages/console/assistant/ToolMarketplacePage.tsx",
+        "src/pages/console/assistant/ToolReviewPage.tsx",
+        "src/pages/console/assistant/ToolsPage.tsx",
+        "src/pages/studio/StudioWorkspace.tsx"
+      ],
+      "routes": [
+        "/assistant/tools",
+        "/assistant/tools/marketplace",
+        "/assistant/tools/reviews",
+        "/studio/:playId"
+      ]
+    },
+    {
+      "file": "src/api/assistant.ts",
+      "line": 64,
+      "owner": "assistantApi.getApproval",
+      "kind": "REST",
+      "method": "GET",
+      "path": "/assistant/approvals/{id}/",
+      "directConsumers": [
+        "src/components/assistant/HarnessDrawer.tsx",
+        "src/components/assistant/MemoryPanel.tsx",
+        "src/components/assistant/ProposalCard.tsx",
+        "src/components/assistant/ProposalPreviewModal.tsx",
+        "src/components/assistant/TurnTraceModal.tsx",
+        "src/hooks/useAssistantRealtime.ts",
+        "src/hooks/useAssistantSession.ts",
+        "src/pages/console/assistant/ToolMarketplacePage.tsx",
+        "src/pages/console/assistant/ToolReviewPage.tsx",
+        "src/pages/console/assistant/ToolsPage.tsx",
+        "src/pages/studio/StudioWorkspace.tsx"
+      ],
+      "routes": [
+        "/assistant/tools",
+        "/assistant/tools/marketplace",
+        "/assistant/tools/reviews",
+        "/studio/:playId"
+      ]
+    },
+    {
+      "file": "src/api/assistant.ts",
+      "line": 67,
+      "owner": "assistantApi.listRunApprovals",
+      "kind": "REST",
+      "method": "GET",
+      "path": "/assistant/runs/{runId}/approvals/",
+      "directConsumers": [
+        "src/components/assistant/HarnessDrawer.tsx",
+        "src/components/assistant/MemoryPanel.tsx",
+        "src/components/assistant/ProposalCard.tsx",
+        "src/components/assistant/ProposalPreviewModal.tsx",
+        "src/components/assistant/TurnTraceModal.tsx",
+        "src/hooks/useAssistantRealtime.ts",
+        "src/hooks/useAssistantSession.ts",
+        "src/pages/console/assistant/ToolMarketplacePage.tsx",
+        "src/pages/console/assistant/ToolReviewPage.tsx",
+        "src/pages/console/assistant/ToolsPage.tsx",
+        "src/pages/studio/StudioWorkspace.tsx"
+      ],
+      "routes": [
+        "/assistant/tools",
+        "/assistant/tools/marketplace",
+        "/assistant/tools/reviews",
+        "/studio/:playId"
+      ]
+    },
+    {
+      "file": "src/api/assistant.ts",
+      "line": 73,
+      "owner": "assistantApi.approveApproval",
+      "kind": "REST",
+      "method": "POST",
+      "path": "/assistant/approvals/{id}/approve/",
+      "directConsumers": [
+        "src/components/assistant/HarnessDrawer.tsx",
+        "src/components/assistant/MemoryPanel.tsx",
+        "src/components/assistant/ProposalCard.tsx",
+        "src/components/assistant/ProposalPreviewModal.tsx",
+        "src/components/assistant/TurnTraceModal.tsx",
+        "src/hooks/useAssistantRealtime.ts",
+        "src/hooks/useAssistantSession.ts",
+        "src/pages/console/assistant/ToolMarketplacePage.tsx",
+        "src/pages/console/assistant/ToolReviewPage.tsx",
+        "src/pages/console/assistant/ToolsPage.tsx",
+        "src/pages/studio/StudioWorkspace.tsx"
+      ],
+      "routes": [
+        "/assistant/tools",
+        "/assistant/tools/marketplace",
+        "/assistant/tools/reviews",
+        "/studio/:playId"
+      ]
+    },
+    {
+      "file": "src/api/assistant.ts",
+      "line": 76,
+      "owner": "assistantApi.rejectApproval",
+      "kind": "REST",
+      "method": "POST",
+      "path": "/assistant/approvals/{id}/reject/",
+      "directConsumers": [
+        "src/components/assistant/HarnessDrawer.tsx",
+        "src/components/assistant/MemoryPanel.tsx",
+        "src/components/assistant/ProposalCard.tsx",
+        "src/components/assistant/ProposalPreviewModal.tsx",
+        "src/components/assistant/TurnTraceModal.tsx",
+        "src/hooks/useAssistantRealtime.ts",
+        "src/hooks/useAssistantSession.ts",
+        "src/pages/console/assistant/ToolMarketplacePage.tsx",
+        "src/pages/console/assistant/ToolReviewPage.tsx",
+        "src/pages/console/assistant/ToolsPage.tsx",
+        "src/pages/studio/StudioWorkspace.tsx"
+      ],
+      "routes": [
+        "/assistant/tools",
+        "/assistant/tools/marketplace",
+        "/assistant/tools/reviews",
+        "/studio/:playId"
+      ]
+    },
+    {
+      "file": "src/api/assistant.ts",
+      "line": 79,
       "owner": "assistantApi.getRealtimeConfig",
       "kind": "REST",
       "method": "GET",
@@ -15988,7 +16474,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 55,
+      "line": 81,
       "owner": "assistantApi.getTrustLevel",
       "kind": "REST",
       "method": "GET",
@@ -16015,7 +16501,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 59,
+      "line": 85,
       "owner": "assistantApi.getTurnTrace",
       "kind": "REST",
       "method": "GET",
@@ -16042,7 +16528,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 61,
+      "line": 87,
       "owner": "assistantApi.getSessionTree",
       "kind": "REST",
       "method": "GET",
@@ -16069,7 +16555,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 64,
+      "line": 90,
       "owner": "assistantApi.navigateTree",
       "kind": "REST",
       "method": "POST",
@@ -16096,7 +16582,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 67,
+      "line": 93,
       "owner": "assistantApi.forkTree",
       "kind": "REST",
       "method": "POST",
@@ -16123,7 +16609,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 70,
+      "line": 96,
       "owner": "assistantApi.compactSession",
       "kind": "REST",
       "method": "POST",
@@ -16150,7 +16636,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 72,
+      "line": 98,
       "owner": "assistantApi.getPlan",
       "kind": "REST",
       "method": "GET",
@@ -16177,7 +16663,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 73,
+      "line": 99,
       "owner": "assistantApi.cancelPlan",
       "kind": "REST",
       "method": "POST",
@@ -16204,7 +16690,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 76,
+      "line": 102,
       "owner": "assistantApi.listProposals",
       "kind": "REST",
       "method": "GET",
@@ -16231,7 +16717,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 78,
+      "line": 104,
       "owner": "assistantApi.getProposalPreview",
       "kind": "REST",
       "method": "GET",
@@ -16258,7 +16744,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 80,
+      "line": 106,
       "owner": "assistantApi.applyProposal",
       "kind": "REST",
       "method": "POST",
@@ -16285,7 +16771,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 81,
+      "line": 107,
       "owner": "assistantApi.discardProposal",
       "kind": "REST",
       "method": "POST",
@@ -16312,7 +16798,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 83,
+      "line": 109,
       "owner": "assistantApi.getMemory",
       "kind": "REST",
       "method": "GET",
@@ -16339,7 +16825,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 86,
+      "line": 112,
       "owner": "assistantApi.saveMemory",
       "kind": "REST",
       "method": "PUT",
@@ -16366,7 +16852,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 97,
+      "line": 123,
       "owner": "toolApi.list",
       "kind": "REST",
       "method": "GET",
@@ -16393,7 +16879,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 98,
+      "line": 124,
       "owner": "toolApi.create",
       "kind": "REST",
       "method": "POST",
@@ -16420,7 +16906,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 99,
+      "line": 125,
       "owner": "toolApi.update",
       "kind": "REST",
       "method": "PATCH",
@@ -16447,7 +16933,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 100,
+      "line": 126,
       "owner": "toolApi.remove",
       "kind": "REST",
       "method": "DELETE",
@@ -16474,7 +16960,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 101,
+      "line": 127,
       "owner": "toolApi.activate",
       "kind": "REST",
       "method": "POST",
@@ -16501,7 +16987,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 102,
+      "line": 128,
       "owner": "toolApi.deactivate",
       "kind": "REST",
       "method": "POST",
@@ -16528,7 +17014,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 104,
+      "line": 130,
       "owner": "toolApi.tryRun",
       "kind": "REST",
       "method": "POST",
@@ -16555,7 +17041,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 106,
+      "line": 132,
       "owner": "toolApi.marketplace",
       "kind": "REST",
       "method": "GET",
@@ -16582,7 +17068,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 107,
+      "line": 133,
       "owner": "toolApi.install",
       "kind": "REST",
       "method": "POST",
@@ -16609,7 +17095,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 109,
+      "line": 135,
       "owner": "toolApi.rate",
       "kind": "REST",
       "method": "POST",
@@ -16636,7 +17122,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 110,
+      "line": 136,
       "owner": "toolApi.docs",
       "kind": "REST",
       "method": "GET",
@@ -16663,7 +17149,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 112,
+      "line": 138,
       "owner": "toolApi.reviews",
       "kind": "REST",
       "method": "GET",
@@ -16690,7 +17176,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 113,
+      "line": 139,
       "owner": "toolApi.submit",
       "kind": "REST",
       "method": "POST",
@@ -16717,7 +17203,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 114,
+      "line": 140,
       "owner": "toolApi.verify",
       "kind": "REST",
       "method": "POST",
@@ -16744,7 +17230,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 115,
+      "line": 141,
       "owner": "toolApi.reject",
       "kind": "REST",
       "method": "POST",
@@ -16771,7 +17257,7 @@
     },
     {
       "file": "src/api/assistant.ts",
-      "line": 116,
+      "line": 142,
       "owner": "toolApi.revoke",
       "kind": "REST",
       "method": "POST",
@@ -21922,9 +22408,11 @@
       "tests/tool_registry_smoke.mjs",
       "tests/realtime_trust_smoke.mjs",
       "tests/membership_identities.mjs",
-      "tests/cost_optimization_smoke.mjs"
+      "tests/cost_optimization_smoke.mjs",
+      "tests/approval_smoke.mjs"
     ],
     "backendDrivers": [
+      "tests/smoke_approvals.py",
       "tests/smoke_asset_optimization.py",
       "tests/smoke_assistant.py",
       "tests/smoke_backend.py",
