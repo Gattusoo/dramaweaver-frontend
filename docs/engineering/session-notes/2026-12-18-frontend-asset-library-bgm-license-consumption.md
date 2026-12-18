@@ -41,7 +41,7 @@
 
 ## 下一步
 
-1. 归档：`npx openspec archive frontend-asset-library-bgm-license-consumption --yes`（`.openspec.yaml` 为 `skip_specs: true`，纯消费 change 无 spec delta；不要伪造 spec 变更），刷新 `openspec/PROGRESS.md` 快照并打轻量 tag。
+1. 已归档（2026-12-18）：实现 commit `59ccb9f`，归档目录 `openspec/changes/archive/2026-12-18-frontend-asset-library-bgm-license-consumption/`（`skip_specs: true`），`openspec/PROGRESS.md` 已更新为归档后快照（specs 27 / archived 27 / active 15 tasks 115/238 open 123 / 真实联调 13），tag `frontend-asset-library-bgm-license-consumption-archived`。
 2. 其余 15 项活跃 change 的真实联调债按用户优先级推进（本 change 不代做）。
 3. 需要时重跑 `npm run smoke:backend` 全量：上次全量早于后端 12-17/12-18 提交，17/19 套件历史记录偏旧（见 `test-results/observability/smoke-backend.jsonl`）。
 4. 第二轮 review 非阻断 nit 留作后续小项：mock `ASSET_TYPES` 补 `SFX` 并校验 `license`≤100 / `source`≤500 / null 拒绝；`LibraryDrawer.tsx` 预览对 `SFX`/`IMAGE` 复用 `LibraryCover` 的音波/图片判定。
