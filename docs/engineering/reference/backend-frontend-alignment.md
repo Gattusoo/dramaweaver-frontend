@@ -1,7 +1,7 @@
 # 后端已归档 change ↔ 前端对齐台账（backend-frontend-alignment）
 
 > **核实日期**：2026-12-18。后端仓库只读基线：`D:\pythonproject\ShortPlayGenerating`（`openspec/changes/archive/` 68 项、`openspec/changes/` 5 项 active、HEAD 代码、`docs/harness/decision-log.md` D-036、`2026-12-07-backend-shortplay-agent-mvp/conclusion.md`）。
-> 前端基线：`openspec/changes/` 15 项 active + `openspec/changes/archive/` 28 项 + `src/` 代码；最新真实后端验证：2026-12-18 `npm run smoke:backend` **20/20 通过**（7.7min，日志 `test-results/smoke-backend-full-2026-12-18.log`，gitignored）+ `npm run contract:check` **7/7 PASS**（仅静态，覆盖 7 个模型）。
+> 前端基线：`openspec/changes/` 13 项 active + `openspec/changes/archive/` 30 项 + `src/` 代码（2026-12-18 清理过时规划：`frontend-canvas-runtime-consumption`、`frontend-observability-replay-consumption` 标 superseded 并归档；p1-p2 / harness 过时预算注记已修正）；最新真实后端验证：2026-12-18 `npm run smoke:backend` **20/20 通过**（7.7min，日志 `test-results/smoke-backend-full-2026-12-18.log`，gitignored）+ `npm run contract:check` **7/7 PASS**（仅静态，覆盖 7 个模型）。
 > 维护规则：后端新增归档 / 前端 change 完成或归档 / D-036 后续处置变化时更新本表；本表是对齐台账，不替代各 change 的 `tasks.md` 与 `evidence.md`。
 
 ## 0. 状态与处置口径
@@ -11,7 +11,7 @@
 | **已对齐** | 前端有对应实现，且在最新后端 HEAD 的真实后端 smoke（或明确无前端契约变化）中验证通过 |
 | **部分** | 前端已基本实现，但对应 change 仍 open，存在未完成 / blocked 任务（见 §3） |
 | **未消费** | 后端已归档，前端零实现、未调用端点，或后台设施的展示面缺失 |
-| **过时（D-036）** | 所依赖的后端规划已被删除 / 产品方向已被 D-036 后置或砍除；前端活跃 change 需撤销或重写 |
+| **过时（D-036）** | 所依赖的后端规划已被删除 / 产品方向已被 D-036 后置或砍除；前端活跃 change 需撤销或重写（2026-12-18 已清理：`frontend-canvas-runtime-consumption`、`frontend-observability-replay-consumption` 标 superseded 归档） |
 | **可选字段** | 后端明确不要前端必需改动，仅新增可选展示字段尚未消费 |
 | **无前端面** | 纯后端能力 / 安全修复 / 审计设施，无前端契约要求 |
 
@@ -26,7 +26,7 @@
   `2026-11-29-backend-harness-plan-ir`、`-canvas-protocol`、`-canvas-web-runtime`、`-extension-hub`、`-learning-governance`、`-observability`。
 - **已实现部分处置**：creator_flow、assistant 会话/工具循环、视觉质检、事件日志/run journal、权限/凭证、协议家族、风格锚 = 必要资产；提案/审批流、成本/预算 = 待证保留；planning / 记忆 / 技能 / 多 Agent = 包袱/待证（后置）。
 - **creator-mvp-p1 backlog 顺序**：参考图产品化 → BGM 授权 → 风格预设 → 分镜质量调优 → 多角色同镜参考图 → 多集向导。
-- **对前端的影响**：`frontend-canvas-runtime-consumption`（依赖已删除的 canvas-protocol / canvas-web-runtime）与 `frontend-observability-replay-consumption`（依赖已删除的 harness-observability）已失去后端依据；`frontend-assistant-p1-p2-consumption` 与 `frontend-assistant-harness-consumption` 中“多 Agent 预算修复未实施”的注记已过时（`2026-11-15-phase2-multi-agent-budget-remediation` 后端已归档 15/15）。见 §2、§3。
+- **对前端的处理（2026-12-18 已清理）**：`frontend-canvas-runtime-consumption`（依赖已删除的 canvas-protocol / canvas-web-runtime）与 `frontend-observability-replay-consumption`（依赖已删除的 harness-observability）已标 superseded 并归档（`--skip-specs`，原任务改 `[-]` 不适用）；`frontend-assistant-p1-p2-consumption` 与 `frontend-assistant-harness-consumption` 的预算注记已改为“`2026-11-15-phase2-multi-agent-budget-remediation` 已归档（15/15），D-036 后多 Agent 后置，重新裁决前不开工”。见 §2、§3。
 
 ## 2. 未对齐清单（前端未消费 / 过时 / 部分）
 
@@ -36,13 +36,13 @@
 |---|---|---|---|
 | `2026-11-11-backend-public-api` | `/api/public/plays/`、详情、stats 已归档（16/16） | 前端公开区已下线：`src/router/index.tsx` 无 `/explore`、`/watch/:playId`；无 `src/api/public.ts`、`src/types/public.ts`；`frontend-public-landing` 归档例外只登记“恢复公开区时再验收” | 后置；恢复公开区时另立 change |
 | `2026-11-14-backend-multi-agent` | 多 Agent、`AgentCommunication`、`collaborate/` 已归档（16/16） | `frontend-assistant-p1-p2-consumption` 1.1 未开始（0/3）；`useAssistantSession` 未消费 `collaboration` / `agent_communication` 事件 | 后置（D-036：多 Agent 待证/后置）；需重评是否继续 |
-| `2026-11-15-phase2-multi-agent-budget-remediation` | 协作预算修复已归档（15/15） | 随上条未消费；前端 p1-p2 / harness 5.4 仍写“未实施”，注记过时 | 随 multi-agent 后置；先修正前端注记 |
+| `2026-11-15-phase2-multi-agent-budget-remediation` | 协作预算修复已归档（15/15） | 随上条未消费；p1-p2 / harness 5.4 注记已于 2026-12-18 修正为“已归档 + D-036 后置” | 随 multi-agent 后置 |
 | `2026-11-14-backend-proposal-tree-versions` | 提案树 / 多方案 compare / select / 剧本版本分支已归档（18/18） | 剧本版本 UI 已实现（learning 17/18，真实后端 52/52）；`proposals/{id}/tree/`、`proposals/compare/`、`select/` 与同组多方案并排对比未实现（p1-p2 2.1） | 剧本版本保留；多方案对比待产品裁决 |
 | `2026-11-21-backend-agent-feedback-inspiration` | 协作轮反馈、审查反馈、灵感库 REST 已归档（16/16） | `frontend-assistant-feedback-inspiration-consumption` **0/13**；`src/api` 无 `inspirations` / review feedback，无灵感库页 | 待产品裁决（D-036 管线优先下优先级低） |
 | `2026-11-23-backend-novel-film-workbench` | 小说工作区 / 改编 / 排版 / 画布 / 导演台 / 六轨剪辑 API 已归档（34/34） | `frontend-creative-workbench-expansion` **0/26**；无对应页面/API；后端 `ProposalKind.STORY_ASSET` 不在前端 `ProposalKind`（`src/types/assistant.ts:142`） | 待产品裁决；D-036 后置，开前需重新澄清范围 |
 | `2026-11-29-backend-assistant-change-set` | 原子变更集已归档（59/59）；端点 `/api/assistant/change-sets/`；开关 `ENABLE_CHANGE_SETS` 默认 `false`（`application/settings.py:506`） | 前端无 change-set API/UI；`ProposalStatus` 无 `ROLLED_BACK`；开关开启后子提案默认隐藏语义、回滚/反向入口都缺 | 默认关闭期间后置；若要开 `ENABLE_CHANGE_SETS` 必须先立前端消费 change |
-| `2026-11-29-backend-harness-event-journal` | RunSummary / 持久事件日志 / 恢复 / 幂等已归档（54/54）；`GET /api/assistant/runs/{run_id}/`、`/events/?after_seq=`、`/stream/` | 前端只调 `/assistant/runs/{run_id}/approvals/`；未展示运行摘要或 journal 事件（`frontend-observability-replay-consumption` 所依赖的 `backend-harness-observability` 已被 D-036 删除，`/replay` / metrics API 不存在） | 审计设施无强制前端契约；如需展示，另立消费 `/runs/{id}` 的 change；撤销/重写 observability-replay |
-| `2026-12-07-backend-shortplay-agent-mvp` | D-036 结论（见 §1），归档 39/39 | 前端 D-036 未同步：`frontend-canvas-runtime-consumption`（0/19）、`frontend-observability-replay-consumption`（0/15）仍引用被删后端 change | **过时**：这两个 change 标 superseded/撤销或按现存 API 重写 |
+| `2026-11-29-backend-harness-event-journal` | RunSummary / 持久事件日志 / 恢复 / 幂等已归档（54/54）；`GET /api/assistant/runs/{run_id}/`、`/events/?after_seq=`、`/stream/` | 前端只调 `/assistant/runs/{run_id}/approvals/`；未展示运行摘要或 journal 事件（原 `frontend-observability-replay-consumption` 依赖的 `backend-harness-observability` 已被 D-036 删除，`/replay` / metrics API 不存在；该前端 change 已于 2026-12-18 标 superseded 归档） | 审计设施无强制前端契约；如需展示，另立消费 `/runs/{id}` 的 change |
+| `2026-12-07-backend-shortplay-agent-mvp` | D-036 结论（见 §1），归档 39/39 | 前端 D-036 已同步（2026-12-18）：`frontend-canvas-runtime-consumption`（原 0/19）、`frontend-observability-replay-consumption`（原 0/15）标 superseded 并归档（`--skip-specs`） | **已清理**；画布运行时 / 可观测性回放如需重新立项另开 change |
 
 ### 2.2 部分对齐：前端 active change 仍有未完成 / blocked 任务
 
@@ -120,7 +120,7 @@
 | 31 | `2026-11-14-phase0-max-review-remediation` | 无前端面（后端修复） | 已对齐 | 无前端变更 |
 | 32 | `2026-11-14-phase2-review-remediation` | 后端修复（前端契约不变） | 已对齐 | 无前端变更 |
 | 33 | `2026-11-15-phase1-max-review-remediation` | 后端修复 | 已对齐 | 无前端变更 |
-| 34 | `2026-11-15-phase2-multi-agent-budget-remediation` | 多 Agent 预算 | 未消费（D-036 后置） | 前端注记过时（§2.1） |
+| 34 | `2026-11-15-phase2-multi-agent-budget-remediation` | 多 Agent 预算 | 未消费（D-036 后置） | 前端注记已修正（2026-12-18；§2.1） |
 | 35 | `2026-11-16-backend-assistant-harness-budget-wiring` | `frontend-assistant-harness-consumption` 5.3 | 已对齐 | harness 26/26 |
 | 36 | `2026-11-16-backend-billing-wallet` | `frontend-billing-wallet-consumption`（archived） | 已对齐 | billing 48/48 |
 | 37 | `2026-11-16-backend-play-membership` | `frontend-play-membership-consumption`（archived） | 已对齐 | membership 45/45；后端 7.4 仅登记 |
@@ -143,14 +143,14 @@
 | 54 | `2026-11-25-backend-play-member-reaccept-unique` | membership | 已对齐 | membership 45/45；无前端改动 |
 | 55 | `2026-11-25-backend-user-credentials-consumption-gaps` | `frontend-user-credentials-consumption` | 部分 | 6.3 blocked（同 38）；61/61 |
 | 56 | `2026-11-29-backend-assistant-change-set` | 无前端消费 | 未消费（开关默认 off） | §2.1 |
-| 57 | `2026-11-29-backend-harness-event-journal` | 运行摘要 / 事件 API | 未消费（审计，非破坏） | §2.1；observability-replay 已过时 |
+| 57 | `2026-11-29-backend-harness-event-journal` | 运行摘要 / 事件 API | 未消费（审计，非破坏） | §2.1；observability-replay 已 superseded 归档（2026-12-18） |
 | 58 | `2026-11-29-backend-harness-policy-approvals` | `frontend-policy-approvals-consumption`（archived） | 已对齐 | approval 79/79 |
 | 59 | `2026-11-29-backend-harness-tool-manifest` | `frontend-assistant-harness-consumption` | 部分 | 18/19；5.4 同 20 |
 | 60 | `2026-12-01-creator-mvp-flow` | `frontend-creator-mvp-flow-consumption`（archived） | 已对齐 | creator_flow 51/51 |
 | 61 | `2026-12-03-backend-provider-model-capability` | `frontend-provider-model-management`（archived） | 已对齐 | 27/27 + UI 5/5 + discovery 23/23；families 已消费 |
 | 62 | `2026-12-03-backend-provider-model-metadata` | `frontend-provider-model-badges`（archived） | 已对齐 | discovery 23/23 |
 | 63 | `2026-12-05-backend-billing-settlement-wiring` | 无前端契约变化 | 已对齐 | billing 48/48（2026-12-18 新跑） |
-| 64 | `2026-12-07-backend-shortplay-agent-mvp` | D-036 方向更新 | 过时/规划未同步 | 见 §1、§2.1 |
+| 64 | `2026-12-07-backend-shortplay-agent-mvp` | D-036 方向更新 | 已清理/已同步（2026-12-18） | 见 §1、§2.1 |
 | 65 | `2026-12-10-backend-harness-run-lifecycle-hardening` | 无必需前端变更 | 已对齐（可选字段未展示） | approval 79/79；§2.3 |
 | 66 | `2026-12-16-backend-review-repair-agent` | 无必需前端变更 | 已对齐（severity 可选未展示） | asset_optimization 52/52；§2.3 |
 | 67 | `2026-12-17-backend-reference-image-productization` | 无前端管理界面 | 已对齐（可选未展示） | provider / asset smoke 通过；§2.3 |
@@ -175,6 +175,6 @@
 ## 7. 建议的 D-036 对齐顺序（待确认）
 
 1. **保留并对齐**：核心管线、静态分镜质量、素材库/BGM、审批、计费、凭证、供应商模型管理、learning 尾部 5.4；
-2. **先清过时规划**：`frontend-canvas-runtime-consumption`、`frontend-observability-replay-consumption` 标 superseded/撤销或重写；修正 p1-p2 / harness 过时预算注记；
+2. **~~先清过时规划~~（2026-12-18 已完成）**：`frontend-canvas-runtime-consumption`、`frontend-observability-replay-consumption` 标 superseded 并归档（`--skip-specs`）；p1-p2 / harness 过时预算注记已修正；IA phase2/3 引用已同步；
 3. **后端闭环 4 个阻塞缺口**（§3），再收口 realtime-trust 3.4、tool-registry 3.3/4.2、local-workbench 4.3b/6.3、user-credentials 6.3；
 4. **重新裁决后置项**：公开区、多 Agent / 多方案对比、灵感库反馈、小说工作台、change-set UI、可选字段展示；不在 D-036 主线内的不要按旧 tasks 直接开工。
