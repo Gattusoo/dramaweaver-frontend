@@ -5,6 +5,7 @@ import {
 import { Button, Dropdown } from 'antd'
 import { useMemo } from 'react'
 import type { AssetType, LibraryAsset } from '@/types/models'
+import { isPublicBgm, missingBgmLicenseFields } from '@/utils/library'
 import { formatDuration, LIBRARY_TYPE_LABEL } from '@/utils/labels'
 
 /** 素材类型的视觉语义：图标 + 分类色（深底对比度均 ≥ 4.5:1）+ 用途说明。
@@ -31,6 +32,16 @@ export function VisibilityTag({ isPublic }: { isPublic: boolean }) {
       {isPublic ? '全局' : '仅自己'}
     </span>
   )
+}
+
+/** BGM 授权标记：公开 BGM 缺项显示「缺授权」，否则显示协议或「未填写」占位（不伪造授权信息） */
+export function LicenseTag({ asset }: { asset: LibraryAsset }) {
+  const license = asset.license?.trim()
+  if (isPublicBgm(asset.asset_type, asset.is_public) && missingBgmLicenseFields(asset.asset_type, asset.is_public, asset).length) {
+    return <span className="sp-lib-lic is-warn">缺授权</span>
+  }
+  const text = license || '未填写'
+  return <span className="sp-lib-lic" title={text}>{text}</span>
 }
 
 /** 由名称生成稳定的装饰波形柱高 */
@@ -75,6 +86,8 @@ export function LibraryCover({ asset, size = 'card' }: { asset: LibraryAsset; si
 
 export interface LibraryCardProps {
   asset: LibraryAsset
+  /** 仅属主可编辑/删除；他人公开条目只读 */
+  editable: boolean
   onOpen: (a: LibraryAsset) => void
   onEdit: (a: LibraryAsset) => void
   onDelete: (a: LibraryAsset) => void
@@ -83,8 +96,18 @@ export interface LibraryCardProps {
 }
 
 /** 网格卡片：整卡可点开详情；操作菜单常驻显示（不依赖 hover，触屏可用） */
-export function LibraryCard({ asset, onOpen, onEdit, onDelete, onCopy, onTag }: LibraryCardProps) {
+export function LibraryCard({ asset, editable, onOpen, onEdit, onDelete, onCopy, onTag }: LibraryCardProps) {
   const tags = asset.metadata.tags ?? []
+  const menuItems = [
+    ...(editable ? [{ key: 'edit', icon: <EditOutlined />, label: '编辑', onClick: () => onEdit(asset) }] : []),
+    { key: 'copy', icon: <CopyOutlined />, label: '复制文件地址', disabled: !asset.file_url, onClick: () => onCopy(asset) },
+    ...(editable
+      ? [
+          { type: 'divider' as const },
+          { key: 'delete', icon: <DeleteOutlined />, label: '删除', danger: true, onClick: () => onDelete(asset) },
+        ]
+      : []),
+  ]
   return (
     <article className="sp-lib-card">
       <button type="button" className="sp-lib-card__hit" aria-label={`查看素材 ${asset.name}`} onClick={() => onOpen(asset)}>
@@ -95,22 +118,14 @@ export function LibraryCard({ asset, onOpen, onEdit, onDelete, onCopy, onTag }: 
           <button type="button" className="sp-lib-card__name" onClick={() => onOpen(asset)}>
             {asset.name}
           </button>
-          <Dropdown
-            trigger={['click']}
-            menu={{
-              items: [
-                { key: 'edit', icon: <EditOutlined />, label: '编辑', onClick: () => onEdit(asset) },
-                { key: 'copy', icon: <CopyOutlined />, label: '复制文件地址', disabled: !asset.file_url, onClick: () => onCopy(asset) },
-                { type: 'divider' },
-                { key: 'delete', icon: <DeleteOutlined />, label: '删除', danger: true, onClick: () => onDelete(asset) },
-              ],
-            }}
-          >
+          <Dropdown trigger={['click']} menu={{ items: menuItems }}>
             <Button size="small" type="text" icon={<MoreOutlined />} aria-label={`${asset.name} 的更多操作`} />
           </Dropdown>
         </div>
         <div className="sp-lib-card__meta">
           <VisibilityTag isPublic={asset.is_public} />
+          {asset.asset_type === 'BGM' && <LicenseTag asset={asset} />}
+          {!editable && <span className="sp-muted sp-lib-card__readonly">只读</span>}
           {tags.slice(0, 3).map((t) => (
             <button key={t} type="button" className="sp-lib-tag" aria-label={`按标签 ${t} 筛选`} onClick={() => onTag(t)}>
               #{t}

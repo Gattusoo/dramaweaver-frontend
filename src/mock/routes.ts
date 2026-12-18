@@ -1,6 +1,7 @@
 // Mock 路由表：路径与 ShortPlayGenerating/shortplay/urls.py 一致
 import type { Asset, Episode, Play, PlayInvitation, ProviderType, TaskRecord } from '@/types/models'
 import { state as S } from './adapter'
+import { assetLibraryRoutes } from './assetLibrary'
 import { assistantRoutes } from './assistant'
 import { billingMock, billingReject, billingRoutes, sessionUser } from './billing'
 import { credentialRoutes } from './credentials'
@@ -1103,7 +1104,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   },
 
   // ---- 素材库 / 声线 / AI 配置 ----
-  ...S.crud(() => S.db.library, (l) => (S.db.library = l), '/asset-library'),
+  ...assetLibraryRoutes,
   ...S.crud(() => S.db.voices, (l) => (S.db.voices = l), '/voice-profiles'),
   ...S.crud(() => S.db.providers, (l) => (S.db.providers = l), '/ai-providers', (b, old) => ({ models: [], ...old, ...b, api_key_encrypted: '' })),
   // 覆盖 crud 的供应商读写：普通用户只看到 platform + 自己的 custom；只能改自己的 custom

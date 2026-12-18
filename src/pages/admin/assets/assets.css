@@ -48,6 +48,9 @@
 .sp-lib-tag:hover { color: var(--sp-color-primary); }
 .sp-lib-vis { display: inline-flex; align-items: center; gap: 4px; color: var(--sp-color-muted-fg); }
 .sp-lib-vis.is-public { color: var(--sp-color-success); }
+.sp-lib-lic { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; font-size: 12px; color: var(--sp-color-muted-fg); }
+.sp-lib-lic.is-warn { color: var(--sp-color-warning); font-weight: 600; }
+.sp-lib-form__error { margin-bottom: var(--sp-space-3); }
 
 /* ---- 封面 ---- */
 .sp-lib-cover {
@@ -84,6 +87,8 @@
 .sp-lib-drawer__hint { margin: calc(-1 * var(--sp-space-2)) 0 0; font-size: 12px; }
 .sp-lib-drawer__url { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .sp-lib-drawer__url code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.sp-lib-drawer__text { word-break: break-word; }
+.sp-lib-drawer__readonly { font-size: 12px; }
 
 .sp-lib-type:focus-visible, .sp-lib-card__hit:focus-visible, .sp-lib-card__name:focus-visible,
 .sp-lib-tag:focus-visible, .sp-lib-row__thumb:focus-visible { outline: 2px solid var(--sp-color-primary); outline-offset: 2px; }

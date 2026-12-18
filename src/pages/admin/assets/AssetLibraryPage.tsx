@@ -1,12 +1,14 @@
 import { AppstoreOutlined, BarsOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons'
-import { App, Button, Form, Input, InputNumber, Modal, Pagination, Segmented, Select, Skeleton, Switch } from 'antd'
+import { Alert, App, Button, Form, Input, InputNumber, Modal, Pagination, Segmented, Select, Skeleton, Switch } from 'antd'
 import { useMemo, useState } from 'react'
-import { getErrorMessage } from '@/api/client'
-import { assetLibraryApi } from '@/api/resources'
+import { getErrorMessage, getFieldErrors } from '@/api/client'
+import { assetLibraryApi, type LibraryAssetPayload } from '@/api/resources'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useRequest } from '@/hooks/useRequest'
+import { useAuthStore } from '@/stores/authStore'
 import type { AssetType, LibraryAsset, LibraryAssetType } from '@/types/models'
+import { isPublicBgm } from '@/utils/library'
 import { LIBRARY_TYPE_LABEL, LIBRARY_TYPES } from '@/utils/labels'
 import { LibraryCard, typeMetaOf } from './LibraryCard'
 import { LibraryDrawer } from './LibraryDrawer'
@@ -21,6 +23,9 @@ interface FormValues {
   thumbnail_url?: string
   duration?: number
   tags?: string[]
+  license?: string
+  source?: string
+  attribution?: string
   is_public: boolean
 }
 
@@ -28,6 +33,8 @@ type Sort = 'new' | 'name' | 'duration'
 type View = 'grid' | 'list'
 const PAGE_SIZE = 24
 const VIEW_KEY = 'sp-library-view'
+/** 后端 data.errors 中可映射到弹层表单字段的键（其余字段错误走表单顶部 Alert） */
+const FORM_FIELD_KEYS = new Set(['name', 'asset_type', 'file_url', 'thumbnail_url', 'license', 'source', 'attribution', 'is_public'])
 
 /**
  * 公共素材库：借鉴 Epidemic Sound / Artlist 的音乐库与 Canva、Eagle 的素材网格。
@@ -45,7 +52,13 @@ export default function AssetLibraryPage() {
   const [detail, setDetail] = useState<LibraryAsset | null>(null)
   const [editing, setEditing] = useState<LibraryAsset | 'new' | null>(null)
   const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
   const [form] = Form.useForm<FormValues>()
+  const currentUserId = useAuthStore((s) => s.user?.id ?? null)
+  const canEdit = (a: LibraryAsset) => currentUserId != null && a.owner === currentUserId
+  const assetType = Form.useWatch('asset_type', form)
+  const isPublic = Form.useWatch('is_public', form)
+  const requireLicense = isPublicBgm(assetType, isPublic)
   const { data: all = [], loading, refresh } = useRequest(() => assetLibraryApi.list())
 
   const counts = useMemo(() => {
@@ -89,18 +102,59 @@ export default function AssetLibraryPage() {
   const openEditor = (item: LibraryAsset | 'new') => {
     setDetail(null)
     setEditing(item)
+    setSaveError(null)
     form.resetFields()
     form.setFieldsValue(
       item === 'new'
-        ? { asset_type: type === 'ALL' ? 'BGM' : type, is_public: true, tags: [] }
-        : { ...item, duration: item.metadata.duration, tags: item.metadata.tags ?? [] },
+        ? { asset_type: type === 'ALL' ? 'BGM' : type, is_public: true, tags: [], license: '', source: '', attribution: '' }
+        : {
+            ...item,
+            license: item.license ?? '',
+            source: item.source ?? '',
+            attribution: item.attribution ?? '',
+            duration: item.metadata.duration,
+            tags: item.metadata.tags ?? [],
+          },
     )
   }
 
+  /** 公开 BGM 时三字段必填（trim 后非空）；规则单一定义在 src/utils/library.ts，与 mock 同构 */
+  const licenseRule = (label: string) => ({
+    validator: (_: unknown, value: unknown) => {
+      if (isPublicBgm(form.getFieldValue('asset_type'), form.getFieldValue('is_public')) && !String(value ?? '').trim()) {
+        return Promise.reject(new Error(`公开 BGM 必须填写${label}`))
+      }
+      return Promise.resolve()
+    },
+  })
+
+  const focusField = (name: string | number | (string | number)[]) => {
+    form.scrollToField(name)
+    ;(form.getFieldInstance(name) as { focus?: () => void } | undefined)?.focus?.()
+  }
+
   const save = async () => {
-    const { duration, tags: t, ...values } = await form.validateFields()
+    setSaveError(null)
+    let values: FormValues
+    try {
+      values = await form.validateFields()
+    } catch (e) {
+      const first = (e as { errorFields?: { name: (string | number)[] }[] }).errorFields?.[0]?.name
+      if (first !== undefined) focusField(first)
+      return
+    }
+    const { duration, tags: t, ...rest } = values
     const metadata = { ...(editing && editing !== 'new' ? editing.metadata : {}), duration, tags: t }
-    const payload = { ...values, thumbnail_url: values.thumbnail_url ?? '', metadata }
+    const payload: LibraryAssetPayload = {
+      ...rest,
+      asset_type: rest.asset_type,
+      thumbnail_url: rest.thumbnail_url ?? '',
+      license: (rest.license ?? '').trim(),
+      source: (rest.source ?? '').trim(),
+      attribution: (rest.attribution ?? '').trim(),
+      is_public: rest.is_public ?? true,
+      metadata,
+    }
     setSaving(true)
     try {
       if (editing === 'new') await assetLibraryApi.create(payload)
@@ -109,7 +163,18 @@ export default function AssetLibraryPage() {
       setEditing(null)
       await refresh(true)
     } catch (e) {
-      message.error(getErrorMessage(e, '保存失败'))
+      // 后端 400 字段错误按 data.errors 映射到对应字段（保留用户输入）；无法映射的错误展示在表单顶部
+      const fieldErrors = getFieldErrors(e)
+      const known = Object.keys(fieldErrors).filter((k) => FORM_FIELD_KEYS.has(k))
+      if (known.length) {
+        form.setFields(known.map((name) => ({ name: name as keyof FormValues, errors: fieldErrors[name] })))
+        focusField(known[0])
+      }
+      if (!known.length || Object.keys(fieldErrors).some((k) => !FORM_FIELD_KEYS.has(k))) {
+        const msg = getErrorMessage(e, '保存失败')
+        setSaveError(msg)
+        message.error(msg)
+      }
     } finally {
       setSaving(false)
     }
@@ -275,12 +340,12 @@ export default function AssetLibraryPage() {
           <ul className="sp-lib-grid">
             {pageItems.map((a) => (
               <li key={a.id}>
-                <LibraryCard asset={a} {...handlers} />
+                <LibraryCard asset={a} editable={canEdit(a)} {...handlers} />
               </li>
             ))}
           </ul>
         ) : (
-          <LibraryList items={pageItems} {...handlers} />
+          <LibraryList items={pageItems} canEdit={canEdit} {...handlers} />
         )}
 
         {filtered.length > PAGE_SIZE && (
@@ -288,7 +353,14 @@ export default function AssetLibraryPage() {
         )}
       </section>
 
-      <LibraryDrawer asset={detail} onClose={() => setDetail(null)} onEdit={openEditor} onDelete={remove} onCopy={copy} />
+      <LibraryDrawer
+        asset={detail}
+        editable={detail ? canEdit(detail) : false}
+        onClose={() => setDetail(null)}
+        onEdit={openEditor}
+        onDelete={remove}
+        onCopy={copy}
+      />
 
       <Modal
         open={!!editing}
@@ -300,8 +372,9 @@ export default function AssetLibraryPage() {
         onCancel={() => setEditing(null)}
         forceRender
       >
+        {saveError && <Alert className="sp-lib-form__error" type="error" showIcon message={saveError} />}
         <Form form={form} layout="vertical">
-          <Form.Item label="名称" name="name" rules={[{ required: true, message: '请填写名称' }]}>
+          <Form.Item label="名称" name="name" rules={[{ required: true, whitespace: true, message: '请填写名称' }]}>
             <Input maxLength={100} />
           </Form.Item>
           <Form.Item label="类型" name="asset_type" rules={[{ required: true }]}>
@@ -318,6 +391,22 @@ export default function AssetLibraryPage() {
           </Form.Item>
           <Form.Item label="标签" name="tags" extra="用于筛选，例如题材（甜宠、悬疑）或情绪（紧张、抒情）">
             <Select mode="tags" placeholder="输入后回车添加" options={allTags.map((t) => ({ value: t, label: t }))} />
+          </Form.Item>
+          <Form.Item
+            label="授权协议"
+            name="license"
+            dependencies={['asset_type', 'is_public']}
+            required={requireLicense}
+            rules={[licenseRule('授权协议')]}
+            extra="公开 BGM 必须填写授权协议、来源与署名文案；私有 BGM 与非 BGM 素材可选填。"
+          >
+            <Input maxLength={100} placeholder="如 CC-BY-4.0" />
+          </Form.Item>
+          <Form.Item label="来源" name="source" dependencies={['asset_type', 'is_public']} required={requireLicense} rules={[licenseRule('来源')]}>
+            <Input maxLength={500} placeholder="素材来源 URL 或说明" />
+          </Form.Item>
+          <Form.Item label="署名文案" name="attribution" dependencies={['asset_type', 'is_public']} required={requireLicense} rules={[licenseRule('署名文案')]}>
+            <Input.TextArea autoSize={{ minRows: 2, maxRows: 4 }} placeholder="发布时展示的署名文案" />
           </Form.Item>
           <Form.Item label="全局可用" name="is_public" valuePropName="checked" extra="关闭后仅自己可见">
             <Switch />

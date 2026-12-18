@@ -555,6 +555,26 @@ export function billingFailureHint(text: string | null | undefined): BillingFail
   return null
 }
 
+/**
+ * 读取后端字段级校验错误（DRF 信封 `data.errors` 经 normalizeEnvelopeError 后保留在 errors；
+ * mock 裸 `{detail, errors}` 同样兼容），返回本地化后的 `{字段: [文案]}`；无字段错误返回空对象。
+ */
+export function getFieldErrors(err: unknown): Record<string, string[]> {
+  if (!(err instanceof AxiosError)) return {}
+  const data = err.response?.data as Record<string, unknown> | undefined
+  const errors = data?.errors
+  if (!errors || typeof errors !== 'object' || Array.isArray(errors)) return {}
+  const out: Record<string, string[]> = {}
+  for (const [field, value] of Object.entries(errors as Record<string, unknown>)) {
+    const list = Array.isArray(value) ? value : [value]
+    const messages = list
+      .filter((item): item is string => typeof item === 'string' && item.trim() !== '')
+      .map((item) => localizeBackendMessage(item, '校验未通过'))
+    if (messages.length) out[field] = messages
+  }
+  return out
+}
+
 /** 从 DRF 错误响应中提取可读信息 */
 export function getErrorMessage(err: unknown, fallback = '操作失败'): string {
   if (err instanceof AxiosError) {

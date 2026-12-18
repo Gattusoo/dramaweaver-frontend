@@ -29,7 +29,10 @@ import type {
 
 // ---- 公共素材库 ----
 /** 后端接受全部 AssetType；前端表单只提供内置的几种，但编辑已有条目时要原样保留类型 */
-export type LibraryAssetPayload = Pick<LibraryAsset, 'name' | 'asset_type' | 'file_url' | 'thumbnail_url' | 'metadata' | 'is_public'> & {
+export type LibraryAssetPayload = Pick<
+  LibraryAsset,
+  'name' | 'asset_type' | 'file_url' | 'thumbnail_url' | 'metadata' | 'license' | 'source' | 'attribution' | 'is_public'
+> & {
   asset_type: AssetType
 }
 

@@ -200,21 +200,27 @@ export const voiceProfiles: VoiceProfile[] = [
   { id: 8, name: '元气少女音', gender: 'FEMALE', provider: 4, voice_id: 'cv_female_cute_08', parameters: {}, preview_url: '', created_at: ago(1000) },
 ]
 
-const lib = (id: number, name: string, asset_type: LibraryAsset['asset_type'], duration?: number, tags: string[] = []): LibraryAsset => ({
-  id, name, asset_type, file_url: '', thumbnail_url: '', metadata: { duration, tags }, is_public: true, owner: 1, created_at: ago(3000 - id * 100),
+const lib = (
+  id: number, name: string, asset_type: LibraryAsset['asset_type'], duration?: number, tags: string[] = [],
+  license = '', source = '', attribution = '',
+): LibraryAsset => ({
+  id, name, asset_type, file_url: '', thumbnail_url: '', metadata: { duration, tags },
+  license, source, attribution, is_public: true, owner: 1, created_at: ago(3000 - id * 100),
 })
+// 公开 BGM 必须带三项授权（与后端公开 BGM 必填不变量一致；非 BGM 可为空串）
+const MOCK_BGM_SOURCE = '内置素材库（Mock 示例）'
 export const libraryAssets: LibraryAsset[] = [
-  lib(1, '紧张悬疑 BGM', 'BGM', 92, ['悬疑', '紧张']),
-  lib(2, '甜蜜心动 BGM', 'BGM', 75, ['甜宠']),
+  lib(1, '紧张悬疑 BGM', 'BGM', 92, ['悬疑', '紧张'], 'CC-BY-4.0', MOCK_BGM_SOURCE, '紧张悬疑 BGM · 示例署名'),
+  lib(2, '甜蜜心动 BGM', 'BGM', 75, ['甜宠'], 'CC-BY-4.0', MOCK_BGM_SOURCE, '甜蜜心动 BGM · 示例署名'),
   lib(3, '闪白转场', 'TRANSITION', 1, ['通用']),
   lib(4, '品牌片头 5s', 'INTRO', 5),
   lib(5, '下集预告片尾', 'OUTRO', 4),
   lib(6, '都市夜景背景', 'BG_IMAGE', undefined, ['都市']),
-  lib(7, '复仇逆袭燃曲', 'BGM', 128, ['逆袭', '燃']),
-  lib(8, '古风琵琶独奏', 'BGM', 104, ['古风', '抒情']),
-  lib(9, '雨夜钢琴', 'BGM', 86, ['虐恋', '抒情']),
-  lib(10, '豪门宴会圆舞曲', 'BGM', 140, ['豪门', '轻快']),
-  lib(11, '反转鼓点 Hit', 'BGM', 8, ['反转', '紧张']),
+  lib(7, '复仇逆袭燃曲', 'BGM', 128, ['逆袭', '燃'], 'CC-BY-4.0', MOCK_BGM_SOURCE, '复仇逆袭燃曲 · 示例署名'),
+  lib(8, '古风琵琶独奏', 'BGM', 104, ['古风', '抒情'], 'CC-BY-4.0', MOCK_BGM_SOURCE, '古风琵琶独奏 · 示例署名'),
+  lib(9, '雨夜钢琴', 'BGM', 86, ['虐恋', '抒情'], 'CC-BY-4.0', MOCK_BGM_SOURCE, '雨夜钢琴 · 示例署名'),
+  lib(10, '豪门宴会圆舞曲', 'BGM', 140, ['豪门', '轻快'], 'CC-BY-4.0', MOCK_BGM_SOURCE, '豪门宴会圆舞曲 · 示例署名'),
+  lib(11, '反转鼓点 Hit', 'BGM', 8, ['反转', '紧张'], 'CC-BY-4.0', MOCK_BGM_SOURCE, '反转鼓点 Hit · 示例署名'),
   lib(12, '黑场淡入', 'TRANSITION', 0.8, ['通用']),
   lib(13, '故障风闪切', 'TRANSITION', 0.6, ['悬疑', '反转']),
   lib(14, '水墨晕染', 'TRANSITION', 1.2, ['古风']),

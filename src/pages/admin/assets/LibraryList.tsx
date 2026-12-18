@@ -3,19 +3,20 @@ import { Button, Space, Table, Tag } from 'antd'
 import dayjs from 'dayjs'
 import type { LibraryAsset } from '@/types/models'
 import { formatDuration } from '@/utils/labels'
-import { LibraryCover, typeLabelOf, typeMetaOf, VisibilityTag, type LibraryCardProps } from './LibraryCard'
+import { LibraryCover, LicenseTag, typeLabelOf, typeMetaOf, VisibilityTag, type LibraryCardProps } from './LibraryCard'
 
-type Handlers = Omit<LibraryCardProps, 'asset'>
+type Handlers = Omit<LibraryCardProps, 'asset' | 'editable'>
 
 /** 列表视图：信息密度更高，适合按名称/时长批量查找；分页由外层统一控制 */
-export function LibraryList({ items, onOpen, onEdit, onDelete, onTag }: Handlers & { items: LibraryAsset[] }) {
+export function LibraryList({ items, canEdit, onOpen, onEdit, onDelete, onTag }: Handlers & { items: LibraryAsset[]; canEdit: (a: LibraryAsset) => boolean }) {
   return (
     <Table<LibraryAsset>
       rowKey="id"
       dataSource={items}
       pagination={false}
       size="middle"
-      scroll={{ x: 860 }}
+      tableLayout="fixed"
+      scroll={{ x: 1010 }}
       onRow={(r) => ({ onDoubleClick: () => onOpen(r) })}
       columns={[
         {
@@ -46,28 +47,37 @@ export function LibraryList({ items, onOpen, onEdit, onDelete, onTag }: Handlers
           dataIndex: 'asset_type',
           width: 100,
           render: (t: LibraryAsset['asset_type']) => (
-            <Tag color={typeMetaOf(t).color} bordered={false}>
+            <Tag color={typeMetaOf(t).color} variant="filled">
               {typeLabelOf(t)}
             </Tag>
           ),
         },
         { title: '时长', key: 'dur', width: 90, render: (_, r) => <span className="sp-num">{formatDuration(r.metadata.duration) ?? '—'}</span> },
         { title: '可见性', dataIndex: 'is_public', width: 100, render: (v: boolean) => <VisibilityTag isPublic={v} /> },
+        {
+          title: '授权',
+          key: 'license',
+          width: 150,
+          render: (_, r) => (r.asset_type === 'BGM' ? <LicenseTag asset={r} /> : <span className="sp-muted">—</span>),
+        },
         { title: '添加时间', dataIndex: 'created_at', width: 130, render: (v: string) => <span className="sp-num sp-muted">{dayjs(v).format('YYYY-MM-DD')}</span> },
         {
           title: '操作',
           key: 'op',
           width: 140,
-          render: (_, r) => (
-            <Space size={0}>
-              <Button type="link" size="small" icon={<EditOutlined />} onClick={() => onEdit(r)}>
-                编辑
-              </Button>
-              <Button type="link" size="small" danger icon={<DeleteOutlined />} onClick={() => onDelete(r)}>
-                删除
-              </Button>
-            </Space>
-          ),
+          render: (_, r) =>
+            canEdit(r) ? (
+              <Space size={0}>
+                <Button type="link" size="small" icon={<EditOutlined />} onClick={() => onEdit(r)}>
+                  编辑
+                </Button>
+                <Button type="link" size="small" danger icon={<DeleteOutlined />} onClick={() => onDelete(r)}>
+                  删除
+                </Button>
+              </Space>
+            ) : (
+              <span className="sp-muted">只读</span>
+            ),
         },
       ]}
     />

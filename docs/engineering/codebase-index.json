@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T05:51:04.215Z",
+  "generatedAt": "2026-12-18T07:58:52.667Z",
   "root": ".",
   "scope": "前端源码结构；不是后端 API 契约或测试通过证明",
   "entry": "src/main.tsx",
   "router": "src/router/index.tsx",
   "summary": {
-    "sourceFiles": 205,
-    "reachableSourceFiles": 202,
+    "sourceFiles": 207,
+    "reachableSourceFiles": 204,
     "routeEntries": 39,
     "pageRoutes": 33,
     "redirectRoutes": 4,
@@ -559,8 +559,8 @@
       ]
     },
     "src/api/client.ts": {
-      "lines": 583,
-      "sha256": "25680fc9f0311f541dbd92132f2ccf1c979cfcc60cda071f7f718cd6bdde679c",
+      "lines": 603,
+      "sha256": "1d5e4f0535ab17313a45a9c4131a574af1456e95c9c2fd6190d385d95f20430c",
       "exports": [
         {
           "name": "USE_MOCK",
@@ -639,8 +639,12 @@
           "line": 550
         },
         {
+          "name": "getFieldErrors",
+          "line": 562
+        },
+        {
           "name": "getErrorMessage",
-          "line": 559
+          "line": 579
         }
       ],
       "imports": [
@@ -1769,8 +1773,8 @@
       ]
     },
     "src/api/resources.ts": {
-      "lines": 162,
-      "sha256": "b789246a136d9a9e5ddbc855d298bf8931d600487f18ea320afa36c3b6b34b7e",
+      "lines": 165,
+      "sha256": "9ed6349987b5c2bfd705c0c8262e0b5f85f4945e5db3720c9900e0d89b6b73ac",
       "exports": [
         {
           "name": "LibraryAssetPayload",
@@ -1778,51 +1782,51 @@
         },
         {
           "name": "assetLibraryApi",
-          "line": 36
+          "line": 39
         },
         {
           "name": "VoiceProfilePayload",
-          "line": 44
+          "line": 47
         },
         {
           "name": "voiceProfileApi",
-          "line": 46
+          "line": 49
         },
         {
           "name": "AgentConfigPayload",
-          "line": 56
+          "line": 59
         },
         {
           "name": "agentConfigApi",
-          "line": 67
+          "line": 70
         },
         {
           "name": "AIProviderPayload",
-          "line": 81
+          "line": 84
         },
         {
           "name": "aiProviderApi",
-          "line": 102
+          "line": 105
         },
         {
           "name": "aiModelApi",
-          "line": 112
+          "line": 115
         },
         {
           "name": "gatewayApi",
-          "line": 126
+          "line": 129
         },
         {
           "name": "channelApi",
-          "line": 140
+          "line": 143
         },
         {
           "name": "DateRange",
-          "line": 148
+          "line": 151
         },
         {
           "name": "analyticsApi",
-          "line": 153
+          "line": 156
         }
       ],
       "imports": [
@@ -1894,7 +1898,7 @@
       "endpoints": [
         {
           "file": "src/api/resources.ts",
-          "line": 37,
+          "line": 40,
           "owner": "assetLibraryApi.list",
           "kind": "REST",
           "method": "GET",
@@ -1902,7 +1906,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 38,
+          "line": 41,
           "owner": "assetLibraryApi.create",
           "kind": "REST",
           "method": "POST",
@@ -1910,7 +1914,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 39,
+          "line": 42,
           "owner": "assetLibraryApi.update",
           "kind": "REST",
           "method": "PUT",
@@ -1918,7 +1922,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 40,
+          "line": 43,
           "owner": "assetLibraryApi.remove",
           "kind": "REST",
           "method": "DELETE",
@@ -1926,7 +1930,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 48,
+          "line": 51,
           "owner": "voiceProfileApi.list",
           "kind": "REST",
           "method": "GET",
@@ -1934,7 +1938,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 49,
+          "line": 52,
           "owner": "voiceProfileApi.create",
           "kind": "REST",
           "method": "POST",
@@ -1942,7 +1946,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 50,
+          "line": 53,
           "owner": "voiceProfileApi.update",
           "kind": "REST",
           "method": "PUT",
@@ -1950,7 +1954,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 51,
+          "line": 54,
           "owner": "voiceProfileApi.remove",
           "kind": "REST",
           "method": "DELETE",
@@ -1958,7 +1962,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 68,
+          "line": 71,
           "owner": "agentConfigApi.list",
           "kind": "REST",
           "method": "GET",
@@ -1966,7 +1970,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 70,
+          "line": 73,
           "owner": "agentConfigApi.get",
           "kind": "REST",
           "method": "GET",
@@ -1974,7 +1978,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 71,
+          "line": 74,
           "owner": "agentConfigApi.create",
           "kind": "REST",
           "method": "POST",
@@ -1982,7 +1986,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 72,
+          "line": 75,
           "owner": "agentConfigApi.update",
           "kind": "REST",
           "method": "PUT",
@@ -1990,7 +1994,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 75,
+          "line": 78,
           "owner": "agentConfigApi.patch",
           "kind": "REST",
           "method": "PATCH",
@@ -1998,7 +2002,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 76,
+          "line": 79,
           "owner": "agentConfigApi.remove",
           "kind": "REST",
           "method": "DELETE",
@@ -2006,7 +2010,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 77,
+          "line": 80,
           "owner": "agentConfigApi.clone",
           "kind": "REST",
           "method": "POST",
@@ -2014,7 +2018,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 103,
+          "line": 106,
           "owner": "aiProviderApi.list",
           "kind": "REST",
           "method": "GET",
@@ -2022,7 +2026,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 104,
+          "line": 107,
           "owner": "aiProviderApi.create",
           "kind": "REST",
           "method": "POST",
@@ -2030,7 +2034,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 105,
+          "line": 108,
           "owner": "aiProviderApi.update",
           "kind": "REST",
           "method": "PATCH",
@@ -2038,7 +2042,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 106,
+          "line": 109,
           "owner": "aiProviderApi.remove",
           "kind": "REST",
           "method": "DELETE",
@@ -2046,7 +2050,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 109,
+          "line": 112,
           "owner": "aiProviderApi.test",
           "kind": "REST",
           "method": "POST",
@@ -2054,7 +2058,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 113,
+          "line": 116,
           "owner": "aiModelApi.list",
           "kind": "REST",
           "method": "GET",
@@ -2062,7 +2066,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 119,
+          "line": 122,
           "owner": "aiModelApi.creationList",
           "kind": "REST",
           "method": "GET",
@@ -2070,7 +2074,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 123,
+          "line": 126,
           "owner": "aiModelApi.bulk",
           "kind": "REST",
           "method": "POST",
@@ -2078,7 +2082,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 127,
+          "line": 130,
           "owner": "gatewayApi.status",
           "kind": "REST",
           "method": "GET",
@@ -2086,7 +2090,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 130,
+          "line": 133,
           "owner": "gatewayApi.adapters",
           "kind": "REST",
           "method": "GET",
@@ -2094,7 +2098,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 133,
+          "line": 136,
           "owner": "gatewayApi.providerModels",
           "kind": "REST",
           "method": "GET",
@@ -2102,7 +2106,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 137,
+          "line": 140,
           "owner": "gatewayApi.importProviderModels",
           "kind": "REST",
           "method": "POST",
@@ -2110,7 +2114,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 141,
+          "line": 144,
           "owner": "channelApi.list",
           "kind": "REST",
           "method": "GET",
@@ -2118,7 +2122,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 142,
+          "line": 145,
           "owner": "channelApi.create",
           "kind": "REST",
           "method": "POST",
@@ -2126,7 +2130,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 143,
+          "line": 146,
           "owner": "channelApi.update",
           "kind": "REST",
           "method": "PATCH",
@@ -2134,7 +2138,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 144,
+          "line": 147,
           "owner": "channelApi.remove",
           "kind": "REST",
           "method": "DELETE",
@@ -2142,7 +2146,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 154,
+          "line": 157,
           "owner": "analyticsApi.costByProvider",
           "kind": "REST",
           "method": "GET",
@@ -2150,7 +2154,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 155,
+          "line": 158,
           "owner": "analyticsApi.costByModel",
           "kind": "REST",
           "method": "GET",
@@ -2158,7 +2162,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 158,
+          "line": 161,
           "owner": "analyticsApi.costOptimizationReport",
           "kind": "REST",
           "method": "GET",
@@ -2166,7 +2170,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 159,
+          "line": 162,
           "owner": "analyticsApi.production",
           "kind": "REST",
           "method": "GET",
@@ -2174,7 +2178,7 @@
         },
         {
           "file": "src/api/resources.ts",
-          "line": 160,
+          "line": 163,
           "owner": "analyticsApi.publications",
           "kind": "REST",
           "method": "GET",
@@ -5875,6 +5879,7 @@
       ],
       "importedBy": [
         "src/api/client.ts",
+        "src/mock/assetLibrary.ts",
         "src/mock/assistant.ts",
         "src/mock/billing.ts",
         "src/mock/creatorFlow.ts",
@@ -5883,6 +5888,50 @@
         "src/mock/learning.ts",
         "src/mock/routes.ts",
         "src/mock/tools.ts"
+      ],
+      "endpoints": []
+    },
+    "src/mock/assetLibrary.ts": {
+      "lines": 170,
+      "sha256": "5ae4f0f0b653ab0a475180795fc767cad0af88965d7cbfbdc5e627d4b1969449",
+      "exports": [
+        {
+          "name": "assetLibraryRoutes",
+          "line": 113
+        }
+      ],
+      "imports": [
+        {
+          "specifier": "@/types/models",
+          "resolved": "src/types/models.ts",
+          "line": 4
+        },
+        {
+          "specifier": "@/utils/library",
+          "resolved": "src/utils/library.ts",
+          "line": 5
+        },
+        {
+          "specifier": "./adapter",
+          "resolved": "src/mock/adapter.ts",
+          "line": 6
+        },
+        {
+          "specifier": "./billing",
+          "resolved": "src/mock/billing.ts",
+          "line": 7
+        }
+      ],
+      "dependencies": [
+        "src/mock/adapter.ts",
+        "src/mock/billing.ts",
+        "src/types/models.ts",
+        "src/utils/library.ts"
+      ],
+      "unresolvedImports": [],
+      "externalDependencies": [],
+      "importedBy": [
+        "src/mock/routes.ts"
       ],
       "endpoints": []
     },
@@ -5992,6 +6041,7 @@
       "unresolvedImports": [],
       "externalDependencies": [],
       "importedBy": [
+        "src/mock/assetLibrary.ts",
         "src/mock/assistant.ts",
         "src/mock/creatorFlow.ts",
         "src/mock/credentials.ts",
@@ -6258,12 +6308,12 @@
       "endpoints": []
     },
     "src/mock/routes.ts": {
-      "lines": 1589,
-      "sha256": "c6fc2d6c111fb2288b88b720e949c6572a5f536bd8648e69c18d57abd29634ee",
+      "lines": 1590,
+      "sha256": "186e69324c5799fdb11efa78b628ff112ca43c245be107b8a777d5bc89fb9b12",
       "exports": [
         {
           "name": "routes",
-          "line": 403
+          "line": 404
         }
       ],
       "imports": [
@@ -6278,53 +6328,59 @@
           "line": 3
         },
         {
+          "specifier": "./assetLibrary",
+          "resolved": "src/mock/assetLibrary.ts",
+          "line": 4
+        },
+        {
           "specifier": "./assistant",
           "resolved": "src/mock/assistant.ts",
-          "line": 4
+          "line": 5
         },
         {
           "specifier": "./billing",
           "resolved": "src/mock/billing.ts",
-          "line": 5
+          "line": 6
         },
         {
           "specifier": "./credentials",
           "resolved": "src/mock/credentials.ts",
-          "line": 6
+          "line": 7
         },
         {
           "specifier": "./distribution",
           "resolved": "src/mock/distribution.ts",
-          "line": 7
+          "line": 8
         },
         {
           "specifier": "./learning",
           "resolved": "src/mock/learning.ts",
-          "line": 8
+          "line": 9
         },
         {
           "specifier": "./tools",
           "resolved": "src/mock/tools.ts",
-          "line": 9
+          "line": 10
         },
         {
           "specifier": "./creatorFlow",
           "resolved": "src/mock/creatorFlow.ts",
-          "line": 10
+          "line": 11
         },
         {
           "specifier": "./seed",
           "resolved": "src/mock/seed.ts",
-          "line": 11
+          "line": 12
         },
         {
           "specifier": "./deterministic",
           "resolved": "src/mock/deterministic.ts",
-          "line": 12
+          "line": 13
         }
       ],
       "dependencies": [
         "src/mock/adapter.ts",
+        "src/mock/assetLibrary.ts",
         "src/mock/assistant.ts",
         "src/mock/billing.ts",
         "src/mock/creatorFlow.ts",
@@ -6344,8 +6400,8 @@
       "endpoints": []
     },
     "src/mock/seed.ts": {
-      "lines": 471,
-      "sha256": "ee8f41dffe7671f2fcc8938125391b0fc1d3cae024e95e618d6b6ec50c8183cb",
+      "lines": 477,
+      "sha256": "518950ab672ef96d21108edaaeae4cd3d8619cb5042d0477f1b22f31ec1afdf3",
       "exports": [
         {
           "name": "ago",
@@ -6369,35 +6425,35 @@
         },
         {
           "name": "libraryAssets",
-          "line": 206
+          "line": 212
         },
         {
           "name": "channels",
-          "line": 229
+          "line": 235
         },
         {
           "name": "mkCharacters",
-          "line": 251
+          "line": 257
         },
         {
           "name": "mkEpisodes",
-          "line": 260
+          "line": 266
         },
         {
           "name": "plays",
-          "line": 316
+          "line": 322
         },
         {
           "name": "mkAssets",
-          "line": 378
+          "line": 384
         },
         {
           "name": "linkCurrentShotAssets",
-          "line": 434
+          "line": 440
         },
         {
           "name": "mkTasks",
-          "line": 449
+          "line": 455
         }
       ],
       "imports": [
@@ -6476,12 +6532,12 @@
       "endpoints": []
     },
     "src/pages/admin/assets/AssetLibraryPage.tsx": {
-      "lines": 330,
-      "sha256": "a0c606eb6d3a8157d7f6bde5a9a8bb11fe762411eaca53ac84587a5dbc52f47a",
+      "lines": 419,
+      "sha256": "73159a831157d647579a661c970c0cc24fd016c4ab7286383d9fe73223b74bb5",
       "exports": [
         {
           "name": "AssetLibraryPage",
-          "line": 36
+          "line": 43
         }
       ],
       "imports": [
@@ -6526,34 +6582,44 @@
           "line": 8
         },
         {
+          "specifier": "@/stores/authStore",
+          "resolved": "src/stores/authStore.ts",
+          "line": 9
+        },
+        {
           "specifier": "@/types/models",
           "resolved": "src/types/models.ts",
-          "line": 9
+          "line": 10
+        },
+        {
+          "specifier": "@/utils/library",
+          "resolved": "src/utils/library.ts",
+          "line": 11
         },
         {
           "specifier": "@/utils/labels",
           "resolved": "src/utils/labels.ts",
-          "line": 10
+          "line": 12
         },
         {
           "specifier": "./LibraryCard",
           "resolved": "src/pages/admin/assets/LibraryCard.tsx",
-          "line": 11
+          "line": 13
         },
         {
           "specifier": "./LibraryDrawer",
           "resolved": "src/pages/admin/assets/LibraryDrawer.tsx",
-          "line": 12
+          "line": 14
         },
         {
           "specifier": "./LibraryList",
           "resolved": "src/pages/admin/assets/LibraryList.tsx",
-          "line": 13
+          "line": 15
         },
         {
           "specifier": "./assets.css",
           "resolved": "src/pages/admin/assets/assets.css",
-          "line": 14
+          "line": 16
         }
       ],
       "dependencies": [
@@ -6566,8 +6632,10 @@
         "src/pages/admin/assets/LibraryDrawer.tsx",
         "src/pages/admin/assets/LibraryList.tsx",
         "src/pages/admin/assets/assets.css",
+        "src/stores/authStore.ts",
         "src/types/models.ts",
-        "src/utils/labels.ts"
+        "src/utils/labels.ts",
+        "src/utils/library.ts"
       ],
       "unresolvedImports": [],
       "externalDependencies": [
@@ -6581,8 +6649,8 @@
       "endpoints": []
     },
     "src/pages/admin/assets/assets.css": {
-      "lines": 125,
-      "sha256": "98c462a6f4219928ad6ad9aee3f6cda3e069b7f961433b4096d90bd33fc25b27",
+      "lines": 130,
+      "sha256": "f06d4057863237ba07c4a232818a391913bc4ca70587778e1a6f56517899e618",
       "exports": [],
       "imports": [],
       "dependencies": [],
@@ -6595,36 +6663,40 @@
       "endpoints": []
     },
     "src/pages/admin/assets/LibraryCard.tsx": {
-      "lines": 125,
-      "sha256": "9362a823e14550addd782899e04fed229417f1b8403cacea2e3fbebd2417976b",
+      "lines": 140,
+      "sha256": "3c3e83ffbc5ac17461466d9dc23d751a1db5f2ca60e1245922bb9f30fd99f4fe",
       "exports": [
         {
           "name": "TYPE_META",
-          "line": 13
+          "line": 14
         },
         {
           "name": "typeMetaOf",
-          "line": 23
-        },
-        {
-          "name": "typeLabelOf",
           "line": 24
         },
         {
+          "name": "typeLabelOf",
+          "line": 25
+        },
+        {
           "name": "VisibilityTag",
-          "line": 27
+          "line": 28
+        },
+        {
+          "name": "LicenseTag",
+          "line": 38
         },
         {
           "name": "LibraryCover",
-          "line": 46
+          "line": 57
         },
         {
           "name": "LibraryCardProps",
-          "line": 76
+          "line": 87
         },
         {
           "name": "LibraryCard",
-          "line": 86
+          "line": 99
         }
       ],
       "imports": [
@@ -6649,14 +6721,20 @@
           "line": 7
         },
         {
+          "specifier": "@/utils/library",
+          "resolved": "src/utils/library.ts",
+          "line": 8
+        },
+        {
           "specifier": "@/utils/labels",
           "resolved": "src/utils/labels.ts",
-          "line": 8
+          "line": 9
         }
       ],
       "dependencies": [
         "src/types/models.ts",
-        "src/utils/labels.ts"
+        "src/utils/labels.ts",
+        "src/utils/library.ts"
       ],
       "unresolvedImports": [],
       "externalDependencies": [
@@ -6672,16 +6750,16 @@
       "endpoints": []
     },
     "src/pages/admin/assets/LibraryDrawer.tsx": {
-      "lines": 89,
-      "sha256": "21796f56596c2218c20f44df6397cc6c103649f8827748de034ce715efead929",
+      "lines": 131,
+      "sha256": "e6c2fe27ec404e63110bede86e6cf8c643e7ef06d61864069a327141e82519fa",
       "exports": [
         {
           "name": "LibraryDrawerProps",
-          "line": 9
+          "line": 10
         },
         {
           "name": "LibraryDrawer",
-          "line": 18
+          "line": 27
         }
       ],
       "imports": [
@@ -6711,14 +6789,19 @@
           "line": 5
         },
         {
+          "specifier": "@/utils/library",
+          "resolved": "src/utils/library.ts",
+          "line": 6
+        },
+        {
           "specifier": "@/utils/labels",
           "resolved": "src/utils/labels.ts",
-          "line": 6
+          "line": 7
         },
         {
           "specifier": "./LibraryCard",
           "resolved": "src/pages/admin/assets/LibraryCard.tsx",
-          "line": 7
+          "line": 8
         }
       ],
       "dependencies": [
@@ -6726,7 +6809,8 @@
         "src/components/asset/ImageViewer.tsx",
         "src/pages/admin/assets/LibraryCard.tsx",
         "src/types/models.ts",
-        "src/utils/labels.ts"
+        "src/utils/labels.ts",
+        "src/utils/library.ts"
       ],
       "unresolvedImports": [],
       "externalDependencies": [
@@ -6739,8 +6823,8 @@
       "endpoints": []
     },
     "src/pages/admin/assets/LibraryList.tsx": {
-      "lines": 76,
-      "sha256": "bf90aa5e1f39c7306521c076f4baa73c0643ddf0151fd83ddf9b9ea0f37fc0dc",
+      "lines": 86,
+      "sha256": "f75c6dde33ca883c1a5c4533472ce539530245853ba45fe06d46b8057795707f",
       "exports": [
         {
           "name": "LibraryList",
@@ -13687,6 +13771,7 @@
         "src/hooks/useCredentialedProviderIds.ts",
         "src/hooks/useLogout.ts",
         "src/layouts/MainLayout.tsx",
+        "src/pages/admin/assets/AssetLibraryPage.tsx",
         "src/pages/admin/episodes/EpisodeEditorPage.tsx",
         "src/pages/admin/plays/AdminReviewPage.tsx",
         "src/pages/admin/plays/MyInvitationsCard.tsx",
@@ -14674,8 +14759,8 @@
       "endpoints": []
     },
     "src/types/models.ts": {
-      "lines": 515,
-      "sha256": "36a534a8ab68ca5c58c564b2f07311bfc76f83e0db50873a94f0fb9284151905",
+      "lines": 521,
+      "sha256": "0b7306d35c5b88d8025a371f80ac8116c5b982197d37ecdc88281d873d4de79f",
       "exports": [
         {
           "name": "PlayStatus",
@@ -14851,43 +14936,43 @@
         },
         {
           "name": "AIModel",
-          "line": 364
+          "line": 370
         },
         {
           "name": "CreationModel",
-          "line": 383
+          "line": 389
         },
         {
           "name": "AIProvider",
-          "line": 390
+          "line": 396
         },
         {
           "name": "UserProviderCredential",
-          "line": 420
+          "line": 426
         },
         {
           "name": "CredentialPayload",
-          "line": 433
+          "line": 439
         },
         {
           "name": "CredentialVerifyResult",
-          "line": 441
-        },
-        {
-          "name": "AgentConfig",
           "line": 447
         },
         {
-          "name": "AssistantModels",
-          "line": 485
+          "name": "AgentConfig",
+          "line": 453
         },
         {
-          "name": "AssistantBudget",
+          "name": "AssistantModels",
           "line": 491
         },
         {
+          "name": "AssistantBudget",
+          "line": 497
+        },
+        {
           "name": "DistributionChannel",
-          "line": 506
+          "line": 512
         }
       ],
       "imports": [],
@@ -14915,6 +15000,7 @@
         "src/hooks/useCredentialedProviderIds.ts",
         "src/layouts/MainLayout.tsx",
         "src/mock/adapter.ts",
+        "src/mock/assetLibrary.ts",
         "src/mock/assistant.ts",
         "src/mock/billing.ts",
         "src/mock/creatorFlow.ts",
@@ -15461,6 +15547,39 @@
         "src/pages/public/CoverGlyph.tsx",
         "src/pages/studio/StudioWorkspace.tsx",
         "src/pages/wallet/WalletPage.tsx"
+      ],
+      "endpoints": []
+    },
+    "src/utils/library.ts": {
+      "lines": 23,
+      "sha256": "1573a0d077abc938587328c4d6b10ee14aa0bd07bd30bdda63d4827a1077c3f7",
+      "exports": [
+        {
+          "name": "BGM_LICENSE_FIELDS",
+          "line": 5
+        },
+        {
+          "name": "BgmLicenseField",
+          "line": 7
+        },
+        {
+          "name": "isPublicBgm",
+          "line": 10
+        },
+        {
+          "name": "missingBgmLicenseFields",
+          "line": 15
+        }
+      ],
+      "imports": [],
+      "dependencies": [],
+      "unresolvedImports": [],
+      "externalDependencies": [],
+      "importedBy": [
+        "src/mock/assetLibrary.ts",
+        "src/pages/admin/assets/AssetLibraryPage.tsx",
+        "src/pages/admin/assets/LibraryCard.tsx",
+        "src/pages/admin/assets/LibraryDrawer.tsx"
       ],
       "endpoints": []
     },
@@ -20329,7 +20448,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 37,
+      "line": 40,
       "owner": "assetLibraryApi.list",
       "kind": "REST",
       "method": "GET",
@@ -20377,7 +20496,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 38,
+      "line": 41,
       "owner": "assetLibraryApi.create",
       "kind": "REST",
       "method": "POST",
@@ -20425,7 +20544,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 39,
+      "line": 42,
       "owner": "assetLibraryApi.update",
       "kind": "REST",
       "method": "PUT",
@@ -20473,7 +20592,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 40,
+      "line": 43,
       "owner": "assetLibraryApi.remove",
       "kind": "REST",
       "method": "DELETE",
@@ -20521,7 +20640,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 48,
+      "line": 51,
       "owner": "voiceProfileApi.list",
       "kind": "REST",
       "method": "GET",
@@ -20569,7 +20688,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 49,
+      "line": 52,
       "owner": "voiceProfileApi.create",
       "kind": "REST",
       "method": "POST",
@@ -20617,7 +20736,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 50,
+      "line": 53,
       "owner": "voiceProfileApi.update",
       "kind": "REST",
       "method": "PUT",
@@ -20665,7 +20784,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 51,
+      "line": 54,
       "owner": "voiceProfileApi.remove",
       "kind": "REST",
       "method": "DELETE",
@@ -20713,7 +20832,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 68,
+      "line": 71,
       "owner": "agentConfigApi.list",
       "kind": "REST",
       "method": "GET",
@@ -20761,7 +20880,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 70,
+      "line": 73,
       "owner": "agentConfigApi.get",
       "kind": "REST",
       "method": "GET",
@@ -20809,7 +20928,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 71,
+      "line": 74,
       "owner": "agentConfigApi.create",
       "kind": "REST",
       "method": "POST",
@@ -20857,7 +20976,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 72,
+      "line": 75,
       "owner": "agentConfigApi.update",
       "kind": "REST",
       "method": "PUT",
@@ -20905,7 +21024,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 75,
+      "line": 78,
       "owner": "agentConfigApi.patch",
       "kind": "REST",
       "method": "PATCH",
@@ -20953,7 +21072,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 76,
+      "line": 79,
       "owner": "agentConfigApi.remove",
       "kind": "REST",
       "method": "DELETE",
@@ -21001,7 +21120,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 77,
+      "line": 80,
       "owner": "agentConfigApi.clone",
       "kind": "REST",
       "method": "POST",
@@ -21049,7 +21168,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 103,
+      "line": 106,
       "owner": "aiProviderApi.list",
       "kind": "REST",
       "method": "GET",
@@ -21097,7 +21216,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 104,
+      "line": 107,
       "owner": "aiProviderApi.create",
       "kind": "REST",
       "method": "POST",
@@ -21145,7 +21264,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 105,
+      "line": 108,
       "owner": "aiProviderApi.update",
       "kind": "REST",
       "method": "PATCH",
@@ -21193,7 +21312,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 106,
+      "line": 109,
       "owner": "aiProviderApi.remove",
       "kind": "REST",
       "method": "DELETE",
@@ -21241,7 +21360,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 109,
+      "line": 112,
       "owner": "aiProviderApi.test",
       "kind": "REST",
       "method": "POST",
@@ -21289,7 +21408,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 113,
+      "line": 116,
       "owner": "aiModelApi.list",
       "kind": "REST",
       "method": "GET",
@@ -21337,7 +21456,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 119,
+      "line": 122,
       "owner": "aiModelApi.creationList",
       "kind": "REST",
       "method": "GET",
@@ -21385,7 +21504,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 123,
+      "line": 126,
       "owner": "aiModelApi.bulk",
       "kind": "REST",
       "method": "POST",
@@ -21433,7 +21552,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 127,
+      "line": 130,
       "owner": "gatewayApi.status",
       "kind": "REST",
       "method": "GET",
@@ -21481,7 +21600,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 130,
+      "line": 133,
       "owner": "gatewayApi.adapters",
       "kind": "REST",
       "method": "GET",
@@ -21529,7 +21648,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 133,
+      "line": 136,
       "owner": "gatewayApi.providerModels",
       "kind": "REST",
       "method": "GET",
@@ -21577,7 +21696,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 137,
+      "line": 140,
       "owner": "gatewayApi.importProviderModels",
       "kind": "REST",
       "method": "POST",
@@ -21625,7 +21744,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 141,
+      "line": 144,
       "owner": "channelApi.list",
       "kind": "REST",
       "method": "GET",
@@ -21673,7 +21792,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 142,
+      "line": 145,
       "owner": "channelApi.create",
       "kind": "REST",
       "method": "POST",
@@ -21721,7 +21840,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 143,
+      "line": 146,
       "owner": "channelApi.update",
       "kind": "REST",
       "method": "PATCH",
@@ -21769,7 +21888,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 144,
+      "line": 147,
       "owner": "channelApi.remove",
       "kind": "REST",
       "method": "DELETE",
@@ -21817,7 +21936,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 154,
+      "line": 157,
       "owner": "analyticsApi.costByProvider",
       "kind": "REST",
       "method": "GET",
@@ -21865,7 +21984,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 155,
+      "line": 158,
       "owner": "analyticsApi.costByModel",
       "kind": "REST",
       "method": "GET",
@@ -21913,7 +22032,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 158,
+      "line": 161,
       "owner": "analyticsApi.costOptimizationReport",
       "kind": "REST",
       "method": "GET",
@@ -21961,7 +22080,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 159,
+      "line": 162,
       "owner": "analyticsApi.production",
       "kind": "REST",
       "method": "GET",
@@ -22009,7 +22128,7 @@
     },
     {
       "file": "src/api/resources.ts",
-      "line": 160,
+      "line": 163,
       "owner": "analyticsApi.publications",
       "kind": "REST",
       "method": "GET",
@@ -22409,13 +22528,15 @@
       "tests/realtime_trust_smoke.mjs",
       "tests/membership_identities.mjs",
       "tests/cost_optimization_smoke.mjs",
-      "tests/approval_smoke.mjs"
+      "tests/approval_smoke.mjs",
+      "tests/asset_library_smoke.mjs"
     ],
     "backendDrivers": [
       "tests/smoke_approvals.py",
       "tests/smoke_asset_optimization.py",
       "tests/smoke_assistant.py",
       "tests/smoke_backend.py",
+      "tests/smoke_bgm_library.py",
       "tests/smoke_billing.py",
       "tests/smoke_cost_optimization.py",
       "tests/smoke_creator_flow.py",

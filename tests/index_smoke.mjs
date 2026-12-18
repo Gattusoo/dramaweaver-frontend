@@ -63,12 +63,29 @@ check('反向依赖与入口可达性已记录', () => {
   assert.ok(index.unreachableSourceFiles.includes('src/pages/admin/plays/EpisodeTable.tsx'))
 })
 
-check('默认 8 / 扩展 21 套件保留 CORE 展开关系', () => {
+check('默认 8 / 扩展 22 套件保留 CORE 展开关系', () => {
   assert.equal(index.tests.coreMockSuites.length, 8)
-  assert.equal(index.tests.allMockSuites.length, 21)
+  assert.equal(index.tests.allMockSuites.length, 22)
   assert.ok(index.tests.allMockSuites.includes('tests/approval_smoke.mjs'))
+  assert.ok(index.tests.allMockSuites.includes('tests/asset_library_smoke.mjs'))
   assert.ok(index.tests.backendDrivers.includes('tests/smoke_approvals.py'))
+  assert.ok(index.tests.backendDrivers.includes('tests/smoke_bgm_library.py'))
   for (const suite of index.tests.coreMockSuites) assert.ok(index.tests.allMockSuites.includes(suite))
+})
+
+check('素材库授权端点与共享校验索引可达（BGM 授权消费）', () => {
+  const endpoints = query('--endpoint', '/asset-library/')
+  const owners = endpoints.map((endpoint) => endpoint.owner)
+  for (const owner of ['assetLibraryApi.list', 'assetLibraryApi.create', 'assetLibraryApi.update', 'assetLibraryApi.remove']) {
+    assert.ok(owners.includes(owner), `缺端点 owner ${owner}`)
+  }
+  const list = endpoints.find((endpoint) => endpoint.owner === 'assetLibraryApi.list')
+  assert.ok(list?.directConsumers.includes('src/pages/admin/assets/AssetLibraryPage.tsx'))
+  const util = query('--file', 'src/utils/library.ts')[0]
+  assert.ok(util.importedBy.includes('src/mock/assetLibrary.ts'))
+  assert.ok(util.importedBy.includes('src/pages/admin/assets/AssetLibraryPage.tsx'))
+  assert.ok(util.importedBy.includes('src/pages/admin/assets/LibraryCard.tsx'))
+  assert.ok(util.importedBy.includes('src/pages/admin/assets/LibraryDrawer.tsx'))
 })
 
 check('审批端点与审批组件索引可达（执行审批消费）', () => {
