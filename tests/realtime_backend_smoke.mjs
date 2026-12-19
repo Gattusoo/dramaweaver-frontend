@@ -10,8 +10,9 @@
  *   WS 协议（浏览器经 Vite 代理；拒绝连接直连 backend）：cursor 续订只补 missed 事件、不重复；
  *     interrupt_ack + cancelled/done 顺序与任务状态；非属主/坏 token/会话不存在被拒绝。
  *
- * 契约缺口（后端修复后断言应失败并同步 tasks/evidence）：
- *   - 取消轮次的未消费指令仍出现在 GET /sessions/{id}/ 历史（前端无法区分，刷新后可见）。
+ * 契约（后端 2026-12-18 对齐路径 A）：取消轮次的未消费排队指令仅保留 DB 审计
+ *   （queued_on 非空），GET /sessions/{id}/ 历史与刷新后的消息流均不含排队文本；
+ *   消息对象不暴露 queued_on 字段。
  *
  * 用法：node tests/realtime_backend_smoke.mjs <frontend-url> <backend-url>
  */
@@ -359,27 +360,40 @@ try {
     queueEvents.length === 3 && Boolean(cancelledEvent) && doneEvent?.data?.outcome === 'cancelled',
     JSON.stringify({ queued: queueEvents.length, done: doneEvent?.data }))
 
-  // 已知契约缺口：取消轮次的未消费指令仍在会话历史里（后端 retrieve 返回全部消息，未按 queued_on 过滤）
-  const detailAfterCancel = dataOf((await api(owner.token, 'GET', `/assistant/sessions/${sessionId}/`)).body)
+  // 后端路径 A：未消费 queued 指令仅留 DB 审计；retrieve 历史排除且不暴露 queued_on
+  const detailAfterCancelRes = await api(owner.token, 'GET', `/assistant/sessions/${sessionId}/`)
+  const detailAfterCancel = dataOf(detailAfterCancelRes.body)
   const historyMessages = detailAfterCancel?.messages ?? []
   const historyJson = JSON.stringify(historyMessages)
-  const queuedInHistory = queuedTexts.every((t) => historyJson.includes(t))
-  record('known-gap-cancelled-queued-in-history',
-    queuedInHistory,
-    'KNOWN_GAP：GET /sessions/{id}/ 返回 queued_on 未消费消息；后端 retrieve 过滤后此断言应失败并同步 tasks/evidence')
+  const queuedInHistory = queuedTexts.filter((t) => historyJson.includes(t))
+  const normalMessageInHistory = historyJson.includes('（真实后端运行中轮次）')
+  record('cancelled-queued-excluded-from-history',
+    detailAfterCancelRes.status === 200 && normalMessageInHistory && queuedInHistory.length === 0,
+    JSON.stringify({ status: detailAfterCancelRes.status, count: historyMessages.length,
+      queued: queuedInHistory, normal: normalMessageInHistory }))
   const queuedOnExposed = historyMessages.some((m) => Object.prototype.hasOwnProperty.call(m, 'queued_on'))
-  record('known-gap-queued-on-not-exposed',
-    !queuedOnExposed,
-    'KNOWN_GAP：消息序列化未暴露 queued_on；后端暴露后此断言应失败，前端需按 queued_on 过滤历史')
+  record('history-messages-no-queued-on-key',
+    historyMessages.length > 0 && !queuedOnExposed,
+    `messages=${historyMessages.length} queued_on_exposed=${queuedOnExposed}`)
+  const queuedDbRows = afterStop.messages.filter((m) =>
+    queuedTexts.some((t) => JSON.stringify(m.content).includes(t)))
+  record('cancelled-queued-db-audit-retained',
+    queuedDbRows.length === 3 && queuedDbRows.every((m) => m.queued_on_id != null) &&
+      afterStop.messages.some((m) => JSON.stringify(m.content).includes('（真实后端运行中轮次）') &&
+        m.queued_on_id == null),
+    JSON.stringify(queuedDbRows.map((m) => ({ id: m.id, queued_on_id: m.queued_on_id }))))
 
   await page.goto(`${FRONTEND}/studio/${playId}`, { waitUntil: 'domcontentloaded' })
   await page.waitForSelector('#sp-composer-input', { timeout: 20_000 })
-  const queuedVisibleAfterReload = await page.waitForFunction(
-    (text) => document.body.innerText.includes(text), queuedTexts[0], { timeout: 5000 },
-  ).then(() => true).catch(() => false)
-  record('known-gap-cancelled-queued-rendered-after-reload',
-    queuedVisibleAfterReload,
-    'KNOWN_GAP：取消后刷新仍渲染排队指令；前端过滤 queued_on 或后端过滤后此断言应失败')
+  await page.waitForFunction(
+    (text) => document.body.innerText.includes(text), '（真实后端运行中轮次）', { timeout: 15_000 },
+  )
+  const queuedVisibleAfterReload = await page.evaluate(
+    (texts) => texts.filter((t) => document.body.innerText.includes(t)), queuedTexts,
+  )
+  record('cancelled-queued-not-rendered-after-reload',
+    queuedVisibleAfterReload.length === 0,
+    `queued_visible=${JSON.stringify(queuedVisibleAfterReload)}`)
 
   // ================= 3. UI 降级：WS 首连失败 → 长轮询 =================
   const fallbackTurn = await control({ action: 'start_fake_turn' })

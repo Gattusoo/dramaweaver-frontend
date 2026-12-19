@@ -185,7 +185,7 @@ with tempfile.TemporaryDirectory(prefix="shortplay-realtime-") as temp:
                 "id", "task_type", "status",
             )),
             "messages": list(AssistantMessage.objects.filter(session=session).order_by("seq").values(
-                "id", "session_id", "seq", "role", "content",
+                "id", "session_id", "seq", "role", "content", "queued_on_id",
             )),
             "proposals": list(AssistantProposal.objects.filter(session=session).order_by("id").values(
                 "id", "status", "kind", "payload", "summary",
