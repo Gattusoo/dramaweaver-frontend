@@ -411,20 +411,28 @@ try {
       typeof imported?.play_id === 'number',
     JSON.stringify(imported))
   const restoredRes = await api(owner.token, 'GET', `/plays/${imported?.play_id}/`)
+  const restoredData = dataOf(restoredRes.body)
+  const restoredStranger = await api(stranger.token, 'GET', `/plays/${imported?.play_id}/`)
   const stAfterImport = await state()
   const restoredDb = stAfterImport.all_plays?.find((p) => p.id === imported?.play_id)
-  // 后端缺口：_restore_play 只写 created_by，不建 PlayMember(owner)，而访问判定
-  // 唯一来源是 PlayMember active → 导入成功却对导入者不可见。后端修复后本断言
-  // 应改为 200 并验证 title/status/episodes。
-  record('known-gap-import-membership',
-    restoredRes.status === 404 && restoredDb?.title === st.play.title &&
-      restoredDb?.status === 'DRAFT' && restoredDb?.created_by === st.users.owner.id &&
+  const ownerId = st.users.owner.id
+  const restoredOwnerMember = restoredDb?.members?.find((m) => m[0] === ownerId)
+  // 后端 2026-12-18：_restore_play 建 active owner PlayMember → 导入者 GET 200、无成员关系者 404。
+  record('import-owner-member-access',
+    restoredRes.status === 200 && restoredData?.id === imported?.play_id &&
+      restoredData?.title === st.play.title && restoredData?.status === 'DRAFT' &&
+      restoredData?.episodes?.length === 1 &&
+      restoredData?.members?.some((m) => m.user === ownerId && m.role === 'owner' && m.accepted_at != null) &&
+      restoredStranger.status === 404 &&
+      restoredDb?.title === st.play.title &&
+      restoredDb?.status === 'DRAFT' && restoredDb?.created_by === ownerId &&
       restoredDb?.episodes?.length === 1 && restoredDb?.episodes?.[0]?.title === '第一集' &&
       restoredDb?.assets?.length === 1 &&
       restoredDb?.assets?.[0]?.asset_type === 'IMAGE' && restoredDb?.assets?.[0]?.status === 'READY' &&
       restoredDb?.assets?.[0]?.content_sha256 === seedAsset?.content_sha256 &&
-      (restoredDb?.members?.length ?? 0) === 0,
-    `import-confirm 成功但无 PlayMember → GET /plays/${imported?.play_id}/ = ${restoredRes.status}；DB=${JSON.stringify(restoredDb)}`)
+      restoredDb?.members?.length === 1 && Array.isArray(restoredOwnerMember) &&
+      restoredOwnerMember[1] === 'owner' && restoredOwnerMember[2] === 'active',
+    `GET /plays/${imported?.play_id}/=${restoredRes.status} stranger=${restoredStranger.status} member=${JSON.stringify(restoredDb?.members)} DB=${JSON.stringify(restoredDb)}`)
 
   const form3 = new FormData()
   form3.append('file', new Blob([zipBytes], { type: 'application/zip' }), `project-${playUuid}.zip`)
@@ -457,6 +465,21 @@ try {
       badSchema.body?.data === null && typeof badSchema.body?.msg === 'string' &&
       badSchema.body.msg.includes('不支持的清单版本'),
     `status=${badSchema.status} ${JSON.stringify(badSchema.body)}`)
+
+  // 4.3b 真实后端：导入者打开新剧详情页不 404（路由 GET /plays/{id}/ 200，草稿态）
+  await page.goto(`${FRONTEND}/plays/${imported?.play_id}`, { waitUntil: 'domcontentloaded' })
+  let detailRendered = true
+  try {
+    await page.getByText(st.play.title).first().waitFor({ timeout: 15_000 })
+  } catch {
+    detailRendered = false
+  }
+  const importedDetailText = await page.locator('body').innerText()
+  record('import-detail-ui-no-404',
+    detailRendered && importedDetailText.includes(st.play.title) &&
+      importedDetailText.includes('草稿') &&
+      !importedDetailText.includes('短剧不存在或已删除'),
+    importedDetailText.slice(0, 200).replace(/\n/g, ' '))
 
   record('no-page-errors', pageErrors.length === 0, pageErrors.join(' | '))
   record('no-api-failures', apiFailures.length === 0, apiFailures.join(' | '))

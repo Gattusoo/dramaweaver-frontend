@@ -44,7 +44,7 @@
 - `django.views.static.serve` 在 wsgiref 下会炸，故 smoke_backend 自己读字节回 WSGI 响应。
 - 幂等：字幕轨 `(episode,language)` 唯一，脚本用时间戳生成唯一 language；同集并发预览任务被后端 busy-guard 拒（首跑 202，重跑 400/409），两者都算「提交链路已验证」。
 
-## 本地工作台 / 恢复流（2026-12-17 核实）
+## 本地工作台 / 恢复流（2026-12-18 核实）
 
 - **seeder 必须显式设置 `CREATION_TASK_BACKEND`**：runner 只传 `DEPLOYMENT_MODE`；父进程环境若残留
   `CREATION_TASK_BACKEND=local`，shared seeder 的健康报告会返回 `task_backend=local`（已实际踩中）。
@@ -68,8 +68,10 @@
   种子资产或 assistant 路径写进后端仓库 `media/`。包装模块里还要显式覆盖 `CACHES=locmem`（避免继承
   redis 配置），并写一个 sentinel 文件证明 worker 真加载了临时 settings；控制端点回传
   `media_root_ok`，suite 断言它，否则包装模块静默未生效时测试仍是绿的。
-- 导入：`import-confirm` 只建 Play/结构，**不建 PlayMember** → 导入者 `GET /plays/{id}/` 404
-  （后端缺口，前端 4.3 真实跳转 blocked）；恢复结果需查 seeder DB 快照验证。
+- 导入（2026-12-18 核实）：`import-confirm` 恢复 Play/结构并通过共享 helper `ensure_owner_member` 创建 active
+  owner `PlayMember`（与 `PlayViewSet.perform_create` 共用）→ 导入者 `GET /plays/{id}/` 200、详情页显示 `草稿`，
+  非成员 404；套件 `import-owner-member-access` / `import-detail-ui-no-404` 钉住。其余恢复结果（资产 READY/摘要一致）
+  仍查 seeder DB 快照验证。
 - 自定义 action 错误走 `CustomJSONRenderer`：HTTP 400/409 + `{code:4000/4090,msg,data:null}`
   （不是裸 `{detail}`）；断言同时兼容 `msg`/`detail`，HTTP 状态仍要单独校验。
 - antd 恢复按钮：`getByRole('button', {name:'恢复'})` 会先命中「查看待恢复任务」；应在

@@ -1,15 +1,15 @@
 # Evidence — frontend-local-workbench-consumption（6.3 真实后端联调）
 
-- 日期：2026-12-17
-- 范围：任务 6.3（local 双进程健康/恢复/导入导出往返 + shared 模式回归）；本轮无类型/API 契约变更。
+- 日期：2026-12-17（初验）；2026-12-18 后端导入成员缺口闭环后复验；2026-12-19 后端归档后最终复跑
+- 范围：任务 6.3（local 双进程健康/恢复/导入导出往返 + shared 模式回归）与 4.3b（导入确认后详情可见）；本轮无类型/API 契约变更。
 - 隔离：临时 sqlite、临时 `LOCAL_DATA_DIR`（local）/`MEDIA_ROOT`（local web + worker settings 包装模块、shared）、locmem、stub Celery；未触碰真实 DB/媒体，未触发付费生成或真实 LLM。worker 子进程的 settings 包装模块显式覆盖 `MEDIA_ROOT` 与 `CACHES=locmem`，并写 sentinel 文件证明生效（`media_root_ok=true`）；资产字节隔离靠 `LOCAL_DATA_DIR`。
 
 ## 真实后端验证
 
 | 套件 | 结果 | 命令 | 日志 |
 | --- | --- | --- | --- |
-| `workbench_backend_smoke`（local） | **36/36 passed** | `npm run smoke:backend -- --test workbench_backend_smoke` | `test-results/smoke-workbench-backend.log`（另见 `test-results/observability/smoke-backend.jsonl`） |
-| `workbench_shared_backend_smoke`（shared） | **12/12 passed** | `npm run smoke:backend -- --test workbench_shared_backend_smoke` | `test-results/smoke-workbench-shared-backend.log` |
+| `workbench_backend_smoke`（local） | **37/37 passed**（2026-12-19 最终复跑；2026-12-18 复跑 37/37；初验 36/36） | `npm run smoke:backend -- --test workbench_backend_smoke` | `test-results/smoke-workbench-backend-2026-12-19.log`（2026-12-18 `test-results/smoke-workbench-backend-2026-12-18-gaps.log`；初验 `test-results/smoke-workbench-backend.log`；另见 `test-results/observability/smoke-backend.jsonl`） |
+| `workbench_shared_backend_smoke`（shared） | **12/12 passed**（2026-12-17） | `npm run smoke:backend -- --test workbench_shared_backend_smoke` | `test-results/smoke-workbench-shared-backend.log` |
 
 local 套件覆盖：seed 死租约（RUNNING + 过期租约 + `paid_request_started`）→ 独立 `run_local_worker --once`
 回收为 RECOVERY_REQUIRED（stdout「死租约回收: 重领 0, 待恢复 2」，`media_root_ok=true`）→ 权限（viewer 签发 403、
@@ -18,10 +18,11 @@ local 套件覆盖：seed 死租约（RUNNING + 过期租约 + `paid_request_sta
 前端无重试入口）→ 第二条任务 API 令牌语义（owner 签发；editor 用 owner 签发的令牌确认成功，证明令牌不绑定
 签发者；重复签发/错误令牌 400）→ export ZIP（含 1 个真实 PNG 资产字节、`X-Export-Packed-Assets: 1`、
 `X-Export-Excluded` 含 credentials/cache）→ 删除 → import-precheck（UUID/标题/1 集/1 资产/files_verified=2）
-→ import-confirm（assets_local=1）→ DB 验证资产 READY 且摘要一致 → 重复导入 409。另以两条 API 级内容校验
+→ import-confirm（assets_local=1）→ DB 验证资产 READY 且摘要一致、导入者 owner 成员 `owner/active`（恰 1 条，`accepted_at` 非空）
+→ 导入者 GET `/plays/{id}/` 200（`import-owner-member-access`，陌生人 404）→ 真实后端浏览器直达 `/plays/{id}` 渲染剧名 + `草稿` Badge、无 404（`import-detail-ui-no-404`）→ 重复导入 409。另以两条 API 级内容校验
 断言覆盖真实 `import_precheck.py` 错误路径（自建 stored ZIP：缺 `MANIFEST.sha256` → 400「缺少 MANIFEST.sha256
 校验清单」；`schema_version=2` → 400「不支持的清单版本…」），并以两条 known-gap
-断言钉住后端缺口：确认恢复后 execution 级 `recovery_required` 不归零；已恢复原任务仍可经
+断言钉住尚未修复的后端缺口：确认恢复后 execution 级 `recovery_required` 不归零；已恢复原任务仍可经
 `POST /task-records/{id}/retry-failed/` 重派（owner 返回 200）。
 
 shared 套件覆盖：`deployment_mode=shared`、`task_backend=celery`、local 租约口径 `worker.alive=false`；
@@ -53,15 +54,19 @@ UI 显示 shared/celery/「由 Celery 托管」、shared 待恢复文案，**不
 
 - `npm run gate:full` → **exit 0**（tsc -b、oxlint、build、索引回归、`openspec validate --all` 全过；
   仅既有 hex/rgba 告警）。日志 `test-results/gate-full-workbench.log`。
+- 2026-12-18 复跑：`npm run gate -- --change frontend-local-workbench-consumption --require-evidence` → exit 0（16/17，6.3 保持 `[ ]`；日志 `test-results/gate-workbench-2026-12-18.log`）；`npm run gate:full` → **exit 0**（日志 `test-results/gate-full-2026-12-18-gaps.log`）；`npm run smoke` **8/8**（日志 `test-results/smoke-core-2026-12-18-gaps.log`）；`contract:check` PASS（日志 `test-results/contract-2026-12-18-gaps.log`）。
+- 2026-12-19 最终复跑（后端归档、前端三个 change 归档后）：`npm run gate -- --change frontend-local-workbench-consumption --require-evidence` → exit 0（16/17，6.3 保持 `[ ]`；日志 `test-results/gate-workbench-2026-12-19.log`）；`npm run gate:full` → **exit 0**（日志 `test-results/gate-full-2026-12-19.log`）；`npm run smoke` **8/8**（日志 `test-results/smoke-core-2026-12-19.log`）；`contract:check` PASS（日志 `test-results/contract-2026-12-19.log`）。
 - `npm run index` → 源码 200（入口可达 197），路由 39，端点 171；孤立 3，未解析导入 0。
 
-## 契约差异与后端缺口（后端仓库只读，未改后端代码）
+## 契约差异与后端缺口（2026-12-17 后端仓库只读；2026-12-18 后端按 `backend-frontend-alignment-gaps` 修复 4 个缺口）
 
-1. **blocking — 导入项目对导入者不可见**：`apps/creation/workspace/import_service.py::_restore_play`
+1. **已闭环（2026-12-18）— 导入项目对导入者可见**：此前 `apps/creation/workspace/import_service.py::_restore_play`
    只写 `created_by`，不创建 `PlayMember(owner)`；`apps/creation/permissions.py` 的访问判定唯一来源是
-   `PlayMember(status=active)`。真实后端 `import-confirm` 返回 200，DB 快照证明标题/状态 DRAFT/1 集/
-   1 个 READY 资产（摘要一致）已恢复，但导入者 `GET /plays/{new_id}/` 返回 404，4.3b 的「成功跳转新
-   play 详情」不可完成。套件以 `known-gap-import-membership` 断言钉住现状。
+   `PlayMember(status=active)`，导入者 `GET /plays/{new_id}/` 返回 404。后端现将 owner 成员收敛到共享
+   helper `ensure_owner_member`（`PlayViewSet.perform_create` 与 `_restore_play` 共用），导入后创建
+   active owner 成员。真实后端复跑：`import-owner-member-access` 断言 GET 200（episodes=1、assets=1、
+   members 含 accepted owner、陌生人 404、DB 恰好 1 条 owner/active），`import-detail-ui-no-404` 断言
+   真实后端详情页渲染剧名 + `草稿` 且非 404；原 `known-gap-import-membership` 已删除。4.3b 收口。
 2. **非阻塞 — 确认恢复后执行级恢复计数不归零**：confirm 只把原 `TaskRecord` 置 FAILED 并新建执行，
    原 `LocalTaskExecution.claim_status` 仍为 RECOVERY_REQUIRED，故 health `queue.recovery_required`
    保持 2（TaskRecord 级 `recovery_records` 正确归零）。HealthCard 已改用 `recovery_records` 作为用户
@@ -106,10 +111,10 @@ UI 显示 shared/celery/「由 Celery 托管」、shared 待恢复文案，**不
 
 ## 未验证 / blocked
 
-- 4.3b 导入成功后的详情跳转：**真实后端未验证（blocked）**，原因/owner/下次验收条件见 `tasks.md` 6.3。
-- 6.3 保持 `[ ]`：其余验收已通过，导入往返的最终可见性依赖后端成员修复，不得勾完成。
+- 4.3b 导入成功后的详情跳转：**真实后端已验证（2026-12-18，37/37）**；`import-owner-member-access` 与 `import-detail-ui-no-404` 覆盖导入者详情可见与草稿态渲染。
+- 6.3 保持 `[ ]`：唯一后端阻塞为「retry-failed 未拦截已恢复任务」（`known-gap-recovered-original-retry-api`，重复计费风险）；另 `ImportPlayModal`/导出按钮的组件级真实后端集成仍为未验证项，因此不得勾完成。
 - 前端 `ImportPlayModal`/导出按钮对真实后端的组件级集成（blob 下载、multipart 上传与错误信封）仍仅
-  有 mock 证据；API 级导出→删除→导入往返（含资产字节恢复）与 precheck 内容校验 400（缺清单/版本
+  有 mock 证据；API 级导出→删除→导入往返（含资产字节恢复）、导入者详情页直达渲染与 precheck 内容校验 400（缺清单/版本
   不支持）已真实后端验证，但这两条 400 在弹窗里的真实渲染只有 mock（按文件名触发）证据。
 - shared 后端在 health 首屏未返回/失败期间可能短暂显示 local「恢复」入口（见「本轮前端修复」的
   tradeoff 说明），未加 shared health-failure 专项回归。
