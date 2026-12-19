@@ -2,7 +2,7 @@
 
 ## Context
 
-见 proposal.md。三项能力迁入时后端尚未实现；2026-11/12 后端前置均已交付（`2026-11-14-backend-multi-agent`、`2026-11-14-backend-proposal-tree-versions`、`2026-11-20-backend-realtime-events` 已归档）。2026-12-16 后端 D-036 将多 Agent 后置为待证/包袱项，多方案对比待产品裁决；实时协作 UI 的消费细化已由 `frontend-assistant-realtime-trust-consumption` 承接（仅 3.4 因后端 `queued_on` 缺口 blocked）。本变更（p1-p2）当前保持规划态，重新裁决前不开工。
+见 proposal.md。三项能力迁入时后端尚未实现；2026-11/12 后端前置均已交付（`2026-11-14-backend-multi-agent`、`2026-11-14-backend-proposal-tree-versions`、`2026-11-20-backend-realtime-events` 已归档）。2026-12-16 后端 D-036 将多 Agent 后置为待证/包袱项，多方案对比待产品裁决；实时协作 UI 的消费细化由 `frontend-assistant-realtime-trust-consumption` 承接，其 3.4 已于 2026-12-18 随后端路径 A 修复闭环（真实后端 49/49），任务 3.1 已勾选；仅 1.1/2.1 待产品裁决。本变更（p1-p2）当前保持规划态，重新裁决前不开工。
 
 ## Goals / Non-Goals
 
@@ -13,7 +13,7 @@
 
 ### D1: 门控策略——产品裁决前只保留任务，不实现
 
-三条任务原标注「待后端 X 就绪后启用」，后端前置现已满足；当前门控改为产品裁决：多 Agent（任务 1.1）D-036 后置，多方案对比（任务 2.1）待产品裁决，重新裁决前不开工；实时协作（任务 3.1）以 `frontend-assistant-realtime-trust-consumption` 为实现载体，随其 3.4 收口后勾选（见 `docs/engineering/reference/backend-frontend-alignment.md`）。
+三条任务原标注「待后端 X 就绪后启用」，后端前置现已满足；当前门控改为产品裁决：多 Agent（任务 1.1）D-036 后置，多方案对比（任务 2.1）待产品裁决，重新裁决前不开工；实时协作（任务 3.1）以 `frontend-assistant-realtime-trust-consumption` 为实现载体，已于 2026-12-18 随其 3.4 收口并勾选（见 `docs/engineering/reference/backend-frontend-alignment.md`）。
 
 ### D2: 规格处理——skip_specs
 

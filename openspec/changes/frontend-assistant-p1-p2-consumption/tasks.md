@@ -18,4 +18,4 @@
 
 ## 3. 实时协作UI（承接后端 Phase 3.2.9）
 
-- [ ] 3.1 实时展示 Agent 状态（WebSocket/事件流）并提供人工介入按钮；前置 ✅：后端 `2026-11-20-backend-realtime-events` 已归档（WS 通道 + interrupt + 指令队列 + `GET /api/assistant/realtime/config/` 降级判据；开关 `ENABLE_REALTIME_EVENTS` 默认关闭，联调需后端开启并以 ASGI 启动）；实现载体为 `frontend-assistant-realtime-trust-consumption`（传输层/中断按钮/排队提示），本任务验收「用户可实时看到 Agent 状态并介入」——**blocked（2026-12-18 复核）**：载体 2.1–2.3、3.1–3.3 与真实后端 48/48 已通过（主验收已满足），仅载体 3.4（取消后未消费排队指令刷新过滤）因后端 `queued_on` 契约缺口 blocked；本项随载体 3.4 收口后勾选
+- [x] 3.1 实时展示 Agent 状态（WebSocket/事件流）并提供人工介入按钮；前置 ✅：后端 `2026-11-20-backend-realtime-events` 已归档（WS 通道 + interrupt + 指令队列 + `GET /api/assistant/realtime/config/` 降级判据；开关 `ENABLE_REALTIME_EVENTS` 默认关闭，联调需后端开启并以 ASGI 启动）；实现载体为 `frontend-assistant-realtime-trust-consumption`（传输层/中断按钮/排队提示），本任务验收「用户可实时看到 Agent 状态并介入」。2026-12-18 收口：载体 2.1–2.3、3.1–3.4 全部完成，真实后端 `realtime_backend_smoke` **49/49 passed**（含 3.4 路径 A 未消费排队指令过滤/不暴露 `queued_on`/DB 审计保留/刷新不渲染，见载体 tasks）。
