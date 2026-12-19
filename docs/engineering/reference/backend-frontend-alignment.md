@@ -73,7 +73,7 @@
 
 ## 3. 阻塞已实现前端的后端缺口（2026-12-18 更新）
 
-> 2026-12-18 用户临时解除后端只读以修复 4 个缺口，后端 change `2026-12-18-backend-frontend-alignment-gaps` 已于 2026-12-19 归档（commit `4ace2ba`，全量 2662 tests in 1872.135s OK，9 轮 fresh-eyes 复核通过；后端已恢复只读、工作区干净）；前端 4 个真实后端套件最终复跑通过并收口对应 blocked 任务。第 5 项不在该 change 范围，仍需另行立项。
+> 2026-12-18 前端会话在会话内弹窗确认后越界直接修改了后端仓库以修复 4 个缺口（2026-12-19 用户重申：前端会话禁止直接修改后端代码，该操作属违规，会话内确认不构成“临时解除只读”先例；后端提交处置待用户裁决），后端 change `2026-12-18-backend-frontend-alignment-gaps` 已于 2026-12-19 归档（commit `4ace2ba`，全量 2662 tests in 1872.135s OK，9 轮 fresh-eyes 复核通过；后端工作区干净）；前端 4 个真实后端套件最终复跑通过并收口对应 blocked 任务。第 5 项不在该 change 范围，仍需另行立项。
 
 1. **已修复（2026-12-18 修复，2026-12-19 归档）`queued_on` 历史过滤**（realtime-trust 3.4）：后端走路径 A——`apps/creation/assistant/history.py` 统一过滤 `queued_on__isnull=False` 的未消费指令（retrieve/history/tree/compaction/模型上下文均不可见，DB 审计保留，序列化器不暴露 `queued_on`）。`realtime_backend_smoke` **49/49 passed**（2026-12-19 最终复跑，日志 `test-results/smoke-realtime-backend-2026-12-19.log`；原 3 条 `KNOWN_GAP` 转正向断言 + DB 审计 + 刷新 UI）。
 2. **已修复（2026-12-18 修复，2026-12-19 归档）工具列表序列化上下文**（tool-registry 3.3/4.2）：`AssistantToolViewSet._tool_context` 向 list/create/update/activate/deactivate/review_queue/verify/marketplace 传 `request`、`is_author`、`is_admin`、`show_review_note`；list 作者/管理员可读 `review_action`/`review_note`，marketplace `my_rating` 按用户回显且 `handler_code` 恒 null，管理员列表仍 `is_admin=false`、无 retrieve 端点（GET 405）；rate 响应保持 `{rating,comment,avg_rating}`。`tool_registry_backend_smoke` **90/90 passed**（2026-12-19 最终复跑，日志 `test-results/smoke-tool-registry-backend-2026-12-19.log`；原 5 条 `KNOWN_GAP` 转正向断言）。

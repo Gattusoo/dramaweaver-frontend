@@ -14,7 +14,7 @@
 
 ## 2. 架构约定
 
-- **前端仓库**；后端在 `D:\pythonproject\ShortPlayGenerating`，**只读**。后端需求落后端 `openspec/changes/`，前端只留依赖门控注记。
+- **前端仓库**；后端在 `D:\pythonproject\ShortPlayGenerating`，**只读**：前端会话禁止修改后端代码/配置/文档（只允许写后端 `openspec/changes/` 交接文档，由后端会话实施），不得以会话内确认“临时解除只读”；`scripts/claude_hooks.mjs guard` 机械阻断。前端只留依赖门控注记。
 - **OpenSpec 是规划事实源**（`openspec/changes/**` 四件套）；`openspec/PROGRESS.md` 是快照入口，不是状态源。
 - **mock 不是契约**。真实契约以后端 `models` → `serializers` → `views` → `urls` → tests 为准；前端顺序 `src/types` → `src/api` → `src/mock` → 页面。细则：`.claude/rules/frontend-contracts.md`。
 - dvadmin 双层信封：外层 `{code,msg,data}` 解包后内层可能仍是 `{data:[...]}`；HTTP 2xx + 业务错误码（4001/4029/4003 等）按错误处理。

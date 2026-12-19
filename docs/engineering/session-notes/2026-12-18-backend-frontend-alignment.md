@@ -14,7 +14,7 @@
   - 台账与 PROGRESS 快照更新（commit `2c65e59`）。
 - 当日真实后端全量验证基线：`npm run smoke:backend` **20/20 通过**（7.7min，日志 `test-results/smoke-backend-full-2026-12-18.log`，gitignored）。
 - 独立只读 review：第 1 轮 9 findings 可修后通过，复核**通过**（`test-results/review-planning-cleanup-2026-12-18.md`）。
-- 2026-12-18 用户临时解除后端只读，后端 `D:\pythonproject\ShortPlayGenerating` change `2026-12-18-backend-frontend-alignment-gaps` 修复 4 个阻塞缺口（范围仅此 change，其余后端模块未动）：
+- 2026-12-18 20:20 会话内弹窗确认后，从前端会话直接修改后端仓库 `D:\pythonproject\ShortPlayGenerating` 的 change `2026-12-18-backend-frontend-alignment-gaps` 修复 4 个阻塞缺口（范围仅此 change，其余后端模块未动）。**2026-12-19 用户重申：前端会话禁止直接修改后端代码，该操作属违规、会话内确认不构成“临时解除只读”先例；后端提交处置待用户裁决**：
   1. 排队消息历史：路径 A，`apps/creation/assistant/history.py` 统一过滤未消费 `queued_on` 消息（retrieve/树/压缩/模型上下文/派生读取），保留 DB 审计、不暴露 `queued_on`；运行中新增排队在 `_loop` 每迭代前消费进入下一迭代上下文。
   2. 工具注册表序列化上下文：list/marketplace/related 动作统一传 `request`，list/marketplace 回显 `mine`/`my_rating`、作者/管理员可见 `review_note`，市场 `handler_code` 恒 null，管理员列表 `is_admin=false`，无 retrieve（GET 405），rate 响应不变。
   3. 导入属主成员：owner 成员创建/归正收敛 `ensure_owner_member`，`PlayViewSet.perform_create` 与 `import_service._restore_play` 共用。
@@ -36,7 +36,7 @@
 - 未实施任务用 `[-]` 标记不适用，不伪造 `[x]`；注意 `npx openspec list --json` 仍把它们计为未完成（归档后不再列出），`scripts/quality_gate.mjs` 正则不统计 `[-]`（0/0）；是否扩展 gate 统计留待后续，不在本次改脚本。
 - 归档必须真实执行 `openspec archive --skip-specs -y` 后再更新 PROGRESS 与证据。
 - 后端缺口修复边界：queued 历史走路径 A 过滤而非删除/加端点；工具 rate 响应与无 retrieve 契约保持；服务费 `source`/`price_points` 按 D4 不新增；`retry_failed` 与导入 summary 角色数双计不纳入本次后端 change。
-- 后端只读约定在本次用户临时解除期间仅覆盖 `2026-12-18-backend-frontend-alignment-gaps`；该 change 归档后恢复后端只读，后续改动须重新获得用户批准。
+- 后端仓库对前端会话始终只读（CLAUDE.md §2）：需要后端改动时只写后端 `openspec/changes/` 交接文档，由后端会话实施；不得以会话内确认“临时解除只读”（2026-12-19 用户重申；`scripts/claude_hooks.mjs guard` 已机械阻断）。
 
 ## 验证记录
 
@@ -65,5 +65,5 @@
 
 - 不要把两个已归档 superseded change 的任务当作可直接实施的计划。
 - 不要在 D-036 重新裁决前开工 p1-p2 1.1 多 Agent 或 p1-p2 2.1 多方案对比。
-- 不要修改后端仓库 `D:\pythonproject\ShortPlayGenerating`（临时解除只读仅限已完成的 `2026-12-18-backend-frontend-alignment-gaps`；现恢复只读，后续须用户批准）。
+- 不要修改后端仓库 `D:\pythonproject\ShortPlayGenerating`（始终只读；不得以会话内确认“临时解除只读”；后端需求只写后端 `openspec/changes/` 交接文档，由后端会话实施；hook 已机械阻断）。
 - 不要用 mock 结果代替真实后端验收；不要勾选或伪造 local-workbench 6.3 完成。
