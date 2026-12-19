@@ -1,4 +1,4 @@
-# 前端 OpenSpec 进度（2026-12-18 快照）
+# 前端 OpenSpec 进度（2026-12-19 快照）
 
 > 本文件只保留当前快照与阅读入口，不是状态源，也不参与 `openspec validate`。
 > 权威状态：`npm run status`（由 `openspec list --json` + 各 `tasks.md` 生成）。
@@ -9,9 +9,9 @@
 | 指标 | 数值 |
 | --- | --- |
 | 主 specs（capability） | **27** |
-| 已归档变更 | **30**（未完成任务 0） |
-| 活跃变更 | **13**；tasks 115/204，open 89 |
-| 真实联调未完成项 | **11** |
+| 已归档变更 | **33**（未完成任务 0） |
+| 活跃变更 | **10**；tasks 69/152，open 83 |
+| 真实联调未完成项 | **5** |
 | 原始色值 | 149 次（token 定义 58 / 绕过 91 / 17 文件 / 67 色） |
 | 原始 rgba | 98 次（token 定义 9 / 绕过 89 / 12 文件） |
 | token 不一致 | 0 |
@@ -19,9 +19,9 @@
 
 ## 需要人工关注
 
-- **complete 未归档（0）**：无。2026-12-18 已归档 `frontend-asset-library-bgm-license-consumption`（14/14 tasks，mock 38/38 + 隔离真实后端 33/33 + 视觉，`skip_specs: true`）与 follow-up `frontend-asset-library-mock-preview-followup`（9/9 tasks，mock 41/41 + 隔离真实后端 34/34 + 视觉，`skip_specs: true`）；同日按 D-036 清理过时规划：`frontend-canvas-runtime-consumption` 与 `frontend-observability-replay-consumption` 标 superseded 归档（`--skip-specs`，原任务 `[-]` 不适用，见各自 `evidence.md`）；p1-p2 / harness 过时预算注记与 IA phase2/3 引用已同步。2026-12-11 已归档 `frontend-assistant-entry-consolidation`、`frontend-backend-error-localization`、`frontend-studio-home-card-redesign`（superseded，`--skip-specs`）、`frontend-backend-smoke-debt`（纯测试债，`--skip-specs`）。
+- **complete 未归档**：无（0）。2026-12-19 后端 4 个阻塞缺口归档后，前端已完成独立 review + 最终真实后端复跑并归档 3 个 change：`frontend-assistant-realtime-trust-consumption`（14/14，真实后端 49/49）、`frontend-assistant-tool-registry-consumption`（15/15，真实后端 90/90）、`frontend-user-credentials-consumption`（23/23，真实后端 63/63）；`frontend-local-workbench-consumption` 保持 active（16/17，4.3b 已闭环、真实后端 37/37；6.3 仍 blocked 于 retry-failed 后端缺口）。此前 2026-12-18 已归档 `frontend-asset-library-bgm-license-consumption`（14/14，mock 38/38 + 隔离真实后端 33/33 + 视觉，`skip_specs: true`）与 follow-up `frontend-asset-library-mock-preview-followup`（9/9，mock 41/41 + 隔离真实后端 34/34 + 视觉，`skip_specs: true`）；同日按 D-036 清理过时规划：`frontend-canvas-runtime-consumption` 与 `frontend-observability-replay-consumption` 标 superseded 归档（`--skip-specs`，原任务 `[-]` 不适用）。2026-12-11 已归档 `frontend-assistant-entry-consolidation`、`frontend-backend-error-localization`、`frontend-studio-home-card-redesign`（superseded，`--skip-specs`）、`frontend-backend-smoke-debt`（纯测试债，`--skip-specs`）。
 - **归档例外**：`2026-11-01-frontend-public-landing` 的 5.2/5.3 已按例外记录处理（公开区当前下线，恢复时验收），见该归档 `tasks.md`；2026-12-18 两个 D-036 superseded 归档的例外原因/owner/截止日期见该归档 `evidence.md`。
-- **真实联调债**：11 项，分布见 `npm run status` 的逐 change 列表；不要用 mock 结果代替。
+- **真实联调债**：5 项，分布见 `npm run status` 的逐 change 列表（`frontend-local-workbench-consumption` 6.3 仍 blocked）；不要用 mock 结果代替。
 
 ## 下一步
 
