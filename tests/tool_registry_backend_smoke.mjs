@@ -6,7 +6,7 @@
  *     创建/五类静态检查 400/非管理员建 OFFICIAL 403、乐观锁 409、启停、试运行成功与沙箱失败、
  *     作者/管理员/他人权限矩阵、无 retrieve 端点（405）。
  *   审核流：送审→管理员队列→verify/reject（note 必填）→revoke（note 必填）；非管理员 403；
- *     作者经 list 读不到驳回原因（后端已知契约缺口）。
+ *     作者/管理员经 list 可读驳回/下架原因（show_review_note 上下文）。
  *   市场：分类/关键词过滤、评分 upsert 与两位小数均分、自评 400、不可见 404、文档 Markdown
  *     （不含源码）、复制式安装幂等/副本名冲突 409/非市场条目 409。
  *   对话调用链路：脚本化模型收到注册表工具 spec → tool_use → 真实沙箱 → tool_result 回填 →
@@ -136,8 +136,9 @@ record('tools-create-valid',
     wordTool?.tool_type === 'CUSTOM' && wordTool?.is_active === false && wordTool?.version === 1 &&
     typeof wordTool?.handler_code === 'string',
   `status=${create.status} id=${wordTool?.id} active=${wordTool?.is_active}`)
-record('known-gap-create-mine-false', wordTool?.mine === false,
-  'KNOWN_GAP：create 序列化上下文缺 request，mine 恒 false')
+record('tools-create-mine-true',
+  wordTool?.mine === true && wordTool?.my_rating === null,
+  `mine=${wordTool?.mine} my_rating=${wordTool?.my_rating}`)
 
 const duplicate = await api(owner.token, 'POST', '/assistant/tools/', {
   tool_name: 'smoke_word_count', description: '重复名', input_schema: {}, handler_code: TOOL_CODE,
@@ -193,12 +194,14 @@ record('tools-cross-user-custom-invisibility',
     !otherNamesAfterOwnerCreate.includes('smoke_word_count'),
   `owner_sees=${ownerNamesAfterOther.join(',')} other_sees=${otherNamesAfterOwnerCreate.join(',')}`)
 
-// 哨兵用 owner 自己创建的条目：后端给 list 上下文补 request 后 mine 会翻 true，此断言随即失败
 const ownerListForMine = await api(owner.token, 'GET', '/assistant/tools/')
 const ownedWordRow = toolsOf(ownerListForMine.body).find((t) => t.id === wordTool?.id)
-record('known-gap-tools-mine-always-false',
-  ownerListForMine.status === 200 && ownedWordRow?.mine === false,
-  'KNOWN_GAP：list 序列化上下文缺 request，本人创建的条目 mine 也恒 false；后端修复后此断言应失败并同步更新 tasks/evidence')
+const officialStatsInOwnerList = toolsOf(ownerListForMine.body).find((t) => t.id === ids.official_stats)
+record('tools-list-mine-context',
+  ownerListForMine.status === 200 && ownedWordRow?.mine === true &&
+    ownedWordRow?.my_rating === null && officialStatsInOwnerList?.mine === false &&
+    ownerListForMine.body?.data?.tools?.find((t) => t.id === wordTool?.id)?.handler_code != null,
+  JSON.stringify({ ownMine: ownedWordRow?.mine, officialMine: officialStatsInOwnerList?.mine }))
 
 // ================= 3. 作者/管理员/他人权限矩阵 =================
 const patchOther = await api(owner.token, 'PATCH', `/assistant/tools/${otherTool?.id}/`, {
@@ -227,8 +230,8 @@ const updateOk = await api(owner.token, 'PATCH', `/assistant/tools/${wordTool?.i
 const updated = dataOf(updateOk.body)
 record('tools-update-optimistic',
   updateOk.status === 200 && updated?.version === 2 && updated?.description.includes('v2') &&
-    typeof updated?.handler_code === 'string',
-  `status=${updateOk.status} version=${updated?.version}`)
+    typeof updated?.handler_code === 'string' && updated?.mine === true && updated?.my_rating === null,
+  `status=${updateOk.status} version=${updated?.version} mine=${updated?.mine}`)
 
 const stale = await api(owner.token, 'PATCH', `/assistant/tools/${wordTool?.id}/`, {
   expected_version: 1, description: '过期版本',
@@ -248,13 +251,16 @@ const adminEditOther = await api(admin.token, 'PATCH', `/assistant/tools/${other
 const adminEdited = dataOf(adminEditOther.body)
 record('tools-admin-edit-other-preserves-handler',
   adminEditOther.status === 200 && adminEdited?.version === 2 &&
-    typeof adminEdited?.handler_code === 'string' && adminEdited.handler_code.includes('def run'),
-  `status=${adminEditOther.status} handler=${typeof adminEdited?.handler_code}`)
+    typeof adminEdited?.handler_code === 'string' && adminEdited.handler_code.includes('def run') &&
+    adminEdited?.mine === false,
+  `status=${adminEditOther.status} handler=${typeof adminEdited?.handler_code} mine=${adminEdited?.mine}`)
 
 // ================= 5. 启停与试运行 =================
 const activate = await api(owner.token, 'POST', `/assistant/tools/${wordTool?.id}/activate/`)
-record('tools-activate', activate.status === 200 && dataOf(activate.body)?.is_active === true,
-  `status=${activate.status} active=${dataOf(activate.body)?.is_active}`)
+record('tools-activate',
+  activate.status === 200 && dataOf(activate.body)?.is_active === true &&
+    dataOf(activate.body)?.mine === true && dataOf(activate.body)?.my_rating === null,
+  `status=${activate.status} active=${dataOf(activate.body)?.is_active} mine=${dataOf(activate.body)?.mine}`)
 
 const tryRun = await api(owner.token, 'POST', `/assistant/tools/${wordTool?.id}/try_run/`, {
   args: { text: '你好世界' },
@@ -281,8 +287,10 @@ record('tools-try-run-sandbox-failure',
   `status=${tryBad.status} error=${String(tryBadData?.error).slice(0, 60)}`)
 
 const deactivate = await api(owner.token, 'POST', `/assistant/tools/${wordTool?.id}/deactivate/`)
-record('tools-deactivate', deactivate.status === 200 && dataOf(deactivate.body)?.is_active === false,
-  `status=${deactivate.status} active=${dataOf(deactivate.body)?.is_active}`)
+record('tools-deactivate',
+  deactivate.status === 200 && dataOf(deactivate.body)?.is_active === false &&
+    dataOf(deactivate.body)?.mine === true && dataOf(deactivate.body)?.my_rating === null,
+  `status=${deactivate.status} active=${dataOf(deactivate.body)?.is_active} mine=${dataOf(deactivate.body)?.mine}`)
 await api(owner.token, 'POST', `/assistant/tools/${wordTool?.id}/activate/`)
 
 // ================= 6. 审核流 =================
@@ -296,8 +304,9 @@ const queueAdmin = await api(admin.token, 'GET', '/assistant/tools/reviews/')
 const queueRow = toolsOf(queueAdmin.body).find((t) => t.id === wordTool?.id)
 record('tools-review-queue-admin',
   queueAdmin.status === 200 && queueRow?.submit_note === '请审核字数统计工具' &&
-    typeof queueRow?.submitted_at === 'string',
-  `status=${queueAdmin.status} submit_note=${queueRow?.submit_note}`)
+    typeof queueRow?.submitted_at === 'string' && queueRow?.mine === false &&
+    typeof queueRow?.handler_code === 'string',
+  `status=${queueAdmin.status} submit_note=${queueRow?.submit_note} mine=${queueRow?.mine}`)
 
 const queueOwner = await api(owner.token, 'GET', '/assistant/tools/reviews/')
 const queueOther = await api(other.token, 'GET', '/assistant/tools/reviews/')
@@ -312,8 +321,10 @@ const verify = await api(admin.token, 'POST', `/assistant/tools/${wordTool?.id}/
   note: '试运行通过',
 })
 record('tools-verify',
-  verify.status === 200 && dataOf(verify.body)?.is_verified === true,
-  `status=${verify.status} verified=${dataOf(verify.body)?.is_verified}`)
+  verify.status === 200 && dataOf(verify.body)?.is_verified === true &&
+    dataOf(verify.body)?.mine === false && dataOf(verify.body)?.my_rating === null &&
+    typeof dataOf(verify.body)?.handler_code === 'string',
+  `status=${verify.status} verified=${dataOf(verify.body)?.is_verified} mine=${dataOf(verify.body)?.mine}`)
 
 const queueAfterVerify = await api(admin.token, 'GET', '/assistant/tools/reviews/')
 record('tools-review-queue-cleared-after-verify',
@@ -350,10 +361,18 @@ record('tools-reject',
 
 const ownerListAfterReject = await api(owner.token, 'GET', '/assistant/tools/')
 const rejectRowOwner = toolsOf(ownerListAfterReject.body).find((t) => t.id === rejectTool?.id)
-record('known-gap-reject-note-hidden-in-author-list',
-  ownerListAfterReject.status === 200 &&
-    rejectRowOwner?.review_action === null && rejectRowOwner?.review_note === null,
-  'KNOWN_GAP：list 未传 show_review_note，作者无法经 REST 读取驳回原因；后端修复后此断言应失败并同步更新 tasks/evidence')
+const adminListAfterReject = await api(admin.token, 'GET', '/assistant/tools/')
+const rejectRowAdmin = toolsOf(adminListAfterReject.body).find((t) => t.id === rejectTool?.id)
+record('tools-author-and-admin-list-review-note',
+  ownerListAfterReject.status === 200 && rejectRowOwner?.review_action === 'REJECT' &&
+    rejectRowOwner?.review_note === '缺少边界说明' && rejectRowOwner?.mine === true &&
+    adminListAfterReject.status === 200 && rejectRowAdmin?.review_action === 'REJECT' &&
+    rejectRowAdmin?.review_note === '缺少边界说明' && rejectRowAdmin?.mine === false &&
+    rejectRowAdmin?.handler_code === null,
+  JSON.stringify({
+    owner: [rejectRowOwner?.review_action, rejectRowOwner?.review_note, rejectRowOwner?.mine],
+    admin: [rejectRowAdmin?.review_action, rejectRowAdmin?.review_note, rejectRowAdmin?.mine, rejectRowAdmin?.handler_code],
+  }))
 
 // ================= 7. 市场：评分 / 文档 / 过滤 =================
 const marketInitial = await api(owner.token, 'GET', '/assistant/tools/marketplace/')
@@ -363,9 +382,11 @@ record('marketplace-initial',
   marketInitial.status === 200 && dataOf(marketInitial.body)?.enabled === true &&
     marketStats0?.avg_rating === null && marketStats0?.rating_count === 0 &&
     marketStats0?.install_count === 0 && marketStats0?.has_docs === true &&
+    marketStats0?.my_rating === null && marketStats0?.mine === false &&
     marketConflict0?.has_docs === false &&
     !toolsOf(marketInitial.body).some((t) => t.id === wordTool?.id || t.id === ids.other_private),
-  JSON.stringify({ avg: marketStats0?.avg_rating, has_docs: marketStats0?.has_docs,
+  JSON.stringify({ avg: marketStats0?.avg_rating, my_rating: marketStats0?.my_rating,
+    has_docs: marketStats0?.has_docs,
     official_only: !toolsOf(marketInitial.body).some((t) => t.id === wordTool?.id || t.id === ids.other_private) }))
 
 const docsOwner = await api(owner.token, 'GET', `/assistant/tools/${ids.official_stats}/docs/`)
@@ -398,20 +419,32 @@ record('tools-rate-owner-avg', rateOwner.status === 200 && dataOf(rateOwner.body
 const rateUpdate = await api(owner.token, 'POST', `/assistant/tools/${ids.official_stats}/rate/`, {
   rating: 3, comment: '',
 })
+const rateUpdateData = dataOf(rateUpdate.body)
 record('tools-rate-upsert-overwrites',
-  rateUpdate.status === 200 && dataOf(rateUpdate.body)?.rating === 3 &&
-    dataOf(rateUpdate.body)?.comment === '' && dataOf(rateUpdate.body)?.avg_rating === '4.00',
-  `avg=${dataOf(rateUpdate.body)?.avg_rating}`)
+  rateUpdate.status === 200 && rateUpdateData?.rating === 3 &&
+    rateUpdateData?.comment === '' && rateUpdateData?.avg_rating === '4.00' &&
+    Object.keys(rateUpdateData ?? {}).sort().join(',') === 'avg_rating,comment,rating',
+  `avg=${rateUpdateData?.avg_rating} keys=${Object.keys(rateUpdateData ?? {}).sort().join(',')}`)
 
-// 已知契约缺口：marketplace 序列化上下文未带 request，my_rating 实际恒为 null（前端以 rate 响应即时提示）
 const marketAfterRate = await api(owner.token, 'GET', '/assistant/tools/marketplace/')
 const statsRated = toolsOf(marketAfterRate.body).find((t) => t.id === ids.official_stats)
 record('marketplace-rating-aggregate',
   marketAfterRate.status === 200 &&
     statsRated?.avg_rating === '4.00' && statsRated?.rating_count === 2,
   JSON.stringify({ status: marketAfterRate.status, avg: statsRated?.avg_rating, count: statsRated?.rating_count }))
-record('known-gap-marketplace-my-rating-null', statsRated?.my_rating === null,
-  'KNOWN_GAP：marketplace 序列化上下文缺 request，my_rating 恒 null；后端修复后此断言应失败并同步更新 tasks/evidence')
+const marketOtherAfterRate = await api(other.token, 'GET', '/assistant/tools/marketplace/')
+const statsOtherRated = toolsOf(marketOtherAfterRate.body).find((t) => t.id === ids.official_stats)
+record('marketplace-my-rating-context',
+  marketAfterRate.status === 200 && marketOtherAfterRate.status === 200 &&
+    statsRated?.my_rating === 3 && statsOtherRated?.my_rating === 5 &&
+    statsRated?.mine === false && statsRated?.handler_code === null &&
+    statsRated?.review_action === null && statsRated?.review_note === null &&
+    Object.prototype.hasOwnProperty.call(statsRated ?? {}, 'handler_code'),
+  JSON.stringify({
+    owner: { my_rating: statsRated?.my_rating, mine: statsRated?.mine,
+      handler: statsRated?.handler_code, review: [statsRated?.review_action, statsRated?.review_note] },
+    other: { my_rating: statsOtherRated?.my_rating },
+  }))
 
 for (const [name, payload] of [
   ['zero', { rating: 0 }],
@@ -536,12 +569,21 @@ record('tools-admin-official-marketplace',
     toolsOf(marketWithAdmin.body).some((t) => t.id === adminOfficialData?.id),
   `verify=${adminOfficialVerify.status} market=${marketWithAdmin.status}/${toolsOf(marketWithAdmin.body).length}`)
 
-// 哨兵用管理员自己上架的官方工具：后端给 marketplace 上下文补 request 后 mine 会翻 true
 const marketAdminMine = await api(admin.token, 'GET', '/assistant/tools/marketplace/?q=admin_official')
 const marketAdminMineRow = toolsOf(marketAdminMine.body).find((t) => t.id === adminOfficialData?.id)
-record('known-gap-marketplace-mine-false',
-  marketAdminMine.status === 200 && marketAdminMineRow?.mine === false,
-  'KNOWN_GAP：marketplace 序列化上下文缺 request，本人工具 mine 也恒 false；后端修复后此断言应失败并同步更新 tasks/evidence')
+const marketOwnerMineRow = toolsOf(marketWithAdmin.body).find((t) => t.id === adminOfficialData?.id)
+record('marketplace-mine-and-handler-context',
+  marketAdminMine.status === 200 && marketAdminMineRow?.mine === true &&
+    marketAdminMineRow?.my_rating === null &&
+    Object.prototype.hasOwnProperty.call(marketAdminMineRow ?? {}, 'handler_code') &&
+    marketAdminMineRow?.handler_code === null &&
+    marketAdminMineRow?.review_action === null && marketAdminMineRow?.review_note === null &&
+    marketOwnerMineRow?.mine === false && marketOwnerMineRow?.handler_code === null,
+  JSON.stringify({
+    admin: { mine: marketAdminMineRow?.mine, my_rating: marketAdminMineRow?.my_rating,
+      handler: marketAdminMineRow?.handler_code, review: marketAdminMineRow?.review_note },
+    owner: { mine: marketOwnerMineRow?.mine, handler: marketOwnerMineRow?.handler_code },
+  }))
 
 const revokeNoNote = await api(admin.token, 'POST', `/assistant/tools/${adminOfficialData?.id}/revoke/`, {})
 record('tools-revoke-note-required-400', revokeNoNote.status === 400, `status=${revokeNoNote.status}`)
