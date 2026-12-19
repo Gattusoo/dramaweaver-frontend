@@ -11,7 +11,8 @@
  *   6.2 custom 仅 HTTPS 可建（http 400）、platform 行普通用户 PATCH 403、他人 custom 不可见；
  *       配方引用他人私有模型 400；凭证绑定他人供应商 400。
  *   6.3 annotate_chain_with_source：platform→platform、custom+凭证→credential（服务费率），
- *       无凭证节点被剔除；AIProvider 读回 service_fee_per_call（source/price_points 仍未暴露）。
+ *       无凭证节点被剔除；AIProvider 读回 service_fee_per_call（source/price_points 仍未暴露）；
+ *       生产 AIGateway 调用（fake adapter）同步消费 service_fee 事件落 FEE 流水（同凭证多次独立 ref_id）。
  *   附加：AgentConfig assistant_models 三档接线（PATCH/GET 回读、未知档位/他人模型拒绝、null 清档）。
  *   6.4 结果回写任务/PROGRESS（脚本外完成）。
  *
@@ -252,6 +253,61 @@ record('6.3 platform→platform；custom+启用凭证→credential(服务费率 
 const annOtherOnly = await annotate(OWNER, OTHER_MODEL.id, [OTHER_PROVIDER.id])
 record('6.3 他人 custom 无属主凭证 → 节点被剔除', annOtherOnly.status === 200 && annOtherOnly.body.length === 0,
   JSON.stringify(annOtherOnly.body))
+
+// ================= 6.3 服务费事件生产消费（AIGateway.call → 信号实时消费） =================
+// 真实 AIGateway + 生产信号/消费链，adapter 替换为本地 fake（不触网、不触发付费生成）。
+const gatewayCall = async (userId, modelId, prompt) => {
+  const res = await fetch(`${BACKEND}/__smoke__/gateway-call`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ user_id: userId, model_id: modelId, prompt }),
+  })
+  let body = null
+  try { body = await res.json() } catch { body = null }
+  return { status: res.status, body }
+}
+const walletBefore = await api(owner.token, 'GET', '/wallet/')
+const walletBeforeData = walletBefore.body?.data
+const entryIdsBefore = new Set((walletBeforeData?.entries ?? []).map((e) => e.id))
+
+const gw1 = await gatewayCall(OWNER, OWNER_MODEL.id, 'service fee call 1')
+const gw2 = await gatewayCall(OWNER, OWNER_MODEL.id, 'service fee call 2')
+const walletAfter = await api(owner.token, 'GET', '/wallet/')
+const walletAfterData = walletAfter.body?.data
+const newEntriesAfterGateway = (walletAfterData?.entries ?? []).filter((e) => !entryIdsBefore.has(e.id))
+const feeRefIds = new Set(newEntriesAfterGateway.map((e) => e.ref_id))
+record('6.3 生产网关调用同步消费 service_fee 事件（同凭证两次 → 两条 FEE、独立 ref_id、队列清空）',
+  walletBefore.status === 200 && walletAfter.status === 200 && gw1.status === 200 && gw2.status === 200 &&
+    gw1.body?.text === 'smoke-ok' && gw2.body?.text === 'smoke-ok' &&
+    gw1.body?.queued_events === 0 && gw2.body?.queued_events === 0 &&
+    newEntriesAfterGateway.length === 2 &&
+    newEntriesAfterGateway.every((e) => e.type === 'fee' && e.amount === -5 &&
+      e.ref_kind === `service_fee:${OWNER_OK.id}` && /^[0-9a-f]{32}$/.test(e.ref_id) &&
+      e.note === 'task=-') &&
+    feeRefIds.size === 2 &&
+    walletAfterData?.balance === walletBeforeData?.balance - 10,
+  JSON.stringify({
+    gw1: { status: gw1.status, body: gw1.body },
+    gw2: { status: gw2.status, body: gw2.body },
+    before: walletBeforeData?.balance, after: walletAfterData?.balance,
+    fees: newEntriesAfterGateway.map((e) => [e.type, e.amount, e.ref_kind, e.ref_id, e.note]),
+  }))
+
+const gwPlatform = await gatewayCall(OWNER, PLATFORM_MODEL.id, 'platform route call')
+const walletAfterPlatform = await api(owner.token, 'GET', '/wallet/')
+const walletAfterPlatformData = walletAfterPlatform.body?.data
+const newEntriesAfterPlatform = (walletAfterPlatformData?.entries ?? [])
+  .filter((e) => !entryIdsBefore.has(e.id) && !newEntriesAfterGateway.some((f) => f.id === e.id))
+record('6.3 platform 路由调用不产生服务费/不落事件',
+  gwPlatform.status === 200 && gwPlatform.body?.text === 'smoke-ok' &&
+    gwPlatform.body?.queued_events === 0 &&
+    walletAfterPlatform.status === 200 &&
+    newEntriesAfterPlatform.length === 0 &&
+    walletAfterPlatformData?.balance === walletAfterData?.balance,
+  JSON.stringify({
+    gw: { status: gwPlatform.status, body: gwPlatform.body },
+    balance: walletAfterPlatformData?.balance,
+    newEntries: newEntriesAfterPlatform.length,
+  }))
 
 // 后端 2026-11-25：凭证 serializer 校验 provider.created_by → 不能再为他人私有供应商建凭证
 const crossCred = await api(owner.token, 'POST', '/user-credentials/', {

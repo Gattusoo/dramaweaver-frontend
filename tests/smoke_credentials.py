@@ -13,6 +13,8 @@
 额外验收端点（仅测试）：
   - GET  /__smoke__/db：用户、供应商、凭证（只含 key_last4 与密文是否含明文）、配方
   - POST /__smoke__/annotate：调用真实 annotate_chain_with_source，返回 source/price_points
+  - POST /__smoke__/gateway-call：用生产 AIGateway(store=get_store(), adapter_factory=fake)
+    发起真实 LLM 调用（不触网/不付费生成），返回结果与队列剩余 service_fee 事件数
 启动时打印一行 CRED_SEED JSON（含明文 Key 仅供断言「从不回显」）。
 """
 import json
@@ -191,6 +193,44 @@ with tempfile.TemporaryDirectory(prefix="shortplay-cred-") as temp:
                  "price_points": item["price_points"]}
                 for item in chain
             ])
+        if path == "/__smoke__/gateway-call" and method == "POST":
+            from apps.ai_gateway.gateway import AIGateway
+            from apps.ai_gateway.redis_client import get_store
+            from apps.ai_gateway.service_fee_events import read_service_fee_events
+
+            class _SmokeFakeAdapter:
+                def generate(self, prompt, system_prompt="", parameters=None):
+                    return {
+                        "text": "smoke-ok",
+                        "usage": {"input_tokens": 1, "output_tokens": 1},
+                        "model": (parameters or {}).get("model", ""),
+                    }
+
+            try:
+                payload = read_json(environ)
+                user = User.objects.get(pk=payload["user_id"])
+                model = AIModel.objects.get(pk=payload["model_id"])
+                config = AgentConfig.objects.filter(
+                    created_by=user, llm_model=model, name="smoke-gateway-call",
+                ).first()
+                if config is None:
+                    config = AgentConfig.objects.create(
+                        name="smoke-gateway-call", created_by=user, llm_model=model,
+                        llm_failover=[],
+                    )
+                store = get_store()
+                result = AIGateway(
+                    store=store, adapter_factory=lambda provider: _SmokeFakeAdapter(),
+                ).call("LLM", config, prompt=payload.get("prompt", "smoke"))
+                return json_response(start_response, {
+                    "text": result.get("text"),
+                    "queued_events": len(read_service_fee_events(store=store)),
+                })
+            except Exception as exc:  # noqa: BLE001 — 让 smoke 断言拿到明确失败原因
+                return json_response(
+                    start_response, {"error": repr(exc)},
+                    status="500 Internal Server Error",
+                )
         return django_app(environ, start_response)
 
     class Server(ThreadingMixIn, WSGIServer):
