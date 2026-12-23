@@ -150,7 +150,7 @@ export default function PlayDetailPage() {
   if (!play) {
     const notFound = invalidId || (isAxiosError(error) && error.response?.status === 404)
     return notFound ? (
-      <Result status="404" title="短剧不存在或已删除" extra={<Button onClick={() => navigate('/plays')}>返回列表</Button>} />
+      <Result status="404" title="短剧不存在或已删除" extra={<Button onClick={() => { void navigate('/plays') }}>返回列表</Button>} />
     ) : (
       <Result
         status="error"
@@ -161,7 +161,7 @@ export default function PlayDetailPage() {
             <Button type="primary" onClick={() => void refresh()}>
               重试
             </Button>
-            <Button onClick={() => navigate('/plays')}>返回列表</Button>
+            <Button onClick={() => { void navigate('/plays') }}>返回列表</Button>
           </Space>
         }
       />
@@ -191,7 +191,7 @@ export default function PlayDetailPage() {
     if (canStart) {
       return (
         <Tooltip title={!canManage ? '仅短剧属主可启动生成' : noEpisodes ? '尚未建立分集，先新增一集再启动' : undefined}>
-          <Button type="primary" icon={<PlayCircleOutlined />} loading={busy === 'start'} disabled={noEpisodes || !canManage} onClick={start}>
+          <Button type="primary" icon={<PlayCircleOutlined />} loading={busy === 'start'} disabled={noEpisodes || !canManage} onClick={() => { void start() }}>
             启动生成
           </Button>
         </Tooltip>
@@ -200,7 +200,7 @@ export default function PlayDetailPage() {
     if (canReview) {
       return (
         <Tooltip title={canWrite ? undefined : '只读成员不能审核'}>
-          <Button type="primary" icon={<EyeOutlined />} disabled={!canWrite} onClick={() => navigate(`/console/${play.id}?action=review`)}>
+          <Button type="primary" icon={<EyeOutlined />} disabled={!canWrite} onClick={() => { void navigate(`/console/${play.id}?action=review`) }}>
             审阅·{reviewLabel}
           </Button>
         </Tooltip>
@@ -209,7 +209,7 @@ export default function PlayDetailPage() {
     if (canPublish) {
       return (
         <Tooltip title={canManage ? undefined : '仅短剧属主可发布'}>
-          <Button type="primary" icon={<CloudUploadOutlined />} loading={busy === 'publish'} disabled={!canManage} onClick={publish}>
+          <Button type="primary" icon={<CloudUploadOutlined />} loading={busy === 'publish'} disabled={!canManage} onClick={() => { void publish() }}>
             发布
           </Button>
         </Tooltip>
@@ -217,13 +217,13 @@ export default function PlayDetailPage() {
     }
     if (play.status === 'PUBLISHED') {
       return (
-        <Button type="primary" icon={<CloudUploadOutlined />} onClick={() => navigate(`/publications?play=${play.id}`)}>
+        <Button type="primary" icon={<CloudUploadOutlined />} onClick={() => { void navigate(`/publications?play=${play.id}`) }}>
           发布记录
         </Button>
       )
     }
     return (
-      <Button type="primary" icon={<PlayCircleOutlined />} onClick={() => navigate(`/console/${play.id}`)}>
+      <Button type="primary" icon={<PlayCircleOutlined />} onClick={() => { void navigate(`/console/${play.id}`) }}>
         进入控制台
       </Button>
     )
@@ -390,7 +390,7 @@ export default function PlayDetailPage() {
             className="pd-head__back"
             icon={<ArrowLeftOutlined />}
             aria-label="返回全部作品"
-            onClick={() => navigate('/plays')}
+            onClick={() => { void navigate('/plays') }}
           />
         </Tooltip>
         <span className="pd-head__cover" style={coverStyle(play.thumbnail_url, play.genre)} aria-hidden="true">
@@ -485,11 +485,11 @@ export default function PlayDetailPage() {
                 refreshToken={flowRefreshToken}
                 onOpenEpisode={editorOf}
                 onOpenCharacters={() => setTab('assets')}
-                onOpenConsole={() => navigate(`/console/${play.id}`)}
+                onOpenConsole={() => { void navigate(`/console/${play.id}`) }}
                 onOpenSettings={() => { if (canManage) setSettingsSection('production') }}
                 onOpenQuickConfig={() => setQuickConfigOpen(true)}
-                onOpenRecipes={() => navigate('/agent-configs')}
-                onOpenCredentials={() => navigate('/settings/credentials')}
+                onOpenRecipes={() => { void navigate('/agent-configs') }}
+                onOpenCredentials={() => { void navigate('/settings/credentials') }}
                 onOpenRedo={() => setRedoOpen(true)}
                 onChanged={() => void refresh(true)}
               />
@@ -518,7 +518,7 @@ export default function PlayDetailPage() {
                 素材库<span className="pd-tab-count">{play.characters.length}</span>
               </span>
             ),
-            children: <CharacterList playId={play.id} characters={play.characters} onChanged={() => refresh(true)} canWrite={canWrite} isCurrentPlay={isCurrentPlay} />,
+            children: <CharacterList playId={play.id} characters={play.characters} onChanged={() => { void refresh(true) }} canWrite={canWrite} isCurrentPlay={isCurrentPlay} />,
           },
         ]}
       />

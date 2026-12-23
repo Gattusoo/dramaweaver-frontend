@@ -14,7 +14,7 @@ export function AssistantEntry({ play, mention }: AssistantEntryProps) {
   const navigate = useNavigate()
   const to = `/studio/${play.id}${mention ? `?mention=${encodeURIComponent(mention)}` : ''}`
   return (
-    <Button icon={<MessageOutlined />} onClick={() => navigate(to)}>
+    <Button icon={<MessageOutlined />} onClick={() => { void navigate(to) }}>
       创作助手
     </Button>
   )

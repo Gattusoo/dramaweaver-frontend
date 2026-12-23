@@ -238,7 +238,7 @@ export function ProviderFormModal({ target, defaultType, onClose, onSaved }: Pro
       okText="保存"
       cancelText="取消"
       confirmLoading={saving}
-      onOk={save}
+      onOk={() => { void save() }}
       onCancel={() => {
         form.resetFields()
         onClose()

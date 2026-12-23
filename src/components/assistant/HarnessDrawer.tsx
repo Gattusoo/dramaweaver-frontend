@@ -163,7 +163,7 @@ export function HarnessDrawer(props: HarnessDrawerProps) {
           showIcon
           title="会话树加载失败"
           description={getErrorMessage(treeReq.error, '请稍后重试')}
-          action={<Button size="small" onClick={() => treeReq.refresh()}>重试</Button>}
+          action={<Button size="small" onClick={() => { void treeReq.refresh() }}>重试</Button>}
         />
       ) : !treeReq.data || treeReq.data.total_entries === 0 ? (
         <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="会话还没有历史条目" />
@@ -246,7 +246,7 @@ export function HarnessDrawer(props: HarnessDrawerProps) {
         >
           压缩上下文
         </Button>
-        <Button icon={<ReloadOutlined />} onClick={() => treeReq.refresh()}>刷新树</Button>
+        <Button icon={<ReloadOutlined />} onClick={() => { void treeReq.refresh() }}>刷新树</Button>
       </div>
       {compactError != null && (
         <Alert

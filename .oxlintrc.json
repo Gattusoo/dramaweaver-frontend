@@ -11,7 +11,7 @@
     "react/refs": "error",
     "react/only-export-components": ["warn", { "allowConstantExport": true }],
     "typescript/no-floating-promises": "error",
-    "typescript/no-misused-promises": ["error", { "checksVoidReturn": { "attributes": false } }],
+    "typescript/no-misused-promises": "error",
     "typescript/switch-exhaustiveness-check": "error",
     "typescript/await-thenable": "error",
     "typescript/no-explicit-any": "warn",

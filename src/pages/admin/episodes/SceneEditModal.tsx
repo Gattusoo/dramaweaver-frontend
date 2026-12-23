@@ -44,7 +44,7 @@ export function SceneEditModal({ scene, onClose, onSaved }: SceneEditModalProps)
       okText="保存"
       cancelText="取消"
       confirmLoading={saving}
-      onOk={save}
+      onOk={() => { void save() }}
       onCancel={onClose}
       destroyOnHidden
     >

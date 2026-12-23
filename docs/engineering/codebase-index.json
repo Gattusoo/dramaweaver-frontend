@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-23T10:01:42.772Z",
+  "generatedAt": "2026-12-23T11:08:30.179Z",
   "root": ".",
   "scope": "前端源码结构；不是后端 API 契约或测试通过证明",
   "entry": "src/main.tsx",
   "router": "src/router/index.tsx",
   "summary": {
-    "sourceFiles": 207,
-    "reachableSourceFiles": 204,
+    "sourceFiles": 208,
+    "reachableSourceFiles": 205,
     "routeEntries": 39,
     "pageRoutes": 33,
     "redirectRoutes": 4,
@@ -2670,7 +2670,7 @@
     },
     "src/components/asset/AudioWaveform.tsx": {
       "lines": 95,
-      "sha256": "2dd18f2fdf53a6e478a8da5c2677ef7382d65d309ba94ce89a0c99695c6cfab3",
+      "sha256": "682c7a8a65bb2710402885e119755803debcee47c90ded250fca107adc2d5a21",
       "exports": [
         {
           "name": "AudioWaveformProps",
@@ -2885,7 +2885,7 @@
     },
     "src/components/assistant/AssistantEntry.tsx": {
       "lines": 22,
-      "sha256": "6a7e29935432eefd857810e9417cff4f60ae9356803b908e35861c33101a276a",
+      "sha256": "e61f4cc2b1538d5ed03a8e31be77d3d37e74fb5feb1dbc217b5bb8d476e3de03",
       "exports": [
         {
           "name": "AssistantEntryProps",
@@ -3041,7 +3041,7 @@
     },
     "src/components/assistant/HarnessDrawer.tsx": {
       "lines": 371,
-      "sha256": "a91e218bceeed106d9d8e0801441c24aa0044d5db56e7749bb416a57eaac98c6",
+      "sha256": "1acb24e78fd2498c0939c62efcc6f6336f8ed9080380a61278df35a2ebf8ee79",
       "exports": [
         {
           "name": "HarnessDrawerProps",
@@ -3495,7 +3495,7 @@
     },
     "src/components/assistant/ProposalCard.tsx": {
       "lines": 492,
-      "sha256": "469b6eb85f82ea2fd3518dbfbbfb6e307e4a2b1c743b96f6abceb3463f843fc4",
+      "sha256": "f1bb5f474bce9f5b6f4811f2b14157699ca1acb32834e3fb8d8a31398b3b5bd3",
       "exports": [
         {
           "name": "ProposalCardProps",
@@ -3957,7 +3957,7 @@
     },
     "src/components/auth/AuthForms.tsx": {
       "lines": 133,
-      "sha256": "9fd429edbe7baa8e73b906ddd0a5c7996a0a5e12a18ef78c3f6969caf1b6dc4b",
+      "sha256": "007c3a8cdda1360d576e19d4b82d55de35a137b48f6c18e923909d3231e5c3ed",
       "exports": [
         {
           "name": "PhoneLoginForm",
@@ -4321,7 +4321,7 @@
     },
     "src/components/creator-flow/QuickModelConfigModal.tsx": {
       "lines": 275,
-      "sha256": "404a02088bb6b2e43980056c30ba486dd9c64c51aa4e2421103ba8de62095db7",
+      "sha256": "3a36d8beb08a52e09185d5a099c6bd7f1a45e29be37b8c6ce443ad85551b13c7",
       "exports": [
         {
           "name": "QuickModelConfigModalProps",
@@ -4761,9 +4761,50 @@
       ],
       "endpoints": []
     },
+    "src/components/ui/AsyncPopconfirm.tsx": {
+      "lines": 70,
+      "sha256": "5feec1dc95c52ad2ceb7b0167a3a897e9c50d5ee7779bf4f83ee6e26cc8f0d3f",
+      "exports": [
+        {
+          "name": "AsyncPopconfirmProps",
+          "line": 4
+        },
+        {
+          "name": "AsyncPopconfirm",
+          "line": 17
+        }
+      ],
+      "imports": [
+        {
+          "specifier": "antd",
+          "resolved": null,
+          "line": 1
+        },
+        {
+          "specifier": "react",
+          "resolved": null,
+          "line": 2
+        }
+      ],
+      "dependencies": [],
+      "unresolvedImports": [],
+      "externalDependencies": [
+        "antd",
+        "react"
+      ],
+      "importedBy": [
+        "src/pages/admin/plays/CharacterList.tsx",
+        "src/pages/admin/plays/PlayAccessPage.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
+        "src/pages/console/generation/ConsoleSections.tsx",
+        "src/pages/distribution/EpisodeOutputsPage.tsx",
+        "src/pages/distribution/SubtitlePage.tsx"
+      ],
+      "endpoints": []
+    },
     "src/components/ui/ConfirmDialog.tsx": {
       "lines": 52,
-      "sha256": "199126a7ca65dfcd84506597383692bd1a441a874c4cd1dea8360da79c39ae15",
+      "sha256": "42d1a8b7ab89a1eb14aa51853a5daf340a174fd52e32d319bcdaeccb8f6aac4d",
       "exports": [
         {
           "name": "ConfirmDialogProps",
@@ -4887,7 +4928,7 @@
     },
     "src/components/ui/PageHeader.tsx": {
       "lines": 40,
-      "sha256": "2e6a81f2a0554c03b0fdb9ed768f9b4b7a45d4c9ce33fd6f09fdf9d8f23b3ca4",
+      "sha256": "e94b91ae982978464330677339239956b909630bfbb72d07f38f3ba197f54723",
       "exports": [
         {
           "name": "PageHeaderProps",
@@ -6532,12 +6573,12 @@
       "endpoints": []
     },
     "src/pages/admin/assets/AssetLibraryPage.tsx": {
-      "lines": 419,
-      "sha256": "73159a831157d647579a661c970c0cc24fd016c4ab7286383d9fe73223b74bb5",
+      "lines": 426,
+      "sha256": "853ded23109cfcd56aee81486bceed81da3ac50d99482566fff81fa729e532b6",
       "exports": [
         {
           "name": "AssetLibraryPage",
-          "line": 43
+          "line": 44
         }
       ],
       "imports": [
@@ -6946,7 +6987,7 @@
     },
     "src/pages/admin/assets/VoiceProfilePage.tsx": {
       "lines": 260,
-      "sha256": "ac8040f53dee0d8ba5e1dd4684f6f9d83a3e5c0977dc8b27095a8900aff95c39",
+      "sha256": "fdaecfc3011fce4e46c1ee40dc4d56dfb71643bc40762626f552087829fe3b40",
       "exports": [
         {
           "name": "VoiceProfilePage",
@@ -7051,7 +7092,7 @@
     },
     "src/pages/admin/episodes/BatchGenerateModal.tsx": {
       "lines": 196,
-      "sha256": "fec6780e7c1ff1f1fa6ede1f680dd4185f1757fba57eefac76dfd1d14a34d12c",
+      "sha256": "20bf89f292058df6d53cd4a103e33cdbf1a2594763b5d33d32a80aae1117590b",
       "exports": [
         {
           "name": "BatchGenerateModalProps",
@@ -7126,7 +7167,7 @@
     },
     "src/pages/admin/episodes/EpisodeEditorPage.tsx": {
       "lines": 329,
-      "sha256": "75ff55fede4456080cff48529926f4c3d86d86bbffe1f4d215d26042604166a1",
+      "sha256": "cd75d3366ae1dac636b909b4f72533e8b5cec7fb120b0fc26099b6c2a2033b55",
       "exports": [
         {
           "name": "EpisodeEditorPage",
@@ -7261,7 +7302,7 @@
     },
     "src/pages/admin/episodes/SceneEditModal.tsx": {
       "lines": 68,
-      "sha256": "f63dc6d1d4f37fb2e52f5e372f214beef28a6c553e5d7a26bbe790f1dfa31bc4",
+      "sha256": "bc8e86935654437d5d1ac2827d75a643a22350dc788279885f2ee44f607b2697",
       "exports": [
         {
           "name": "SceneEditModalProps",
@@ -7472,7 +7513,7 @@
     },
     "src/pages/admin/episodes/ShotEditDrawer.tsx": {
       "lines": 304,
-      "sha256": "7f4cb6db4fc749c5cd9b30c3153eed84df214234eca636ba48ff9730de60597f",
+      "sha256": "8da987e213035b9fe2b3dbb7f92cb6299e06338ec625af8176b83adff62ca244",
       "exports": [
         {
           "name": "ShotEditDrawerProps",
@@ -7652,7 +7693,7 @@
     },
     "src/pages/admin/plays/AdminReviewPage.tsx": {
       "lines": 153,
-      "sha256": "98c3d4f405b9fde9678ebc5c216a8a45961e4a074a1dbf84a72e5e64c7260824",
+      "sha256": "85db1b600cbda675478476e760b701e58fdb1e46486b1ac164488892e410298d",
       "exports": [
         {
           "name": "AdminReviewPage",
@@ -7732,16 +7773,16 @@
       "endpoints": []
     },
     "src/pages/admin/plays/CharacterList.tsx": {
-      "lines": 178,
-      "sha256": "5086a02f5ef3d5d289c36f2997c1a1553bb50eabeb2dbd491c481e3d99010b9a",
+      "lines": 179,
+      "sha256": "7dcf4fdba1adb7e0b0ba632b5d2cb0106c60c7800ebd4efb54ac265a68da8d43",
       "exports": [
         {
           "name": "CharacterListProps",
-          "line": 14
+          "line": 15
         },
         {
           "name": "CharacterList",
-          "line": 52
+          "line": 53
         }
       ],
       "imports": [
@@ -7776,30 +7817,36 @@
           "line": 6
         },
         {
+          "specifier": "@/components/ui/AsyncPopconfirm",
+          "resolved": "src/components/ui/AsyncPopconfirm.tsx",
+          "line": 7
+        },
+        {
           "specifier": "@/hooks/useRequest",
           "resolved": "src/hooks/useRequest.ts",
-          "line": 7
+          "line": 8
         },
         {
           "specifier": "@/types/models",
           "resolved": "src/types/models.ts",
-          "line": 8
+          "line": 9
         },
         {
           "specifier": "@/utils/labels",
           "resolved": "src/utils/labels.ts",
-          "line": 9
+          "line": 10
         },
         {
           "specifier": "./characters.css",
           "resolved": "src/pages/admin/plays/characters.css",
-          "line": 10
+          "line": 11
         }
       ],
       "dependencies": [
         "src/api/client.ts",
         "src/api/plays.ts",
         "src/api/resources.ts",
+        "src/components/ui/AsyncPopconfirm.tsx",
         "src/hooks/useRequest.ts",
         "src/pages/admin/plays/characters.css",
         "src/types/models.ts",
@@ -8109,12 +8156,12 @@
       "endpoints": []
     },
     "src/pages/admin/plays/PlayAccessPage.tsx": {
-      "lines": 157,
-      "sha256": "1fff2edd2613bcff3722bf2b6960cd65d826aa6d31e99bf83e9fd9941d74ed61",
+      "lines": 158,
+      "sha256": "8485c67ea6fc41bf77372a6a1a080b40ced9e671e136a4596012bf660f576f5d",
       "exports": [
         {
           "name": "PlayAccessPage",
-          "line": 27
+          "line": 28
         }
       ],
       "imports": [
@@ -8149,49 +8196,55 @@
           "line": 6
         },
         {
+          "specifier": "@/components/ui/AsyncPopconfirm",
+          "resolved": "src/components/ui/AsyncPopconfirm.tsx",
+          "line": 7
+        },
+        {
           "specifier": "@/components/ui/PageHeader",
           "resolved": "src/components/ui/PageHeader.tsx",
-          "line": 7
+          "line": 8
         },
         {
           "specifier": "@/components/ui/PageLoading",
           "resolved": "src/components/ui/PageLoading.tsx",
-          "line": 8
+          "line": 9
         },
         {
           "specifier": "@/hooks/useRequest",
           "resolved": "src/hooks/useRequest.ts",
-          "line": 9
+          "line": 10
         },
         {
           "specifier": "@/stores/authStore",
           "resolved": "src/stores/authStore.ts",
-          "line": 10
+          "line": 11
         },
         {
           "specifier": "@/utils/labels",
           "resolved": "src/utils/labels.ts",
-          "line": 11
+          "line": 12
         },
         {
           "specifier": "@/utils/permissions",
           "resolved": "src/utils/permissions.ts",
-          "line": 12
+          "line": 13
         },
         {
           "specifier": "@/types/models",
           "resolved": "src/types/models.ts",
-          "line": 13
+          "line": 14
         },
         {
           "specifier": "@/pages/distribution/distribution.css",
           "resolved": "src/pages/distribution/distribution.css",
-          "line": 14
+          "line": 15
         }
       ],
       "dependencies": [
         "src/api/client.ts",
         "src/api/plays.ts",
+        "src/components/ui/AsyncPopconfirm.tsx",
         "src/components/ui/PageHeader.tsx",
         "src/components/ui/PageLoading.tsx",
         "src/hooks/useRequest.ts",
@@ -8215,7 +8268,7 @@
     },
     "src/pages/admin/plays/PlayDetailPage.tsx": {
       "lines": 709,
-      "sha256": "513f3a5fa08aa5b2e45ddee9fcb16fb859ded89c024189a7922031994b0812c7",
+      "sha256": "bb20ddd8abf1ae6cd16dce6cb17f5979e96a4d6e55be4f4b08626727ed298205",
       "exports": [
         {
           "name": "PlayDetailPage",
@@ -8415,7 +8468,7 @@
     },
     "src/pages/admin/plays/PlayListPage.tsx": {
       "lines": 257,
-      "sha256": "24fa8394cd315a9f7de82620d9fad9193ddcadba13c694d56b2bd887c1b5b483",
+      "sha256": "b55ca75be8a9bfe0186652f92540929099a6677b08bba5e1410a108b8abadb9f",
       "exports": [
         {
           "name": "PlayListPage",
@@ -8617,7 +8670,7 @@
     },
     "src/pages/admin/wallets/AdminWalletsPage.tsx": {
       "lines": 324,
-      "sha256": "a8ec1ca367bebcd66b4c1222084dbdb5d38cf406b28e375ae61f52ea1e003880",
+      "sha256": "9faa557025662634c5a63e83a76d9ff5d84329fb556c149570563f792482538c",
       "exports": [
         {
           "name": "AdminWalletsPage",
@@ -8710,7 +8763,7 @@
     },
     "src/pages/console/agent-configs/AgentConfigEditorPage.tsx": {
       "lines": 214,
-      "sha256": "a58ce6118f961c0ee3a565a6c9150969cd5fa6635f1f99ac8cba3368179afa64",
+      "sha256": "c07b8700aa48179baf2a0cfc920ceef5f3aa172b60b51ff107f79f0e018e3daf",
       "exports": [
         {
           "name": "AgentConfigEditorPage",
@@ -8809,7 +8862,7 @@
     },
     "src/pages/console/agent-configs/AgentConfigListPage.tsx": {
       "lines": 133,
-      "sha256": "0f03babf233f0f01d597a95fe977c10e1da67a9638c97ec74dae4abf77c05672",
+      "sha256": "1a53848d0d40c1e3f540299c847345a32823e659034399b1a750845b4867c287",
       "exports": [
         {
           "name": "AgentConfigListPage",
@@ -8975,7 +9028,7 @@
     },
     "src/pages/console/ai-providers/AIProviderPage.tsx": {
       "lines": 304,
-      "sha256": "3449d806e0cf60a85e639466321203717d74cb0c6341d5b5eb0496f6a66d5f43",
+      "sha256": "70e245c4a535b2b02f9a71960fe6df14504fd6250a8d4bd9f9849ab68012f962",
       "exports": [
         {
           "name": "AIProviderPage",
@@ -9189,7 +9242,7 @@
     },
     "src/pages/console/ai-providers/ProviderFormModal.tsx": {
       "lines": 400,
-      "sha256": "fc6c91a463c03c5185b0d4ad4e34685156fa30126dffbe3610e0ffb483b99c26",
+      "sha256": "c04d202afe6e05328102ba59f7e1bcab0815b9325bda182fda009eda4c25e83e",
       "exports": [
         {
           "name": "ProviderFormModalProps",
@@ -9278,20 +9331,20 @@
       "endpoints": []
     },
     "src/pages/console/ai-providers/ProviderModelDrawer.tsx": {
-      "lines": 733,
-      "sha256": "fe04ee20627b067333db4919ba0e7e88952d6d92e5407a99894750350a3273e6",
+      "lines": 734,
+      "sha256": "c91f7bd9afe7d6fda08c2905846f191620746237248b6af229e1e658725b871a",
       "exports": [
         {
           "name": "ProviderModelDrawerProps",
-          "line": 13
+          "line": 14
         },
         {
           "name": "importProtocolFor",
-          "line": 36
+          "line": 37
         },
         {
           "name": "ProviderModelDrawer",
-          "line": 91
+          "line": 92
         }
       ],
       "imports": [
@@ -9321,39 +9374,45 @@
           "line": 5
         },
         {
+          "specifier": "@/components/ui/AsyncPopconfirm",
+          "resolved": "src/components/ui/AsyncPopconfirm.tsx",
+          "line": 6
+        },
+        {
           "specifier": "@/hooks/useRequest",
           "resolved": "src/hooks/useRequest.ts",
-          "line": 6
+          "line": 7
         },
         {
           "specifier": "@/types/api",
           "resolved": "src/types/api.ts",
-          "line": 7
+          "line": 8
         },
         {
           "specifier": "@/types/models",
           "resolved": "src/types/models.ts",
-          "line": 8
+          "line": 9
         },
         {
           "specifier": "@/utils/labels",
           "resolved": "src/utils/labels.ts",
-          "line": 9
+          "line": 10
         },
         {
           "specifier": "@/utils/modelBadges",
           "resolved": "src/utils/modelBadges.ts",
-          "line": 10
+          "line": 11
         },
         {
           "specifier": "./ProviderFormModal",
           "resolved": "src/pages/console/ai-providers/ProviderFormModal.tsx",
-          "line": 11
+          "line": 12
         }
       ],
       "dependencies": [
         "src/api/client.ts",
         "src/api/resources.ts",
+        "src/components/ui/AsyncPopconfirm.tsx",
         "src/hooks/useRequest.ts",
         "src/pages/console/ai-providers/ProviderFormModal.tsx",
         "src/types/api.ts",
@@ -9670,7 +9729,7 @@
     },
     "src/pages/console/assistant/ToolMarketplacePage.tsx": {
       "lines": 300,
-      "sha256": "5deb2ca9ce3dbce57cbbbe9eb38dc7c14116c6c1b96d4013b21e93864879a0e8",
+      "sha256": "28749a6b898696d09d2fef6f0134c04a18907cd143493614de6d29f7f6daee4c",
       "exports": [
         {
           "name": "ToolMarketplacePage",
@@ -9775,7 +9834,7 @@
     },
     "src/pages/console/assistant/ToolReviewPage.tsx": {
       "lines": 298,
-      "sha256": "f504b18710d40165d6ecc7a0eb22b10c99e6cef8d36ced5b8e1bedc2c29e37a5",
+      "sha256": "bdcb8466b833164251359adf59b5c9d945e76cd272441ee3b7460249414f6dc0",
       "exports": [
         {
           "name": "ToolReviewPage",
@@ -9874,7 +9933,7 @@
     },
     "src/pages/console/assistant/ToolsPage.tsx": {
       "lines": 510,
-      "sha256": "a7bb265a88d5c2330e18be40559a01a7d43b76ceed8f3de699fb830cdd8cc764",
+      "sha256": "ff86f285b02f058841be554c7dee3daee329ef3b6e162d4ada0c7c17d1604d04",
       "exports": [
         {
           "name": "ToolsPage",
@@ -9998,7 +10057,7 @@
     },
     "src/pages/console/generation/ConsoleIndexPage.tsx": {
       "lines": 243,
-      "sha256": "29c1bbfc4026d93f1b977a25db6570c23161dcb5ceeabdc1409a7fcc74ff7529",
+      "sha256": "87e4ba90cfd0d48751d7f3f4e15ca60a4203eaff958e96141330029415ad4cd5",
       "exports": [
         {
           "name": "ConsoleIndexPage",
@@ -10120,24 +10179,24 @@
       "endpoints": []
     },
     "src/pages/console/generation/ConsoleSections.tsx": {
-      "lines": 294,
-      "sha256": "2432398eea6be0669aab289765b57b4173fa626045281b47859048258215f746",
+      "lines": 295,
+      "sha256": "a140e2098efa76b79100df4a7477e3a9d27e0de0b97da56d9fbb230bb47a38cf",
       "exports": [
         {
           "name": "PipelineSteps",
-          "line": 15
+          "line": 16
         },
         {
           "name": "EpisodeGrid",
-          "line": 40
+          "line": 41
         },
         {
           "name": "TaskTableProps",
-          "line": 61
+          "line": 62
         },
         {
           "name": "TaskTable",
-          "line": 89
+          "line": 90
         }
       ],
       "imports": [
@@ -10172,30 +10231,36 @@
           "line": 6
         },
         {
+          "specifier": "@/components/ui/AsyncPopconfirm",
+          "resolved": "src/components/ui/AsyncPopconfirm.tsx",
+          "line": 7
+        },
+        {
           "specifier": "@/components/ui/StatusBadge",
           "resolved": "src/components/ui/StatusBadge.tsx",
-          "line": 7
+          "line": 8
         },
         {
           "specifier": "@/types/models",
           "resolved": "src/types/models.ts",
-          "line": 8
+          "line": 9
         },
         {
           "specifier": "@/utils/labels",
           "resolved": "src/utils/labels.ts",
-          "line": 9
+          "line": 10
         },
         {
           "specifier": "@/utils/statusMap",
           "resolved": "src/utils/statusMap.ts",
-          "line": 10
+          "line": 11
         }
       ],
       "dependencies": [
         "src/api/client.ts",
         "src/api/workbench.ts",
         "src/components/billing/BillingFailureTag.tsx",
+        "src/components/ui/AsyncPopconfirm.tsx",
         "src/components/ui/StatusBadge.tsx",
         "src/types/models.ts",
         "src/utils/labels.ts",
@@ -10214,7 +10279,7 @@
     },
     "src/pages/console/generation/GenerationConsolePage.tsx": {
       "lines": 340,
-      "sha256": "fca5a139e22ceed9bb6adf01a48eab5345185c83b0c3579e987105205167a67d",
+      "sha256": "b1393215442285b6ba9ade8a820e440b96879d46fdddfccc161d2d9d87b792cc",
       "exports": [
         {
           "name": "GenerationConsolePage",
@@ -10446,7 +10511,7 @@
     },
     "src/pages/console/generation/RedoModal.tsx": {
       "lines": 164,
-      "sha256": "d6cf5439d6804c984edb71602fcd21cb69cb2dffc1cfb069a061813aba8c4cdc",
+      "sha256": "150ed299ebf5c130219e3886db210472cbd39b6058ac63d82f8f7dfcc75ebff0",
       "exports": [
         {
           "name": "RedoModalProps",
@@ -10589,7 +10654,7 @@
     },
     "src/pages/console/generation/ReviewModal.tsx": {
       "lines": 180,
-      "sha256": "ec0053bd875aa4c69f3ed93521f45c375ce41d8d5741a8c902f83132893cfc2c",
+      "sha256": "d7a31881873ddf2ef54344c5f8bb8679c3dddcdb5c3a307f51b439ce78e82cbd",
       "exports": [
         {
           "name": "ReviewModalProps",
@@ -10849,7 +10914,7 @@
     },
     "src/pages/create/CreateHomePage.tsx": {
       "lines": 510,
-      "sha256": "3fd7b99f331fb7e3e7194ead88eecf672308033cd9a9c990d28d39a01aad7fe3",
+      "sha256": "f3c5aabeafcfdb041fd9044e34fded810a298b65dc8e0303425d1fd57a3cf6d8",
       "exports": [
         {
           "name": "CreateHomePage",
@@ -11341,7 +11406,7 @@
     },
     "src/pages/dashboard/provider/ProviderDashboardPage.tsx": {
       "lines": 197,
-      "sha256": "e5020a519bd3f5cd7c13de59d1031e49333721dc7eee337cbd4cffa31283fb9f",
+      "sha256": "b4e16426b6d620e85f97482d4bb8ce4fe79af564b857c2cb1d7e25852e9459fe",
       "exports": [
         {
           "name": "ProviderDashboardPage",
@@ -11585,7 +11650,7 @@
     },
     "src/pages/dev/ComponentsPreviewPage.tsx": {
       "lines": 151,
-      "sha256": "e7ac608ab79a8c00a7ed049285c3f2f8877f6ae5bb16db1e2ebfe2ab25d15012",
+      "sha256": "e5d458f706e4872e9bb8b2f7258b61e371d2944de3bf11f86f1099c7569caebd",
       "exports": [
         {
           "name": "ComponentsPreviewPage",
@@ -11702,7 +11767,7 @@
     },
     "src/pages/distribution/ChannelPage.tsx": {
       "lines": 213,
-      "sha256": "70e0475c81f8f8a65aed8b4abacd7aeb8e6fb33f8a8ca8ec7e1db0335dfc1bf9",
+      "sha256": "f02b4e356a7c0094957963db7f103563df8d42a3c3470f0ba3f5d749ce1a733e",
       "exports": [
         {
           "name": "ChannelPage",
@@ -11829,12 +11894,12 @@
       "endpoints": []
     },
     "src/pages/distribution/EpisodeOutputsPage.tsx": {
-      "lines": 147,
-      "sha256": "5189ee5729ed799800676f51be8a20365a608cfd4f2258c31035d0f81727459d",
+      "lines": 148,
+      "sha256": "982e476dfc9aa8665ac528b460695c82f470d3f4de3e303b129ce33cf73deed3",
       "exports": [
         {
           "name": "EpisodeOutputsPage",
-          "line": 25
+          "line": 26
         }
       ],
       "imports": [
@@ -11884,54 +11949,59 @@
           "line": 9
         },
         {
+          "specifier": "@/components/ui/AsyncPopconfirm",
+          "resolved": "src/components/ui/AsyncPopconfirm.tsx",
+          "line": 10
+        },
+        {
           "specifier": "@/components/ui/PageHeader",
           "resolved": "src/components/ui/PageHeader.tsx",
-          "line": 10
+          "line": 11
         },
         {
           "specifier": "@/components/ui/PageLoading",
           "resolved": "src/components/ui/PageLoading.tsx",
-          "line": 11
+          "line": 12
         },
         {
           "specifier": "@/components/ui/StatusBadge",
           "resolved": "src/components/ui/StatusBadge.tsx",
-          "line": 12
+          "line": 13
         },
         {
           "specifier": "@/hooks/useRequest",
           "resolved": "src/hooks/useRequest.ts",
-          "line": 13
+          "line": 14
         },
         {
           "specifier": "@/stores/authStore",
           "resolved": "src/stores/authStore.ts",
-          "line": 14
+          "line": 15
         },
         {
           "specifier": "@/types/distribution",
           "resolved": "src/types/distribution.ts",
-          "line": 15
+          "line": 16
         },
         {
           "specifier": "@/utils/permissions",
           "resolved": "src/utils/permissions.ts",
-          "line": 16
+          "line": 17
         },
         {
           "specifier": "@/utils/media",
           "resolved": "src/utils/media.ts",
-          "line": 17
+          "line": 18
         },
         {
           "specifier": "@/utils/assets",
           "resolved": "src/utils/assets.ts",
-          "line": 18
+          "line": 19
         },
         {
           "specifier": "./distribution.css",
           "resolved": "src/pages/distribution/distribution.css",
-          "line": 19
+          "line": 20
         }
       ],
       "dependencies": [
@@ -11940,6 +12010,7 @@
         "src/components/asset/AssetDownloadButton.tsx",
         "src/components/billing/BillingErrorContent.tsx",
         "src/components/billing/BillingFailureTag.tsx",
+        "src/components/ui/AsyncPopconfirm.tsx",
         "src/components/ui/PageHeader.tsx",
         "src/components/ui/PageLoading.tsx",
         "src/components/ui/StatusBadge.tsx",
@@ -11965,7 +12036,7 @@
     },
     "src/pages/distribution/PublicationEditor.tsx": {
       "lines": 273,
-      "sha256": "1f94c700611f1767aabdc23253cc7ffef4e5744e72053c216691db2f479e45ff",
+      "sha256": "af35f57a1c413b7326d6848eaaa1c74f62f0896b2a2d12e7fb94f939fc66e4c1",
       "exports": [
         {
           "name": "publicationSyncTargets",
@@ -12217,7 +12288,7 @@
     },
     "src/pages/distribution/SubtitleEditor.tsx": {
       "lines": 87,
-      "sha256": "4521f53226e77f506f1013451963bde1ab416356cc49b65e0d2066e6aed0ce94",
+      "sha256": "8972434d78d6a72f3c2f5768f9c7c9c401ecd353e077068c826525b5f3ffb885",
       "exports": [
         {
           "name": "SubtitleEditor",
@@ -12273,12 +12344,12 @@
       "endpoints": []
     },
     "src/pages/distribution/SubtitlePage.tsx": {
-      "lines": 115,
-      "sha256": "fdc19f3fe2f12f2967b3b2524388f208885a8cf1f0ce393b073f9669c0a88ddf",
+      "lines": 116,
+      "sha256": "01c9fa8cb9cece3d898154259618d0e6049cdac9a3045d49ff22e26d1924d277",
       "exports": [
         {
           "name": "SubtitlePage",
-          "line": 24
+          "line": 25
         }
       ],
       "imports": [
@@ -12318,60 +12389,66 @@
           "line": 7
         },
         {
+          "specifier": "@/components/ui/AsyncPopconfirm",
+          "resolved": "src/components/ui/AsyncPopconfirm.tsx",
+          "line": 8
+        },
+        {
           "specifier": "@/components/ui/PageHeader",
           "resolved": "src/components/ui/PageHeader.tsx",
-          "line": 8
+          "line": 9
         },
         {
           "specifier": "@/components/ui/PageLoading",
           "resolved": "src/components/ui/PageLoading.tsx",
-          "line": 9
+          "line": 10
         },
         {
           "specifier": "@/hooks/useRequest",
           "resolved": "src/hooks/useRequest.ts",
-          "line": 10
+          "line": 11
         },
         {
           "specifier": "@/stores/authStore",
           "resolved": "src/stores/authStore.ts",
-          "line": 11
+          "line": 12
         },
         {
           "specifier": "@/types/distribution",
           "resolved": "src/types/distribution.ts",
-          "line": 12
+          "line": 13
         },
         {
           "specifier": "@/utils/media",
           "resolved": "src/utils/media.ts",
-          "line": 13
+          "line": 14
         },
         {
           "specifier": "@/utils/statusMap",
           "resolved": "src/utils/statusMap.ts",
-          "line": 14
+          "line": 15
         },
         {
           "specifier": "@/utils/permissions",
           "resolved": "src/utils/permissions.ts",
-          "line": 15
+          "line": 16
         },
         {
           "specifier": "./SubtitleEditor",
           "resolved": "src/pages/distribution/SubtitleEditor.tsx",
-          "line": 16
+          "line": 17
         },
         {
           "specifier": "./distribution.css",
           "resolved": "src/pages/distribution/distribution.css",
-          "line": 17
+          "line": 18
         }
       ],
       "dependencies": [
         "src/api/client.ts",
         "src/api/distribution.ts",
         "src/api/plays.ts",
+        "src/components/ui/AsyncPopconfirm.tsx",
         "src/components/ui/PageHeader.tsx",
         "src/components/ui/PageLoading.tsx",
         "src/hooks/useRequest.ts",
@@ -12397,7 +12474,7 @@
     },
     "src/pages/NotFoundPage.tsx": {
       "lines": 19,
-      "sha256": "4d1ac89495c61d555277660c1326cbf63dc44f3f19c66694dce149cd34b309d7",
+      "sha256": "e89bc84bac40174ce82b65f166eb87363a3196f81edac3a76c07b3b24cfd09f9",
       "exports": [
         {
           "name": "NotFoundPage",
@@ -12513,7 +12590,7 @@
     },
     "src/pages/settings/CredentialsPage.tsx": {
       "lines": 352,
-      "sha256": "64c6765be132ab0922df7be4e87043200da74ce605c041a982a58eb0027677c7",
+      "sha256": "2f0bd1dfc29ac60895619e36eb213fe01d9b6d468d499a5bd6dd4336a5b4da9a",
       "exports": [
         {
           "name": "CredentialsPage",
@@ -12631,7 +12708,7 @@
     },
     "src/pages/settings/SettingsPage.tsx": {
       "lines": 104,
-      "sha256": "d7fd2159f00ce65644247ae77f8fa6c861cfd7551879b169244a29b945714158",
+      "sha256": "ad124315b00c8ad8ef51d50e025db2e2e490441292c59dc6a12c7f49de805235",
       "exports": [
         {
           "name": "SettingsPage",
@@ -12965,7 +13042,7 @@
     },
     "src/pages/studio/StudioPage.tsx": {
       "lines": 38,
-      "sha256": "0427f4f967bca9e3ec16fbf2f097a542ef1a1037b99b2b678cad92ef0d6972ba",
+      "sha256": "ed1c22cfd61df15f6d37e261522f3145a8281a22b3525ade1d21698e35ca8002",
       "exports": [
         {
           "name": "StudioPage",
@@ -13028,7 +13105,7 @@
     },
     "src/pages/studio/StudioWorkspace.tsx": {
       "lines": 585,
-      "sha256": "acef2b4923f31cedfd9da079c22b2c88774ebbf862b6e9527f13e18a62bcebc2",
+      "sha256": "b9b8993d26a5fe456bb80155e8f0819c0fbb8cdf5ba413fcdd15f20bb93bbdd5",
       "exports": [
         {
           "name": "StudioWorkspaceProps",

@@ -114,7 +114,7 @@ export default function EpisodeEditorPage() {
 
   if (loading && !play) return <Skeleton active paragraph={{ rows: 12 }} />
   if (!play || !episode) {
-    return <Result status="404" title="分集不存在" extra={<Button onClick={() => navigate(`/plays/${playId}`)}>返回短剧详情</Button>} />
+    return <Result status="404" title="分集不存在" extra={<Button onClick={() => { void navigate(`/plays/${playId}`) }}>返回短剧详情</Button>} />
   }
 
   const canWrite = canWritePlay(user, play)
@@ -150,7 +150,7 @@ export default function EpisodeEditorPage() {
             className="ee-head__back"
             icon={<ArrowLeftOutlined />}
             aria-label="返回作品详情"
-            onClick={() => navigate(`/plays/${playId}`)}
+            onClick={() => { void navigate(`/plays/${playId}`) }}
           />
         </Tooltip>
         <div className="ee-head__id">
@@ -174,8 +174,8 @@ export default function EpisodeEditorPage() {
           <Button icon={<BranchesOutlined />} onClick={() => setVersionsOpen(true)}>
             版本
           </Button>
-          <Button onClick={() => navigate(`/plays/${playId}/episodes/${episodeId}/subtitles`)}>字幕</Button>
-          <Button onClick={() => navigate(`/plays/${playId}/episodes/${episodeId}/outputs`)}>产出</Button>
+          <Button onClick={() => { void navigate(`/plays/${playId}/episodes/${episodeId}/subtitles`) }}>字幕</Button>
+          <Button onClick={() => { void navigate(`/plays/${playId}/episodes/${episodeId}/outputs`) }}>产出</Button>
         </div>
       </header>
 
@@ -263,7 +263,7 @@ export default function EpisodeEditorPage() {
       )}
 
       <Modal open={infoOpen} title={`编辑 EP${episode.episode_number} 信息`} footer={null} onCancel={() => setInfoOpen(false)} destroyOnHidden>
-        <Form key={episode.id} layout="vertical" initialValues={episode} onFinish={saveEpisode}>
+        <Form key={episode.id} layout="vertical" initialValues={episode} onFinish={(values: Pick<Episode, 'title' | 'synopsis'>) => { void saveEpisode(values) }}>
           <Form.Item label="标题" name="title" rules={[{ required: true, message: '请填写标题' }]}>
             <Input maxLength={100} />
           </Form.Item>

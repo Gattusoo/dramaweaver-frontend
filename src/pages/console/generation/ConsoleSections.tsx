@@ -1,9 +1,10 @@
 import { ClockCircleOutlined, RedoOutlined, SafetyCertificateOutlined } from '@ant-design/icons'
-import { App, Button, Popconfirm, Space, Steps, Table, Tag, Tooltip, Typography } from 'antd'
+import { App, Button, Space, Steps, Table, Tag, Tooltip, Typography } from 'antd'
 import { useMemo, useState } from 'react'
 import { getErrorMessage } from '@/api/client'
 import { taskActionApi } from '@/api/workbench'
 import { BillingFailureTag } from '@/components/billing/BillingFailureTag'
+import { AsyncPopconfirm } from '@/components/ui/AsyncPopconfirm'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import type { AIProvider, Episode, PlayStatus, TaskRecord } from '@/types/models'
 import { formatTarget, TASK_TYPE_LABEL, timeAgo } from '@/utils/labels'
@@ -243,7 +244,7 @@ export function TaskTable({ tasks, providers, episodes, loading, canWrite = fals
                       恢复
                     </Button>
                   )}
-                  <Popconfirm
+                  <AsyncPopconfirm
                     title="取消该待恢复任务？"
                     description="取消后原任务进入终态，不会自动恢复；如需重新生成请走重做链路。"
                     okText="取消任务"
@@ -251,7 +252,7 @@ export function TaskTable({ tasks, providers, episodes, loading, canWrite = fals
                     onConfirm={() => cancel(t)}
                   >
                     <Button type="link" size="small" danger loading={acting === t.id}>取消</Button>
-                  </Popconfirm>
+                  </AsyncPopconfirm>
                 </Space>
               )
             }
@@ -273,7 +274,7 @@ export function TaskTable({ tasks, providers, episodes, loading, canWrite = fals
             }
             if (ACTIVE_STATUS.includes(t.status)) {
               return (
-                <Popconfirm
+                <AsyncPopconfirm
                   title="取消该任务？"
                   description={t.status === 'RUNNING' ? '运行中任务将被标记取消，已产生的费用不退。' : '任务将从队列移除。'}
                   okText="取消任务"
@@ -281,7 +282,7 @@ export function TaskTable({ tasks, providers, episodes, loading, canWrite = fals
                   onConfirm={() => cancel(t)}
                 >
                   <Button type="link" size="small" danger loading={acting === t.id}>取消</Button>
-                </Popconfirm>
+                </AsyncPopconfirm>
               )
             }
             return <span className="sp-muted">—</span>

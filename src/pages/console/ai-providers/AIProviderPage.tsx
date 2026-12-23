@@ -240,8 +240,8 @@ export default function AIProviderPage() {
                     testing={testingId === p.id}
                     toggling={togglingId === p.id}
                     onEdit={setEditing}
-                    onTest={test}
-                    onToggle={toggle}
+                    onTest={(p, modelId) => { void test(p, modelId) }}
+                    onToggle={(p, active) => { void toggle(p, active) }}
                     onManage={setManaging}
                     onDelete={remove}
                   />

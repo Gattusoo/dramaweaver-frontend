@@ -128,10 +128,10 @@ export default function ToolMarketplacePage() {
         subtitle="已验证官方工具的公开目录；安装为复制式副本（源更新/下架不追溯），评分每人一条、可覆盖"
         extra={
           <Space wrap>
-            <Button icon={<ToolOutlined />} onClick={() => navigate('/assistant/tools')}>
+            <Button icon={<ToolOutlined />} onClick={() => { void navigate('/assistant/tools') }}>
               我的工具
             </Button>
-            {isAdmin && <Button onClick={() => navigate('/assistant/tools/reviews')}>审核工作台</Button>}
+            {isAdmin && <Button onClick={() => { void navigate('/assistant/tools/reviews') }}>审核工作台</Button>}
             <Button icon={<ReloadOutlined />} onClick={() => void market.refresh(true)}>
               刷新
             </Button>

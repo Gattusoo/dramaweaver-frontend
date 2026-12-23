@@ -85,7 +85,7 @@ export default function ComponentsPreviewPage() {
       <Row gutter={16}>
         <Col xs={24} lg={12}>
           <Section title="EmptyState">
-            <EmptyState title="暂无短剧" description="创建第一部短剧，开始 AI 生产流水线" actionText="新建短剧" onAction={() => message.info('点击了新建短剧')} />
+            <EmptyState title="暂无短剧" description="创建第一部短剧，开始 AI 生产流水线" actionText="新建短剧" onAction={() => { void message.info('点击了新建短剧') }} />
           </Section>
         </Col>
         <Col xs={24} lg={12}>
@@ -134,7 +134,7 @@ export default function ComponentsPreviewPage() {
       <Row gutter={16}>
         <Col xs={24} lg={10}>
           <Section title="TaskTree 生产树">
-            <TaskTree play={detail} showRoot height={360} onSelect={(n) => message.info(`选中 ${n.kind} #${n.id}`)} />
+            <TaskTree play={detail} showRoot height={360} onSelect={(n) => { void message.info(`选中 ${n.kind} #${n.id}`) }} />
           </Section>
         </Col>
         <Col xs={24} lg={14}>

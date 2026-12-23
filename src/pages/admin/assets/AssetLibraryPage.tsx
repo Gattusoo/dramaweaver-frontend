@@ -10,7 +10,7 @@ import { useAuthStore } from '@/stores/authStore'
 import type { AssetType, LibraryAsset, LibraryAssetType } from '@/types/models'
 import { isPublicBgm } from '@/utils/library'
 import { LIBRARY_TYPE_LABEL, LIBRARY_TYPES } from '@/utils/labels'
-import { LibraryCard, typeMetaOf } from './LibraryCard'
+import { LibraryCard, typeMetaOf, type LibraryCardProps } from './LibraryCard'
 import { LibraryDrawer } from './LibraryDrawer'
 import { LibraryList } from './LibraryList'
 import './assets.css'
@@ -30,6 +30,7 @@ interface FormValues {
 }
 
 type Sort = 'new' | 'name' | 'duration'
+type Handlers = Omit<LibraryCardProps, 'asset' | 'editable'>
 type View = 'grid' | 'list'
 const PAGE_SIZE = 24
 const VIEW_KEY = 'sp-library-view'
@@ -212,7 +213,13 @@ export default function AssetLibraryPage() {
     setTags((list) => (list.includes(t) ? list : [...list, t]))
     setPage(1)
   }
-  const handlers = { onOpen: setDetail, onEdit: openEditor, onDelete: remove, onCopy: copy, onTag: addTag }
+  const handlers: Handlers = {
+    onOpen: setDetail,
+    onEdit: openEditor,
+    onDelete: (item) => { void remove(item) },
+    onCopy: (item) => { void copy(item) },
+    onTag: addTag,
+  }
 
   return (
     <>
@@ -358,8 +365,8 @@ export default function AssetLibraryPage() {
         editable={detail ? canEdit(detail) : false}
         onClose={() => setDetail(null)}
         onEdit={openEditor}
-        onDelete={remove}
-        onCopy={copy}
+        onDelete={(item) => { void remove(item) }}
+        onCopy={(item) => { void copy(item) }}
       />
 
       <Modal
@@ -368,7 +375,7 @@ export default function AssetLibraryPage() {
         okText="保存"
         cancelText="取消"
         confirmLoading={saving}
-        onOk={save}
+        onOk={() => { void save() }}
         onCancel={() => setEditing(null)}
         forceRender
       >

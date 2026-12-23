@@ -228,7 +228,7 @@ export default function CreateHomePage() {
         <h1 className="cr-stage__greet">你好，想创作什么？</h1>
 
         {/* 创作主入口：输入优先，示例作为辅助 */}
-        <form className="cr-dock" onSubmit={generate} aria-busy={!!busy}>
+        <form className="cr-dock" onSubmit={(e) => { void generate(e) }} aria-busy={!!busy}>
           <textarea
             ref={ideaRef}
             rows={4}

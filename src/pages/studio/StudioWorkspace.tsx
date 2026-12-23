@@ -472,7 +472,7 @@ export function StudioWorkspace({ play, onPlayChanged }: StudioWorkspaceProps) {
   return (
     <div className="sp-studio">
       <header className="sp-studio__bar">
-        <Button type="text" icon={<ArrowLeftOutlined />} aria-label="返回短剧详情" onClick={() => navigate(`/plays/${play.id}`)} />
+        <Button type="text" icon={<ArrowLeftOutlined />} aria-label="返回短剧详情" onClick={() => { void navigate(`/plays/${play.id}`) }} />
         <div className="sp-studio__heading">
           <h1>{play.title}</h1>
           <span className="sp-studio__sub">创作工作台</span>
@@ -493,7 +493,7 @@ export function StudioWorkspace({ play, onPlayChanged }: StudioWorkspaceProps) {
         <Button icon={<NodeIndexOutlined />} onClick={() => setHarnessOpen(true)} disabled={a.sessionId == null}>
           运行诊断
         </Button>
-        <Button icon={<ControlOutlined />} onClick={() => navigate(`/console/${play.id}`)}>
+        <Button icon={<ControlOutlined />} onClick={() => { void navigate(`/console/${play.id}`) }}>
           生成控制台
         </Button>
       </header>

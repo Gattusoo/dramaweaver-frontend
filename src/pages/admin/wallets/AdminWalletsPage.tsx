@@ -230,7 +230,7 @@ function WalletAdmin() {
           当前余额：{formatCentsYuan(target?.balance ?? 0)}（{formatPoints(target?.balance ?? 0)}）。提交会写入一条
           <span className="sp-mono"> adjust </span>流水与一条 <span className="sp-mono">wallet_adjust</span> 审计日志，不可撤销。
         </Typography.Paragraph>
-        <Form form={form} layout="vertical" onFinish={submit} preserve={false}>
+        <Form form={form} layout="vertical" onFinish={(values: WalletAdjustPayload) => { void submit(values) }} preserve={false}>
           <Form.Item
             name="amount"
             label="调整额（分，可正可负）"

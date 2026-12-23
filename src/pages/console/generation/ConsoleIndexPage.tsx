@@ -107,7 +107,7 @@ export default function ConsoleIndexPage() {
           extra={<Button icon={<ImportOutlined />} onClick={() => setImportOpen(true)}>导入项目</Button>}
         />
         <section className="sp-panel">
-          <EmptyState icon={<ControlOutlined />} title="暂无短剧" description="创建短剧并启动流水线后，可以在这里跟踪生成进度、处理审核" actionText="去创建短剧" onAction={() => navigate('/create')} />
+          <EmptyState icon={<ControlOutlined />} title="暂无短剧" description="创建短剧并启动流水线后，可以在这里跟踪生成进度、处理审核" actionText="去创建短剧" onAction={() => { void navigate('/create') }} />
         </section>
         <ImportPlayModal
           open={importOpen}

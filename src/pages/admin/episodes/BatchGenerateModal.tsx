@@ -161,7 +161,7 @@ export function BatchGenerateModal({ open, playId, scope, targetId, targetLabel,
                     type="link"
                     size="small"
                     style={{ padding: 0 }}
-                    onClick={() => navigate(`/console/${playId}`)}
+                    onClick={() => { void navigate(`/console/${playId}`) }}
                   >
                     在控制台查看任务
                   </Button>

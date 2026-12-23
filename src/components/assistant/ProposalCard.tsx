@@ -436,7 +436,7 @@ export function ProposalCard({
               danger={shape === 'delete'}
               loading={busy === 'apply' || (shape === 'action' && costPending)}
               disabled={disabled}
-              onClick={() => (shape === 'action' ? confirmGenerate() : apply(false))}
+              onClick={() => { void (shape === 'action' ? confirmGenerate() : apply(false)) }}
             >
               {shape === 'action' ? '派发生成' : shape === 'delete' ? '确认删除' : '应用'}
             </Button>
@@ -446,7 +446,7 @@ export function ProposalCard({
                 icon={<ThunderboltOutlined />}
                 loading={busy === 'redo' || costPending}
                 disabled={disabled}
-                onClick={confirmRedo}
+                onClick={() => { void confirmRedo() }}
               >
                 应用并重做
               </Button>
@@ -454,7 +454,7 @@ export function ProposalCard({
             <Button size="small" icon={<EyeOutlined />} onClick={() => setPreviewOpen(true)}>
               预览
             </Button>
-            <Button type="text" size="small" loading={busy === 'discard'} disabled={busy !== null || costPending} onClick={discard}>
+            <Button type="text" size="small" loading={busy === 'discard'} disabled={busy !== null || costPending} onClick={() => { void discard() }}>
               丢弃
             </Button>
           </Space>

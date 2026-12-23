@@ -737,6 +737,41 @@ function checkProgressBudget(budget = 60) {
 }
 
 /**
+ * Popconfirm 异步确认 gate（2026-12-23，frontend-no-misused-promises-strict）：
+ * antd 6 Popconfirm 仅在 onConfirm 返回 thenable 时展示 loading 并等待 resolve 后关闭；
+ * 事件边界包成 `() => { void fn() }` 会命中 quitOnNullishReturnValue 立即关闭并丢失 loading/失败保持。
+ * 统一走 @/components/ui/AsyncPopconfirm，禁止页面/组件直接使用 antd Popconfirm。
+ */
+function checkPopconfirmUsage() {
+  const DIRECT_RE = /<Popconfirm\b|\bimport\s*(?:type\s*)?\{[^}]*\bPopconfirm\b[^}]*\}\s*from\s*['"]antd['"]/
+  const direct = []
+  let wrapped = 0
+  const walk = (dir) => {
+    if (!existsSync(dir)) return
+    for (const name of readdirSync(dir)) {
+      const p = join(dir, name)
+      if (statSync(p).isDirectory()) walk(p)
+      else if (/\.(ts|tsx)$/.test(name)) {
+        const rel = relative(ROOT, p).replace(/\\/g, '/')
+        if (rel === 'src/components/ui/AsyncPopconfirm.tsx') continue
+        const text = readFileSync(p, 'utf8')
+        if (DIRECT_RE.test(text)) direct.push(rel)
+        if (text.includes('AsyncPopconfirm')) wrapped += 1
+      }
+    }
+  }
+  walk(join(ROOT, 'src'))
+  if (direct.length) {
+    for (const rel of direct) {
+      addProblem(`Popconfirm 直接使用：${rel}，改用 @/components/ui/AsyncPopconfirm（保留 loading 与 resolve 后关闭语义）`)
+    }
+  } else {
+    addNote(`Popconfirm：0 处直接使用，${wrapped} 个文件经 AsyncPopconfirm`)
+  }
+  return { direct: direct.length, wrapped }
+}
+
+/**
  * import 分层 gate（2026-12-06 落地，harness 原则"执行不变量，不微管实现"）：
  * 依赖方向 = CLAUDE.md §2 契约顺序 types → api → mock → 页面，只许向下，不许向上。
  * 白名单 = 存量违规的显式注记（文件:行 → 理由），修复后删条目；新增违规 = FAIL。
@@ -887,6 +922,7 @@ function main() {
   const knowledgeInfo = checkKnowledgePaths()
   checkTaskLineEndings(changes)
   const importLayeringInfo = checkImportLayering()
+  const popconfirmInfo = checkPopconfirmUsage()
   const harnessInfo = checkHarnessIntegrity()
   checkChange(opts.change)
   const indexCurrent = checkCodebaseIndex()
@@ -908,6 +944,7 @@ function main() {
     process.stdout.write(`  CLAUDE.md: ${claudeInfo.lines}/${claudeInfo.budget} lines\n`)
     process.stdout.write(`  token mismatches: ${tokenMismatches.length}\n`)
     process.stdout.write(`  import layering: ${importLayeringInfo.files} files / ${importLayeringInfo.violations} violations (whitelist ${importLayeringInfo.whitelist})\n`)
+    process.stdout.write(`  popconfirm: ${popconfirmInfo.direct} direct / ${popconfirmInfo.wrapped} files via AsyncPopconfirm\n`)
     process.stdout.write(`  harness integrity: ${harnessInfo.parts} parts / ${harnessInfo.missing} missing\n`)
   }
 
@@ -962,6 +999,7 @@ function main() {
           claude: claudeInfo,
           tokenMismatches,
           importLayering: importLayeringInfo,
+          popconfirm: popconfirmInfo,
           harness: harnessInfo,
           indexCurrent,
         },

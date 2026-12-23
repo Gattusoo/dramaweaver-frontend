@@ -1,10 +1,11 @@
 import { DownloadOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons'
-import { Alert, App, Button, Card, Empty, Popconfirm, Result, Select, Space, Table, Tag } from 'antd'
+import { Alert, App, Button, Card, Empty, Result, Select, Space, Table, Tag } from 'antd'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { subtitleApi } from '@/api/distribution'
 import { getErrorMessage } from '@/api/client'
 import { playsApi } from '@/api/plays'
+import { AsyncPopconfirm } from '@/components/ui/AsyncPopconfirm'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { PageLoading } from '@/components/ui/PageLoading'
 import { useRequest } from '@/hooks/useRequest'
@@ -84,14 +85,14 @@ function SubtitleWorkspace({ playId, episodeId }: { playId: number; episodeId: n
         <div className="sp-distribution-toolbar">
           <Space wrap>
             <Button disabled={!editable || !!busy} onClick={() => setEditing(track)}>编辑字幕</Button>
-            <Popconfirm title="审核通过此字幕轨？" description="请确认时间轴及文字已校对；再次编辑会重新进入待审核状态。"
+            <AsyncPopconfirm title="审核通过此字幕轨？" description="请确认时间轴及文字已校对；再次编辑会重新进入待审核状态。"
               onConfirm={() => act('approve', () => subtitleApi.approve(track.id), '字幕已审核通过')} okText="审核通过" cancelText="取消" disabled={!editable || track.status === 'READY' || !!busy}>
               <Button disabled={!editable || track.status === 'READY' || !!busy} loading={busy === 'approve'}>审核通过</Button>
-            </Popconfirm>
-            <Popconfirm title="删除此语言的字幕轨？" description="发布记录中关联的此字幕轨会被清空，操作不可撤销。" okText="删除" cancelText="取消" okButtonProps={{ danger: true }}
+            </AsyncPopconfirm>
+            <AsyncPopconfirm title="删除此语言的字幕轨？" description="发布记录中关联的此字幕轨会被清空，操作不可撤销。" okText="删除" cancelText="取消" okButtonProps={{ danger: true }}
               disabled={!editable || !!busy} onConfirm={() => act('delete', () => subtitleApi.remove(track.id), '字幕轨已删除')}>
               <Button danger disabled={!editable || !!busy} loading={busy === 'delete'}>删除字幕轨</Button>
-            </Popconfirm>
+            </AsyncPopconfirm>
           </Space>
           <Space wrap>
             <Button icon={<DownloadOutlined />} disabled={!!busy} loading={busy === 'srt'} onClick={() => exportFile('srt')}>导出 SRT</Button>

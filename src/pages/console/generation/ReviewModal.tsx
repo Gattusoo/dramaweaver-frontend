@@ -103,7 +103,7 @@ export function ReviewModal({ open, play, onClose, onDone, canWrite = true }: Re
   // 传 undefined 会让 antd Modal 渲染默认的「确定/取消」按钮
   const footer = !reviewPoint ? null : (
     <Space wrap>
-      <Button danger icon={<CloseOutlined />} loading={submitting === 'reject'} disabled={!canWrite || busy('reject')} onClick={() => submit('reject')}>
+      <Button danger icon={<CloseOutlined />} loading={submitting === 'reject'} disabled={!canWrite || busy('reject')} onClick={() => { void submit('reject') }}>
         驳回{perEpisode ? '此集' : ''}
       </Button>
       {/* 文本类检查点：交给创作助手按意图改写，带上当前查看的集作为引用 */}
@@ -115,7 +115,7 @@ export function ReviewModal({ open, play, onClose, onDone, canWrite = true }: Re
       )}
       {textAsset &&
         (editing ? (
-          <Button icon={<CheckOutlined />} loading={submitting === 'modify'} disabled={!canWrite || busy('modify')} onClick={() => submit('modify')}>
+          <Button icon={<CheckOutlined />} loading={submitting === 'modify'} disabled={!canWrite || busy('modify')} onClick={() => { void submit('modify') }}>
             保存修改并通过
           </Button>
         ) : (
@@ -123,7 +123,7 @@ export function ReviewModal({ open, play, onClose, onDone, canWrite = true }: Re
             修改后通过
           </Button>
         ))}
-      <Button type="primary" icon={<CheckOutlined />} loading={submitting === 'approve'} disabled={!canWrite || busy('approve')} onClick={() => submit('approve')}>
+      <Button type="primary" icon={<CheckOutlined />} loading={submitting === 'approve'} disabled={!canWrite || busy('approve')} onClick={() => { void submit('approve') }}>
         通过
       </Button>
     </Space>

@@ -56,7 +56,7 @@ export function PhoneLoginForm({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <Form form={form} layout="vertical" requiredMark={false} onFinish={onFinish} onValuesChange={() => setError(undefined)} className="sp-auth-form">
+    <Form form={form} layout="vertical" requiredMark={false} onFinish={(values: PhoneLoginPayload) => { void onFinish(values) }} onValuesChange={() => setError(undefined)} className="sp-auth-form">
       {USE_MOCK && <Alert type="info" showIcon style={{ marginBottom: 16 }} title="Mock 模式：验证码固定 123456" />}
       <Form.Item name="phone" rules={[{ required: true, message: '请输入手机号' }, { pattern: PHONE_RULE, message: '请输入正确的 11 位手机号' }]}>
         <Input prefix={<MobileOutlined aria-hidden="true" />} placeholder="手机号" autoComplete="tel" inputMode="numeric" maxLength={11} autoFocus aria-label="手机号" />
@@ -69,7 +69,7 @@ export function PhoneLoginForm({ onDone }: { onDone: () => void }) {
           inputMode="numeric"
           maxLength={6}
           aria-label="短信验证码"
-          suffix={<Button type="link" size="small" className="sp-auth-code-btn" loading={sending} disabled={countdown > 0} onClick={sendCode}>{countdown ? `${countdown}s 后重发` : '获取验证码'}</Button>}
+          suffix={<Button type="link" size="small" className="sp-auth-code-btn" loading={sending} disabled={countdown > 0} onClick={() => { void sendCode() }}>{countdown ? `${countdown}s 后重发` : '获取验证码'}</Button>}
         />
       </Form.Item>
       {error && <Alert type="error" showIcon role="alert" style={{ marginBottom: 16 }} title={error} />}
@@ -103,7 +103,7 @@ export function LoginForm({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <Form layout="vertical" requiredMark={false} onFinish={onFinish} onValuesChange={() => setError(undefined)} className="sp-auth-form">
+    <Form layout="vertical" requiredMark={false} onFinish={(values: LoginPayload) => { void onFinish(values) }} onValuesChange={() => setError(undefined)} className="sp-auth-form">
       {USE_MOCK && <Alert type="info" showIcon style={{ marginBottom: 16 }} title="Mock 模式：任意账号密码可登录" />}
       <Form.Item name="username" rules={[{ required: true, message: '请输入用户名' }]}>
         <Input

@@ -33,7 +33,7 @@ export default function SettingsPage() {
               <span className="sp-num">{user?.id ?? '-'}</span>
             </div>
           </div>
-          <Button danger icon={<LogoutOutlined />} onClick={logout} block>
+          <Button danger icon={<LogoutOutlined />} onClick={() => { void logout() }} block>
             退出登录
           </Button>
         </section>

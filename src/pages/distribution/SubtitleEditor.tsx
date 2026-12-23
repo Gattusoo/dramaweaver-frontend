@@ -38,7 +38,7 @@ export function SubtitleEditor({ track, episodeId, onClose, onSaved }: {
       onCancel={() => !saving && onClose()} onOk={() => form.submit()} confirmLoading={saving}
       cancelButtonProps={{ disabled: saving }} closable={!saving} mask={{ closable: !saving }} keyboard={!saving}
       okText="保存字幕" cancelText="取消">
-      <Form form={form} layout="vertical" initialValues={{ language: track?.language ?? 'zh-CN', cues: track?.subtitle_data ?? [{ start: 0, end: 2, text: '' }] }} onFinish={save} disabled={saving}>
+      <Form form={form} layout="vertical" initialValues={{ language: track?.language ?? 'zh-CN', cues: track?.subtitle_data ?? [{ start: 0, end: 2, text: '' }] }} onFinish={(values: Values) => { void save(values) }} disabled={saving}>
         {error && <Alert type="error" showIcon title={error} style={{ marginBottom: 16 }} />}
         <Form.Item label="语言代码" name="language" extra="同一分集每种语言只能有一条字幕轨，例如 zh-CN、en-US。"
           rules={[{ required: true, whitespace: true, message: '请输入语言代码' }, { max: 20 }]}>

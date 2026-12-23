@@ -1,9 +1,10 @@
 import { ReloadOutlined, SwapOutlined, UserAddOutlined } from '@ant-design/icons'
-import { Alert, App, Button, Card, Empty, Form, Input, Modal, Popconfirm, Result, Select, Space, Table, Tag, Typography } from 'antd'
+import { Alert, App, Button, Card, Empty, Form, Input, Modal, Result, Select, Space, Table, Tag, Typography } from 'antd'
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { getErrorMessage } from '@/api/client'
 import { playsApi } from '@/api/plays'
+import { AsyncPopconfirm } from '@/components/ui/AsyncPopconfirm'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { PageLoading } from '@/components/ui/PageLoading'
 import { useRequest } from '@/hooks/useRequest'
@@ -107,16 +108,16 @@ function AccessWorkspace({ playId }: { playId: number }) {
             { title: '操作', width: 140, render: (_, row) => {
               if (row.role === 'owner') return <span className="sp-muted">属主不可移除</span>
               if (!manageable) return <span className="sp-muted">只读</span>
-              return <Popconfirm title={`移除成员 ${row.username}？`} description="对方将失去此作品访问权；在途任务不中断，其待处理提案将作废。"
+              return <AsyncPopconfirm title={`移除成员 ${row.username}？`} description="对方将失去此作品访问权；在途任务不中断，其待处理提案将作废。"
                 disabled={busy !== undefined} onConfirm={() => removeMember(row)} okText="移除" cancelText="取消" okButtonProps={{ danger: true }}>
                 <Button danger size="small" disabled={busy !== undefined} loading={busy === row.user}>移除</Button>
-              </Popconfirm>
+              </AsyncPopconfirm>
             } },
           ]} scroll={{ x: 560 }} />}
       </Card>
       {manageable ? <>
         <Card title="邀请成员">
-          <Form form={inviteForm} layout="vertical" onFinish={invite} style={{ maxWidth: 640 }} disabled={busy !== undefined}
+          <Form form={inviteForm} layout="vertical" onFinish={(values: { ids: string; role: 'editor' | 'viewer' }) => { void invite(values) }} style={{ maxWidth: 640 }} disabled={busy !== undefined}
             initialValues={{ role: 'viewer' }}>
             <Space.Compact block style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
               <Form.Item name="ids" label="用户 ID" extra="后端暂未提供用户搜索接口，请向管理员获取用户 ID；多个 ID 用逗号或空格分隔。邀请发出后需对方接受才生效。"

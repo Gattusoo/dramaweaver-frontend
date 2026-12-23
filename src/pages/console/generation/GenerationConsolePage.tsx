@@ -94,7 +94,7 @@ function GenerationConsoleWorkspace({ playId }: { playId: number }) {
   if (!play) {
     const notFound = isAxiosError(error) && error.response?.status === 404
     return notFound ? (
-      <Result status="404" title="短剧不存在" extra={<Button onClick={() => navigate('/console')}>返回控制台</Button>} />
+      <Result status="404" title="短剧不存在" extra={<Button onClick={() => { void navigate('/console') }}>返回控制台</Button>} />
     ) : (
       // 首次加载失败时 statusRef 为空，轮询不会启动，需要手动重试
       <Result
@@ -106,7 +106,7 @@ function GenerationConsoleWorkspace({ playId }: { playId: number }) {
             <Button type="primary" onClick={() => void refresh()}>
               重试
             </Button>
-            <Button onClick={() => navigate('/console')}>返回控制台</Button>
+            <Button onClick={() => { void navigate('/console') }}>返回控制台</Button>
           </Space>
         }
       />
@@ -174,7 +174,7 @@ function GenerationConsoleWorkspace({ playId }: { playId: number }) {
             <AssistantEntry play={play} mention={play.status === 'PAUSED_AT_OUTLINE' ? 'outline' : undefined} />
             {play.status === 'DRAFT' && (
               <Tooltip title={!canManage ? '仅短剧属主可启动生成' : noEpisodes ? '尚未建立分集，请先在短剧编辑页保存一次以补齐分集' : undefined}>
-                <Button type="primary" icon={<PlayCircleOutlined />} loading={busy === 'start'} disabled={noEpisodes || !canManage} onClick={() => run('start', () => playsApi.start(play.id), '已提交启动，请在任务表查看状态')}>
+                <Button type="primary" icon={<PlayCircleOutlined />} loading={busy === 'start'} disabled={noEpisodes || !canManage} onClick={() => { void run('start', () => playsApi.start(play.id), '已提交启动，请在任务表查看状态') }}>
                   启动生成
                 </Button>
               </Tooltip>
@@ -190,7 +190,7 @@ function GenerationConsoleWorkspace({ playId }: { playId: number }) {
               </Button>
             </Tooltip>
             <Tooltip title={!canManage ? '仅短剧属主可发布' : play.status === 'COMPLETED' ? undefined : '全部集数完成后可发布'}>
-              <Button icon={<CloudUploadOutlined />} disabled={play.status !== 'COMPLETED' || !canManage} loading={busy === 'publish'} onClick={() => run('publish', () => playsApi.publish(play.id), '已提交发布')}>
+              <Button icon={<CloudUploadOutlined />} disabled={play.status !== 'COMPLETED' || !canManage} loading={busy === 'publish'} onClick={() => { void run('publish', () => playsApi.publish(play.id), '已提交发布') }}>
                 发布
               </Button>
             </Tooltip>
@@ -266,7 +266,7 @@ function GenerationConsoleWorkspace({ playId }: { playId: number }) {
               {isTerminalStatus(play.status) ? '已停止自动刷新' : '每 5 秒自动刷新'}
               {updatedAt && ` · 上次更新 ${dayjs(updatedAt).format('HH:mm:ss')}`}
             </span>
-            <Button size="small" icon={<ReloadOutlined />} aria-label="立即刷新" onClick={refreshAll} />
+            <Button size="small" icon={<ReloadOutlined />} aria-label="立即刷新" onClick={() => { void refreshAll() }} />
           </Space>
         }
       >
@@ -274,7 +274,7 @@ function GenerationConsoleWorkspace({ playId }: { playId: number }) {
       </Card>
 
       <Card variant="outlined" title={`Episode 进度（${play.episodes.length} 集）`} style={{ marginBottom: 16 }}>
-        <EpisodeGrid episodes={play.episodes} onOpen={(id) => navigate(`/plays/${play.id}/episodes/${id}`)} />
+        <EpisodeGrid episodes={play.episodes} onOpen={(id) => { void navigate(`/plays/${play.id}/episodes/${id}`) }} />
       </Card>
 
       <Card

@@ -219,7 +219,7 @@ export default function VoiceProfilePage() {
           <ul className="sp-voice-grid">
             {filtered.map((v) => (
               <li key={v.id}>
-                <VoiceCard voice={v} providerName={providerName(v.provider)} bindings={boundOf(v.id)} onEdit={openEditor} onDelete={remove} onCopy={copy} />
+                <VoiceCard voice={v} providerName={providerName(v.provider)} bindings={boundOf(v.id)} onEdit={openEditor} onDelete={remove} onCopy={(text) => { void copy(text) }} />
               </li>
             ))}
           </ul>
@@ -232,7 +232,7 @@ export default function VoiceProfilePage() {
         okText="保存"
         cancelText="取消"
         confirmLoading={saving}
-        onOk={save}
+        onOk={() => { void save() }}
         onCancel={() => setEditing(null)}
         forceRender
       >

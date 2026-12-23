@@ -21,7 +21,7 @@ export function PageHeader({ title, subtitle, backTo, extra, children, media }: 
       <div className="sp-page-header__row">
         <div className="sp-page-header__title">
           {backTo && (
-            <Button type="text" icon={<ArrowLeftOutlined />} aria-label="返回" onClick={() => navigate(backTo)} />
+            <Button type="text" icon={<ArrowLeftOutlined />} aria-label="返回" onClick={() => { void navigate(backTo) }} />
           )}
           {media}
           <div>

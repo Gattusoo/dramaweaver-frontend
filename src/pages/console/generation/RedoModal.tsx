@@ -112,7 +112,7 @@ export function RedoModal({ open, play, onClose, onDone, canWrite = true, isCurr
       okText={count ? `确认重做（${count} 个素材）` : '确认重做'}
       cancelText="取消"
       okButtonProps={{ danger: true, disabled: target === undefined || !canWrite, loading: submitting }}
-      onOk={confirm}
+      onOk={() => { void confirm() }}
       onCancel={close}
       width={640}
       destroyOnHidden

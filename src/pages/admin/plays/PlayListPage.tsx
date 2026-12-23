@@ -176,7 +176,7 @@ export default function PlayListPage() {
             <Button icon={<ImportOutlined />} onClick={() => setImportOpen(true)}>
               导入
             </Button>
-            <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/create')}>
+            <Button type="primary" icon={<PlusOutlined />} onClick={() => { void navigate('/create') }}>
               新建短剧
             </Button>
           </Space>
@@ -223,7 +223,7 @@ export default function PlayListPage() {
             description="创建第一部短剧，交给智能体完成大纲、剧本到成片的全流程"
             icon={<VideoCameraOutlined />}
             actionText="去创作"
-            onAction={() => navigate('/create')}
+            onAction={() => { void navigate('/create') }}
           />
         )
       ) : (

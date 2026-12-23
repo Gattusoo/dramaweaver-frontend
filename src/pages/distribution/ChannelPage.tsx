@@ -183,7 +183,7 @@ function ChannelEditor({ channel, onSaved, onClose }: { channel: DistributionCha
       onCancel={() => { if (!savingRef.current) onClose() }} closable={!saving} mask={{ closable: !saving }} cancelButtonProps={{ disabled: saving }}>
       <div className="sp-distribution-stack">
         {error && <Alert type="error" showIcon title="保存失败，草稿已保留" description={error} />}
-        <Form form={form} name="channel-editor" layout="vertical" disabled={saving} onFinish={save} scrollToFirstError={{ focus: true }}
+        <Form form={form} name="channel-editor" layout="vertical" disabled={saving} onFinish={(values: ChannelValues) => { void save(values) }} scrollToFirstError={{ focus: true }}
           initialValues={channel === 'new'
             ? { name: '', platform: '', is_active: true, api_config: {}, format_requirements: {} }
             : { name: channel.name, platform: channel.platform, is_active: channel.is_active, api_config: channel.api_config ?? {}, format_requirements: channel.format_requirements ?? {} }}>

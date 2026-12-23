@@ -51,7 +51,7 @@ export default function AgentConfigListPage() {
         title="智能体配置"
         subtitle="配方 = 模型选择 + 降级链 + Prompt 模板 + 默认审核/重做策略"
         extra={
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/agent-configs/new')}>
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => { void navigate('/agent-configs/new') }}>
             新建配方
           </Button>
         }
@@ -66,7 +66,7 @@ export default function AgentConfigListPage() {
         </div>
       ) : data.length === 0 ? (
         <Card variant="outlined">
-          <EmptyState icon={<ExperimentOutlined />} title="暂无配方" description="新建一个配方，或克隆模板开始" actionText="新建配方" onAction={() => navigate('/agent-configs/new')} />
+          <EmptyState icon={<ExperimentOutlined />} title="暂无配方" description="新建一个配方，或克隆模板开始" actionText="新建配方" onAction={() => { void navigate('/agent-configs/new') }} />
         </Card>
       ) : (
         <div className="sp-card-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))' }}>
@@ -81,10 +81,10 @@ export default function AgentConfigListPage() {
                 </Space>
               }
               actions={[
-                <Button key="edit" type="text" icon={<EditOutlined />} onClick={() => navigate(`/agent-configs/${cfg.id}`)}>
+                <Button key="edit" type="text" icon={<EditOutlined />} onClick={() => { void navigate(`/agent-configs/${cfg.id}`) }}>
                   编辑
                 </Button>,
-                <Button key="clone" type="text" icon={<CopyOutlined />} loading={cloningId === cfg.id} onClick={() => clone(cfg)}>
+                <Button key="clone" type="text" icon={<CopyOutlined />} loading={cloningId === cfg.id} onClick={() => { void clone(cfg) }}>
                   克隆
                 </Button>,
                 <Tooltip key="del" title={cfg.is_template ? '模板配方不可删除，可克隆后修改' : undefined}>

@@ -3,7 +3,7 @@
  *
  * 覆盖：
  * 1. 健康卡（60s 轮询 + 手动刷新）/ worker 停机时 PENDING 显示「排队中」。
- * 2. 任务取消（RUNNING 提示费用不退；PENDING/RETRYING 可取消；终态无入口）/ FAILED 重试（retry_of + 新任务高亮）/ 崩溃恢复令牌。
+ * 2. 任务取消（RUNNING 提示费用不退；AsyncPopconfirm 延迟确认期间 loading/保持打开/防重复，resolve 后关闭；PENDING/RETRYING 可取消；终态无入口）/ FAILED 重试（retry_of + 新任务高亮）/ 崩溃恢复令牌。
  * 3. 手动保存（版本摘要 + 连续保存判重）/ 项目 ZIP 导出（排除项与响应头摘要）。
  * 4. 导入预检（坏包/路径穿越/缺清单/版本不支持 400）→ 确认创建 DRAFT → 同 UUID 409。
  * 5. VIDEO/PREVIEW 鉴权下载；VIDEO 历史版本；410 明确不可下载。
@@ -111,14 +111,46 @@ try {
   // ---- 2. 取消 RUNNING 任务（提示费用不退）----
   const runningRow = page.locator('.ant-table-tbody tr').filter({ hasText: 'IMAGE_GEN' }).filter({ hasText: '运行中' }).first()
   await runningRow.waitFor({ timeout: 8000 })
+  // mock 模式下请求不走网络（page.route 拦不到），替换模块单例方法以延迟响应并计数
+  await page.evaluate(async () => {
+    const url = performance.getEntriesByType('resource').map((e) => e.name).find((n) => n.includes('/src/api/workbench.ts'))
+    const mod = await import(url ?? '/src/api/workbench.ts')
+    const orig = mod.taskActionApi.cancel.bind(mod.taskActionApi)
+    window.__cancelCalls = 0
+    window.__restoreCancel = () => { mod.taskActionApi.cancel = orig }
+    mod.taskActionApi.cancel = async (id) => {
+      window.__cancelCalls += 1
+      await new Promise((r) => setTimeout(r, 1500))
+      return orig(id)
+    }
+  })
   await runningRow.getByRole('button', { name: '取消' }).click()
   const pop = page.locator('.ant-popconfirm:visible')
   await pop.getByText('已产生的费用不退', { exact: false }).waitFor({ timeout: 8000 })
   record('cancel-running-warns-cost', true)
-  await pop.getByRole('button', { name: '取消任务' }).click()
+  // 同一 tick 连点两次确认：AsyncPopconfirm 的 runningRef 应只放行一次请求
+  await page.evaluate(() => {
+    const btn = [...document.querySelectorAll('.ant-popconfirm button')]
+      .find((b) => (b.textContent ?? '').includes('取消任务'))
+    btn?.click()
+    btn?.click()
+  })
+  await pop.locator('button.ant-btn-loading').waitFor({ timeout: 2000 })
+  const duringPending = {
+    calls: await page.evaluate(() => window.__cancelCalls),
+    visible: await pop.isVisible(),
+  }
+  record('async-popconfirm-loading-stays-open', duringPending.visible && duringPending.calls === 1, `calls=${duringPending.calls}`)
   await page.getByText('已标记取消，渲染进程将在检查点退出', { exact: true }).waitFor({ timeout: 8000 })
   await page.getByText('已取消', { exact: true }).first().waitFor({ timeout: 8000 })
   record('cancel-running-applied', true)
+  await pop.waitFor({ state: 'hidden', timeout: 8000 })
+  record('async-popconfirm-closes-after-resolve', (await page.locator('.ant-popconfirm:visible').count()) === 0)
+  await page.evaluate(() => {
+    window.__restoreCancel?.()
+    delete window.__restoreCancel
+    delete window.__cancelCalls
+  })
 
   // PENDING / RETRYING 可取消（后端从队列移除）；SUCCESS 等终态无取消入口
   const pendingRow = page.locator('.ant-table-tbody tr').filter({ hasText: 'VIDEO_COMPOSE' }).filter({ hasText: '等待中' }).first()

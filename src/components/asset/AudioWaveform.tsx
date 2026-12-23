@@ -70,7 +70,7 @@ export function AudioWaveform({ src, duration = 0, label = '音频', bars = 32 }
       shape="circle"
       size="large"
       disabled={disabled}
-      onClick={toggle}
+      onClick={() => { void toggle() }}
       aria-label={`${playing ? '暂停' : '播放'}${label}`}
       icon={playing ? <PauseCircleFilled /> : <PlayCircleFilled />}
       className="sp-wave__btn"

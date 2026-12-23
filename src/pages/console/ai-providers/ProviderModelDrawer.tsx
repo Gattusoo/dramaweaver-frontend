@@ -1,8 +1,9 @@
 import { DeleteOutlined, PlusOutlined, ReloadOutlined, SearchOutlined } from '@ant-design/icons'
-import { Alert, App, Button, Checkbox, Drawer, Grid, Input, Popconfirm, Segmented, Select, Space, Tag, Tooltip, Switch } from 'antd'
+import { Alert, App, Button, Checkbox, Drawer, Grid, Input, Segmented, Select, Space, Tag, Tooltip, Switch } from 'antd'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { getErrorMessage } from '@/api/client'
 import { aiModelApi, gatewayApi } from '@/api/resources'
+import { AsyncPopconfirm } from '@/components/ui/AsyncPopconfirm'
 import { useRequest } from '@/hooks/useRequest'
 import type { ImportModelsResult, ImportModelItem, ModelReference, ProviderModelOption } from '@/types/api'
 import type { AIModel, AIProvider, ProviderType } from '@/types/models'
@@ -398,12 +399,12 @@ export function ProviderModelDrawer({ provider, onClose, onChanged }: ProviderMo
             aria-label={`${m.is_active === false ? '启用' : '停用'} ${m.display_name || m.model_name}`}
           />
         </Tooltip>
-        <Popconfirm
+        <AsyncPopconfirm
           title={`删除模型「${m.display_name || m.model_name}」？`}
           description="被智能体配方引用时会被拒绝并展示引用清单"
           okText="删除"
           okButtonProps={{ danger: true }}
-          onConfirm={() => void applyBulk([m.id], 'delete')}
+          onConfirm={() => applyBulk([m.id], 'delete')}
         >
           <Tooltip title="删除模型">
             <Button
@@ -416,7 +417,7 @@ export function ProviderModelDrawer({ provider, onClose, onChanged }: ProviderMo
               aria-label={`删除模型 ${m.display_name || m.model_name}`}
             />
           </Tooltip>
-        </Popconfirm>
+        </AsyncPopconfirm>
       </div>
     </div>
   )
@@ -546,15 +547,15 @@ export function ProviderModelDrawer({ provider, onClose, onChanged }: ProviderMo
           >
             停用
           </Button>
-          <Popconfirm
+          <AsyncPopconfirm
             title={`删除所选 ${visibleSelectedIds.length} 个模型？`}
             description="被智能体配方引用的模型会被拒绝删除并展示引用清单"
             okText="删除"
             okButtonProps={{ danger: true }}
-            onConfirm={() => void applyBulk(visibleSelectedIds, 'delete')}
+            onConfirm={() => applyBulk(visibleSelectedIds, 'delete')}
           >
             <Button danger disabled={!visibleSelectedIds.length || mutationBusy}>删除</Button>
-          </Popconfirm>
+          </AsyncPopconfirm>
         </div>
       )}
     >
@@ -695,17 +696,17 @@ export function ProviderModelDrawer({ provider, onClose, onChanged }: ProviderMo
                   </div>
                   {existing && (
                     <div className="sp-prov-models__meta">
-                      <Popconfirm
+                      <AsyncPopconfirm
                         title={`删除旧模型「${existing.display_name || existing.model_name}」？`}
                         description="删除后该模型会回到「可添加」，可重新以新类型导入"
                         okText="删除"
                         okButtonProps={{ danger: true }}
-                        onConfirm={() => void removeConflictOld(c.model_name)}
+                        onConfirm={() => removeConflictOld(c.model_name)}
                       >
                         <Button size="small" danger loading={rowBusyId === existing.id || bulkBusy} disabled={mutationBusy && rowBusyId !== existing.id && !bulkBusy}>
                           删除旧模型
                         </Button>
-                      </Popconfirm>
+                      </AsyncPopconfirm>
                     </div>
                   )}
                 </div>

@@ -1,5 +1,5 @@
 import { PlayCircleOutlined, ReloadOutlined } from '@ant-design/icons'
-import { Alert, App, Button, Card, Checkbox, Empty, Image, Popconfirm, Result, Space, Table, Tag } from 'antd'
+import { Alert, App, Button, Card, Checkbox, Empty, Image, Result, Space, Table, Tag } from 'antd'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { assetApi, DERIVATIVE_KINDS, episodeApi, playsApi, taskRecordApi } from '@/api/plays'
@@ -7,6 +7,7 @@ import { getErrorMessage } from '@/api/client'
 import { AssetDownloadButton } from '@/components/asset/AssetDownloadButton'
 import { BillingErrorContent } from '@/components/billing/BillingErrorContent'
 import { BillingFailureTag } from '@/components/billing/BillingFailureTag'
+import { AsyncPopconfirm } from '@/components/ui/AsyncPopconfirm'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { PageLoading } from '@/components/ui/PageLoading'
 import { StatusBadge } from '@/components/ui/StatusBadge'
@@ -96,10 +97,10 @@ function OutputsWorkspace({ playId, episodeId }: { playId: number; episodeId: nu
         <Card title="当前成片" extra={video ? <AssetDownloadButton asset={video} showVersions /> : undefined}>
           {videoSrc ? <video className="sp-output-video" controls preload="metadata" src={videoSrc} /> : <Empty description="暂无成片，完成合成后可生成衍生品" />}
         </Card>
-        <Card title="最近预览" extra={<Space size={8}><Popconfirm title="提交分集预览任务？" description="后端将重新合成本集预览，可能需要一些时间。" okText="提交任务" cancelText="取消"
+        <Card title="最近预览" extra={<Space size={8}><AsyncPopconfirm title="提交分集预览任务？" description="后端将重新合成本集预览，可能需要一些时间。" okText="提交任务" cancelText="取消"
           onConfirm={() => dispatch('preview')} disabled={!writable || !!busy || previewBusy}>
           <Button icon={<PlayCircleOutlined />} loading={busy === 'preview'} disabled={!writable || !!busy || previewBusy}>生成预览</Button>
-        </Popconfirm>{preview && <AssetDownloadButton asset={preview} />}</Space>}>
+        </AsyncPopconfirm>{preview && <AssetDownloadButton asset={preview} />}</Space>}>
           {previewSrc ? <video className="sp-output-video" controls preload="metadata" src={previewSrc} /> : <Empty description={previewBusy ? '预览任务进行中，完成后显示在这里' : '尚未生成预览'} />}
           <p className="sp-muted">预览与正式成片分开保存，不替换当前成片。</p>
         </Card>
@@ -108,10 +109,10 @@ function OutputsWorkspace({ playId, episodeId }: { playId: number; episodeId: nu
         <div className="sp-distribution-toolbar">
           <Checkbox.Group aria-label="衍生品种类" value={kinds} disabled={!writable || !!busy || derivativesBusy}
             options={DERIVATIVE_KINDS.map((kind) => ({ label: KIND_LABEL[kind], value: kind }))} onChange={(values) => setKinds(values as Kind[])} />
-          <Popconfirm title="生成所选衍生品？" description="将从最新可用成片生成，任务可能产生计算费用；已有产出会更新。" okText="提交任务" cancelText="取消"
+          <AsyncPopconfirm title="生成所选衍生品？" description="将从最新可用成片生成，任务可能产生计算费用；已有产出会更新。" okText="提交任务" cancelText="取消"
             disabled={!writable || !video || !kinds.length || !!busy || derivativesBusy} onConfirm={() => dispatch('derivatives')}>
             <Button type="primary" loading={busy === 'derivatives'} disabled={!writable || !video || !kinds.length || !!busy || derivativesBusy}>生成衍生品</Button>
-          </Popconfirm>
+          </AsyncPopconfirm>
         </div>
         {!video && <Alert type="info" title="本集尚无就绪的成片，请先完成视频合成。" showIcon />}
         <Space wrap>

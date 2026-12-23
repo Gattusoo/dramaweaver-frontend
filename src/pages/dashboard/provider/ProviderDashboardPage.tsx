@@ -115,7 +115,7 @@ export default function ProviderDashboardPage() {
           </span>
         }
         extra={
-          <Button icon={<ReloadOutlined />} onClick={() => refresh()} loading={loading}>
+          <Button icon={<ReloadOutlined />} onClick={() => { void refresh() }} loading={loading}>
             刷新
           </Button>
         }

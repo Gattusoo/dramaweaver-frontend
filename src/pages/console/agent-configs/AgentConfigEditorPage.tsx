@@ -93,7 +93,7 @@ function AgentConfigEditor({ id }: { id: string }) {
 
   if (!isNew && loading && !config) return <Skeleton active paragraph={{ rows: 14 }} />
   if (!isNew && (error || !config)) {
-    return <Result status="404" title="配方不存在" extra={<Button onClick={() => navigate('/agent-configs')}>返回配方列表</Button>} />
+    return <Result status="404" title="配方不存在" extra={<Button onClick={() => { void navigate('/agent-configs') }}>返回配方列表</Button>} />
   }
 
   const save = async () => {
@@ -154,7 +154,7 @@ function AgentConfigEditor({ id }: { id: string }) {
         extra={
           !isNew && (
             <>
-              <Button icon={<CopyOutlined />} loading={cloning} onClick={clone}>
+              <Button icon={<CopyOutlined />} loading={cloning} onClick={() => { void clone() }}>
                 克隆
               </Button>
               <Button danger icon={<DeleteOutlined />} disabled={config?.is_template} onClick={() => setConfirmDelete(true)}>
@@ -193,8 +193,8 @@ function AgentConfigEditor({ id }: { id: string }) {
           <span className="sp-muted" role="status" style={{ fontSize: 13 }}>
             {dirty ? '有未保存的修改' : '所有修改已保存'}
           </span>
-          <Button onClick={() => navigate('/agent-configs')}>返回</Button>
-          <Button type="primary" icon={<SaveOutlined />} loading={saving} onClick={save}>
+          <Button onClick={() => { void navigate('/agent-configs') }}>返回</Button>
+          <Button type="primary" icon={<SaveOutlined />} loading={saving} onClick={() => { void save() }}>
             保存
           </Button>
         </div>

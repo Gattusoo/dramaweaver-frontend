@@ -107,7 +107,7 @@ function PublicationCreateForm({ plays, user, initialPlayId, channels, channelsL
         {!isAdmin && <Alert type="info" showIcon title="渠道列表仅管理员可见" description="请输入管理员提供的已知渠道 ID。本页不会请求渠道列表，请先向管理员确认渠道已启用及格式要求。" />}
         {isAdmin && !!channelsError && <Alert type="error" showIcon title="渠道列表加载失败" description={getErrorMessage(channelsError, '请重试加载渠道')} action={<Button onClick={onRefreshChannels}>重试</Button>} />}
         {isAdmin && !channelsLoading && !channelsError && !channels.some((channel) => channel.is_active) && <Alert type="info" showIcon title="暂无启用的渠道" description="请先在渠道管理中新增或启用渠道，再刷新渠道列表。" action={<Button onClick={onRefreshChannels}>刷新渠道</Button>} />}
-        <Form form={form} name="publication-create" layout="vertical" initialValues={{ play: initialPlay?.id }} disabled={saving} onFinish={save} scrollToFirstError={{ focus: true }}>
+        <Form form={form} name="publication-create" layout="vertical" initialValues={{ play: initialPlay?.id }} disabled={saving} onFinish={(values: CreateValues) => { void save(values) }} scrollToFirstError={{ focus: true }}>
           <Form.Item label="所属短剧" name="play" rules={[{ required: true, message: '请选择有管理权限的短剧' }]}>
             <Select showSearch={{ optionFilterProp: 'label' }} placeholder="选择短剧" options={manageable.map((play) => ({ value: play.id, label: play.title }))}
               onChange={() => form.setFieldValue('episode', undefined)} />
@@ -179,7 +179,7 @@ function PublicationMetadataForm({ publication, play, onClose, onSaved }: { publ
         <Typography.Paragraph type="secondary" style={{ marginBottom: 0 }}>{play?.title ?? '所属短剧不可用'} / {episode ? `第 ${episode.episode_number} 集 ${episode.title}` : `分集 #${publication.episode}`} / 渠道 #{publication.channel}。分集和渠道不可在此修改。</Typography.Paragraph>
         {!canManage && <Alert type="warning" showIcon title="仅该作品的属主（owner 成员）可以修改发布记录" />}
         {error && <Alert type="error" showIcon title="保存失败，草稿已保留" description={error} />}
-        <Form form={form} name="publication-metadata" layout="vertical" disabled={saving || !canManage} onFinish={save} scrollToFirstError={{ focus: true }} initialValues={{
+        <Form form={form} name="publication-metadata" layout="vertical" disabled={saving || !canManage} onFinish={(values: PublicationPayload) => { void save(values) }} scrollToFirstError={{ focus: true }} initialValues={{
           title: publication.title, description: publication.description, tags: publication.tags ?? [], cover_url: publication.cover_url,
           subtitle_track: publication.subtitle_track ?? undefined,
         }}>
@@ -255,7 +255,7 @@ export function PublicationSyncModal({ publication, play, onClose, onSaved, onRe
         <Typography.Text>当前状态：{current ? PUBLICATION_STATUS_META[current.status]?.label ?? current.status : '正在加载…'}</Typography.Text>
         {current && !targets.length && <Alert type="info" showIcon title="该状态没有合法的下一步" description={current.status === 'FAILED' ? '失败记录目前不支持状态迁移。请核查产出物和错误原因，不要重复提交同步。' : '已发布是终态，不支持在这里回退。'} />}
         {targets.includes('uploading') && !ready && <Alert type="info" showIcon title="渠道版本尚不满足上传条件" description="需要适配状态为“就绪”或“无需适配”，且已有有效视频地址。请检查适配错误，必要时重新适配，再刷新状态。" action={<Button onClick={() => void request.refresh()} disabled={saving}>刷新状态</Button>} />}
-        <Form form={form} name="publication-sync" layout="vertical" disabled={saving || !canManage || request.loading || !!request.error} onFinish={save} scrollToFirstError={{ focus: true }} initialValues={{ status: publicationSyncTargets(publication)[0] }}>
+        <Form form={form} name="publication-sync" layout="vertical" disabled={saving || !canManage || request.loading || !!request.error} onFinish={(values: PublicationSyncPayload) => { void save(values) }} scrollToFirstError={{ focus: true }} initialValues={{ status: publicationSyncTargets(publication)[0] }}>
           <Form.Item label="记录为" name="status" rules={[
             { required: true, message: '请选择下一步状态' },
             { validator: (_, value: SyncStatus) => targets.includes(value) && (value !== 'uploading' || ready) ? Promise.resolve() : Promise.reject(new Error('当前状态或渠道版本不允许此操作，请刷新后重新选择')) },

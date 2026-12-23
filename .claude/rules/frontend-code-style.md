@@ -12,7 +12,7 @@ paths:
 
 - `strict` 已开启；`no-explicit-any` 为 warn：新代码不用 `any`，用 `unknown` + 收窄或具体类型。存量 `any` 集中在 `src/mock/`，改动时顺手收敛。禁止无依据的 `as` / 非空断言 `!`，确需时写明原因。
 - 异步调用不得悬空（`no-floating-promises` error）：`navigate()`（react-router v7 返回 Promise）、`.then()` 链、异步函数调用必须 `await` 或显式 `void`。
-- Promise 返回函数不能直接放进期望 `void` 的位置（`no-misused-promises` error）：JSX 属性上的 `async` 回调已配置放行（`checksVoidReturn.attributes: false`）；对象字面量属性（如 `MenuProps` 的 `onClick`）仍受检，须写成 `() => { void fn() }`。
+- Promise 返回函数不能直接放进期望 `void` 的位置（`no-misused-promises` error，全量严格检查，无 JSX 属性豁免）：JSX 事件属性（`onClick` / `onOk` / `onConfirm` / `onFinish` 等）与对象属性统一写成 `() => { void fn() }`；Form 的 `onFinish={(values) => { void save(values) }}`。**例外**：antd `Popconfirm` 的 `onConfirm` 会等待返回的 thenable 并据此控制 loading/关闭，包成 `void` 会立即关闭；统一使用 `@/components/ui/AsyncPopconfirm` 并直接传 Promise 返回函数（`npm run gate` 禁止直接使用 antd Popconfirm）。其 `onConfirm` 处理器内部仍须 try-catch 给用户错误提示（reject 时组件保持打开、不重复提示）。JSX spread 的未注解对象不会触发该规则：回调对象要显式标注 prop 类型（如 `Omit<LibraryCardProps, ...>`）并在字段处包装异步回调。保留处理函数内部的 async / try-catch / loading 状态，不在事件边界吞错。
 - 联合类型 `switch` 必须覆盖全部成员（`switch-exhaustiveness-check` error，写 `default` 不能代替）；有意保留 `default` 兜底时，在 `switch` 上一行写 `// oxlint-disable-next-line typescript/switch-exhaustiveness-check -- 原因`。
 - 错误处理：捕获后必须给用户可见反馈或明确降级；用 `getErrorMessage(e, fallback)`，不吞错、不把 403 可选端点放大成 toast。
 

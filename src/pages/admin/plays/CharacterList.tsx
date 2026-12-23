@@ -1,9 +1,10 @@
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons'
-import { App, Button, Form, Input, Modal, Popconfirm, Select, Tag } from 'antd'
+import { App, Button, Form, Input, Modal, Select, Tag } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { getErrorMessage } from '@/api/client'
 import { assetApi, characterApi, type CharacterPayload } from '@/api/plays'
 import { voiceProfileApi } from '@/api/resources'
+import { AsyncPopconfirm } from '@/components/ui/AsyncPopconfirm'
 import { useRequest } from '@/hooks/useRequest'
 import type { Character } from '@/types/models'
 import { CHARACTER_ROLE_LABEL, CHARACTER_ROLE_OPTIONS, initialChar } from '@/utils/labels'
@@ -124,9 +125,9 @@ export function CharacterList({ playId, characters, onChanged, canWrite = true, 
                 {canWrite && (
                   <span className="sp-char__actions">
                     <Button type="text" size="small" icon={<EditOutlined />} aria-label={`编辑角色 ${c.name}`} onClick={() => open(c)} />
-                    <Popconfirm title={`删除角色「${c.name}」？`} description="引用该角色的对白将变为无角色" okText="删除" okButtonProps={{ danger: true }} cancelText="取消" onConfirm={() => remove(c)}>
+                    <AsyncPopconfirm title={`删除角色「${c.name}」？`} description="引用该角色的对白将变为无角色" okText="删除" okButtonProps={{ danger: true }} cancelText="取消" onConfirm={() => remove(c)}>
                       <Button type="text" size="small" danger icon={<DeleteOutlined />} aria-label={`删除角色 ${c.name}`} />
-                    </Popconfirm>
+                    </AsyncPopconfirm>
                   </span>
                 )}
               </div>
@@ -145,7 +146,7 @@ export function CharacterList({ playId, characters, onChanged, canWrite = true, 
         )}
       </ul>
 
-      <Modal open={!!editing} title={editing === 'new' ? '添加角色' : '编辑角色'} okText="保存" cancelText="取消" confirmLoading={saving} onOk={save} onCancel={() => setEditing(null)} forceRender>
+      <Modal open={!!editing} title={editing === 'new' ? '添加角色' : '编辑角色'} okText="保存" cancelText="取消" confirmLoading={saving} onOk={() => { void save() }} onCancel={() => setEditing(null)} forceRender>
         <Form form={form} layout="vertical">
           <Form.Item label="角色名" name="name" rules={[{ required: true, message: '请填写角色名' }]}>
             <Input maxLength={100} />

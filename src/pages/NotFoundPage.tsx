@@ -9,7 +9,7 @@ export default function NotFoundPage() {
       title="页面不存在"
       subTitle="你访问的页面可能已被移除，或链接有误。"
       extra={
-        <Button type="primary" onClick={() => navigate('/plays')}>
+        <Button type="primary" onClick={() => { void navigate('/plays') }}>
           返回短剧列表
         </Button>
       }

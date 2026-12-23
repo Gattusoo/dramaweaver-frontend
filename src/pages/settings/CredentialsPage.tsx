@@ -280,7 +280,7 @@ export default function CredentialsPage() {
               width: 260,
               render: (_, cred) => (
                 <Space size={4} wrap>
-                  <Button size="small" loading={verifyingId === cred.id} onClick={() => verify(cred)}>
+                  <Button size="small" loading={verifyingId === cred.id} onClick={() => { void verify(cred) }}>
                     校验
                   </Button>
                   <Button size="small" onClick={() => openEdit(cred)}>
@@ -302,7 +302,7 @@ export default function CredentialsPage() {
         okText="保存"
         cancelText="取消"
         confirmLoading={saving}
-        onOk={submit}
+        onOk={() => { void submit() }}
         onCancel={closeEditor}
         forceRender
         destroyOnHidden

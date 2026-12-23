@@ -187,7 +187,7 @@ export function ShotEditDrawer({ shot, playId, canWrite, characters, ttsEnabled,
           <Space>
             <Button onClick={onClose}>取消</Button>
             {canWrite && (
-              <Button type="primary" loading={saving} onClick={save}>
+              <Button type="primary" loading={saving} onClick={() => { void save() }}>
                 保存
               </Button>
             )}

@@ -96,7 +96,7 @@ function ReviewWorkspace() {
     </div>
     <Modal title={`冻结「${data?.title}」`} open={freezeOpen} onCancel={() => setFreezeOpen(false)} footer={null} destroyOnHidden>
       <Typography.Paragraph type="secondary">冻结原因必填，属主在 4003 提示与审核快照中可见。冻结后该作品的生成、重做、发布与助手写操作都会被拒绝。</Typography.Paragraph>
-      <Form layout="vertical" onFinish={doFreeze}>
+      <Form layout="vertical" onFinish={(values: { reason: string }) => { void doFreeze(values) }}>
         <Form.Item name="reason" label="冻结原因" rules={[{ required: true, message: '请填写冻结原因' }]}>
           <Input.TextArea rows={3} maxLength={200} placeholder="例如：内容涉嫌违规，待属主整改后解冻" />
         </Form.Item>
