@@ -49,6 +49,7 @@ export default function ToolMarketplacePage() {
   // 集合未变化时返回原数组，避免刷新数据把已打开的下拉重置关闭
   useEffect(() => {
     const loaded = (market.data?.tools ?? []).map((t) => t.category).filter(Boolean)
+    // oxlint-disable-next-line react/set-state-in-effect -- 已加载工具分类变化时累积分类选项（外部数据同步，集合未变返回原数组）
     setCategories((prev) => {
       const next = [...new Set([...prev, ...loaded])].sort((a, b) => a.localeCompare(b, 'zh-CN'))
       return next.length === prev.length && next.every((value, i) => value === prev[i]) ? prev : next

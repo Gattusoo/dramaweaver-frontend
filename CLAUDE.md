@@ -40,7 +40,7 @@ npm run index / npm run index:check     # 结构改动后重建 / 交付前检�
 bash scripts/gate_check.sh <change>     # 归档前组合门禁
 ```
 
-- CI：`.github/workflows/quality-gate.yml`（push/PR 跑 gate + index:check；PR/nightly 跑 gate:full）；pre-commit 见 `.githooks/`，`npm run hooks:install` 启用。
+- CI：`.github/workflows/quality-gate.yml`（push/PR 跑 gate + index:check；PR/nightly 跑 gate:full）；`.githooks/`（pre-commit 敏感文件 + gate；commit-msg 校验提交信息），`npm run hooks:install` 启用。
 - 环境要求（Node 版本、hooks、浏览器路径、隔离后端端口）：`docs/engineering/reference/env-setup.md`。
 - 真实后端验收（consumption / 权限 / 计费 / 成员 / 凭证 / 信封必做）：`npm run smoke:backend`（自动起停隔离 Django + 非 mock Vite，串行跑 `tests/*_backend_smoke.mjs`）；隔离原则：临时 sqlite、不碰真实 DB、stub Celery、不触发付费生成。
 - 验证口径三态：**mock 验证 / 真实后端验证 / 未验证**；禁止“应该没问题”。
@@ -51,6 +51,7 @@ bash scripts/gate_check.sh <change>     # 归档前组合门禁
 - 契约 / 类型 / mock 细则——改 `src/api|types|mock` 时自动加载：`.claude/rules/frontend-contracts.md`
 - 视觉 / 令牌细则（含已定视觉方向、同品类参考）——改页面/组件/样式时自动加载：`.claude/rules/frontend-ui.md`
 - 生命周期细则（路由参数 / effect / `useRequest(manual)` / setSearchParams 闭包）——改 hooks/页面/路由时自动加载：`.claude/rules/frontend-lifecycle.md`
+- 代码风格 / 类型 / React / 提交规范——改 `src/**/*.ts(x)` 时自动加载：`.claude/rules/frontend-code-style.md`
 - 复盘根因——写新方案/规则前先读，防重蹈 8 大根因：`docs/engineering/rework-lessons.md`；完整证据（按章节检索）：`docs/engineering/frontend-rework-retrospective-2026-11.md`
 - Harness engineering 路线与落地对照——评估 harness 改造 / 防重复建设时读：`docs/engineering/harness-engineering.md`
 - 跨会话交接——长任务跨会话 / 上下文接近上限时用；新会话先查同目录相关交接：`docs/engineering/session-notes/TEMPLATE.md`

@@ -1,0 +1,25 @@
+#!/bin/sh
+# shortplayweb commit-msg：校验 Conventional Commits 首行（<type>(<scope>): <描述>）
+# 启用：npm run hooks:install
+set -eu
+
+msg_file="${1:-}"
+[ -n "$msg_file" ] && [ -f "$msg_file" ] || exit 0
+
+# 忽略注释行与空行，取第一条有效行；去掉 CRLF 的 \r（Windows 提交）
+subject=$(grep -v '^#' "$msg_file" | sed -e '/^[[:space:]]*$/d' | tr -d '\r' | head -n 1 || true)
+[ -n "$subject" ] || exit 0
+
+# git 自动生成的合并/回退/压缩提交直接放行
+case "$subject" in
+  Merge\ *|Revert\ \"*|fixup!\ *|squash!\ *) exit 0 ;;
+esac
+
+if ! printf '%s\n' "$subject" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert|archive)(\([a-z0-9][a-z0-9._/-]*(,[a-z0-9][a-z0-9._/-]*)*\))?!?: [^[:space:]].*'; then
+  echo "commit-msg: 提交信息首行不符合 Conventional Commits 规范：" >&2
+  echo "  $subject" >&2
+  echo "格式：<type>(<scope>): <描述>（scope 可省略；描述允许中文）" >&2
+  echo "允许类型：feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert|archive" >&2
+  echo "示例：feat(frontend-xxx): 消费新端点；fix(harness): 修正越界阻断" >&2
+  exit 1
+fi

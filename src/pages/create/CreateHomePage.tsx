@@ -193,7 +193,7 @@ export default function CreateHomePage() {
       if (creatorFlow) {
         // 后端同事务建单集 Episode 1；不依赖前端 ensureEpisodes，也不启动自动流水线
         message.success('短剧已创建，进入五步创作流程')
-        navigate(`/plays/${created.id}`, { state: { openFlow: true } })
+        void navigate(`/plays/${created.id}`, { state: { openFlow: true } })
         return
       }
       setBusy('正在建立分集…')
@@ -201,7 +201,7 @@ export default function CreateHomePage() {
       setBusy('正在启动流水线…')
       await playsApi.start(created.id)
       message.success('短剧已创建，正在生成大纲')
-      navigate(`/console/${created.id}`)
+      void navigate(`/console/${created.id}`)
     } catch (err) {
       if (created) { try { await playsApi.remove(created.id) } catch { /* ignore */ } }
       message.error(getErrorMessage(err, '创建失败'))
@@ -236,7 +236,7 @@ export default function CreateHomePage() {
             value={idea}
             disabled={!!busy}
             onChange={(e) => setIdea(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) generate(e) }}
+            onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) void generate(e) }}
             placeholder="描述你的故事，或从下方示例获得灵感……"
             aria-label="故事梗概"
             className="cr-dock__input"

@@ -83,6 +83,7 @@ export function PlaySettingsDrawer({ play, section, onClose, onSaved, canWrite =
   // 切换 section 或换剧时重置表单
   useEffect(() => {
     if (section) {
+      // oxlint-disable-next-line react/set-state-in-effect -- 切换 section 或换剧时把表单重置为该剧当前设置
       setValues(initialValues(play))
       setOutlineAction('keep')
     }
@@ -151,7 +152,7 @@ export function PlaySettingsDrawer({ play, section, onClose, onSaved, canWrite =
       onClose()
       // 选择了重新生成：跳到控制台让用户看到流水线状态
       if (showOutlineAction && outlineAction === 'regenerate') {
-        navigate(`/console/${play.id}`)
+        void navigate(`/console/${play.id}`)
       }
     } catch (e) {
       if (!isCurrentPlay(play.id)) return
@@ -288,7 +289,7 @@ export function PlaySettingsDrawer({ play, section, onClose, onSaved, canWrite =
             </>
           )}
 
-          <button type="button" className="ps-link" onClick={() => { onClose(); navigate(`/console/${play.id}`) }}>
+          <button type="button" className="ps-link" onClick={() => { onClose(); void navigate(`/console/${play.id}`) }}>
             去控制台管理生成内容 <ArrowRightOutlined />
           </button>
         </div>

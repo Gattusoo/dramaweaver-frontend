@@ -32,7 +32,7 @@ license: MIT
 
 ### 0b. 判断任务类型
 
-按文件类型的细则在 `.claude/rules/`（`frontend-contracts` / `frontend-ui` / `frontend-lifecycle`），读写匹配文件时自动加载，不需要手动读。先读：
+按文件类型的细则在 `.claude/rules/`（`frontend-contracts` / `frontend-ui` / `frontend-lifecycle` / `frontend-code-style`），读写匹配文件时自动加载，不需要手动读。先读：
 
 0. **会话交接**（若存在）：`ls docs/engineering/session-notes/`，与本次任务相关的 change 有交接文件就**先读**——里面是上个会话的决策、被否决的选项、blocked 原因和下一步，避免重新探索和重新讨论已定事项。随后跑 `npm run gate` 记下开工基线（区分"本来就有的告警"和"本会话引入的问题"——没有基线，收尾时无法证明是你弄坏的）。
 1. `CLAUDE.md`（项目地图：技术栈 / 架构约定 / 验证命令 / 规则指针）

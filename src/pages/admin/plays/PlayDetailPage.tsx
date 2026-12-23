@@ -17,7 +17,7 @@ import {
 import { Alert, App, Button, Card, Descriptions, Dropdown, Modal, Result, Skeleton, Space, Tabs, Tag, Tooltip } from 'antd'
 import type { MenuProps } from 'antd'
 import { isAxiosError } from 'axios'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { getErrorMessage } from '@/api/client'
 import { ensureEpisodes, playsApi } from '@/api/plays'
@@ -97,7 +97,10 @@ export default function PlayDetailPage() {
   const [flowRefreshToken, setFlowRefreshToken] = useState(0)
   // 晚到的异步结果只允许写回发起时的剧：切剧后旧请求返回不得在新剧上弹结果/跳转
   const playIdRef = useRef(playId)
-  playIdRef.current = playId
+  // 提交时同步当前剧 id：layout effect 在提交阶段同步执行，早于异步回调/微任务，避免旧请求守卫出现窗口
+  useLayoutEffect(() => {
+    playIdRef.current = playId
+  }, [playId])
   // 页面卸载后 playIdRef 不再更新；用 alive 标记把「离页」也判定为旧请求
   const aliveRef = useRef(true)
   const isCurrentPlay = (id: number) => aliveRef.current && id === playIdRef.current
@@ -116,6 +119,7 @@ export default function PlayDetailPage() {
   // 前进/后退切剧后 skeleton 卸载会让旧弹窗状态为新剧自动重开或显示上一部的结果
   useEffect(() => {
     aliveRef.current = true
+    // oxlint-disable-next-line react/set-state-in-effect -- 路由切到另一部剧时关闭页面级弹窗/抽屉并清掉上一部操作结果（同一路由组件不重挂载）
     setQuickConfigOpen(false)
     setSettingsSection(null)
     setRedoOpen(false)
@@ -177,7 +181,7 @@ export default function PlayDetailPage() {
     if (target?.scene != null) query.set('scene', String(target.scene))
     if (target?.shot != null) query.set('shot', String(target.shot))
     const qs = query.toString()
-    navigate(`/plays/${play.id}/episodes/${episodeId}${qs ? `?${qs}` : ''}`)
+    void navigate(`/plays/${play.id}/episodes/${episodeId}${qs ? `?${qs}` : ''}`)
   }
   const reviewPoint = REVIEW_POINT_OF[play.status]
   const reviewLabel = reviewPoint ? REVIEW_POINT_LABEL[reviewPoint] : '当前节点'
@@ -231,24 +235,26 @@ export default function PlayDetailPage() {
     // 剧设置保存走 PATCH /plays/（后端 manage 层 = owner）；editor/viewer 打开也只能 403，直接禁用
     { key: 'edit-production', icon: <EditOutlined />, label: '编辑制作规则', disabled: !canManage, onClick: () => setSettingsSection('production') },
     { type: 'divider' },
-    { key: 'access', icon: <SafetyCertificateOutlined />, label: '作品授权', onClick: () => navigate(`/plays/${play.id}/access`) },
+    { key: 'access', icon: <SafetyCertificateOutlined />, label: '作品授权', onClick: () => { void navigate(`/plays/${play.id}/access`) } },
   ]
   // 草稿还没有发布记录；已发布状态下主按钮就是「发布记录」，菜单里不再重复
   if (play.status !== 'DRAFT' && play.status !== 'PUBLISHED') {
-    moreItems.push({ key: 'publications', icon: <HistoryOutlined />, label: '发布记录', onClick: () => navigate(`/publications?play=${play.id}`) })
+    moreItems.push({ key: 'publications', icon: <HistoryOutlined />, label: '发布记录', onClick: () => { void navigate(`/publications?play=${play.id}`) } })
   }
   if (play.status !== 'DRAFT') {
     moreItems.push({ type: 'divider' })
     if (canReview || canPublish || play.status === 'PUBLISHED') {
-      moreItems.push({ key: 'console', icon: <PlayCircleOutlined />, label: '进入控制台', onClick: () => navigate(`/console/${play.id}`) })
+      moreItems.push({ key: 'console', icon: <PlayCircleOutlined />, label: '进入控制台', onClick: () => { void navigate(`/console/${play.id}`) } })
     }
     // 重做属 edit 层：只读成员进入控制台后弹窗也会被 gating，这里直接禁用入口
-    moreItems.push({ key: 'redo', icon: <RedoOutlined />, label: '重做', disabled: !canWrite, onClick: () => navigate(`/console/${play.id}?action=redo`) })
+    moreItems.push({ key: 'redo', icon: <RedoOutlined />, label: '重做', disabled: !canWrite, onClick: () => { void navigate(`/console/${play.id}?action=redo`) } })
   }
   moreItems.push(
     { type: 'divider' },
-    { key: 'save', icon: <SaveOutlined />, label: '保存版本', disabled: !canWrite || busy !== null, onClick: () => void save() },
-    { key: 'export', icon: <DownloadOutlined />, label: '导出项目', disabled: !canWrite || busy !== null, onClick: () => void exportProject() },
+    // oxlint-disable-next-line react/refs -- onClick 仅在点击时执行；save 内的 ref 守卫不在渲染期访问（oxlint 对象字面量误报）
+    { key: 'save', icon: <SaveOutlined />, label: '保存版本', disabled: !canWrite || busy !== null, onClick: () => { void save() } },
+    // oxlint-disable-next-line react/refs -- onClick 仅在点击时执行；exportProject 内的 ref 守卫不在渲染期访问（oxlint 对象字面量误报）
+    { key: 'export', icon: <DownloadOutlined />, label: '导出项目', disabled: !canWrite || busy !== null, onClick: () => { void exportProject() } },
   )
   if (canManage) {
     moreItems.push(
@@ -268,7 +274,7 @@ export default function PlayDetailPage() {
       await playsApi.start(play.id)
       if (!isCurrentPlay(play.id)) return
       message.success('已提交启动，请在生成控制台查看任务状态')
-      navigate(`/console/${play.id}`)
+      void navigate(`/console/${play.id}`)
     } catch (e) {
       if (!isCurrentPlay(play.id)) return
       message.error(<BillingErrorContent err={e} fallback="启动失败" />)
@@ -319,7 +325,7 @@ export default function PlayDetailPage() {
       await playsApi.remove(play.id)
       if (!isCurrentPlay(play.id)) return
       message.success('已删除')
-      navigate('/plays', { replace: true })
+      void navigate('/plays', { replace: true })
     } catch (e) {
       if (!isCurrentPlay(play.id)) return
       message.error(getErrorMessage(e, '删除失败'))

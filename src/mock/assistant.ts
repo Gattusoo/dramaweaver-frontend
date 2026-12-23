@@ -1427,6 +1427,7 @@ export const assistantRoutes: Record<string, (ctx: Ctx) => unknown> = {
       throw S.httpError(409, { detail: '目标内容已被修改，提案已过期', status: 'STALE' })
     }
     if (body?.redo && NO_REDO.has(pr.kind)) throw S.httpError(400, { detail: '该提案不支持应用并重做' })
+    // oxlint-disable-next-line typescript/switch-exhaustiveness-check -- mock 只实现这几种提案的落库效果，其余类型由后面的 default 兜底
     switch (pr.kind) {
       case 'SHOT_CREATE': {
         const sc = findScene(p, pr.target_scene)!

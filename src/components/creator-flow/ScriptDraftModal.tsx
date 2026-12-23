@@ -60,11 +60,12 @@ export function ScriptDraftModal({
   // 版本冲突后的 reload 不覆盖本地输入（只更新外部 data.version）。
   useEffect(() => {
     if (open && data) {
+      // oxlint-disable-next-line react/set-state-in-effect -- 打开弹窗或切换素材时从最新草稿初始化本地输入
       setDraft(data.draft ? clone(data.draft) : null)
       setError(undefined)
       setConflict(undefined)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- 只在打开或切换素材时初始化，版本更新不覆盖本地输入
   }, [open, data?.asset_id])
 
   if (!open) return null
@@ -344,6 +345,7 @@ export function ScriptImportModal({
 
   useEffect(() => {
     if (open) {
+      // oxlint-disable-next-line react/set-state-in-effect -- 打开弹窗时重置上一次的导入错误/阻塞项/移除确认
       setError(undefined)
       setBlockers([])
       setRemoval(undefined)

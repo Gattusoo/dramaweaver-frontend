@@ -30,7 +30,7 @@ export function AuthModal() {
       window.location.assign(target)
       return
     }
-    navigate(target, { replace: true })
+    void navigate(target, { replace: true })
   }
 
   const isPromote = mode === 'promote'

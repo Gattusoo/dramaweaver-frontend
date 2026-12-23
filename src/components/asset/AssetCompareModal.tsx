@@ -63,6 +63,7 @@ export function AssetCompareModal({ open, assetId, onClose }: AssetCompareModalP
   useEffect(() => {
     if (!open || !assetId) return
     let cancelled = false
+    // oxlint-disable-next-line react/set-state-in-effect -- 发起资产对比请求前重置版本/差异/错误（外部数据同步）
     setVersions(undefined)
     setAgainst(undefined)
     setDiff(undefined)

@@ -845,6 +845,7 @@ function checkHarnessIntegrity() {
     { path: '.claude/rules/frontend-contracts.md', label: '契约细则（API/类型/mock 路径门控）' },
     { path: '.claude/rules/frontend-ui.md', label: '视觉细则' },
     { path: '.claude/rules/frontend-lifecycle.md', label: '生命周期细则' },
+    { path: '.claude/rules/frontend-code-style.md', label: '代码风格与 TypeScript 基线细则' },
     { path: '.claude/agents/code-reviewer.md', label: '独立 reviewer 定义（干活/检查分离）' },
     { path: '.claude/settings.json', label: '权限 deny + hooks 配置' },
     { path: 'scripts/gate_check.sh', label: '归档组合门禁脚本' },
@@ -855,6 +856,7 @@ function checkHarnessIntegrity() {
     { path: 'docs/engineering/rework-lessons.md', label: '复盘根因（8 大根因防重蹈）' },
     { path: 'docs/engineering/reference/env-setup.md', label: '环境清单（新机器对照）' },
     { path: '.githooks/pre-commit', label: 'pre-commit hook（提交前跑 gate）' },
+    { path: '.githooks/commit-msg', label: 'commit-msg hook（Conventional Commits 校验）' },
     { path: '.github/workflows/quality-gate.yml', label: 'CI 质量门禁工作流' },
   ]
   const missing = []

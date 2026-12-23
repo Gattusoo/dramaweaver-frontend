@@ -21,7 +21,7 @@ export function useLogout() {
     }
     clear()
     // 不留在受限页：回到创作首页并弹登录卡提示重新登录
-    navigate('/create')
+    void navigate('/create')
     openAuth('scan', '/create')
   }
 }

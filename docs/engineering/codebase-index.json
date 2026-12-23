@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T09:54:54.803Z",
+  "generatedAt": "2026-12-23T10:01:42.772Z",
   "root": ".",
   "scope": "前端源码结构；不是后端 API 契约或测试通过证明",
   "entry": "src/main.tsx",
@@ -2389,8 +2389,8 @@
       ]
     },
     "src/components/asset/AssetCompareModal.tsx": {
-      "lines": 269,
-      "sha256": "64fc7210de1716503492b453692da6b66f92cd9302c1ee754c06976d420f4622",
+      "lines": 270,
+      "sha256": "ba742d6f6e5b7f0eff954a7271ee29a0bdac3facc2ae4a913422ccece90be4da",
       "exports": [
         {
           "name": "AssetCompareModalProps",
@@ -2823,8 +2823,8 @@
       "endpoints": []
     },
     "src/components/assistant/ApprovalInbox.tsx": {
-      "lines": 190,
-      "sha256": "db7d86e1d59f5775584e3ff43785689bd15598d2dc5be0285d5016e505c45103",
+      "lines": 191,
+      "sha256": "f82b8840945f1876e865eac51d901f1e24150575b80773cbfc36c496c53ca330",
       "exports": [
         {
           "name": "ApprovalInboxProps",
@@ -2832,7 +2832,7 @@
         },
         {
           "name": "ApprovalInbox",
-          "line": 63
+          "line": 64
         }
       ],
       "imports": [
@@ -2988,8 +2988,8 @@
       "endpoints": []
     },
     "src/components/assistant/gate.ts": {
-      "lines": 35,
-      "sha256": "144cafd545e0d14724ed03d29ca576229d7e2a324da38f5701e5d2d3c788fc07",
+      "lines": 36,
+      "sha256": "cf0682c20cbd19ea197520de66fe349e3bc970872cc2ae17e838ca20e8b924c8",
       "exports": [
         {
           "name": "useCanWrite",
@@ -3494,8 +3494,8 @@
       "endpoints": []
     },
     "src/components/assistant/ProposalCard.tsx": {
-      "lines": 488,
-      "sha256": "c315741b21c97f742e6b30eff85b5671a4c9503dc7fc09d787ef06e90ff8df4f",
+      "lines": 492,
+      "sha256": "469b6eb85f82ea2fd3518dbfbbfb6e307e4a2b1c743b96f6abceb3463f843fc4",
       "exports": [
         {
           "name": "ProposalCardProps",
@@ -3585,8 +3585,8 @@
       "endpoints": []
     },
     "src/components/assistant/ProposalPreviewModal.tsx": {
-      "lines": 230,
-      "sha256": "5fc9d177c582b1d0005aec55fec74b5368f316633d0ede8dfa83b6182c1ddc93",
+      "lines": 231,
+      "sha256": "938fb3235d591ead83247b95f95103085ea196f5e01171db2df4608c9b97c54b",
       "exports": [
         {
           "name": "ProposalPreviewModalProps",
@@ -3818,8 +3818,8 @@
       "endpoints": []
     },
     "src/components/assistant/TurnTraceModal.tsx": {
-      "lines": 186,
-      "sha256": "ac81fbb919dfb30f40d1994c4f8610052487e72c8d4f9a1d126ae40d748857b9",
+      "lines": 187,
+      "sha256": "4ad7d769d4bc617d196c4f40257882940e5cdfa77ca0d3b845f9773aae145055",
       "exports": [
         {
           "name": "TurnTraceModalProps",
@@ -4024,7 +4024,7 @@
     },
     "src/components/auth/AuthModal.tsx": {
       "lines": 53,
-      "sha256": "c5ae6f220864688b12661b94ccd76cd829aa6816cc46b345be03fb042b510ac9",
+      "sha256": "e439339e4be87307d416d23e006300135d05b645294da45fc104f5306f210b5f",
       "exports": [
         {
           "name": "AuthModal",
@@ -4320,8 +4320,8 @@
       "endpoints": []
     },
     "src/components/creator-flow/QuickModelConfigModal.tsx": {
-      "lines": 274,
-      "sha256": "becfadf652d91bec5246ab9a2b8d2cda3bc927e8b7e80aad91aad529d90c3f17",
+      "lines": 275,
+      "sha256": "404a02088bb6b2e43980056c30ba486dd9c64c51aa4e2421103ba8de62095db7",
       "exports": [
         {
           "name": "QuickModelConfigModalProps",
@@ -4417,8 +4417,8 @@
       "endpoints": []
     },
     "src/components/creator-flow/ScriptDraftModal.tsx": {
-      "lines": 438,
-      "sha256": "c5417965454818a34449dc4630e1d00ed816610760a0243b49e88bf8376feb32",
+      "lines": 440,
+      "sha256": "d7990489b0afc609cfbe590e737a8dce9dae3ddde506a2e0c582e34b127bd6e9",
       "exports": [
         {
           "name": "ScriptDraftModal",
@@ -4426,7 +4426,7 @@
         },
         {
           "name": "ScriptImportModal",
-          "line": 325
+          "line": 326
         }
       ],
       "imports": [
@@ -5130,7 +5130,7 @@
     },
     "src/components/work/WorkCard.tsx": {
       "lines": 113,
-      "sha256": "94c29f6034213157e95d2bac410925b8f9867aeda12611f7d8643df556928150",
+      "sha256": "2615ae90682c91cbed0b3478e136e9d917d2c201b9ecbaed7bed19023f6dd927",
       "exports": [
         {
           "name": "WorkCardProps",
@@ -5293,7 +5293,7 @@
     },
     "src/hooks/useAssistantSession.ts": {
       "lines": 1074,
-      "sha256": "1bbcc9c37edf7d16f96fe34f8af12fff2a93ddb8fa37fc75a5edfec7e24113b8",
+      "sha256": "0a97522997c82c57272ab0142c577c409f3348d3725be06a1e9a3eea4dc2c8da",
       "exports": [
         {
           "name": "PendingQuestions",
@@ -5402,8 +5402,8 @@
       "endpoints": []
     },
     "src/hooks/useCreatorFlow.ts": {
-      "lines": 178,
-      "sha256": "a1ca42920173f5d4233963a7c6a7cc7878490dc5756912c5d9fa5f3eed007f51",
+      "lines": 182,
+      "sha256": "25956a30fd051e260a576f836f8071a5db549be68f3ceee708b57dd25df57b1f",
       "exports": [
         {
           "name": "useCreatorFlow",
@@ -5503,7 +5503,7 @@
     },
     "src/hooks/useLogout.ts": {
       "lines": 28,
-      "sha256": "cbc3c211706fbfbf02a5e849359b59981c3f92a7b8cd687a540db48b28a47b10",
+      "sha256": "f0fb4b571129c82382bfc17775558b87fece95645a1ac27c2e7e5c2f1e9b33b4",
       "exports": [
         {
           "name": "useLogout",
@@ -5548,8 +5548,8 @@
       "endpoints": []
     },
     "src/hooks/useRequest.ts": {
-      "lines": 78,
-      "sha256": "717c9944f6b00277d591236dae5903669f132a3bb53088394d279d7ae8abccad",
+      "lines": 83,
+      "sha256": "0f8c1984090aa60fb5225ac3f5cac4c171c9957a261f2fb99ec5f8865b8860ed",
       "exports": [
         {
           "name": "UseRequestOptions",
@@ -5640,7 +5640,7 @@
     },
     "src/layouts/MainLayout.tsx": {
       "lines": 298,
-      "sha256": "a895f78b84924aaef1145cfc2791f95c83c5cfe5911f84bfff8b55a26a08effc",
+      "sha256": "e6dca8260d8d21ce72393f3cb1bf71a8558aa424b7d7192ca62e19cc06222417",
       "exports": [
         {
           "name": "MainLayout",
@@ -5936,8 +5936,8 @@
       "endpoints": []
     },
     "src/mock/assistant.ts": {
-      "lines": 1574,
-      "sha256": "f74380f4a4bd45c34d18373df62ac4243b8a37914df6f2a0c52df62d03b52a39",
+      "lines": 1575,
+      "sha256": "5a2903bc9e9e85d146e506daadcc856b074a87afb94740922963483a149c3b61",
       "exports": [
         {
           "name": "assistantRoutes",
@@ -7126,7 +7126,7 @@
     },
     "src/pages/admin/episodes/EpisodeEditorPage.tsx": {
       "lines": 329,
-      "sha256": "3ecac03cdb398419f2f8249c92dccf6897a3b6e73671ba3725db4cdf8d8c56e2",
+      "sha256": "75ff55fede4456080cff48529926f4c3d86d86bbffe1f4d215d26042604166a1",
       "exports": [
         {
           "name": "EpisodeEditorPage",
@@ -7321,8 +7321,8 @@
       "endpoints": []
     },
     "src/pages/admin/episodes/ScriptVersionsDrawer.tsx": {
-      "lines": 505,
-      "sha256": "50a3bb6553533e76c0b78ffd253b50c2ce45b5633e7694aa43ccd975e2f32a72",
+      "lines": 506,
+      "sha256": "1c504737c2b65cb18a50aa63bcd663d0d66f69a9291442b417d0ded597e98789",
       "exports": [
         {
           "name": "ScriptVersionsDrawerProps",
@@ -7732,8 +7732,8 @@
       "endpoints": []
     },
     "src/pages/admin/plays/CharacterList.tsx": {
-      "lines": 177,
-      "sha256": "e64112fa5c04c1bda1702255a1522ec84b52aa3f08ea384e518e5df4278ef678",
+      "lines": 178,
+      "sha256": "5086a02f5ef3d5d289c36f2997c1a1553bb50eabeb2dbd491c481e3d99010b9a",
       "exports": [
         {
           "name": "CharacterListProps",
@@ -7939,8 +7939,8 @@
       "endpoints": []
     },
     "src/pages/admin/plays/ImportPlayModal.tsx": {
-      "lines": 197,
-      "sha256": "85f166cb35e52789fe716a2fb0179b2449f8253264b5dd5935f76130c07fb0d5",
+      "lines": 198,
+      "sha256": "1ad6411696eef17947405fe06d33c0b4d94ac4cfe7be33b31eacfb26226c65e1",
       "exports": [
         {
           "name": "ImportPlayModalProps",
@@ -8008,7 +8008,7 @@
     },
     "src/pages/admin/plays/MyInvitationsCard.tsx": {
       "lines": 73,
-      "sha256": "72e686aae4c867d4e4216d099a05174bac7c85815a7c6ef1a2b7b6a81702d60c",
+      "sha256": "608683b040c33325711426633565e8a120a738f526d0a97eae6b5ce889737462",
       "exports": [
         {
           "name": "MyInvitationsCard",
@@ -8214,8 +8214,8 @@
       "endpoints": []
     },
     "src/pages/admin/plays/PlayDetailPage.tsx": {
-      "lines": 703,
-      "sha256": "1f0ca5aec53206568abc78ceffc254af5c8c50814da0f002ac5fb596b4609078",
+      "lines": 709,
+      "sha256": "513f3a5fa08aa5b2e45ddee9fcb16fb859ded89c024189a7922031994b0812c7",
       "exports": [
         {
           "name": "PlayDetailPage",
@@ -8415,7 +8415,7 @@
     },
     "src/pages/admin/plays/PlayListPage.tsx": {
       "lines": 257,
-      "sha256": "a3e5c756259d7f2d66c347416903514bed1171aebc01f67cdcb76c6e7bf2473e",
+      "sha256": "24fa8394cd315a9f7de82620d9fad9193ddcadba13c694d56b2bd887c1b5b483",
       "exports": [
         {
           "name": "PlayListPage",
@@ -8519,8 +8519,8 @@
       "endpoints": []
     },
     "src/pages/admin/plays/PlaySettingsDrawer.tsx": {
-      "lines": 313,
-      "sha256": "5773e8960d644bcb6e6dea9260e353d7608bd3366c492c9a364ca22a29556df2",
+      "lines": 314,
+      "sha256": "8d6f380ce98a3ffc43f724d0e22f3d4b1ed540749b0663b001f1bcb1aa3a25d8",
       "exports": [
         {
           "name": "PlaySettingsSection",
@@ -8710,7 +8710,7 @@
     },
     "src/pages/console/agent-configs/AgentConfigEditorPage.tsx": {
       "lines": 214,
-      "sha256": "6be35cf18ffe1ec7221b4569bec566f28a24d408b7efa0d93dacc2acd7b72914",
+      "sha256": "a58ce6118f961c0ee3a565a6c9150969cd5fa6635f1f99ac8cba3368179afa64",
       "exports": [
         {
           "name": "AgentConfigEditorPage",
@@ -8809,7 +8809,7 @@
     },
     "src/pages/console/agent-configs/AgentConfigListPage.tsx": {
       "lines": 133,
-      "sha256": "e7408926991992d852daf82b5eee7cee8c43338f4f7410da724854d51efdd464",
+      "sha256": "0f03babf233f0f01d597a95fe977c10e1da67a9638c97ec74dae4abf77c05672",
       "exports": [
         {
           "name": "AgentConfigListPage",
@@ -9109,8 +9109,8 @@
       "endpoints": []
     },
     "src/pages/console/ai-providers/ProviderCard.tsx": {
-      "lines": 181,
-      "sha256": "56db0ab241478f2a7de1cfeac9b6be0308d5228f13e6bfb02558344373e903ba",
+      "lines": 182,
+      "sha256": "9bec7689f88185e7caf3a2cd033cc9bd62682c2650349bc3ce488d19ced7686c",
       "exports": [
         {
           "name": "ProviderCardProps",
@@ -9279,7 +9279,7 @@
     },
     "src/pages/console/ai-providers/ProviderModelDrawer.tsx": {
       "lines": 733,
-      "sha256": "b2e651a937f181bcf6ebd0d46f6ca826ee2a6747d4580df5f251b18da23c1b41",
+      "sha256": "fe04ee20627b067333db4919ba0e7e88952d6d92e5407a99894750350a3273e6",
       "exports": [
         {
           "name": "ProviderModelDrawerProps",
@@ -9669,8 +9669,8 @@
       "endpoints": []
     },
     "src/pages/console/assistant/ToolMarketplacePage.tsx": {
-      "lines": 299,
-      "sha256": "ca44f82f7c6827edd53a1654c847c5746d7ff587edc496f4a6499a54075eb220",
+      "lines": 300,
+      "sha256": "5deb2ca9ce3dbce57cbbbe9eb38dc7c14116c6c1b96d4013b21e93864879a0e8",
       "exports": [
         {
           "name": "ToolMarketplacePage",
@@ -9998,7 +9998,7 @@
     },
     "src/pages/console/generation/ConsoleIndexPage.tsx": {
       "lines": 243,
-      "sha256": "afe03eea7a497163f2a479899b3e1d4a638a3e574996f6065f4f0446e8054684",
+      "sha256": "29c1bbfc4026d93f1b977a25db6570c23161dcb5ceeabdc1409a7fcc74ff7529",
       "exports": [
         {
           "name": "ConsoleIndexPage",
@@ -10685,8 +10685,8 @@
       "endpoints": []
     },
     "src/pages/console/generation/TaskRecoveryModal.tsx": {
-      "lines": 201,
-      "sha256": "3d8ba63dacef45335d6656b8ad0c4165a785c3fd87bf2d70e3c5cb591608e6ff",
+      "lines": 202,
+      "sha256": "0bee412f25f75e04c4fc462b9f4d9a45faac4dd2303b51521fbaeaf3322c3b83",
       "exports": [
         {
           "name": "TaskRecoveryModalProps",
@@ -10849,7 +10849,7 @@
     },
     "src/pages/create/CreateHomePage.tsx": {
       "lines": 510,
-      "sha256": "cec1ba54ce37c44394ebfe9e64151ae1a50885381153d3d74cea3614acb53dcf",
+      "sha256": "3fd7b99f331fb7e3e7194ead88eecf672308033cd9a9c990d28d39a01aad7fe3",
       "exports": [
         {
           "name": "CreateHomePage",

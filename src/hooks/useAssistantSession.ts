@@ -533,7 +533,7 @@ export function useAssistantSession(playId: number, initialSessionId: number | n
     onEvent: applyEvent,
     onTerminal: (sid) => realtimeFinalizeRef.current(sid),
     onFallback: (sid, cursor) => realtimeFallbackRef.current(sid, cursor),
-    onInterruptError: (detail) => toast.error(detail || '停止失败'),
+    onInterruptError: (detail) => { void toast.error(detail || '停止失败') },
   })
   const {
     connect: connectRealtime, disconnect: disconnectRealtime, interrupt: interruptRealtime,
@@ -581,7 +581,7 @@ export function useAssistantSession(playId: number, initialSessionId: number | n
   // 挂载即探测降级判据：运行中是否允许排队发送（不受开关限制，关闭时也要探测）
   useEffect(() => {
     let alive = true
-    probeRealtimeConfig().then((cfg) => {
+    void probeRealtimeConfig().then((cfg) => {
       if (alive) setRealtimeEnabled(cfg.enabled)
     })
     return () => {

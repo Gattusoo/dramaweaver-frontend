@@ -32,7 +32,7 @@ export function WorkCard({ play, reviewTo }: WorkCardProps) {
   const openStudio = (e: React.MouseEvent) => {
     e.preventDefault()
     e.stopPropagation()
-    navigate(`/studio/${play.id}`)
+    void navigate(`/studio/${play.id}`)
   }
 
   return (

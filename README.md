@@ -26,7 +26,7 @@ npm run visual:full     # 扩展路由视觉审计（写 test-results/visual-ful
 npm run visual:diff     # 与 tests/visual-baseline.json 比对（SHA + 灰度签名）；-- --update 接受新基线
 npm run contract:check  # 只读对比后端 serializer 字段与前端类型（后端仓库不可用时 SKIP）
 npm run index           # 结构改动后重建代码索引
-npm run hooks:install   # 启用 .githooks/pre-commit（敏感文件 + gate）
+npm run hooks:install   # 启用 .githooks（pre-commit 敏感文件 + gate；commit-msg 提交信息校验）
 ```
 
 CI：`.github/workflows/quality-gate.yml` 在 push/PR 跑 `gate` + `index:check`，PR 与 nightly 跑 `gate:full`。

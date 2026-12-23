@@ -305,7 +305,7 @@ export default function EpisodeEditorPage() {
         }}
         onRedo={() => {
           setEditingShot(null)
-          navigate(`/console/${play.id}?action=redo`)
+          void navigate(`/console/${play.id}?action=redo`)
         }}
       />
       <ScriptVersionsDrawer

@@ -151,7 +151,7 @@ export function ProviderModelDrawer({ provider, onClose, onChanged }: ProviderMo
     () => available
       .filter((m) => typeMatchAvailable(m) && keywordMatch(m.model_name, m.display_name))
       .sort((a, b) => (a.display_name || a.model_name).localeCompare(b.display_name || b.model_name, 'zh-CN')),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- 过滤辅助函数为渲染期定义，实际依赖值 typeFilter/keyword/typeOverrides 已列全
     [available, typeFilter, keyword, typeOverrides],
   )
 

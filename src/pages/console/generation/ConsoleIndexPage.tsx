@@ -95,7 +95,7 @@ export default function ConsoleIndexPage() {
   const review = groups.review
   const running = groups.running
   const tableRows = group === 'all' ? sorted : groups[group]
-  const go = (p: Play) => navigate(`/console/${p.id}`)
+  const go = (p: Play) => { void navigate(`/console/${p.id}`) }
   const first = loading && data.length === 0
 
   if (!first && data.length === 0) {
@@ -114,7 +114,7 @@ export default function ConsoleIndexPage() {
           onClose={() => setImportOpen(false)}
           onImported={(res) => {
             setImportOpen(false)
-            navigate(`/plays/${res.play_id}`, { state: { imported: true, importedRemote: res.assets_remote } })
+            void navigate(`/plays/${res.play_id}`, { state: { imported: true, importedRemote: res.assets_remote } })
           }}
         />
       </>
@@ -234,7 +234,7 @@ export default function ConsoleIndexPage() {
         onClose={() => setImportOpen(false)}
         onImported={(res) => {
           setImportOpen(false)
-          navigate(`/plays/${res.play_id}`, { state: { imported: true, importedRemote: res.assets_remote } })
+          void navigate(`/plays/${res.play_id}`, { state: { imported: true, importedRemote: res.assets_remote } })
         }}
       />
     </>

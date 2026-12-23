@@ -21,6 +21,7 @@ export function gateReason(play: Play): string | null {
 
 /** 按短剧状态给出快捷提示，比固定的三条更贴近当下要做的事 */
 export function quickPrompts(play: Play): string[] {
+  // oxlint-disable-next-line typescript/switch-exhaustiveness-check -- 只为三种暂停状态提供专属提示，其余状态统一走 default 通用提示
   switch (play.status) {
     case 'PAUSED_AT_OUTLINE':
       return ['检查大纲的节奏和钩子', '加强主线冲突', '每集结尾留一个悬念']

@@ -109,7 +109,7 @@ function AgentConfigEditor({ id }: { id: string }) {
         const created = await agentConfigApi.create(payload)
         message.success('配方已创建')
         setDirty(false)
-        navigate(`/agent-configs/${created.id}`, { replace: true })
+        void navigate(`/agent-configs/${created.id}`, { replace: true })
       } else {
         await agentConfigApi.update(configId, payload)
         message.success('配方已保存')
@@ -127,7 +127,7 @@ function AgentConfigEditor({ id }: { id: string }) {
     try {
       const copy = await agentConfigApi.clone(configId)
       message.success('已克隆')
-      navigate(`/agent-configs/${copy.id}`)
+      void navigate(`/agent-configs/${copy.id}`)
     } catch (e) {
       message.error(getErrorMessage(e, '克隆失败'))
     } finally {
@@ -139,7 +139,7 @@ function AgentConfigEditor({ id }: { id: string }) {
     try {
       await agentConfigApi.remove(configId)
       message.success('已删除')
-      navigate('/agent-configs', { replace: true })
+      void navigate('/agent-configs', { replace: true })
     } catch (e) {
       message.error(getErrorMessage(e, '删除失败'))
     }

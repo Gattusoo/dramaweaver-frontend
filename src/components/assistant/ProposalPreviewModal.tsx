@@ -52,6 +52,7 @@ export function ProposalPreviewModal({ proposal, onClose, onRegenerate }: Propos
 
   useEffect(() => {
     let alive = true
+    // oxlint-disable-next-line react/set-state-in-effect -- 发起预览请求前重置上一次预览与错误（外部数据同步）
     setPreview(null)
     setError(undefined)
     assistantApi

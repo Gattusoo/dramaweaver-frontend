@@ -40,6 +40,7 @@ function groupByRun(list: AssistantApproval[]): RunGroup[] {
 }
 
 function nonActionableNote(status: ApprovalStatus): string | null {
+  // oxlint-disable-next-line typescript/switch-exhaustiveness-check -- PENDING 是可操作状态无提示，其余状态逐一给出文案
   switch (status) {
     case 'EXPIRED':
       return '已过期，不可操作'

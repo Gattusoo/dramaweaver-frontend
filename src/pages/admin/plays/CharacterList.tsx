@@ -56,6 +56,7 @@ export function CharacterList({ playId, characters, onChanged, canWrite = true, 
   const [saving, setSaving] = useState(false)
   const saveSeqRef = useRef(0)
   // 换剧时关闭旧角色的编辑弹窗，避免把上一部的角色表单带到新剧
+  // oxlint-disable-next-line react/set-state-in-effect -- 换剧时重置编辑中角色（同一路由组件不重挂载）
   useEffect(() => { setEditing(null) }, [playId])
   // 声线目录对已认证创作者只读开放（后端 VoiceProfileViewSet.list），写仍限平台管理员
   const { data: voices = [] } = useRequest(() => voiceProfileApi.list())

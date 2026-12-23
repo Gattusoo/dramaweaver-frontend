@@ -248,7 +248,7 @@ export default function PlayListPage() {
         onClose={() => setImportOpen(false)}
         onImported={(res) => {
           setImportOpen(false)
-          navigate(`/plays/${res.play_id}`, { state: { imported: true, importedRemote: res.assets_remote } })
+          void navigate(`/plays/${res.play_id}`, { state: { imported: true, importedRemote: res.assets_remote } })
         }}
       />
     </>

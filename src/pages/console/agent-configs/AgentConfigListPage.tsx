@@ -25,7 +25,7 @@ export default function AgentConfigListPage() {
     try {
       const copy = await agentConfigApi.clone(cfg.id)
       message.success('已克隆，正在打开新配方')
-      navigate(`/agent-configs/${copy.id}`)
+      void navigate(`/agent-configs/${copy.id}`)
     } catch (e) {
       message.error(getErrorMessage(e, '克隆失败'))
     } finally {

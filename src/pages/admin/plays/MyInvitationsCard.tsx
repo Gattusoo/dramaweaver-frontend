@@ -29,7 +29,7 @@ export function MyInvitationsCard() {
       const result = await playsApi.acceptInvitation(inv.id)
       message.success(result.detail || '已加入作品')
       setData(invitations.filter((i) => i.id !== inv.id))
-      navigate(`/plays/${inv.play}`)
+      void navigate(`/plays/${inv.play}`)
     } catch (e) {
       message.error(getErrorMessage(e, '接受邀请失败'))
       void refresh()

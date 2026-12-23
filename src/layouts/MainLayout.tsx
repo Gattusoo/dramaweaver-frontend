@@ -97,7 +97,7 @@ function InboxRailItem({ phone = false }: { phone?: boolean }) {
                 <button
                   type="button"
                   className="sp-inbox__go"
-                  onClick={() => { setOpen(false); navigate(`/console/${p.id}`) }}
+                  onClick={() => { setOpen(false); void navigate(`/console/${p.id}`) }}
                 >
                   {rp ? REVIEW_ACTION[rp] ?? '去审核' : '去审核'}
                   <RightOutlined aria-hidden="true" />
@@ -163,7 +163,7 @@ export default function MainLayout() {
   // 未登录访客可浏览本布局（参照可灵：未登录能进看内容），但点创作/管理/设置等受限入口时弹登录
   const goNav = (to: string) => {
     if (!token) return openAuth('scan', to)
-    navigate(to)
+    void navigate(to)
   }
 
   // 平台管理员标记（后端 2026-11-16 退役全局角色）：只解锁管理入口，不赋予剧内业务权限
@@ -183,7 +183,7 @@ export default function MainLayout() {
         ...(isPhone ? [...(adminMenu ?? []), { type: 'divider' as const }] : []),
         { key: 'wallet', icon: <WalletOutlined />, label: '钱包', onClick: () => goNav('/wallet') },
         { key: 'settings', icon: <SettingOutlined />, label: '账号设置', onClick: () => goNav('/settings') },
-        { key: 'logout', icon: <LogoutOutlined />, label: '退出登录', danger: true, onClick: logout },
+        { key: 'logout', icon: <LogoutOutlined />, label: '退出登录', danger: true, onClick: () => { void logout() } },
       ]
     : [
         // 未登录访客：手机号验证码登录（首次自动注册），单一入口

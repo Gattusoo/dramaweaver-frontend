@@ -1,7 +1,7 @@
 import { CheckCircleOutlined, ClockCircleOutlined, ExclamationCircleOutlined, EyeOutlined, MinusCircleOutlined, RightOutlined, ThunderboltOutlined } from '@ant-design/icons'
 import { App, Button, Space, Tag } from 'antd'
 import { isAxiosError } from 'axios'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { assistantApi } from '@/api/assistant'
 import { getErrorMessage } from '@/api/client'
 import { assetApi } from '@/api/plays'
@@ -184,7 +184,10 @@ export function ProposalCard({
   const confirmingRef = useRef(false)
   // await 期间提案可能已被应用/丢弃/过期；回调恢复后以最新状态为准
   const statusRef = useRef(p.status)
-  statusRef.current = p.status
+  // 提交时同步最新状态：layout effect 早于异步回调/微任务，避免在 passive effect 前读到旧状态
+  useLayoutEffect(() => {
+    statusRef.current = p.status
+  }, [p.status])
   useEffect(() => {
     mountedRef.current = true
     return () => {
@@ -196,6 +199,7 @@ export function ProposalCard({
   useEffect(() => {
     if (!needsCostPreview) return
     let alive = true
+    // oxlint-disable-next-line react/set-state-in-effect -- 发起费用预览请求前重置费用门控状态（外部数据同步）
     setCostGate(null)
     setCostGateFailed(false)
     assistantApi

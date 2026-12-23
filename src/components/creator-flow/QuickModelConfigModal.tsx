@@ -43,7 +43,8 @@ export function QuickModelConfigModal({
   const user = useAuthStore((s) => s.user)
   // 加载失败必须可见：配方列表失败时静默当「无默认配方」会在保存时覆盖已有模型
   const providersReq = useRequest(() => aiProviderApi.list())
-  const providers = providersReq.data ?? []
+  // 稳定引用：每次渲染 `?? []` 会生成新数组，导致依赖 providers 的 useMemo/useEffect 每渲染重跑
+  const providers = useMemo(() => providersReq.data ?? [], [providersReq.data])
   const configsReq = useRequest(() => agentConfigApi.list())
   const configs = configsReq.data
   const providersLoading = providersReq.loading

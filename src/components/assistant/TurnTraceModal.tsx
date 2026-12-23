@@ -128,6 +128,7 @@ export function TurnTraceModal({ open, sessionId, recordId, onClose }: TurnTrace
   useEffect(() => {
     if (!open || recordId == null) return
     let alive = true
+    // oxlint-disable-next-line react/set-state-in-effect -- 发起轨迹请求前重置加载态/错误/旧数据（外部数据同步）
     setLoading(true)
     setError(undefined)
     setData(undefined)

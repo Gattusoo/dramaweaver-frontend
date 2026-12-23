@@ -75,7 +75,7 @@ OpenAI 的表述是 **“Humans steer. Agents execute.”**：人负责方向与
 
 ### P0：把已有门禁变成不可绕过（已完成）
 
-1. **接 CI / pre-commit**：`.github/workflows/quality-gate.yml` 在 push/PR 跑 `gate` + `index:check`，PR/nightly 跑 `gate:full`；`.githooks/pre-commit` 用 `npm run hooks:install` 启用，提交前跑 `gate`（含索引新鲜度）并阻断敏感文件。
+1. **接 CI / pre-commit**：`.github/workflows/quality-gate.yml` 在 push/PR 跑 `gate` + `index:check`，PR/nightly 跑 `gate:full`；`.githooks/pre-commit` + `.githooks/commit-msg` 用 `npm run hooks:install` 启用，提交前跑 `gate`（含索引新鲜度）并阻断敏感文件，commit-msg 校验 Conventional Commits 首行。
 2. **扩展 `quality_gate.mjs` 的确定性检查**：
    - hex + rgba 颜色字面量都统计；`--strict-colors` 同样作用于 rgba。
    - 文档相对链接存在性（`docs/**`、`.claude/skills|rules|agents`、`CLAUDE.md`、`README.md`、`PROGRESS.md`）。

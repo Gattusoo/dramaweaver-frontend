@@ -31,6 +31,7 @@ export function TaskRecoveryModal({ open, task, onClose, onDone }: TaskRecoveryM
 
   useEffect(() => {
     if (!open) return
+    // oxlint-disable-next-line react/set-state-in-effect -- 打开/切换任务时重置上一次恢复令牌/确认状态/错误
     setIssued(undefined)
     setManualToken('')
     setManualMode(false)

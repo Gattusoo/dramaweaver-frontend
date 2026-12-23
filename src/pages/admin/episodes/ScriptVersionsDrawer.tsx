@@ -139,6 +139,7 @@ export function ScriptVersionsDrawer({ open, playId, episodeNumber, canWrite, on
   }, [playId, episodeNumber])
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- 抽屉打开时触发版本列表请求，load 内同步置加载态（外部数据同步）
     if (open) void load()
   }, [open, load])
 

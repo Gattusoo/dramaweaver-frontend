@@ -41,6 +41,7 @@ export function ProviderCard({ provider: p, rank, circuit, live, canManage, canU
   // 模型被停用/删除后，本地下拉选择不能继续指向失效 id（后端按 is_active 查询会 400 model_not_found）
   useEffect(() => {
     if (testModelId === undefined) return
+    // oxlint-disable-next-line react/set-state-in-effect -- 模型被停用/删除后清掉失效的下拉选择，避免按失效 id 提交 400
     if (!p.models.some((m) => m.id === testModelId && m.is_active !== false)) setTestModelId(undefined)
   }, [p.models, testModelId])
   const s = live?.stats

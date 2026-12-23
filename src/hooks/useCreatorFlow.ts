@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { flowApi } from '@/api/flow'
 import type {
   FlowResponse,
@@ -41,10 +41,13 @@ export function useCreatorFlow(playId: number, initialEpisodeId?: number | null)
   const seqRef = useRef(0)
   const abortRef = useRef<AbortController | null>(null)
   const flowRef = useRef<FlowResponse | undefined>(undefined)
-  flowRef.current = flow
   // 当前请求上下文，用于回调里判断是否仍对应当前视图
   const ctxRef = useRef<FlowRequestState>({ playId, episodeId })
-  ctxRef.current = { playId, episodeId }
+  // 渲染期不写 ref：在 layout effect 中同步最新 flow 与请求上下文（提交时同步更新，早于轮询/异步回调）
+  useLayoutEffect(() => {
+    flowRef.current = flow
+    ctxRef.current = { playId, episodeId }
+  }, [flow, playId, episodeId])
 
   const isCurrent = (seq: number) => seq === seqRef.current
 
@@ -79,11 +82,12 @@ export function useCreatorFlow(playId: number, initialEpisodeId?: number | null)
 
   // play/episode 变化：清空旧状态并重新加载；卸载时取消请求
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- play/episode 变化时清空旧状态并重新加载（外部数据同步）
     setFlow(undefined)
     setError(undefined)
     void load()
     return cancelInFlight
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- playId/episodeId 驱动重载；load/cancelInFlight 为稳定回调
   }, [playId, episodeId])
 
   // 有 running 步骤才轮询；终态自动停止。定时器与生命周期绑定，卸载即清理。

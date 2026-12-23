@@ -39,6 +39,7 @@ export function ImportPlayModal({ open, onClose, onImported }: ImportPlayModalPr
 
   useEffect(() => {
     if (!open) return
+    // oxlint-disable-next-line react/set-state-in-effect -- 每次打开弹窗重置上一次导入文件/预检/错误状态
     setFile(undefined)
     setFileList([])
     setReport(undefined)
