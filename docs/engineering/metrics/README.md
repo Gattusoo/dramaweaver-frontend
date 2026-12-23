@@ -26,3 +26,4 @@
 | 日期 | hex 绕过 | rgba 绕过 | 白名单 | 联调债 | 未归档 | tasks | 备注 |
 |---|---|---|---|---|---|---|---|
 | 2026-12-06 | 92 | 89 | 4 | 18 | 3 | 180/342 | harness 19 轮落地后首条基线；smoke:backend 4/6（billing/credentials 债已立项 frontend-backend-smoke-debt） |
+| 2026-12-23 | 91 | 89 | 4 | 5 | 0 | 69/152 | harness 效益评估基线（`docs/engineering/harness-benefit-evaluation-2026-12.md`）；gate 2.2s；smoke:backend 最近全量 20/20（12-19，1024/1024，457s） |
