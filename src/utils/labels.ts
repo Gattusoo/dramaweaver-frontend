@@ -13,6 +13,7 @@ import type {
   WalletEntryStatus,
   WalletEntryType,
 } from '@/types/models'
+import { firstGrapheme } from './text'
 
 type Options<T extends string> = { value: T; label: string }[]
 
@@ -167,9 +168,9 @@ export function episodeProgress(play: { episodes: { status: string }[]; total_ep
   return Math.min(100, Math.round((completedEpisodes(play) / total) * 100))
 }
 
-/** 字符串首字（按码点取）：`str.slice(0, 1)` 会把扩展平面字符（emoji、CJK 扩展 B 等）切成半个代理对，渲染成 U+FFFD */
+/** 字符串首字（按字素取，委托 firstGrapheme）：避免 slice 切半代理对，也避免把组合 emoji 拆散 */
 export function initialChar(s: string): string {
-  return Array.from(s)[0] ?? ''
+  return firstGrapheme(s)
 }
 
 /** 时长 → 展示文本：不足 1 分钟用「12s / 12.5s」，否则 mm:ss（先取整再拆分，避免 119.5s 显示成 1:60）；空值返回 null */

@@ -46,7 +46,9 @@ export function LicenseTag({ asset }: { asset: LibraryAsset }) {
 
 /** 由名称生成稳定的装饰波形柱高 */
 function bars(key: string, n: number) {
-  let seed = [...key].reduce((a, c) => a + c.charCodeAt(0), 11)
+  let seed = 11
+  // 仅作装饰性稳定种子（非展示切分），按 code point 累加保持原视觉结果
+  for (const c of key) seed += c.charCodeAt(0)
   return Array.from({ length: n }, () => {
     seed = (seed * 9301 + 49297) % 233280
     return 20 + (seed / 233280) * 80

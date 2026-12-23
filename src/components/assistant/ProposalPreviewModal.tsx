@@ -2,6 +2,7 @@ import { Alert, Descriptions, Modal, Skeleton, Table } from 'antd'
 import { useEffect, useState } from 'react'
 import { assistantApi } from '@/api/assistant'
 import { getErrorMessage } from '@/api/client'
+import { formatText } from '@/utils/text'
 import { IMPACT_TYPE_LABEL, canRedo } from './labels'
 import type { AssistantProposal, CostBreakdownItem, ProposalPreview, RawCostBreakdownItem } from '@/types/assistant'
 
@@ -15,8 +16,7 @@ export interface ProposalPreviewModalProps {
 /** 字段值 → 展示文本（null/undefined → —，对象/数组 JSON 化） */
 const show = (v: unknown) => {
   if (v == null) return '—'
-  if (typeof v === 'object') return JSON.stringify(v)
-  return String(v)
+  return formatText(v, '—')
 }
 
 /** 后端两种 breakdown 形状归一化：redo_* 用 asset_type/unit_cost；

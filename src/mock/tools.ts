@@ -1,5 +1,6 @@
 // Mock 工具注册表与市场（对齐 backend ToolRegistry / ToolReviewLog / ToolRating 契约）
 import type { ToolRegistryEntry, ToolReviewAction, ToolType } from '@/types/assistant'
+import { formatScalar } from '@/utils/text'
 import { state as S } from './adapter'
 import { sessionUser } from './billing'
 import { ago } from './seed'
@@ -211,7 +212,7 @@ function checkSchema(schema: unknown) {
   if (required != null) {
     if (!Array.isArray(required)) fail(400, 'input_schema.required 应为数组')
     for (const key of required as unknown[]) {
-      if (typeof key !== 'string' || !(key in props)) fail(400, `required 中的 ${String(key)} 未在 properties 声明`)
+      if (typeof key !== 'string' || !(key in props)) fail(400, `required 中的 ${formatScalar(key, '?')} 未在 properties 声明`)
     }
   }
   return s
@@ -272,7 +273,7 @@ const SAMPLE_VALUE: Record<string, unknown> = { string: 'text', number: 0, integ
 function sampleFor(prop: unknown) {
   const type = prop && typeof prop === 'object' && !Array.isArray(prop) ? (prop as Record<string, unknown>).type : undefined
   const key = Array.isArray(type) ? type[0] : type
-  return SAMPLE_VALUE[String(key)] ?? 'text'
+  return SAMPLE_VALUE[formatScalar(key, '')] ?? 'text'
 }
 
 function renderDocs(tool: MockTool) {
@@ -294,7 +295,7 @@ function renderDocs(tool: MockTool) {
     lines.push('## 参数', '', '| 名称 | 类型 | 必填 |', '|---|---|---|')
     for (const [name, prop] of Object.entries(props)) {
       const raw = prop && typeof prop === 'object' && !Array.isArray(prop) ? prop.type ?? '-' : '-'
-      const type = Array.isArray(raw) ? raw.join('|') : String(raw)
+      const type = Array.isArray(raw) ? raw.map((item) => formatScalar(item, '-')).join('|') : formatScalar(raw, '-')
       lines.push(`| \`${name}\` | ${type} | ${required.includes(name) ? '是' : '否'} |`)
     }
     lines.push('')

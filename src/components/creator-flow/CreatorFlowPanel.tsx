@@ -27,6 +27,7 @@ import type {
 } from '@/types/creatorFlow'
 import { AssetDownloadButton } from '@/components/asset/AssetDownloadButton'
 import { CHARACTER_ROLE_LABEL } from '@/utils/labels'
+import { formatScalar, formatText } from '@/utils/text'
 import { ScriptDraftModal, ScriptImportModal } from './ScriptDraftModal'
 import './creator-flow.css'
 
@@ -70,12 +71,12 @@ function itemLabel(item: unknown): string {
   if (typeof item === 'object' && item !== null) {
     const rec = item as Record<string, unknown>
     if ('dialogue' in rec) {
-      const text = String(rec.dialogue ?? '')
-      return `SC${String(rec.scene_number ?? '?')}「${text.length > 10 ? `${text.slice(0, 10)}…` : text}」`
+      const text = formatScalar(rec.dialogue, '')
+      return `SC${formatScalar(rec.scene_number, '?')}「${text.length > 10 ? `${text.slice(0, 10)}…` : text}」`
     }
-    return String(rec.name ?? rec.id ?? JSON.stringify(rec))
+    return formatScalar(rec.name, '') || formatScalar(rec.id, '') || formatText(rec, '—')
   }
-  return String(item)
+  return formatScalar(item, '—')
 }
 
 /** 把后端 blockers/warnings 的 refs（形状随 code 变化）转成可读 chip；镜头 refs 可深链到分集编辑器。 */
@@ -94,10 +95,10 @@ function refChips(blocker: FlowBlocker, shotNumbers: Map<number, number>): RefCh
         return [{ label: shotLabel(Number(value)), target: { shot: Number(value) } }]
       }
       if (key === 'scenes' && Array.isArray(value)) {
-        return value.map((n) => ({ label: `第 ${String(n)} 场` }))
+        return value.map((n) => ({ label: `第 ${formatScalar(n, '?')} 场` }))
       }
       if (key === 'scene') {
-        return [{ label: `场景 ${String(value)}` }]
+        return [{ label: `场景 ${formatScalar(value, '?')}` }]
       }
       if (key === 'episode') {
         return [{ label: '本集', target: {} }]
@@ -105,7 +106,7 @@ function refChips(blocker: FlowBlocker, shotNumbers: Map<number, number>): RefCh
       if (Array.isArray(value)) {
         return value.map((item) => ({ label: itemLabel(item) }))
       }
-      return [{ label: String(value) }]
+      return [{ label: formatText(value, '—') }]
     })
   }
   return []

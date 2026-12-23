@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { AudioWaveform } from '@/components/asset/AudioWaveform'
 import type { VoiceProfile } from '@/types/models'
 import { GENDER_LABEL } from '@/utils/labels'
+import { firstGrapheme, formatText } from '@/utils/text'
 
 /** 声线被哪些角色使用（由短剧角色反查，后端没有直接的统计接口） */
 export interface VoiceBinding {
@@ -32,7 +33,7 @@ export function VoiceCard({ voice: v, providerName, bindings, onEdit, onDelete, 
     <article className={`sp-voice sp-voice--${v.gender.toLowerCase()}`} aria-label={`声线 ${v.name}`}>
       <header className="sp-voice__head">
         <span className="sp-voice__avatar" aria-hidden="true">
-          {[...v.name][0]}
+          {firstGrapheme(v.name)}
         </span>
         <div className="sp-voice__title">
           <h3 className="sp-voice__name">{v.name}</h3>
@@ -77,7 +78,7 @@ export function VoiceCard({ voice: v, providerName, bindings, onEdit, onDelete, 
             <dd className="sp-voice__params">
               {params.map(([k, val]) => (
                 <span key={k} className="sp-voice__param sp-num">
-                  {PARAM_LABEL[k] ?? k} {String(val)}
+                  {PARAM_LABEL[k] ?? k} {formatText(val, '—')}
                 </span>
               ))}
             </dd>

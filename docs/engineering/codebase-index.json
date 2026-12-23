@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-23T11:21:42.121Z",
+  "generatedAt": "2026-12-23T12:50:50.778Z",
   "root": ".",
   "scope": "前端源码结构；不是后端 API 契约或测试通过证明",
   "entry": "src/main.tsx",
   "router": "src/router/index.tsx",
   "summary": {
-    "sourceFiles": 208,
-    "reachableSourceFiles": 205,
+    "sourceFiles": 209,
+    "reachableSourceFiles": 206,
     "routeEntries": 39,
     "pageRoutes": 33,
     "redirectRoutes": 4,
@@ -2389,16 +2389,16 @@
       ]
     },
     "src/components/asset/AssetCompareModal.tsx": {
-      "lines": 270,
-      "sha256": "ba742d6f6e5b7f0eff954a7271ee29a0bdac3facc2ae4a913422ccece90be4da",
+      "lines": 271,
+      "sha256": "433b5c14295fda912a80c6e62c2ea1046135615df3df193602329133e6f07575",
       "exports": [
         {
           "name": "AssetCompareModalProps",
-          "line": 44
+          "line": 45
         },
         {
           "name": "AssetCompareModal",
-          "line": 55
+          "line": 56
         }
       ],
       "imports": [
@@ -2458,9 +2458,14 @@
           "line": 16
         },
         {
+          "specifier": "@/utils/text",
+          "resolved": "src/utils/text.ts",
+          "line": 17
+        },
+        {
           "specifier": "./ImageViewer",
           "resolved": "src/components/asset/ImageViewer.tsx",
-          "line": 17
+          "line": 18
         }
       ],
       "dependencies": [
@@ -2470,7 +2475,8 @@
         "src/components/ui/StatusBadge.tsx",
         "src/types/assetOptimization.ts",
         "src/utils/labels.ts",
-        "src/utils/media.ts"
+        "src/utils/media.ts",
+        "src/utils/text.ts"
       ],
       "unresolvedImports": [],
       "externalDependencies": [
@@ -2669,8 +2675,8 @@
       "endpoints": []
     },
     "src/components/asset/AudioWaveform.tsx": {
-      "lines": 95,
-      "sha256": "682c7a8a65bb2710402885e119755803debcee47c90ded250fca107adc2d5a21",
+      "lines": 97,
+      "sha256": "bdbb9e2778ed645d220f2d7ebfb1b47a662b77c2aadec6e94257199fb053244a",
       "exports": [
         {
           "name": "AudioWaveformProps",
@@ -2678,7 +2684,7 @@
         },
         {
           "name": "AudioWaveform",
-          "line": 27
+          "line": 29
         }
       ],
       "imports": [
@@ -3172,52 +3178,52 @@
       "endpoints": []
     },
     "src/components/assistant/labels.ts": {
-      "lines": 206,
-      "sha256": "26b2063861661f0b350dc2111fd832b2162116d59c83ac28416fd29c23e68429",
+      "lines": 207,
+      "sha256": "494143b4facc652655e0a7ba4a22fc69d439907f34545bcd471bbba3e2a76536",
       "exports": [
         {
           "name": "rememberToolCategories",
-          "line": 7
+          "line": 8
         },
         {
           "name": "toolLabel",
-          "line": 14
+          "line": 15
         },
         {
           "name": "PROPOSAL_KIND_LABEL",
-          "line": 106
+          "line": 107
         },
         {
           "name": "GENERATION_ACTION_LABEL",
-          "line": 120
+          "line": 121
         },
         {
           "name": "fieldText",
-          "line": 144
+          "line": 145
         },
         {
           "name": "proposalShape",
-          "line": 156
+          "line": 157
         },
         {
           "name": "HIDDEN_FIELDS",
-          "line": 164
+          "line": 165
         },
         {
           "name": "PROPOSAL_STATUS_META",
-          "line": 166
+          "line": 167
         },
         {
           "name": "FIELD_LABEL",
-          "line": 174
+          "line": 175
         },
         {
           "name": "IMPACT_TYPE_LABEL",
-          "line": 193
+          "line": 194
         },
         {
           "name": "canRedo",
-          "line": 205
+          "line": 206
         }
       ],
       "imports": [
@@ -3230,11 +3236,17 @@
           "specifier": "@/utils/labels",
           "resolved": "src/utils/labels.ts",
           "line": 2
+        },
+        {
+          "specifier": "@/utils/text",
+          "resolved": "src/utils/text.ts",
+          "line": 3
         }
       ],
       "dependencies": [
         "src/types/assistant.ts",
-        "src/utils/labels.ts"
+        "src/utils/labels.ts",
+        "src/utils/text.ts"
       ],
       "unresolvedImports": [],
       "externalDependencies": [],
@@ -3586,11 +3598,11 @@
     },
     "src/components/assistant/ProposalPreviewModal.tsx": {
       "lines": 231,
-      "sha256": "938fb3235d591ead83247b95f95103085ea196f5e01171db2df4608c9b97c54b",
+      "sha256": "9cce7340f114db60072346c64e4afc7d0a04ca8834553c254a2016e7ff3a755d",
       "exports": [
         {
           "name": "ProposalPreviewModalProps",
-          "line": 8
+          "line": 9
         },
         {
           "name": "ProposalPreviewModal",
@@ -3619,21 +3631,27 @@
           "line": 4
         },
         {
+          "specifier": "@/utils/text",
+          "resolved": "src/utils/text.ts",
+          "line": 5
+        },
+        {
           "specifier": "./labels",
           "resolved": "src/components/assistant/labels.ts",
-          "line": 5
+          "line": 6
         },
         {
           "specifier": "@/types/assistant",
           "resolved": "src/types/assistant.ts",
-          "line": 6
+          "line": 7
         }
       ],
       "dependencies": [
         "src/api/assistant.ts",
         "src/api/client.ts",
         "src/components/assistant/labels.ts",
-        "src/types/assistant.ts"
+        "src/types/assistant.ts",
+        "src/utils/text.ts"
       ],
       "unresolvedImports": [],
       "externalDependencies": [
@@ -4207,20 +4225,20 @@
       "endpoints": []
     },
     "src/components/creator-flow/CreatorFlowPanel.tsx": {
-      "lines": 619,
-      "sha256": "43927b47cbfe148260afcb51a538a6458c8cb4d97f419c8bddb0a2bdbe65574c",
+      "lines": 620,
+      "sha256": "aaee27e02ea60a9ed769103b6c9ca433b9f43abbfbf40109a6c2d2c1b3e51046",
       "exports": [
         {
           "name": "EpisodeTarget",
-          "line": 59
+          "line": 60
         },
         {
           "name": "CreatorFlowPanelProps",
-          "line": 167
+          "line": 168
         },
         {
           "name": "CreatorFlowPanel",
-          "line": 200
+          "line": 201
         }
       ],
       "imports": [
@@ -4285,14 +4303,19 @@
           "line": 29
         },
         {
+          "specifier": "@/utils/text",
+          "resolved": "src/utils/text.ts",
+          "line": 30
+        },
+        {
           "specifier": "./ScriptDraftModal",
           "resolved": "src/components/creator-flow/ScriptDraftModal.tsx",
-          "line": 30
+          "line": 31
         },
         {
           "specifier": "./creator-flow.css",
           "resolved": "src/components/creator-flow/creator-flow.css",
-          "line": 31
+          "line": 32
         }
       ],
       "dependencies": [
@@ -4306,7 +4329,8 @@
         "src/hooks/useRequest.ts",
         "src/types/creatorFlow.ts",
         "src/types/models.ts",
-        "src/utils/labels.ts"
+        "src/utils/labels.ts",
+        "src/utils/text.ts"
       ],
       "unresolvedImports": [],
       "externalDependencies": [
@@ -5334,7 +5358,7 @@
     },
     "src/hooks/useAssistantSession.ts": {
       "lines": 1074,
-      "sha256": "0a97522997c82c57272ab0142c577c409f3348d3725be06a1e9a3eea4dc2c8da",
+      "sha256": "e4ef4b42aaedffaefb9e8be8ea35014c127884fe295ff9061a57268e5cc83f9d",
       "exports": [
         {
           "name": "PendingQuestions",
@@ -5933,12 +5957,12 @@
       "endpoints": []
     },
     "src/mock/assetLibrary.ts": {
-      "lines": 190,
-      "sha256": "a68fc0e7eb7cc72fab1846571c5eb5cedd87a82bd7f850550a5375d188f61800",
+      "lines": 191,
+      "sha256": "6b6256235bfed3e370313f8461d08a3a446ad75ff5d373059a996f313c11efa6",
       "exports": [
         {
           "name": "assetLibraryRoutes",
-          "line": 133
+          "line": 134
         }
       ],
       "imports": [
@@ -5953,21 +5977,27 @@
           "line": 5
         },
         {
+          "specifier": "@/utils/text",
+          "resolved": "src/utils/text.ts",
+          "line": 6
+        },
+        {
           "specifier": "./adapter",
           "resolved": "src/mock/adapter.ts",
-          "line": 6
+          "line": 7
         },
         {
           "specifier": "./billing",
           "resolved": "src/mock/billing.ts",
-          "line": 7
+          "line": 8
         }
       ],
       "dependencies": [
         "src/mock/adapter.ts",
         "src/mock/billing.ts",
         "src/types/models.ts",
-        "src/utils/library.ts"
+        "src/utils/library.ts",
+        "src/utils/text.ts"
       ],
       "unresolvedImports": [],
       "externalDependencies": [],
@@ -6293,12 +6323,12 @@
       "endpoints": []
     },
     "src/mock/learning.ts": {
-      "lines": 659,
-      "sha256": "31e224a9253778f466387c1e44a178dbff10d21baddf86970571c655bf9aebb2",
+      "lines": 666,
+      "sha256": "c167d4419e4db63aa4b18880e37f18f0c0bd9bc9b234df12632fe0f47b1ca109",
       "exports": [
         {
           "name": "learningRoutes",
-          "line": 458
+          "line": 465
         }
       ],
       "imports": [
@@ -6313,24 +6343,29 @@
           "line": 16
         },
         {
+          "specifier": "@/utils/text",
+          "resolved": "src/utils/text.ts",
+          "line": 17
+        },
+        {
           "specifier": "./adapter",
           "resolved": "src/mock/adapter.ts",
-          "line": 17
+          "line": 18
         },
         {
           "specifier": "./billing",
           "resolved": "src/mock/billing.ts",
-          "line": 18
+          "line": 19
         },
         {
           "specifier": "./seed",
           "resolved": "src/mock/seed.ts",
-          "line": 19
+          "line": 20
         },
         {
           "specifier": "./deterministic",
           "resolved": "src/mock/deterministic.ts",
-          "line": 20
+          "line": 21
         }
       ],
       "dependencies": [
@@ -6339,7 +6374,8 @@
         "src/mock/deterministic.ts",
         "src/mock/seed.ts",
         "src/types/learning.ts",
-        "src/types/models.ts"
+        "src/types/models.ts",
+        "src/utils/text.ts"
       ],
       "unresolvedImports": [],
       "externalDependencies": [],
@@ -6529,12 +6565,12 @@
       "endpoints": []
     },
     "src/mock/tools.ts": {
-      "lines": 561,
-      "sha256": "42300dd6f05ec77afb41b30b58ab4882376ef32a12bb1ed204dea0bc21d1c8ce",
+      "lines": 562,
+      "sha256": "15c552b80cb3ca2e58d3145a5423cc7438bbde65d382a187a9d34e367a770ee6",
       "exports": [
         {
           "name": "toolRoutes",
-          "line": 317
+          "line": 318
         }
       ],
       "imports": [
@@ -6544,26 +6580,32 @@
           "line": 2
         },
         {
+          "specifier": "@/utils/text",
+          "resolved": "src/utils/text.ts",
+          "line": 3
+        },
+        {
           "specifier": "./adapter",
           "resolved": "src/mock/adapter.ts",
-          "line": 3
+          "line": 4
         },
         {
           "specifier": "./billing",
           "resolved": "src/mock/billing.ts",
-          "line": 4
+          "line": 5
         },
         {
           "specifier": "./seed",
           "resolved": "src/mock/seed.ts",
-          "line": 5
+          "line": 6
         }
       ],
       "dependencies": [
         "src/mock/adapter.ts",
         "src/mock/billing.ts",
         "src/mock/seed.ts",
-        "src/types/assistant.ts"
+        "src/types/assistant.ts",
+        "src/utils/text.ts"
       ],
       "unresolvedImports": [],
       "externalDependencies": [],
@@ -6573,12 +6615,12 @@
       "endpoints": []
     },
     "src/pages/admin/assets/AssetLibraryPage.tsx": {
-      "lines": 426,
-      "sha256": "853ded23109cfcd56aee81486bceed81da3ac50d99482566fff81fa729e532b6",
+      "lines": 427,
+      "sha256": "e7e1cbc26fd4fe92898de0998a0784de0fd24500c08c772330fe91b2cc12e5ef",
       "exports": [
         {
           "name": "AssetLibraryPage",
-          "line": 44
+          "line": 45
         }
       ],
       "imports": [
@@ -6643,24 +6685,29 @@
           "line": 12
         },
         {
+          "specifier": "@/utils/text",
+          "resolved": "src/utils/text.ts",
+          "line": 13
+        },
+        {
           "specifier": "./LibraryCard",
           "resolved": "src/pages/admin/assets/LibraryCard.tsx",
-          "line": 13
+          "line": 14
         },
         {
           "specifier": "./LibraryDrawer",
           "resolved": "src/pages/admin/assets/LibraryDrawer.tsx",
-          "line": 14
+          "line": 15
         },
         {
           "specifier": "./LibraryList",
           "resolved": "src/pages/admin/assets/LibraryList.tsx",
-          "line": 15
+          "line": 16
         },
         {
           "specifier": "./assets.css",
           "resolved": "src/pages/admin/assets/assets.css",
-          "line": 16
+          "line": 17
         }
       ],
       "dependencies": [
@@ -6676,7 +6723,8 @@
         "src/stores/authStore.ts",
         "src/types/models.ts",
         "src/utils/labels.ts",
-        "src/utils/library.ts"
+        "src/utils/library.ts",
+        "src/utils/text.ts"
       ],
       "unresolvedImports": [],
       "externalDependencies": [
@@ -6704,8 +6752,8 @@
       "endpoints": []
     },
     "src/pages/admin/assets/LibraryCard.tsx": {
-      "lines": 140,
-      "sha256": "3a6cc1fa8b9a300431bceefb5f4535a3e880ced244b1bf656b705455df34a450",
+      "lines": 142,
+      "sha256": "bf620b33d2f7ef5b8626f79680a86dc02bf1e4a9d088365b63b566c9cb750b34",
       "exports": [
         {
           "name": "TYPE_META",
@@ -6729,15 +6777,15 @@
         },
         {
           "name": "LibraryCover",
-          "line": 57
+          "line": 59
         },
         {
           "name": "LibraryCardProps",
-          "line": 87
+          "line": 89
         },
         {
           "name": "LibraryCard",
-          "line": 99
+          "line": 101
         }
       ],
       "imports": [
@@ -6921,20 +6969,20 @@
       "endpoints": []
     },
     "src/pages/admin/assets/VoiceCard.tsx": {
-      "lines": 122,
-      "sha256": "d88c8aa76b0d935b7d6f8b811fe4048a16aeecfbd115f820475988ec69100c48",
+      "lines": 123,
+      "sha256": "536a4081be0324e3b4668d21a9e438e32ec106cba623db317b476002cbe8184f",
       "exports": [
         {
           "name": "VoiceBinding",
-          "line": 9
+          "line": 10
         },
         {
           "name": "VoiceCardProps",
-          "line": 15
+          "line": 16
         },
         {
           "name": "VoiceCard",
-          "line": 27
+          "line": 28
         }
       ],
       "imports": [
@@ -6967,12 +7015,18 @@
           "specifier": "@/utils/labels",
           "resolved": "src/utils/labels.ts",
           "line": 6
+        },
+        {
+          "specifier": "@/utils/text",
+          "resolved": "src/utils/text.ts",
+          "line": 7
         }
       ],
       "dependencies": [
         "src/components/asset/AudioWaveform.tsx",
         "src/types/models.ts",
-        "src/utils/labels.ts"
+        "src/utils/labels.ts",
+        "src/utils/text.ts"
       ],
       "unresolvedImports": [],
       "externalDependencies": [
@@ -7512,16 +7566,16 @@
       "endpoints": []
     },
     "src/pages/admin/episodes/ShotEditDrawer.tsx": {
-      "lines": 304,
-      "sha256": "8da987e213035b9fe2b3dbb7f92cb6299e06338ec625af8176b83adff62ca244",
+      "lines": 305,
+      "sha256": "3d46b060af4fa30cb0b356eba5ab722e18d912c744feb9a32615c239f8407d65",
       "exports": [
         {
           "name": "ShotEditDrawerProps",
-          "line": 19
+          "line": 20
         },
         {
           "name": "ShotEditDrawer",
-          "line": 38
+          "line": 39
         }
       ],
       "imports": [
@@ -7609,6 +7663,11 @@
           "specifier": "@/utils/labels",
           "resolved": "src/utils/labels.ts",
           "line": 17
+        },
+        {
+          "specifier": "@/utils/text",
+          "resolved": "src/utils/text.ts",
+          "line": 18
         }
       ],
       "dependencies": [
@@ -7624,7 +7683,8 @@
         "src/utils/assets.ts",
         "src/utils/labels.ts",
         "src/utils/media.ts",
-        "src/utils/shotStatus.ts"
+        "src/utils/shotStatus.ts",
+        "src/utils/text.ts"
       ],
       "unresolvedImports": [],
       "externalDependencies": [
@@ -9331,20 +9391,20 @@
       "endpoints": []
     },
     "src/pages/console/ai-providers/ProviderModelDrawer.tsx": {
-      "lines": 734,
-      "sha256": "c91f7bd9afe7d6fda08c2905846f191620746237248b6af229e1e658725b871a",
+      "lines": 735,
+      "sha256": "9ecb62c46fbe75b13698040ae959c31c679fb977dbba72372474344ab17d1727",
       "exports": [
         {
           "name": "ProviderModelDrawerProps",
-          "line": 14
+          "line": 15
         },
         {
           "name": "importProtocolFor",
-          "line": 37
+          "line": 38
         },
         {
           "name": "ProviderModelDrawer",
-          "line": 92
+          "line": 93
         }
       ],
       "imports": [
@@ -9404,9 +9464,14 @@
           "line": 11
         },
         {
+          "specifier": "@/utils/text",
+          "resolved": "src/utils/text.ts",
+          "line": 12
+        },
+        {
           "specifier": "./ProviderFormModal",
           "resolved": "src/pages/console/ai-providers/ProviderFormModal.tsx",
-          "line": 12
+          "line": 13
         }
       ],
       "dependencies": [
@@ -9418,7 +9483,8 @@
         "src/types/api.ts",
         "src/types/models.ts",
         "src/utils/labels.ts",
-        "src/utils/modelBadges.ts"
+        "src/utils/modelBadges.ts",
+        "src/utils/text.ts"
       ],
       "unresolvedImports": [],
       "externalDependencies": [
@@ -11766,12 +11832,12 @@
       "endpoints": []
     },
     "src/pages/distribution/ChannelPage.tsx": {
-      "lines": 213,
-      "sha256": "f02b4e356a7c0094957963db7f103563df8d42a3c3470f0ba3f5d749ce1a733e",
+      "lines": 219,
+      "sha256": "df1b01a278e4e562437db8cf150fc8be14b74e0a68e915b43edfdce2617a92af",
       "exports": [
         {
           "name": "ChannelPage",
-          "line": 47
+          "line": 52
         }
       ],
       "imports": [
@@ -11836,19 +11902,24 @@
           "line": 12
         },
         {
+          "specifier": "@/utils/text",
+          "resolved": "src/utils/text.ts",
+          "line": 13
+        },
+        {
           "specifier": "@/types/distribution",
           "resolved": "src/types/distribution.ts",
-          "line": 13
+          "line": 14
         },
         {
           "specifier": "@/types/models",
           "resolved": "src/types/models.ts",
-          "line": 14
+          "line": 15
         },
         {
           "specifier": "./distribution.css",
           "resolved": "src/pages/distribution/distribution.css",
-          "line": 15
+          "line": 16
         }
       ],
       "dependencies": [
@@ -11862,7 +11933,8 @@
         "src/stores/authStore.ts",
         "src/types/distribution.ts",
         "src/types/models.ts",
-        "src/utils/labels.ts"
+        "src/utils/labels.ts",
+        "src/utils/text.ts"
       ],
       "unresolvedImports": [],
       "externalDependencies": [
@@ -14090,8 +14162,8 @@
       "endpoints": []
     },
     "src/types/assetOptimization.ts": {
-      "lines": 120,
-      "sha256": "e9038d609f62b02fa05cb85f05dd18ce02b39940bf9e4cb6871753d1d13a7f40",
+      "lines": 122,
+      "sha256": "a9d6cf132a8e3ca96c6b6fee60589ef69416dfc30d0834a4394460ade9229e6a",
       "exports": [
         {
           "name": "PreviewGenerateResponse",
@@ -14111,43 +14183,43 @@
         },
         {
           "name": "AssetCompareResult",
-          "line": 36
+          "line": 37
         },
         {
           "name": "AssetQualityAnalysis",
-          "line": 55
+          "line": 56
         },
         {
           "name": "AssetQualityComparison",
-          "line": 64
+          "line": 65
         },
         {
           "name": "AssetQualitySuggestions",
-          "line": 77
+          "line": 78
         },
         {
           "name": "AssetQuality",
-          "line": 79
+          "line": 80
         },
         {
           "name": "BatchAssetType",
-          "line": 92
-        },
-        {
-          "name": "BatchScope",
           "line": 93
         },
         {
+          "name": "BatchScope",
+          "line": 94
+        },
+        {
           "name": "BatchGeneratePayload",
-          "line": 95
+          "line": 96
         },
         {
           "name": "BatchGenerateEntry",
-          "line": 101
+          "line": 102
         },
         {
           "name": "BatchGenerateResponse",
-          "line": 109
+          "line": 111
         }
       ],
       "imports": [
@@ -14726,7 +14798,7 @@
     },
     "src/types/learning.ts": {
       "lines": 187,
-      "sha256": "c96003e618799380d6956afa6388f67539bc6609bb83dbd9cedb578941073d83",
+      "sha256": "e7ea8a79498d8c0bba73fd6b1ad01e3747af3538e3f571e854bbe9e6b359daa0",
       "exports": [
         {
           "name": "SkillScope",
@@ -15144,8 +15216,8 @@
       "endpoints": []
     },
     "src/types/workbench.ts": {
-      "lines": 96,
-      "sha256": "bd7c545155ef1a84ae27fcbd314391c09a24acbff19c84e65a52dc71e3b735f7",
+      "lines": 98,
+      "sha256": "5e2fb4bead3e4b39c0cc61cfab27b4189f203efff060ae31d2cc1602e1dcab5e",
       "exports": [
         {
           "name": "SystemHealth",
@@ -15153,51 +15225,51 @@
         },
         {
           "name": "CancelTaskResult",
-          "line": 15
+          "line": 16
         },
         {
           "name": "RetryFailedResult",
-          "line": 20
+          "line": 21
         },
         {
           "name": "RecoveryDisclosure",
-          "line": 25
+          "line": 26
         },
         {
           "name": "RecoveryTokenResponse",
-          "line": 31
+          "line": 32
         },
         {
           "name": "ConfirmRecoveryResponse",
-          "line": 39
+          "line": 40
         },
         {
           "name": "EpisodeVersionSave",
-          "line": 47
+          "line": 48
         },
         {
           "name": "SaveResult",
-          "line": 53
+          "line": 54
         },
         {
           "name": "ClearCacheResult",
-          "line": 60
+          "line": 61
         },
         {
           "name": "ExportSummary",
-          "line": 66
+          "line": 67
         },
         {
           "name": "ImportPrecheckResult",
-          "line": 72
+          "line": 73
         },
         {
           "name": "ImportConfirmResult",
-          "line": 84
+          "line": 85
         },
         {
           "name": "ArtifactKind",
-          "line": 95
+          "line": 97
         }
       ],
       "imports": [],
@@ -15411,148 +15483,148 @@
       "endpoints": []
     },
     "src/utils/labels.ts": {
-      "lines": 197,
-      "sha256": "e6e3e3a839920fd6386ed97afaad77b738fbe840c158196fd9b6fc40ecb3088f",
+      "lines": 198,
+      "sha256": "083439b7b02580318227adff4963ef104ba13a6e742c5ba05e077f278c12be0f",
       "exports": [
         {
           "name": "GENRES",
-          "line": 22
-        },
-        {
-          "name": "GENRE_OPTIONS",
           "line": 23
         },
         {
+          "name": "GENRE_OPTIONS",
+          "line": 24
+        },
+        {
           "name": "AUDIT_MODE_LABEL",
-          "line": 25
+          "line": 26
         },
         {
           "name": "REDO_GRANULARITY_LABEL",
-          "line": 30
+          "line": 31
         },
         {
           "name": "CONSISTENCY_MODE_LABEL",
-          "line": 35
+          "line": 36
         },
         {
           "name": "PROVIDER_TYPE_LABEL",
-          "line": 40
+          "line": 41
         },
         {
           "name": "GENDER_LABEL",
-          "line": 46
-        },
-        {
-          "name": "SHOT_TYPE_LABEL",
           "line": 47
         },
         {
-          "name": "TIME_OF_DAY_LABEL",
-          "line": 53
+          "name": "SHOT_TYPE_LABEL",
+          "line": 48
         },
         {
-          "name": "LIBRARY_TYPE_LABEL",
+          "name": "TIME_OF_DAY_LABEL",
           "line": 54
         },
         {
+          "name": "LIBRARY_TYPE_LABEL",
+          "line": 55
+        },
+        {
           "name": "CHARACTER_ROLE_LABEL",
-          "line": 61
+          "line": 62
         },
         {
           "name": "MEMBER_ROLE_LABEL",
-          "line": 67
+          "line": 68
         },
         {
           "name": "TASK_TYPE_LABEL",
-          "line": 72
+          "line": 73
         },
         {
           "name": "FAILOVER_REASON_LABEL",
-          "line": 84
+          "line": 85
         },
         {
           "name": "WALLET_ENTRY_TYPE_LABEL",
-          "line": 94
+          "line": 95
         },
         {
           "name": "WALLET_ENTRY_STATUS_LABEL",
-          "line": 103
+          "line": 104
         },
         {
           "name": "AUDIT_MODE_OPTIONS",
-          "line": 109
-        },
-        {
-          "name": "REDO_GRANULARITY_OPTIONS",
           "line": 110
         },
         {
-          "name": "CONSISTENCY_MODE_OPTIONS",
+          "name": "REDO_GRANULARITY_OPTIONS",
           "line": 111
         },
         {
-          "name": "GENDER_OPTIONS",
+          "name": "CONSISTENCY_MODE_OPTIONS",
           "line": 112
         },
         {
-          "name": "SHOT_TYPE_OPTIONS",
+          "name": "GENDER_OPTIONS",
           "line": 113
         },
         {
-          "name": "TIME_OF_DAY_OPTIONS",
+          "name": "SHOT_TYPE_OPTIONS",
           "line": 114
         },
         {
-          "name": "CHARACTER_ROLE_OPTIONS",
+          "name": "TIME_OF_DAY_OPTIONS",
           "line": 115
         },
         {
-          "name": "PROVIDER_TYPES",
+          "name": "CHARACTER_ROLE_OPTIONS",
           "line": 116
         },
         {
-          "name": "LIBRARY_TYPES",
+          "name": "PROVIDER_TYPES",
           "line": 117
         },
         {
+          "name": "LIBRARY_TYPES",
+          "line": 118
+        },
+        {
           "name": "formatMoney",
-          "line": 119
+          "line": 120
         },
         {
           "name": "formatCentsYuan",
-          "line": 127
+          "line": 128
         },
         {
           "name": "formatPoints",
-          "line": 133
+          "line": 134
         },
         {
           "name": "timeAgo",
-          "line": 137
+          "line": 138
         },
         {
           "name": "formatDateTime",
-          "line": 150
+          "line": 151
         },
         {
           "name": "completedEpisodes",
-          "line": 155
+          "line": 156
         },
         {
           "name": "episodeProgress",
-          "line": 164
+          "line": 165
         },
         {
           "name": "initialChar",
-          "line": 171
+          "line": 172
         },
         {
           "name": "formatDuration",
-          "line": 176
+          "line": 177
         },
         {
           "name": "formatTarget",
-          "line": 184
+          "line": 185
         }
       ],
       "imports": [
@@ -15565,10 +15637,16 @@
           "specifier": "@/types/models",
           "resolved": "src/types/models.ts",
           "line": 2
+        },
+        {
+          "specifier": "./text",
+          "resolved": "src/utils/text.ts",
+          "line": 16
         }
       ],
       "dependencies": [
-        "src/types/models.ts"
+        "src/types/models.ts",
+        "src/utils/text.ts"
       ],
       "unresolvedImports": [],
       "externalDependencies": [
@@ -15994,6 +16072,44 @@
         "src/pages/distribution/SubtitlePage.tsx",
         "src/pages/studio/StudioNavigator.tsx",
         "src/pages/studio/StudioWorkspace.tsx"
+      ],
+      "endpoints": []
+    },
+    "src/utils/text.ts": {
+      "lines": 45,
+      "sha256": "f4c2ea98b5774f39cad9a8261a994ddf4cc6e9ef87535b6628b20f2a1209a933",
+      "exports": [
+        {
+          "name": "formatScalar",
+          "line": 2
+        },
+        {
+          "name": "formatText",
+          "line": 10
+        },
+        {
+          "name": "firstGrapheme",
+          "line": 35
+        }
+      ],
+      "imports": [],
+      "dependencies": [],
+      "unresolvedImports": [],
+      "externalDependencies": [],
+      "importedBy": [
+        "src/components/asset/AssetCompareModal.tsx",
+        "src/components/assistant/ProposalPreviewModal.tsx",
+        "src/components/assistant/labels.ts",
+        "src/components/creator-flow/CreatorFlowPanel.tsx",
+        "src/mock/assetLibrary.ts",
+        "src/mock/learning.ts",
+        "src/mock/tools.ts",
+        "src/pages/admin/assets/AssetLibraryPage.tsx",
+        "src/pages/admin/assets/VoiceCard.tsx",
+        "src/pages/admin/episodes/ShotEditDrawer.tsx",
+        "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
+        "src/pages/distribution/ChannelPage.tsx",
+        "src/utils/labels.ts"
       ],
       "endpoints": []
     }

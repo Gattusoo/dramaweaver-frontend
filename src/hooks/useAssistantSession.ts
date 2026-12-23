@@ -361,7 +361,7 @@ export function useAssistantSession(playId: number, initialSessionId: number | n
         setNotice(null)
         setApprovalPending(null)
         setAnnouncement('有操作等待你的审批，请在审批弹层中处理')
-        void surfaceApproval(ev.data.approval_id)
+        surfaceApproval(ev.data.approval_id)
         return true
       case 'approval_decided': {
         const d = ev.data

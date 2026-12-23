@@ -15,6 +15,7 @@ import { latestReadyAsset } from '@/utils/assets'
 import { safeMediaUrl } from '@/utils/media'
 import { shotDisplayStatus, type TtsEnabledInput } from '@/utils/shotStatus'
 import { SHOT_TYPE_OPTIONS } from '@/utils/labels'
+import { formatText } from '@/utils/text'
 
 export interface ShotEditDrawerProps {
   shot: Shot | null
@@ -145,7 +146,7 @@ export function ShotEditDrawer({ shot, playId, canWrite, characters, ttsEnabled,
       if (status === 404) {
         // 后端 404 有两种：预览开关关闭（detail=资产预览生成未启用）与镜头不存在。
         // 只有开关关闭才收起入口；镜头不存在按普通错误提示，不污染本会话的能力判断。
-        const detail = String((axiosErr?.response?.data as { detail?: unknown } | undefined)?.detail ?? '')
+        const detail = formatText((axiosErr?.response?.data as { detail?: unknown } | undefined)?.detail, '')
         if (!detail || /未启用|not enabled/i.test(detail)) {
           sessionStorage.setItem(PREVIEW_UNSUPPORTED_KEY, '1')
           setPreviewUnsupported(true)

@@ -29,7 +29,8 @@ export interface AssetCompareFieldDiff {
   field: string
   old: unknown
   new: unknown
-  change: 'modified' | string
+  /** 当前后端返回 'modified'；保留 string 以兼容未来字段差异类型 */
+  change: string
 }
 
 /** GET /assets/{id}/compare/?against= 的字段级对比 */
@@ -102,7 +103,8 @@ export interface BatchGenerateEntry {
   shot_id: number
   asset_type: BatchAssetType
   task_record_id?: number
-  reason?: 'already_ready' | 'in_progress' | 'no_dialogue' | 'billing_gate' | 'tts_disabled' | string
+  /** 已知值：already_ready | in_progress | no_dialogue | billing_gate | tts_disabled */
+  reason?: string
   error?: string
 }
 

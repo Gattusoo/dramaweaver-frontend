@@ -14,6 +14,7 @@ import type {
   StrategyExperiment,
 } from '@/types/learning'
 import type { Episode, Play } from '@/types/models'
+import { formatScalar } from '@/utils/text'
 import { state as S } from './adapter'
 import { sessionUser } from './billing'
 import { ago } from './seed'
@@ -93,8 +94,11 @@ const skills: SkillLibraryEntry[] = [
   },
 ]
 
-const skillType = (v: unknown): SkillType =>
-  ['STYLE', 'STRUCTURE', 'TOOL_SEQUENCE', 'RECOVERY', 'OTHER'].includes(String(v)) ? (String(v) as SkillType) : 'OTHER'
+const SKILL_TYPES: SkillType[] = ['STYLE', 'STRUCTURE', 'TOOL_SEQUENCE', 'RECOVERY', 'OTHER']
+const skillType = (v: unknown): SkillType => {
+  const text = formatScalar(v, '')
+  return SKILL_TYPES.includes(text as SkillType) ? (text as SkillType) : 'OTHER'
+}
 
 function normalizeSkillPayload(body: any, old?: SkillLibraryEntry) {
   const play = body.play === null || body.play === undefined ? (old?.play ?? null) : Number(body.play)
@@ -158,14 +162,17 @@ function normalizeVariants(input: any): ExperimentVariant[] {
   const rows = Array.isArray(input) ? input : []
   return rows
     .filter((v): v is Record<string, unknown> => Boolean(v) && typeof v === 'object' && !Array.isArray(v))
-    .map((v, i) => ({
-      key: String(v.key ?? String.fromCharCode(65 + i)).slice(0, 20),
-      name: String(v.name ?? v.key ?? String.fromCharCode(65 + i)).slice(0, 100),
-      weight: Math.max(Number(v.weight) || 1, 1),
-      success: Math.max(Number(v.success) || 0, 0),
-      failure: Math.max(Number(v.failure) || 0, 0),
-      ...(Array.isArray(v.cost_record_ids) ? { cost_record_ids: v.cost_record_ids.map(Number) } : {}),
-    }))
+    .map((v, i) => {
+      const fallback = String.fromCharCode(65 + i)
+      return {
+        key: formatScalar(v.key ?? fallback, fallback).slice(0, 20),
+        name: formatScalar(v.name ?? v.key ?? fallback, fallback).slice(0, 100),
+        weight: Math.max(Number(v.weight) || 1, 1),
+        success: Math.max(Number(v.success) || 0, 0),
+        failure: Math.max(Number(v.failure) || 0, 0),
+        ...(Array.isArray(v.cost_record_ids) ? { cost_record_ids: v.cost_record_ids.map(Number) } : {}),
+      }
+    })
 }
 
 const confidenceOf = (success: number, failure: number) =>
@@ -304,7 +311,7 @@ const storeKey = (play: Play, episodeNumber: number) => `${play.id}:${episodeNum
 function episodeOf(play: Play, number: unknown): Episode {
   const parsed = Number(number)
   const episode = play.episodes.find((e) => e.episode_number === parsed)
-  if (!episode) fail(404, `第 ${number} 集不存在`)
+  if (!episode) fail(404, `第 ${formatScalar(number, '?')} 集不存在`)
   return episode!
 }
 

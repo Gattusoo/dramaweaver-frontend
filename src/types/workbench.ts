@@ -1,7 +1,8 @@
 /** 本地创作工作台（local/shared 双模式）后端契约的前端类型 */
 
 export interface SystemHealth {
-  deployment_mode: 'local' | 'shared' | string
+  /** 已知值：local | shared */
+  deployment_mode: string
   task_backend: string
   database: { ok: boolean }
   worker: { alive: boolean; active_leases: number; stale_leases: number }
@@ -92,4 +93,5 @@ export interface ImportConfirmResult {
   assets_remote: number
 }
 
-export type ArtifactKind = 'preview' | string
+/** 已知值：preview */
+export type ArtifactKind = string

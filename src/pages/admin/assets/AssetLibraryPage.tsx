@@ -10,6 +10,7 @@ import { useAuthStore } from '@/stores/authStore'
 import type { AssetType, LibraryAsset, LibraryAssetType } from '@/types/models'
 import { isPublicBgm } from '@/utils/library'
 import { LIBRARY_TYPE_LABEL, LIBRARY_TYPES } from '@/utils/labels'
+import { formatScalar } from '@/utils/text'
 import { LibraryCard, typeMetaOf, type LibraryCardProps } from './LibraryCard'
 import { LibraryDrawer } from './LibraryDrawer'
 import { LibraryList } from './LibraryList'
@@ -122,7 +123,7 @@ export default function AssetLibraryPage() {
   /** 公开 BGM 时三字段必填（trim 后非空）；规则单一定义在 src/utils/library.ts，与 mock 同构 */
   const licenseRule = (label: string) => ({
     validator: (_: unknown, value: unknown) => {
-      if (isPublicBgm(form.getFieldValue('asset_type'), form.getFieldValue('is_public')) && !String(value ?? '').trim()) {
+      if (isPublicBgm(form.getFieldValue('asset_type'), form.getFieldValue('is_public')) && !formatScalar(value, '').trim()) {
         return Promise.reject(new Error(`公开 BGM 必须填写${label}`))
       }
       return Promise.resolve()

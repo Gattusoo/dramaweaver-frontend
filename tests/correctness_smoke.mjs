@@ -10,6 +10,7 @@
  *    （修复前只清 error，弹窗永久停在骨架屏）。
  * 4. distribution 渠道：操作列「删除」必须可达并完成删除（修复前删除入口缺失）。
  * 5. 作品卡待拍板入口：owner hover 显示「去审核」、viewer 不显示；/studio/999 404 回退 /plays。
+ * 6. unknown 文本安全格式化（type-aware 收口）：formatScalar/formatText/firstGrapheme 与 toolLabel 对非标量分集号回退 `?`，不出现 `[object Object]`。
  *
  * 用法：node tests/correctness_smoke.mjs <frontend-url>
  *   前置：VITE_USE_MOCK=true 的 Vite dev server 已在运行。
@@ -265,6 +266,70 @@ try {
   } finally {
     await viewerContext.close()
   }
+
+  // ---- 6. unknown 文本安全格式化（type-aware 收口回归） ----
+  const textFormatting = await page.evaluate(async () => {
+    const { formatScalar, formatText, firstGrapheme } = await import('/src/utils/text.ts')
+    const { toolLabel } = await import('/src/components/assistant/labels.ts')
+    const { initialChar: labelsInitialChar } = await import('/src/utils/labels.ts')
+    const circular = {}
+    circular.self = circular
+    const originalSegmenter = Intl.Segmenter
+    let segmenterFallback = ''
+    try {
+      Object.defineProperty(Intl, 'Segmenter', { value: undefined, configurable: true, writable: true })
+      const fallbackMod = await import(`/src/utils/text.ts?no-segmenter=${Date.now()}`)
+      segmenterFallback = fallbackMod.firstGrapheme('👨‍👩‍👧‍👦X')
+    } finally {
+      Object.defineProperty(Intl, 'Segmenter', { value: originalSegmenter, configurable: true, writable: true })
+    }
+    return {
+      scalarNumber: formatScalar(3, '?'),
+      scalarObject: formatScalar({ bad: true }, '?'),
+      scalarNaN: formatScalar(Number.NaN, '?'),
+      scalarInfinity: formatScalar(Number.POSITIVE_INFINITY, '?'),
+      textObject: formatText({ a: 1 }, '—'),
+      textArray: formatText([1, 2], '—'),
+      textBigint: formatText(10n, '—'),
+      textCircular: formatText(circular, '—'),
+      textNull: formatText(null, ''),
+      textUndefined: formatText(undefined, '—'),
+      textSymbol: formatText(Symbol('x'), '—'),
+      textFunction: formatText(() => undefined, '—'),
+      textNaN: formatText(Number.NaN, '—'),
+      grapheme: firstGrapheme('👨‍👩‍👧‍👦X'),
+      graphemeEmpty: firstGrapheme(''),
+      graphemeFallback: segmenterFallback,
+      initialChar: labelsInitialChar('👨‍👩‍👧‍👦abc'),
+      epNumber: toolLabel('get_episode_script', { episode_number: 3 }),
+      epMissing: toolLabel('get_episode_script', {}),
+      epObject: toolLabel('get_episode_script', { episode_number: { bad: true } }),
+    }
+  })
+  record(
+    'text-format-safe-unknown',
+    textFormatting.scalarNumber === '3' &&
+      textFormatting.scalarObject === '?' &&
+      textFormatting.scalarNaN === '?' &&
+      textFormatting.scalarInfinity === '?' &&
+      textFormatting.textObject === '{"a":1}' &&
+      textFormatting.textArray === '[1,2]' &&
+      textFormatting.textBigint === '10' &&
+      textFormatting.textCircular === '—' &&
+      textFormatting.textNull === '' &&
+      textFormatting.textUndefined === '—' &&
+      textFormatting.textSymbol === '—' &&
+      textFormatting.textFunction === '—' &&
+      textFormatting.textNaN === '—' &&
+      textFormatting.grapheme === '👨‍👩‍👧‍👦' &&
+      textFormatting.graphemeEmpty === '' &&
+      textFormatting.graphemeFallback === '👨' &&
+      textFormatting.initialChar === '👨‍👩‍👧‍👦' &&
+      textFormatting.epNumber === '读取第 3 集剧本' &&
+      textFormatting.epMissing === '读取第 ? 集剧本' &&
+      textFormatting.epObject === '读取第 ? 集剧本',
+    JSON.stringify(textFormatting),
+  )
 
   if (errors.length) console.log(`pageerror: ${errors.join(' | ')}`)
   const failed = results.filter((r) => !r.ok)

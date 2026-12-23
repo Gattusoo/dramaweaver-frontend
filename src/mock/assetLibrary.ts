@@ -3,6 +3,7 @@
 // 私有条目仅属主可见/可写、平台管理员无豁免、非 owner 写公开条目 403（对象权限先于写入校验）。
 import type { LibraryAsset } from '@/types/models'
 import { missingBgmLicenseFields } from '@/utils/library'
+import { formatScalar } from '@/utils/text'
 import { state as S } from './adapter'
 import { sessionUser } from './billing'
 
@@ -31,7 +32,7 @@ const currentUser = () => {
   return sessionUser()
 }
 
-const trimText = (value: unknown): string => (typeof value === 'string' ? value.trim() : value == null ? '' : String(value).trim())
+const trimText = (value: unknown): string => formatScalar(value, '').trim()
 const isBlank = (value: unknown): boolean => value == null || (typeof value === 'string' && value.trim() === '')
 const isValidUrl = (value: unknown): boolean => typeof value === 'string' && /^https?:\/\/\S+$/i.test(value.trim())
 
@@ -58,7 +59,7 @@ function fieldErrors(body: any, partial: boolean): Record<string, string[]> {
   if (!errors.asset_type && need('asset_type')) {
     const v = body?.asset_type
     if (isBlank(v)) errors.asset_type = ['此项必填']
-    else if (!ASSET_TYPES.has(String(v))) errors.asset_type = ['无效选项']
+    else if (!ASSET_TYPES.has(formatScalar(v, ''))) errors.asset_type = ['无效选项']
   }
   if (!errors.file_url && need('file_url')) {
     const v = body?.file_url

@@ -9,6 +9,7 @@ import type { ImportModelsResult, ImportModelItem, ModelReference, ProviderModel
 import type { AIModel, AIProvider, ProviderType } from '@/types/models'
 import { PROVIDER_TYPE_LABEL } from '@/utils/labels'
 import { modelBadges } from '@/utils/modelBadges'
+import { firstGrapheme, formatText } from '@/utils/text'
 import { normalizeProtocol, protocolSupportsType } from './ProviderFormModal'
 
 export interface ProviderModelDrawerProps {
@@ -55,7 +56,7 @@ function ParametersChip({ model }: { model: AIModel }) {
     .map((k) => {
       const f = fields[k]
       const enumCount = Array.isArray(f.values) ? ` · enum ${f.values.length}` : ''
-      const def = f.default !== undefined ? ` · default ${String(f.default)}` : ''
+      const def = f.default !== undefined ? ` · default ${formatText(f.default, f.default === null ? 'null' : '—')}` : ''
       return `${k}: ${f.type ?? 'any'}${def}${enumCount}`
     })
     .join('\n')
@@ -501,7 +502,7 @@ export function ProviderModelDrawer({ provider, onClose, onChanged }: ProviderMo
       className="sp-prov-models"
       title={(
         <div className="sp-prov-models__identity">
-          <span className="sp-prov-models__logo" aria-hidden="true">{provider.name.slice(0, 1)}</span>
+          <span className="sp-prov-models__logo" aria-hidden="true">{firstGrapheme(provider.name)}</span>
           <div className="sp-prov-models__identity-main">
             <div className="sp-prov-models__heading">
               <span className="sp-prov-models__provider-name">{provider.name}</span>

@@ -10,6 +10,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { useRequest } from '@/hooks/useRequest'
 import { useAuthStore } from '@/stores/authStore'
 import { formatDateTime } from '@/utils/labels'
+import { formatText } from '@/utils/text'
 import type { ChannelPayload } from '@/types/distribution'
 import type { DistributionChannel } from '@/types/models'
 import './distribution.css'
@@ -28,11 +29,15 @@ function validateRequirements(value: Record<string, unknown> | undefined): strin
   const errors: string[] = []
   const resolution = value.resolution
   if (resolution !== undefined && resolution !== null && resolution !== '') {
-    if (!/^\d{2,5}x\d{2,5}$/.test(String(resolution))) errors.push('resolution 格式应为 宽x高（如 720x1280）')
+    if (typeof resolution !== 'string' || !/^\d{2,5}x\d{2,5}$/.test(resolution)) {
+      errors.push('resolution 格式应为 宽x高（如 720x1280）')
+    }
   }
   const ratio = value.aspect_ratio
   if (ratio !== undefined && ratio !== null && ratio !== '') {
-    if (!/^\d{1,3}:\d{1,3}$/.test(String(ratio))) errors.push('aspect_ratio 格式应为 宽:高（如 9:16）')
+    if (typeof ratio !== 'string' || !/^\d{1,3}:\d{1,3}$/.test(ratio)) {
+      errors.push('aspect_ratio 格式应为 宽:高（如 9:16）')
+    }
   }
   for (const [key, rule] of Object.entries(REQ_NUMBER_RULES)) {
     const raw = value[key]
@@ -89,8 +94,9 @@ function ChannelWorkspace() {
     </div> },
     { title: '启用状态', dataIndex: 'is_active', key: 'status', width: 120, render: (active: boolean) => active ? <Tag color="success">已启用</Tag> : <Tag>已停用</Tag> },
     { title: '格式要求', key: 'requirements', width: 300, render: (_, channel) => {
-      const keys = Object.keys(channel.format_requirements ?? {})
-      return keys.length ? <span className="sp-mono">{keys.map((key) => `${key}=${String((channel.format_requirements ?? {})[key])}`).join('，')}</span> : <Typography.Text type="secondary">不限制（母版直接可用）</Typography.Text>
+      const requirements = channel.format_requirements ?? {}
+      const keys = Object.keys(requirements)
+      return keys.length ? <span className="sp-mono">{keys.map((key) => `${key}=${formatText(requirements[key], '')}`).join('，')}</span> : <Typography.Text type="secondary">不限制（母版直接可用）</Typography.Text>
     } },
     { title: '创建时间', dataIndex: 'created_at', key: 'created_at', width: 160, render: formatDateTime },
     { title: '操作', key: 'actions', width: 200, render: (_, channel) => (

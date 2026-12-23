@@ -174,8 +174,8 @@ export interface ScriptVersionCreatePayload {
   summary?: string
 }
 
-/** POST /scripts/{play_id}/versions/merge/ 的 resolutions：字段路径 → ours | theirs | 值 */
-export type MergeResolutions = Record<string, 'ours' | 'theirs' | string | Record<string, unknown>>
+/** POST /scripts/{play_id}/versions/merge/ 的 resolutions：字段路径 → ours | theirs | 任意 JSON 值（后端 script_versions.merge_versions） */
+export type MergeResolutions = Record<string, unknown>
 
 export interface ScriptMergePayload {
   base: number

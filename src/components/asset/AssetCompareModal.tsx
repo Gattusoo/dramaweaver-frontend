@@ -14,6 +14,7 @@ import type {
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { timeAgo } from '@/utils/labels'
 import { safeMediaUrl } from '@/utils/media'
+import { formatText } from '@/utils/text'
 import { ImageViewer } from './ImageViewer'
 
 const FIELD_LABEL: Record<string, string> = {
@@ -32,13 +33,13 @@ const showValue = (v: unknown): string => {
   try {
     return JSON.stringify(v, null, 2)
   } catch {
-    return String(v)
+    return formatText(v, '—')
   }
 }
 
 const money = (v: unknown): string => {
   const n = Number(v)
-  return Number.isFinite(n) ? `¥${n.toFixed(6)}` : String(v)
+  return Number.isFinite(n) ? `¥${n.toFixed(6)}` : formatText(v, '—')
 }
 
 export interface AssetCompareModalProps {

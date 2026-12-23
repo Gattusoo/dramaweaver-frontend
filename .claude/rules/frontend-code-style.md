@@ -14,6 +14,11 @@ paths:
 - 异步调用不得悬空（`no-floating-promises` error）：`navigate()`（react-router v7 返回 Promise）、`.then()` 链、异步函数调用必须 `await` 或显式 `void`。
 - Promise 返回函数不能直接放进期望 `void` 的位置（`no-misused-promises` error，全量严格检查，无 JSX 属性豁免）：JSX 事件属性（`onClick` / `onOk` / `onConfirm` / `onFinish` 等）与对象属性统一写成 `() => { void fn() }`；Form 的 `onFinish={(values) => { void save(values) }}`。**例外**：antd `Popconfirm` 的 `onConfirm` 会等待返回的 thenable 并据此控制 loading/关闭，包成 `void` 会立即关闭；统一使用 `@/components/ui/AsyncPopconfirm` 并直接传 Promise 返回函数（`npm run gate` 禁止直接使用 antd Popconfirm）。其 `onConfirm` 处理器内部仍须 try-catch 给用户错误提示（reject 时组件保持打开、不重复提示）。JSX spread 的未注解对象不会触发该规则：回调对象要显式标注 prop 类型（如 `Omit<LibraryCardProps, ...>`）并在字段处包装异步回调。保留处理函数内部的 async / try-catch / loading 状态，不在事件边界吞错。
 - 联合类型 `switch` 必须覆盖全部成员（`switch-exhaustiveness-check` error，写 `default` 不能代替）；有意保留 `default` 兜底时，在 `switch` 上一行写 `// oxlint-disable-next-line typescript/switch-exhaustiveness-check -- 原因`。
+- 5 条 type-aware 正确性规则为 error：`no-base-to-string`、`no-redundant-type-constituents`、`restrict-template-expressions`、`no-misused-spread`、`no-meaningless-void-operator`。
+  - `unknown` 不要直接 `String(value)` 或塞进模板字符串：先 `typeof` 收窄；展示/日志文本统一用 `@/utils/text` 的 `formatScalar(value, fallback)`（只接受标量，其余回落）或 `formatText(value, fallback)`（string / 有限 number / boolean / bigint 直出，对象/数组 JSON 化，null/undefined/symbol/function/非有限 number/循环引用回落），避免产出 `[object Object]`。
+  - 联合类型不要写 `'a' | string` / `'a' | string | Record<...>`：被 `string` 覆盖的字面量成员零贡献，改用 `string`（或 `unknown`）并用 JSDoc 注明已知取值；字面量联合能覆盖全部情况时直接收窄为字面量联合。
+  - 不要用展开切分字符串（`[...str]` 拆字符）：哈希种子等非展示用途用 `for (const c of str)`（code point 语义与展开一致，索引循环会改变非 BMP 输入）；展示首字（如头像）用 `@/utils/text` 的 `firstGrapheme`（`Intl.Segmenter` 按字素，不可用时回退首个 code point），避免拆散 emoji/组合字符。
+  - 不对返回 `void` 的函数写 `void fn()`（`no-meaningless-void-operator` error）；`void` 只用于明确丢弃 Promise 返回值。
 - 错误处理：捕获后必须给用户可见反馈或明确降级；用 `getErrorMessage(e, fallback)`，不吞错、不把 403 可选端点放大成 toast。
 
 ## React

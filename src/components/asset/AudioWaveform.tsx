@@ -15,7 +15,9 @@ export interface AudioWaveformProps {
 /** 由字符串生成稳定的伪随机柱高（25%~100%） */
 function buildBars(key: string, count: number): number[] {
   const out: number[] = []
-  let seed = [...key].reduce((a, c) => a + c.charCodeAt(0), 7)
+  let seed = 7
+  // 仅作装饰性稳定种子（非展示切分），按 code point 累加保持原视觉结果
+  for (const c of key) seed += c.charCodeAt(0)
   for (let i = 0; i < count; i++) {
     seed = (seed * 9301 + 49297) % 233280
     out.push(25 + (seed / 233280) * 75)

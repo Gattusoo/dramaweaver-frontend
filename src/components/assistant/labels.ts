@@ -1,5 +1,6 @@
 import type { ProposalKind, ProposalStatus } from '@/types/assistant'
 import { CHARACTER_ROLE_LABEL, TIME_OF_DAY_LABEL } from '@/utils/labels'
+import { formatScalar, formatText } from '@/utils/text'
 
 /** 注册表工具名 → 分类缓存：工具列表/市场加载后登记，对话流对未知名按分类给通用短语 */
 const toolCategories = new Map<string, string>()
@@ -12,14 +13,14 @@ export function rememberToolCategories(tools: Array<{ tool_name: string; categor
 
 /** 工具名 → 动词短语（不向用户暴露函数名） */
 export function toolLabel(name: string, input: Record<string, unknown> = {}, category?: string): string {
-  const ep = input.episode_number
+  const ep = formatScalar(input.episode_number, '?')
   switch (name) {
     case 'get_play_overview':
       return '查看短剧概况'
     case 'get_outline':
       return '读取分集大纲'
     case 'get_episode_script':
-      return `读取第 ${ep ?? '?'} 集剧本`
+      return `读取第 ${ep} 集剧本`
     case 'get_scene':
       return '读取场景详情'
     case 'get_task_status':
@@ -29,7 +30,7 @@ export function toolLabel(name: string, input: Record<string, unknown> = {}, cat
     case 'propose_outline_edit':
       return '拟定大纲修改'
     case 'propose_episode_script_edit':
-      return `拟定第 ${ep ?? '?'} 集剧本修改`
+      return `拟定第 ${ep} 集剧本修改`
     case 'propose_scene_edit':
       return '拟定场景修改'
     case 'propose_shot_edit':
@@ -45,7 +46,7 @@ export function toolLabel(name: string, input: Record<string, unknown> = {}, cat
     case 'propose_shot_delete':
       return '拟定删除镜头'
     case 'propose_scene_create':
-      return `拟定第 ${ep ?? '?'} 集新增场景`
+      return `拟定第 ${ep} 集新增场景`
     case 'propose_character_edit':
       return '拟定角色修改'
     case 'propose_character_create':
@@ -55,7 +56,7 @@ export function toolLabel(name: string, input: Record<string, unknown> = {}, cat
     case 'propose_multiple':
       return '拟定多方案'
     case 'review_episode':
-      return `检查第 ${ep ?? '?'} 集`
+      return `检查第 ${ep} 集`
     case 'ask_user':
       return '向你提问'
     case 'memory_read':
@@ -146,7 +147,7 @@ export function fieldText(field: string, value: unknown): string {
   if (Array.isArray(value)) return value.join('、')
   // 结构化快照（场景按编号、镜头按字段名）不能直接 String()，否则 diff 两边都是 [object Object]
   if (isPlainObject(value)) return objectText(value)
-  const s = String(value)
+  const s = formatText(value, '')
   if (field === 'role') return ROLE_LABEL[s] ?? s
   if (field === 'time_of_day') return TIME_LABEL[s] ?? s
   return s
