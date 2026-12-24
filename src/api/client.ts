@@ -328,7 +328,7 @@ export interface BinaryResponse {
   status: number
   /** 小写响应头；Content-Disposition / X-Export-* / X-Artifact-Kind 从这里读取 */
   headers: Record<string, string>
-  filename?: string
+  filename?: string | undefined
 }
 
 /** 解析 Content-Disposition 的 filename / filename*=UTF-8''（后端中文文件名走后者）。 */
@@ -442,7 +442,7 @@ export interface FlowErrorInfo {
   /** 信封 msg（规整后 detail） */
   detail: string
   /** 业务码（4003/4001/4029 等） */
-  code?: number
+  code?: number | undefined
 }
 
 /** 从规整后的错误体读取 flow reason + blockers。非 flow 错误 reason 为 null。 */
@@ -486,8 +486,8 @@ export interface BillingErrorInfo {
   kind: BillingErrorKind
   detail: string
   /** 402/失败任务可能回显；旧后端缺失时前端不臆造 */
-  needed?: number
-  balance?: number
+  needed?: number | undefined
+  balance?: number | undefined
 }
 
 const intOf = (v: unknown): number | undefined =>

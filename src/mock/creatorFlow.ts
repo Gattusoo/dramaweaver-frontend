@@ -52,8 +52,8 @@ export interface FlowScenario {
   invalidDraft?: boolean
   /** 并发上限（run 409 quota_exceeded） */
   quotaExceeded?: boolean
-  /** 下一次 run 该步骤失败（一次性，随后自动清除） */
-  failStep?: FlowStepId
+  /** 下一次 run 该步骤失败（一次性，随后自动清除；显式 undefined 表示已清除） */
+  failStep?: FlowStepId | undefined
   /** 覆盖 auto_advance（不传则按 play.gen_params） */
   autoAdvance?: boolean
   /** 覆盖 tts_enabled（不传则按 play.gen_params，缺省 true） */

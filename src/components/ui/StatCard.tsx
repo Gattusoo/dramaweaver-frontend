@@ -26,7 +26,8 @@ export function StatCard({ title, value, icon, color = 'var(--sp-color-primary)'
 
   return (
     <Card className="sp-stat" variant="outlined">
-      <Skeleton loading={loading} active paragraph={{ rows: 1 }} title={false}>
+      {/* antd Skeleton 在缺少 loading 属性时默认渲染骨架屏（`!('loading' in props)`），必须显式传布尔值 */}
+      <Skeleton loading={loading ?? false} active paragraph={{ rows: 1 }} title={false}>
         <div className="sp-stat__body">
           <div>
             <div className="sp-stat__title">{title}</div>

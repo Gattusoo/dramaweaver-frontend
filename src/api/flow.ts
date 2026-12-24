@@ -25,8 +25,13 @@ function episodeParams(episode?: number | null): Record<string, number> | undefi
  */
 export const flowApi = {
   /** GET 五步投影。episode 为 Episode 主键 id（非集号），缺省第一集。 */
-  get: (playId: number, episode?: number | null, signal?: AbortSignal) =>
-    http.get<FlowResponse>(`/plays/${playId}/flow/`, { signal, params: episodeParams(episode) }),
+  get: (playId: number, episode?: number | null, signal?: AbortSignal) => {
+    const params = episodeParams(episode)
+    return http.get<FlowResponse>(`/plays/${playId}/flow/`, {
+      ...(signal !== undefined ? { signal } : {}),
+      ...(params !== undefined ? { params } : {}),
+    })
+  },
 
   /** POST 幂等运行某步。202 noop=false 派发；200 noop=true 无任务。 */
   run: (playId: number, step: FlowStepId, payload: FlowRunPayload = {}) =>

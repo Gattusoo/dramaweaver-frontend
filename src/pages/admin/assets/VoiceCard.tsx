@@ -15,7 +15,7 @@ export interface VoiceBinding {
 
 export interface VoiceCardProps {
   voice: VoiceProfile
-  providerName?: string
+  providerName?: string | undefined
   bindings: VoiceBinding[]
   onEdit: (v: VoiceProfile) => void
   onDelete: (v: VoiceProfile) => void

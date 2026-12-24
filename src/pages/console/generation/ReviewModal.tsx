@@ -162,7 +162,7 @@ export function ReviewModal({ open, play, onClose, onDone, canWrite = true }: Re
             <Alert type="info" showIcon style={{ marginBottom: 16 }} title={`未找到已就绪的${label}产出`} description="可能仍在生成中，或已被驳回失效。" />
           )}
           {/* showCount 的字数统计绝对定位在输入框下方，预留空间避免压住底部按钮 */}
-          <Form.Item label="审核意见" validateStatus={commentError ? 'error' : undefined} help={commentError} style={{ marginBottom: 24 }}>
+          <Form.Item label="审核意见" validateStatus={commentError ? 'error' : ''} help={commentError} style={{ marginBottom: 24 }}>
             <Input.TextArea
               value={comment}
               onChange={(e) => (setComment(e.target.value), setCommentError(undefined))}

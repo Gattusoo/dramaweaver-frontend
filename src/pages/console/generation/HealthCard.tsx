@@ -4,7 +4,7 @@ import dayjs from 'dayjs'
 import type { SystemHealth } from '@/types/workbench'
 
 export interface HealthCardProps {
-  health?: SystemHealth
+  health?: SystemHealth | undefined
   loading?: boolean
   error?: unknown
   onRefresh: () => void
@@ -36,7 +36,7 @@ export function HealthCard({ health, loading, error, onRefresh, onShowRecovery }
               检查于 {dayjs(health.checked_at).format('HH:mm:ss')} · 每 60 秒刷新
             </span>
           )}
-          <Button size="small" icon={<ReloadOutlined />} aria-label="重新检查工作台健康" loading={loading} onClick={onRefresh} />
+          <Button size="small" icon={<ReloadOutlined />} aria-label="重新检查工作台健康" loading={loading ?? false} onClick={onRefresh} />
         </Space>
       }
     >

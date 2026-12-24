@@ -120,11 +120,11 @@ function WalletBody({ wallet, entries, frozen }: { wallet: Wallet; entries: Wall
       width: 150,
       render: (v: WalletEntryType, e) => (
         <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center', flexWrap: 'wrap' }}>
-          <Tag color={TYPE_COLOR[v]} style={{ marginInlineEnd: 0 }}>
+          <Tag {...(TYPE_COLOR[v] !== undefined ? { color: TYPE_COLOR[v] } : {})} style={{ marginInlineEnd: 0 }}>
             {WALLET_ENTRY_TYPE_LABEL[v] ?? v}
           </Tag>
           {e.type === 'hold' && (
-            <Tag color={e.status === 'ACTIVE' ? 'warning' : undefined} style={{ marginInlineEnd: 0 }}>
+            <Tag {...(e.status === 'ACTIVE' ? { color: 'warning' } : {})} style={{ marginInlineEnd: 0 }}>
               {WALLET_ENTRY_STATUS_LABEL[e.status] ?? e.status}
             </Tag>
           )}

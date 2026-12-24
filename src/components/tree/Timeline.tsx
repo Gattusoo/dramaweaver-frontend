@@ -6,7 +6,7 @@ import { SHOT_TYPE_LABEL } from '@/utils/labels'
 export interface ShotTimelineProps {
   shots: Shot[]
   characters?: Character[]
-  selectedId?: number
+  selectedId?: number | undefined
   onSelect?: (shot: Shot) => void
 }
 

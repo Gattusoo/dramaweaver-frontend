@@ -43,7 +43,7 @@ export function ScriptDraftModal({
   onSaved,
 }: {
   open: boolean
-  data?: ScriptDraftResponse
+  data?: ScriptDraftResponse | undefined
   episodeId?: number | null
   save: (payload: ScriptDraftSavePayload) => Promise<ScriptDraftSaveResponse>
   onReload: () => void
@@ -170,7 +170,7 @@ export function ScriptDraftModal({
       title={`编辑剧本${version != null ? ` · v${version}` : ''}`}
       destroyOnHidden={false}
       mask={{ closable: false }}
-      onCancel={saving ? undefined : onClose}
+      {...(saving ? {} : { onCancel: onClose })}
       footer={
         <div className="cf-modal-footer">
           <span className="cf-modal-footer__hint">
@@ -389,7 +389,7 @@ export function ScriptImportModal({
       width={640}
       title="导入已有剧本"
       mask={{ closable: false }}
-      onCancel={submitting ? undefined : onClose}
+      {...(submitting ? {} : { onCancel: onClose })}
       footer={
         <div className="cf-modal-footer">
           <span className="cf-modal-footer__hint">确定性解析「第1场 / 场景 1 / 1.」标题与「角色：台词」行，不调用 LLM 改写。</span>

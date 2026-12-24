@@ -36,7 +36,7 @@ export function ConfirmDialog({ open, title, content, danger, okText = '确认',
       }
       okText={okText}
       cancelText="取消"
-      okButtonProps={{ danger, loading }}
+      okButtonProps={{ loading, ...(danger !== undefined ? { danger } : {}) }}
       onOk={() => { void handleOk() }}
       onCancel={onCancel}
       destroyOnHidden

@@ -12,7 +12,7 @@ interface ModelProps {
   models: AIModel[]
   providers: AIProvider[]
   /** 当前用户有启用凭证的供应商 id；undefined = 未加载 */
-  credentialedProviderIds?: Set<number>
+  credentialedProviderIds?: Set<number> | undefined
 }
 
 export function ModelSection({ models, providers, loading, credentialedProviderIds }: ModelProps & { loading: boolean }) {

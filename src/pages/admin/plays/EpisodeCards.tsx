@@ -7,7 +7,7 @@ export interface EpisodeCardsProps {
   episodes: Episode[]
   onOpen: (episodeId: number) => void
   /** 传了才显示「新增一集」占位卡（只读成员不显示） */
-  onAdd?: () => void
+  onAdd?: (() => void) | undefined
   adding?: boolean
 }
 

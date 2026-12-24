@@ -13,7 +13,7 @@ import { DashboardTabs } from '../DashboardTabs'
 import { KpiStrip, Panel, RankBars, ShareBar } from '../widgets'
 import { CostOptimizationTab } from './CostOptimizationTab'
 
-type ProviderRow = CostByProviderRow & { type?: ProviderType }
+type ProviderRow = CostByProviderRow & { type?: ProviderType | undefined }
 
 const money = {
   call_count: { title: '调用次数', align: 'right' as const, render: (v: number) => <span className="sp-num">{v.toLocaleString('zh-CN')}</span> },

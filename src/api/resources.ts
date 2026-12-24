@@ -108,7 +108,7 @@ export const aiProviderApi = {
   update: (id: number, data: Partial<AIProviderPayload>) => http.patch<AIProvider>(`/ai-providers/${id}/`, data),
   remove: (id: number) => http.delete(`/ai-providers/${id}/`),
   /** provider_test（views.py:332-416）：model_id 指定模型；IMAGE/VIDEO 需 confirm_cost:true 确认费用 */
-  test: (id: number, opts: { model_id?: number; mode?: 'tools'; confirm_cost?: boolean } = {}) =>
+  test: (id: number, opts: { model_id?: number | undefined; mode?: 'tools'; confirm_cost?: boolean } = {}) =>
     http.post<ConnectionTestResult>(`/ai-gateway/providers/${id}/test/`, opts),
 }
 

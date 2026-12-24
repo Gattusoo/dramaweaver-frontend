@@ -38,7 +38,7 @@ export const experimentApi = {
 
 export const evaluationApi = {
   /** GET /assistant/evaluation/?play=&period=7d；后端把 period 收敛到 1..3650 天 */
-  get: (params?: { play?: number; period?: string }) =>
+  get: (params?: { play?: number | undefined; period?: string }) =>
     http.get<EvaluationResponse>('/assistant/evaluation/', { params }),
 }
 

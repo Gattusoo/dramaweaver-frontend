@@ -72,7 +72,7 @@ export function SceneChips({
   onJump,
 }: {
   scenes: { id: number; scene_number: number; location: string; timeLabel: string; shots: number }[]
-  activeId?: number
+  activeId?: number | undefined
   onJump: (id: number) => void
 }) {
   return (

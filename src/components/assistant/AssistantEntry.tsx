@@ -6,7 +6,7 @@ import type { Play } from '@/types/models'
 export interface AssistantEntryProps {
   play: Play
   /** 预置引用（如审核某一集时传 ep:3），进入工作台后自动出现在输入框上方 */
-  mention?: string
+  mention?: string | undefined
 }
 
 /** 页头「创作助手」按钮：进入该短剧的创作工作台 /studio/:playId */

@@ -4,9 +4,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { formatDuration } from '@/utils/labels'
 
 export interface AudioWaveformProps {
-  src?: string
+  src?: string | undefined
   /** 秒 */
-  duration?: number
+  duration?: number | undefined
   /** 用于生成稳定波形 & 无障碍名称 */
   label?: string
   bars?: number

@@ -13,14 +13,14 @@ export interface ProviderCardProps {
   /** 在降级链中的位置（1 = 首选） */
   rank: number
   /** 管理员视图才有健康状态；普通用户不请求状态端点 */
-  circuit?: string
-  live?: ProviderStatus
+  circuit?: string | undefined
+  live?: ProviderStatus | undefined
   /** 管理员可管理全部；普通用户只能管理自己创建的 custom 行 */
   canManage: boolean
   /** 模型管理（发现/批量/测试）后端 IsAdminOnly：custom 属主按钮置灰（design D2 Q6） */
   canUseModelAdmin: boolean
   /** custom 行：当前用户是否有启用中的凭证；undefined = 未知 */
-  hasCredential?: boolean
+  hasCredential?: boolean | undefined
   testing: boolean
   toggling: boolean
   onEdit: (p: AIProvider) => void

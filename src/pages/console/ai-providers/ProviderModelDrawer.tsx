@@ -438,7 +438,7 @@ export function ProviderModelDrawer({ provider, onClose, onChanged }: ProviderMo
             size="small"
             value={type ?? undefined}
             placeholder={PLACEHOLDER}
-            className={type == null ? 'is-placeholder' : undefined}
+            {...(type == null ? { className: 'is-placeholder' } : {})}
             style={{ minWidth: 104 }}
             options={TYPE_OPTIONS}
             onChange={(v) => setTypeOverrides((prev) => ({ ...prev, [m.model_name]: v as ProviderType }))}

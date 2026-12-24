@@ -50,7 +50,7 @@ export function JSONEditor({ value, onChange, onValidityChange, id: idProp }: JS
         id={id}
         value={text}
         onChange={(e) => handle(e.target.value)}
-        status={error ? 'error' : undefined}
+        status={error ? 'error' : ''}
         aria-invalid={!!error}
         aria-describedby={error ? errorId : undefined}
         autoSize={{ minRows: 6, maxRows: 18 }}

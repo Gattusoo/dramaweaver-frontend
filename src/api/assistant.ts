@@ -50,7 +50,7 @@ export const assistantApi = {
     http.get<EventsResponse>(`/assistant/sessions/${sessionId}/events/`, {
       params: { cursor: cursor ?? undefined, wait: POLL_WAIT_SECONDS },
       timeout: (POLL_WAIT_SECONDS + 10) * 1000,
-      signal,
+      ...(signal !== undefined ? { signal } : {}),
     }),
   /** 取消运行中/等待审批的轮次；返回作废的未消费审批数（等待态 409 无轮次由 UI 兜底） */
   cancel: (sessionId: number) =>
@@ -128,7 +128,7 @@ export const toolApi = {
   deactivate: (id: number) => http.post<ToolRegistryEntry>(`/assistant/tools/${id}/deactivate/`),
   tryRun: (id: number, args: Record<string, unknown>) =>
     http.post<ToolTryRunResult>(`/assistant/tools/${id}/try_run/`, { args }),
-  marketplace: (params?: { category?: string; q?: string }) =>
+  marketplace: (params?: { category?: string | undefined; q?: string | undefined }) =>
     http.get<MarketplaceResponse>('/assistant/tools/marketplace/', { params }),
   install: (id: number) => http.post<ToolInstallResult>(`/assistant/tools/${id}/marketplace/install/`),
   rate: (id: number, data: { rating: number; comment?: string }) =>

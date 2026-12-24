@@ -22,7 +22,7 @@ export default function SettingsPage() {
             <div className="sp-settings__identity-name">{user?.username ?? '-'}</div>
             <div className="sp-settings__identity-email sp-muted">{user?.email || '未绑定邮箱'}</div>
             {user && (
-              <Tag color={user.is_platform_admin ? 'gold' : undefined} style={{ marginTop: 8 }}>
+              <Tag {...(user.is_platform_admin ? { color: 'gold' } : {})} style={{ marginTop: 8 }}>
                 {user.is_platform_admin ? '平台管理员' : '普通用户'}
               </Tag>
             )}

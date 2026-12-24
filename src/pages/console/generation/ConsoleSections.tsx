@@ -67,7 +67,7 @@ export interface TaskTableProps {
   /** edit 权限：取消 / 重试 / 恢复入口 */
   canWrite?: boolean
   /** 健康检查 worker.alive（仅 local 模式传入）；false 时 PENDING 显示「排队中」 */
-  workerAlive?: boolean
+  workerAlive?: boolean | undefined
   /** 恢复令牌是 local 后端能力；shared 任务无本地执行行，隐藏「恢复」入口 */
   localRecoveryEnabled?: boolean
   /** 动作成功后的静默刷新 */
@@ -75,8 +75,8 @@ export interface TaskTableProps {
   /** 打开恢复令牌确认弹窗 */
   onRecover?: (task: TaskRecord) => void
   /** 外部高亮任务（恢复确认后新任务） */
-  highlightId?: number
-  emptyText?: string
+  highlightId?: number | undefined
+  emptyText?: string | undefined
 }
 
 const ACTIVE_STATUS = ['PENDING', 'RUNNING', 'RETRYING']
@@ -155,7 +155,7 @@ export function TaskTable({ tasks, providers, episodes, loading, canWrite = fals
     <Table<TaskRecord>
       rowKey="id"
       size="small"
-      loading={loading}
+      loading={loading ?? false}
       dataSource={tasks}
       pagination={false}
       scroll={{ x: 860 }}

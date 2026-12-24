@@ -81,7 +81,7 @@ export function TaskTree({ play, onSelect, showRoot = false, height }: TaskTreeP
       onExpand={setExpandedKeys}
       blockNode
       showLine={{ showLeafIcon: false }}
-      height={height}
+      {...(height !== undefined ? { height } : {})}
       onSelect={(keys) => {
         const info = keys[0] !== undefined ? lookup.get(String(keys[0])) : undefined
         if (info) onSelect?.(info)

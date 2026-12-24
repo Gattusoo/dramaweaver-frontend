@@ -5,10 +5,10 @@ import { ImageViewer } from './ImageViewer'
 
 export interface AssetPreviewProps {
   asset_type: AssetType
-  artifact_url?: string
+  artifact_url?: string | undefined
   /** 文本类素材（大纲/剧本/分镜）直接传内容 */
-  content?: string
-  duration?: number
+  content?: string | undefined
+  duration?: number | undefined
   title?: string
 }
 

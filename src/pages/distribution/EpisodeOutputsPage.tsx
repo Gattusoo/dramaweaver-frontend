@@ -58,7 +58,10 @@ function OutputsWorkspace({ playId, episodeId }: { playId: number; episodeId: nu
   const videoSrc = safeMediaUrl(video?.artifact_url || data?.episode.video_url)
   const previewSrc = safeMediaUrl(preview?.artifact_url)
   const derivatives = (video?.metadata.derivatives ?? {}) as EpisodeDerivatives
-  const posters = Array.isArray(derivatives.posters) ? derivatives.posters.filter((poster) => safeMediaUrl(poster?.url)) : []
+  const posters = (Array.isArray(derivatives.posters) ? derivatives.posters : []).flatMap((poster) => {
+    const src = safeMediaUrl(poster?.url)
+    return src ? [{ poster, src }] : []
+  })
   const selectedPoster = video?.metadata.poster_url
   const previewBusy = relevantTasks.some((task) => task.task_type === 'PREVIEW_RENDER' && ACTIVE.includes(task.status))
   const derivativesBusy = relevantTasks.some((task) => task.task_type === 'DERIVATIVES' && ACTIVE.includes(task.status))
@@ -116,17 +119,21 @@ function OutputsWorkspace({ playId, episodeId }: { playId: number; episodeId: nu
         </div>
         {!video && <Alert type="info" title="本集尚无就绪的成片，请先完成视频合成。" showIcon />}
         <Space wrap>
-          {([['预告片', derivatives.trailer?.url], ['动图', derivatives.gif_url], ['HLS 播放列表', derivatives.hls_url]] as const).map(([label, url]) => safeMediaUrl(url) &&
-            <Button key={label} href={safeMediaUrl(url)} target="_blank" rel="noopener noreferrer">查看{label}</Button>)}
+          {([['预告片', derivatives.trailer?.url], ['动图', derivatives.gif_url], ['HLS 播放列表', derivatives.hls_url]] as const).map(([label, url]) => {
+            const link = safeMediaUrl(url)
+            return link && <Button key={label} href={link} target="_blank" rel="noopener noreferrer">查看{label}</Button>
+          })}
         </Space>
         {posters.length > 0 ? <div className="sp-poster-options">
-          {posters.map((poster) => <div className={`sp-poster-option${selectedPoster === poster.url ? ' is-selected' : ''}`} key={poster.url}>
-            <Image src={safeMediaUrl(poster.url)} alt={`封面候选${poster.time != null ? `，时间 ${poster.time} 秒` : ''}`} />
-            <Space wrap>
-              {selectedPoster === poster.url ? <Tag color="cyan">当前封面</Tag> : <Button disabled={!writable || !!busy} loading={busy === poster.url} onClick={() => void choosePoster(poster.url)}>设为封面</Button>}
-              {poster.time != null && <span className="sp-muted">{poster.time.toFixed(2)} 秒</span>}
-            </Space>
-          </div>)}
+          {posters.map(({ poster, src }) => (
+            <div className={`sp-poster-option${selectedPoster === poster.url ? ' is-selected' : ''}`} key={poster.url}>
+              <Image src={src} alt={`封面候选${poster.time != null ? `，时间 ${poster.time} 秒` : ''}`} />
+              <Space wrap>
+                {selectedPoster === poster.url ? <Tag color="cyan">当前封面</Tag> : <Button disabled={!writable || !!busy} loading={busy === poster.url} onClick={() => void choosePoster(poster.url)}>设为封面</Button>}
+                {poster.time != null && <span className="sp-muted">{poster.time.toFixed(2)} 秒</span>}
+              </Space>
+            </div>
+          ))}
         </div> : video && <p className="sp-muted">还没有封面候选。勾选“封面候选”后生成，即可在这里挑选。</p>}
       </Card>
       <Card title="本集预览与衍生任务" extra={running ? <Tag color="processing">每 5 秒刷新</Tag> : undefined}>

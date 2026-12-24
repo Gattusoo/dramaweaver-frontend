@@ -1224,7 +1224,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     }
     const nextProtocol = touchesProtocol
       ? validateProviderProtocol(protocolBody, formatText(body?.provider_type ?? old.provider_type, ''), fallbackProtocol).stored
-      : old.api_protocol
+      : old.api_protocol ?? null
     const next = { ...old, ...body, api_protocol: nextProtocol, api_key_encrypted: '' }
     if (body?.api_key_encrypted) next.has_key = true
     S.db.providers[index] = next

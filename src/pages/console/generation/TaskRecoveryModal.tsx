@@ -10,7 +10,7 @@ import type { RecoveryDisclosure, RecoveryTokenResponse } from '@/types/workbenc
 
 export interface TaskRecoveryModalProps {
   open: boolean
-  task?: TaskRecord
+  task?: TaskRecord | undefined
   onClose: () => void
   /** 参数为新任务 id，页面可高亮 */
   onDone?: (newTaskId: number) => void

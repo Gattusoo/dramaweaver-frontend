@@ -14,7 +14,7 @@ const qualityOf = (asset?: Asset): AssetQuality | undefined =>
     : undefined
 
 /** 素材审核：按镜头展示该集的图片与配音 */
-export function ReviewAssetsGrid({ assets, episode }: { assets: Asset[]; episode?: Episode }) {
+export function ReviewAssetsGrid({ assets, episode }: { assets: Asset[]; episode?: Episode | undefined }) {
   const [compareId, setCompareId] = useState<number>()
   const shots = episode?.scenes.flatMap((sc) => sc.shots.map((sh) => ({ sc, sh }))) ?? []
   if (shots.length === 0) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="该集还没有分镜" style={{ marginBottom: 16 }} />

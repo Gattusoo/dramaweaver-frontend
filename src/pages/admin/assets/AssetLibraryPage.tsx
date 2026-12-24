@@ -23,8 +23,8 @@ interface FormValues {
   asset_type: AssetType
   file_url: string
   thumbnail_url?: string
-  duration?: number
-  tags?: string[]
+  duration?: number | undefined
+  tags?: string[] | undefined
   license?: string
   source?: string
   attribution?: string

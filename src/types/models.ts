@@ -354,8 +354,8 @@ export interface LibraryAsset {
   asset_type: AssetType
   file_url: string
   thumbnail_url: string
-  /** 约定：metadata.duration（秒）、metadata.tags（标签） */
-  metadata: { duration?: number; tags?: string[]; [k: string]: unknown }
+  /** 约定：metadata.duration（秒）、metadata.tags（标签）；显式 undefined 保留为对象自有键 */
+  metadata: { duration?: number | undefined; tags?: string[] | undefined; [k: string]: unknown }
   /** 授权协议（≤100；公开 BGM 必填，后端去首尾空白） */
   license: string
   /** 来源（≤500；公开 BGM 必填） */
@@ -413,7 +413,7 @@ export interface AIProvider {
   created_by?: number | null
   is_active: boolean
   priority: number
-  rate_limit: { max_rpm?: number; max_concurrent?: number }
+  rate_limit: { max_rpm?: number | undefined; max_concurrent?: number | undefined }
   timeout_seconds: number
   retry_count: number
   models: AIModel[]

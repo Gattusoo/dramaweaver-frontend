@@ -27,7 +27,7 @@ export interface PublicationEditorProps {
   target: Publication | 'new'
   plays: Play[]
   user: User
-  initialPlayId?: number
+  initialPlayId?: number | undefined
   channels: DistributionChannel[]
   channelsLoading: boolean
   channelsError?: unknown
@@ -117,7 +117,7 @@ function PublicationCreateForm({ plays, user, initialPlayId, channels, channelsL
   )
 }
 
-function PublicationMetadataForm({ publication, play, onClose, onSaved }: { publication: Publication; play?: Play; onClose: () => void; onSaved: () => void }) {
+function PublicationMetadataForm({ publication, play, onClose, onSaved }: { publication: Publication; play?: Play | undefined; onClose: () => void; onSaved: () => void }) {
   const { message } = App.useApp()
   const [form] = Form.useForm<PublicationPayload>()
   const [saving, setSaving] = useState(false)
@@ -191,7 +191,7 @@ function PublicationMetadataForm({ publication, play, onClose, onSaved }: { publ
   )
 }
 
-export function PublicationSyncModal({ publication, play, onClose, onSaved, onRefresh }: { publication: Publication; play?: Play; onClose: () => void; onSaved: () => void; onRefresh: () => Promise<unknown> }) {
+export function PublicationSyncModal({ publication, play, onClose, onSaved, onRefresh }: { publication: Publication; play?: Play | undefined; onClose: () => void; onSaved: () => void; onRefresh: () => Promise<unknown> }) {
   const { message } = App.useApp()
   const [form] = Form.useForm<PublicationSyncPayload>()
   const [saving, setSaving] = useState(false)

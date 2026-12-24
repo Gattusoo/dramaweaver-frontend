@@ -75,7 +75,7 @@ export function QuestionCard({ questions, disabled, onSubmit, onSkip }: Question
                     onChange={(e) => set(q.id, e.target.value)}
                   />
                 ) : q.type === 'single' ? (
-                  <Radio.Group value={v} disabled={disabled} onChange={(e) => set(q.id, e.target.value)}>
+                  <Radio.Group value={v} disabled={disabled ?? false} onChange={(e) => set(q.id, e.target.value)}>
                     <Space orientation="vertical" size={4}>
                       {(q.options ?? []).map((o) => (
                         <Radio key={o} value={o}>{o}</Radio>
@@ -83,7 +83,7 @@ export function QuestionCard({ questions, disabled, onSubmit, onSkip }: Question
                     </Space>
                   </Radio.Group>
                 ) : (
-                  <Checkbox.Group value={(v as string[]) ?? []} disabled={disabled} onChange={(vals) => set(q.id, vals as string[])}>
+                  <Checkbox.Group value={(v as string[]) ?? []} disabled={disabled ?? false} onChange={(vals) => set(q.id, vals as string[])}>
                     <Space orientation="vertical" size={4}>
                       {(q.options ?? []).map((o) => (
                         <Checkbox key={o} value={o}>{o}</Checkbox>

@@ -18,10 +18,10 @@ export interface ProviderFormModalProps {
 
 /** 表单值：rate_limit JSON 平铺为两个数字字段；api_key 单独输入，留空不修改；protocol_config 在表单里是 JSON 字符串 */
 interface FormValues extends Omit<AIProviderPayload, 'rate_limit' | 'api_key_encrypted' | 'protocol_config'> {
-  max_rpm?: number
-  max_concurrent?: number
-  api_key?: string
-  protocol_config?: string
+  max_rpm?: number | undefined
+  max_concurrent?: number | undefined
+  api_key?: string | undefined
+  protocol_config?: string | undefined
 }
 
 /** 只显示末 4 位，不在界面上回显完整密钥 */

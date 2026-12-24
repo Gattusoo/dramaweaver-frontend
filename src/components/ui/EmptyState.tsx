@@ -5,8 +5,8 @@ export interface EmptyStateProps {
   title: string
   description?: string
   icon?: React.ReactNode
-  actionText?: string
-  onAction?: () => void
+  actionText?: string | undefined
+  onAction?: (() => void) | undefined
 }
 
 export function EmptyState({ title, description, icon, actionText, onAction }: EmptyStateProps) {

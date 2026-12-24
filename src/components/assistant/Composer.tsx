@@ -112,8 +112,12 @@ export const Composer = forwardRef<TextAreaRef, ComposerProps>(function Composer
         <div className="sp-composer__bar">
           <Dropdown
             trigger={['click']}
-            menu={{ items: mentionMenu, onClick: ({ key }) => onAddMention(key), style: { maxHeight: 320, overflowY: 'auto' } }}
-            disabled={disabled}
+            menu={{
+              ...(mentionMenu !== undefined ? { items: mentionMenu } : {}),
+              onClick: ({ key }) => onAddMention(key),
+              style: { maxHeight: 320, overflowY: 'auto' },
+            }}
+            disabled={disabled ?? false}
           >
             <Button size="small" type="text" className="sp-composer__at" aria-label="引用剧集或角色">
               @ 引用
@@ -135,7 +139,7 @@ export const Composer = forwardRef<TextAreaRef, ComposerProps>(function Composer
               danger
               icon={<StopOutlined />}
               aria-label={stopping ? '停止中' : '停止'}
-              loading={stopping}
+              loading={stopping ?? false}
               onClick={onStop}
             >
               {stopping ? '停止中' : undefined}
@@ -148,7 +152,7 @@ export const Composer = forwardRef<TextAreaRef, ComposerProps>(function Composer
               icon={<ArrowUpOutlined />}
               aria-label={queueing ? '排队发送' : '发送'}
               loading={sending}
-              disabled={!text.trim() || disabled}
+              disabled={!text.trim() || (disabled ?? false)}
               onClick={() => void submit()}
             />
           )}

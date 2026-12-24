@@ -11,7 +11,7 @@ import './work.css'
 export interface WorkCardProps {
   play: Play
   /** 待拍板时 hover 操作区追加「去审核」入口；仅 /plays 传入，默认不渲染 */
-  reviewTo?: string
+  reviewTo?: string | undefined
 }
 
 /**

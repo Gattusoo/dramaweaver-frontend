@@ -45,7 +45,7 @@ const money = (v: unknown): string => {
 export interface AssetCompareModalProps {
   open: boolean
   /** 当前资产 id（版本内的「当前」行） */
-  assetId?: number
+  assetId?: number | undefined
   onClose: () => void
 }
 

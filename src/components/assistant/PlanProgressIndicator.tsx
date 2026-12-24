@@ -19,7 +19,7 @@ const PLAN_STATUS_TEXT: Record<PlanState['status'], string> = {
 export interface PlanProgressIndicatorProps {
   plan: PlanState
   /** 活跃计划可放弃；服务端取消成功前不改变状态 */
-  onCancel?: () => void
+  onCancel?: (() => void) | undefined
 }
 
 /** 计划进度（ENABLE_PLANNING）：goal + 总进度 + 分步状态；plan_finished/abandoned 转终态 */

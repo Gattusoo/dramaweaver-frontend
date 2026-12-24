@@ -10,7 +10,7 @@ function qualitySuggestions(q: AssetQuality): string[] {
 }
 
 /** 列表/网格用的轻量标记：skipped 不渲染（无质检 ≠ 质检失败） */
-export function AssetQualityBadge({ quality }: { quality?: AssetQuality | null }) {
+export function AssetQualityBadge({ quality }: { quality?: AssetQuality | null | undefined }) {
   if (!quality || quality.skipped) return null
   return quality.needs_regeneration ? (
     <Tag color="warning" icon={<WarningOutlined />} style={{ marginInlineEnd: 0 }}>
@@ -24,9 +24,9 @@ export function AssetQualityBadge({ quality }: { quality?: AssetQuality | null }
 }
 
 export interface AssetQualityPanelProps {
-  quality?: AssetQuality | null
+  quality?: AssetQuality | null | undefined
   /** 「建议重做」只做引导，不自动派发；执行仍走既有 redo 预检链路 */
-  onRedo?: () => void
+  onRedo?: (() => void) | undefined
 }
 
 /** IMAGE 资产视觉质检详情：问题、一致性对比、改进建议、预算中止提示 */

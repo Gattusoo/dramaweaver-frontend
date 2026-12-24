@@ -14,7 +14,7 @@ export interface FailoverChainProps {
   /** 由 Form.Item 注入，用于把 label 关联到降级链 */
   id?: string
   /** 当前用户有启用凭证的供应商 id；undefined = 未加载（不做无凭证禁用） */
-  credentialedProviderIds?: Set<number>
+  credentialedProviderIds?: Set<number> | undefined
 }
 
 /**

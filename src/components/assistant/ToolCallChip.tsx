@@ -5,7 +5,7 @@ import { toolLabel } from './labels'
 
 export interface ToolStep {
   use: ToolUseBlock
-  result?: ToolResultBlock
+  result?: ToolResultBlock | undefined
 }
 
 type StepState = 'running' | 'done' | 'error' | 'rejected' | 'awaiting'
@@ -43,7 +43,7 @@ function stepState(step: ToolStep, running: boolean, pendingToolUseId?: string |
 }
 
 /** 时间线上的一步：圆点（图标+文字双重表达状态）+ 动词短语；点击展开参数与结果 */
-function PlanStep({ step, running, pendingToolUseId }: { step: ToolStep; running: boolean; pendingToolUseId?: string | null }) {
+function PlanStep({ step, running, pendingToolUseId }: { step: ToolStep; running: boolean; pendingToolUseId?: string | null | undefined }) {
   const [open, setOpen] = useState(false)
   const panelId = useId()
   const state = stepState(step, running, pendingToolUseId)
@@ -83,7 +83,7 @@ export function ToolCallGroup({
   steps: ToolStep[]
   running: boolean
   /** 当前等待执行审批的 tool_use_id：对应步骤显示「待审批」而不是「失败」 */
-  pendingApprovalToolUseId?: string | null
+  pendingApprovalToolUseId?: string | null | undefined
 }) {
   const live = running && steps.some((s) => !s.result)
   const [userOpen, setUserOpen] = useState<boolean | null>(null)

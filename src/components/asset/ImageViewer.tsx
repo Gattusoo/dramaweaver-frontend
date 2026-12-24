@@ -2,7 +2,7 @@ import { PictureOutlined } from '@ant-design/icons'
 import { Image } from 'antd'
 
 export interface ImageViewerProps {
-  src?: string
+  src?: string | undefined
   alt: string
   /** 宽高比，默认竖屏 9:16 */
   aspectRatio?: string

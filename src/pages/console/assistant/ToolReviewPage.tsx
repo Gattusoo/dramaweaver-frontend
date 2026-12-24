@@ -263,7 +263,7 @@ export default function ToolReviewPage() {
         width={520}
         okText={action ? ACTION_META[action.kind].okText : '确认'}
         cancelText="取消"
-        okButtonProps={{ danger: action ? ACTION_META[action.kind].danger : undefined }}
+        okButtonProps={{ ...(action ? { danger: ACTION_META[action.kind].danger } : {}) }}
         confirmLoading={saving}
         onOk={() => void submitAction()}
         onCancel={() => setAction(null)}

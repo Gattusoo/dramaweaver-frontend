@@ -200,8 +200,8 @@ export interface FlowRunResponse {
 
 /** POST run 请求体 */
 export interface FlowRunPayload {
-  /** Episode 主键 id（非集号） */
-  episode?: number | null
+  /** Episode 主键 id（非集号）；undefined 与缺省等价（JSON 序列化时省略） */
+  episode?: number | null | undefined
   force?: boolean
   confirm_remove?: boolean
 }
@@ -271,8 +271,8 @@ export interface ScriptDraftResponse {
 /** POST flow/script/import/ 请求体 */
 export interface ScriptImportPayload {
   text: string
-  /** Episode 主键 id（非集号） */
-  episode?: number | null
+  /** Episode 主键 id（非集号）；undefined 与缺省等价（JSON 序列化时省略） */
+  episode?: number | null | undefined
   confirm_remove?: boolean
 }
 
@@ -280,8 +280,8 @@ export interface ScriptImportPayload {
 export interface ScriptDraftSavePayload {
   expected_version: number
   draft: ScriptDraft
-  /** Episode 主键 id（非集号） */
-  episode?: number | null
+  /** Episode 主键 id（非集号）；undefined 与缺省等价（JSON 序列化时省略） */
+  episode?: number | null | undefined
   confirm_remove?: boolean
 }
 

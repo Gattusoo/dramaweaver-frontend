@@ -30,7 +30,7 @@ export interface BatchGenerateModalProps {
   open: boolean
   playId: number
   scope: BatchScope
-  targetId?: number
+  targetId?: number | undefined
   targetLabel: string
   onClose: () => void
   onDone?: () => void

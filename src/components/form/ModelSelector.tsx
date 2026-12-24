@@ -8,10 +8,10 @@ export interface ModelSelectorProps {
   modelType: ProviderType
   value?: number | null
   onChange?: (value: number | null) => void
-  id?: string
-  loading?: boolean
+  id?: string | undefined
+  loading?: boolean | undefined
   /** 当前用户有启用凭证的供应商 id；undefined = 未加载（不做无凭证禁用） */
-  credentialedProviderIds?: Set<number>
+  credentialedProviderIds?: Set<number> | undefined
 }
 
 /** 按 model_type 过滤的 AIModel 下拉，选项显示供应商名；「不使用」映射为 null */
@@ -82,8 +82,8 @@ export function ModelSelector({ models, providers, modelType, value, onChange, i
 
   return (
     <Select
-      id={id}
-      loading={loading}
+      {...(id !== undefined ? { id } : {})}
+      loading={loading ?? false}
       value={value ?? 0}
       onChange={(v) => onChange?.(v === 0 ? null : v)}
       options={[{ value: 0, label: <span className="sp-muted">不使用</span>, searchText: '不使用' }, ...options]}

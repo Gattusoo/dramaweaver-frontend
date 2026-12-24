@@ -31,12 +31,12 @@ export interface PlayPayload {
   genre: string
   total_episodes: number
   agent_config_id?: number | null
-  /** 后端模型有默认值；creator_flow=true 时省略由后端落 NONE */
-  audit_mode?: AuditMode
+  /** 后端模型有默认值；creator_flow=true 时省略由后端落 NONE；undefined 与缺省等价（JSON 序列化时省略） */
+  audit_mode?: AuditMode | undefined
   redo_granularity: RedoGranularity
   consistency_mode: ConsistencyMode
-  /** 创作参数（后端 Play.gen_params 可写）；不传时后端缺省 {} */
-  gen_params?: PlayGenParams
+  /** 创作参数（后端 Play.gen_params 可写）；不传时后端缺省 {}；undefined 与缺省等价 */
+  gen_params?: PlayGenParams | undefined
   /**
    * 创作者五步流程（creator-mvp-flow）：只写字段，不落模型、不在响应回显。
    * true 时后端默认单集 / Episode 1 / auto_advance=false / audit_mode=NONE，
@@ -75,9 +75,9 @@ export const playsApi = {
   /** 启动流水线（status 对客户端只读，只能走此入口）：DRAFT -> OUTLINING */
   start: (id: number) => http.post<Play>(`/plays/${id}/start/`),
 
-  approve: (id: number, data: { review_point: ReviewPoint; comment?: string }) =>
+  approve: (id: number, data: { review_point: ReviewPoint; comment?: string | undefined }) =>
     http.post<Play>(`/plays/${id}/approve/`, data),
-  reject: (id: number, data: { review_point: ReviewPoint; comment: string; episode?: number }) =>
+  reject: (id: number, data: { review_point: ReviewPoint; comment: string; episode?: number | undefined }) =>
     http.post<Play>(`/plays/${id}/reject/`, data),
   redo: (id: number, data: RedoPayload) => http.post<Play>(`/plays/${id}/redo/`, data),
   publish: (id: number, channel?: number) =>

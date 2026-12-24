@@ -73,7 +73,7 @@ export interface RunApprovalsResponse {
  *  ok=false 时仍需展示审批已记录但恢复失败的原因，不伪装为运行中。 */
 export interface ApprovalResume {
   run_id?: number
-  task_record_id?: number
+  task_record_id?: number | undefined
   ok: boolean
   dispatched?: boolean
   reason?: string

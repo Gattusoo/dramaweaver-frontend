@@ -18,14 +18,14 @@ function sourceOfProvider(provider?: Pick<AIProvider, 'visibility'> | null): Pro
 }
 
 export interface FailoverSourceTagProps {
-  provider?: AIProvider | null
+  provider?: AIProvider | null | undefined
   /** 后端已返回的节点计价信息（当前消费端点未提供） */
   pricing?: FailoverNodePricing
   /**
    * 当前用户是否已为该 custom 供应商配置启用中的凭证。
    * undefined = 未知/未加载（按旧口径展示）；false = 明确无凭证，节点不可用（后端也会跳过）。
    */
-  hasCredential?: boolean
+  hasCredential?: boolean | undefined
 }
 
 export function FailoverSourceTag({ provider, pricing, hasCredential }: FailoverSourceTagProps) {

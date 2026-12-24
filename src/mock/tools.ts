@@ -156,7 +156,7 @@ const avgRating = (toolId: number) => {
 /** 序列化（ToolRegistrySerializer 语义）；marketplace 端点不向管理员额外暴露他人源码 */
 function payload(
   tool: MockTool,
-  opts: { isAdmin?: boolean; isAuthor?: boolean; showReview?: boolean } = {},
+  opts: { isAdmin?: boolean; isAuthor?: boolean; showReview?: boolean | undefined } = {},
 ): ToolRegistryEntry {
   const user = currentUser()
   const admin = opts.isAdmin ?? isAdmin()

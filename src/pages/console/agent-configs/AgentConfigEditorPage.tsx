@@ -157,7 +157,7 @@ function AgentConfigEditor({ id }: { id: string }) {
               <Button icon={<CopyOutlined />} loading={cloning} onClick={() => { void clone() }}>
                 克隆
               </Button>
-              <Button danger icon={<DeleteOutlined />} disabled={config?.is_template} onClick={() => setConfirmDelete(true)}>
+              <Button danger icon={<DeleteOutlined />} disabled={config?.is_template ?? false} onClick={() => setConfirmDelete(true)}>
                 删除
               </Button>
             </>

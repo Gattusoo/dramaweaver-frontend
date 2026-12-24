@@ -12,7 +12,7 @@ import { Fragment } from 'react'
 export interface Kpi {
   label: string
   value: React.ReactNode
-  unit?: string
+  unit?: string | undefined
   /** 小圆点颜色，表示该指标的语义 */
   tone?: string
   note?: React.ReactNode
@@ -64,7 +64,7 @@ export interface RankItem {
   value: number
   display: string
   sub?: React.ReactNode
-  color?: string
+  color?: string | undefined
 }
 
 export function RankBars({ items, empty = '暂无数据' }: { items: RankItem[]; empty?: string }) {
