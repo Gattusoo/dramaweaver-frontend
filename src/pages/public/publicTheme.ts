@@ -1,15 +1,17 @@
+import { genreGradientColors } from '@/theme/tokens'
+
 /** 题材 → 海报占位渐变（两端色均与白字对比 ≥ 4.5:1），没有封面图时保证网格整齐、可区分 */
 const GENRE_GRADIENT: Record<string, [string, string]> = {
-  霸总: ['#082f49', '#0369A1'],
-  穿越: ['#134E4A', '#0E7490'],
-  重生: ['#7F1D1D', '#B91C1C'],
-  甜宠: ['#0f766e', '#14b8a6'],
-  逆袭: ['#7C2D12', '#C2410C'],
-  豪门: ['#422006', '#A16207'],
-  悬疑: ['#0F172A', '#334155'],
-  古装: ['#3F2A14', '#92400E'],
+  霸总: [genreGradientColors.bossStart, genreGradientColors.bossEnd],
+  穿越: [genreGradientColors.timeTravelStart, genreGradientColors.timeTravelEnd],
+  重生: [genreGradientColors.rebirthStart, genreGradientColors.rebirthEnd],
+  甜宠: [genreGradientColors.sweetStart, genreGradientColors.sweetEnd],
+  逆袭: [genreGradientColors.counterStart, genreGradientColors.counterEnd],
+  豪门: [genreGradientColors.wealthyStart, genreGradientColors.wealthyEnd],
+  悬疑: [genreGradientColors.suspenseStart, genreGradientColors.suspenseEnd],
+  古装: [genreGradientColors.costumeStart, genreGradientColors.costumeEnd],
 }
-const FALLBACK: [string, string] = ['#082f49', '#0891b2']
+const FALLBACK: [string, string] = [genreGradientColors.fallbackStart, genreGradientColors.fallbackEnd]
 
 export function genreGradient(genre: string) {
   const [a, b] = GENRE_GRADIENT[genre] ?? FALLBACK

@@ -80,11 +80,11 @@
 .dw-flow__pct { font-size: 12px; font-weight: 600; color: var(--sp-color-fg); }
 .dw-flow__hint { margin-top: 2px; font-size: 12px; color: var(--sp-color-muted-fg); }
 .dw-flow__arrow { flex: none; width: 24px; align-self: center; height: 2px; position: relative; background: var(--sp-color-border); }
-.dw-flow__arrow::after { content: ''; position: absolute; right: 0; top: -4px; border: 5px solid transparent; border-left: 6px solid #5b5772; border-right: 0; }
+.dw-flow__arrow::after { content: ''; position: absolute; right: 0; top: -4px; border: 5px solid transparent; border-left: 6px solid var(--sp-color-flow-arrow); border-right: 0; }
 @media (max-width: 760px) {
   .dw-flow { flex-direction: column; }
   .dw-flow__arrow { width: 2px; height: 16px; margin-left: 24px; align-self: flex-start; }
-  .dw-flow__arrow::after { right: -4px; top: auto; bottom: -2px; border: 5px solid transparent; border-top: 6px solid #5b5772; border-bottom: 0; }
+  .dw-flow__arrow::after { right: -4px; top: auto; bottom: -2px; border: 5px solid transparent; border-top: 6px solid var(--sp-color-flow-arrow); border-bottom: 0; }
 }
 
 /* ---- 粗占比条 ---- */

@@ -11,10 +11,10 @@ function AuthBrand() {
   return (
     <div className="sp-auth-brand">
       <svg width="27" height="27" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M4 8.5 5.6 3.8 20 5.4 18.4 10.1Z" fill="rgba(255,255,255,.9)" />
-        <path d="m5.6 3.8 3 .5-1.5 4.4-3-.5Zm6 1 3 .5-1.5 4.4-3-.5Zm6 1 2.4.3-1.6 4.5-2.4-.3Z" fill="#16161e" />
+        <path d="M4 8.5 5.6 3.8 20 5.4 18.4 10.1Z" fill="var(--sp-color-white-a90)" />
+        <path d="m5.6 3.8 3 .5-1.5 4.4-3-.5Zm6 1 3 .5-1.5 4.4-3-.5Zm6 1 2.4.3-1.6 4.5-2.4-.3Z" fill="var(--sp-color-logo-cutout)" />
         <rect x="4" y="10" width="16" height="10" rx="2" fill="#fff" />
-        <path d="m10 13 5 2.5-5 2.5Z" fill="#d9a441" />
+        <path d="m10 13 5 2.5-5 2.5Z" fill="var(--sp-color-primary)" />
       </svg>
       <span>短剧工坊</span>
     </div>

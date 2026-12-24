@@ -1,6 +1,7 @@
 import { SoundOutlined } from '@ant-design/icons'
 import { Tooltip } from 'antd'
 import type { Character, Shot } from '@/types/models'
+import { characterMarkerColors } from '@/theme/tokens'
 import { SHOT_TYPE_LABEL } from '@/utils/labels'
 
 export interface ShotTimelineProps {
@@ -10,8 +11,15 @@ export interface ShotTimelineProps {
   onSelect?: (shot: Shot) => void
 }
 
-// 角色标记色：暗底对比度 ≥ 3:1，避开 brand 紫（#7C5CFF）防止和交互色混淆
-const CHARACTER_COLORS = ['#F0B35C', '#4EC9B0', '#E87A7A', '#6BB8FF', '#C88BD9', '#8FD14F']
+// 角色标记色：暗底对比度 ≥ 3:1，避开品牌紫防止和交互色混淆
+const CHARACTER_COLORS = [
+  characterMarkerColors.amber,
+  characterMarkerColors.teal,
+  characterMarkerColors.coral,
+  characterMarkerColors.sky,
+  characterMarkerColors.orchid,
+  characterMarkerColors.lime,
+]
 
 /** Shot 横向时间轴：宽度按 duration_estimate 比例分配，有对白的镜头显示角色色标 */
 export function ShotTimeline({ shots, characters = [], selectedId, onSelect }: ShotTimelineProps) {

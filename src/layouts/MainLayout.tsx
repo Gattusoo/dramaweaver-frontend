@@ -141,10 +141,10 @@ function InboxRailItem({ phone = false }: { phone?: boolean }) {
 function BrandMark() {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M4 8.5 5.6 3.8 20 5.4 18.4 10.1Z" fill="rgba(255,255,255,0.85)" />
-      <path d="m5.6 3.8 3 .5-1.5 4.4-3-.5Zm6 1 3 .5-1.5 4.4-3-.5Zm6 1 2.4.3-1.6 4.5-2.4-.3Z" fill="#121316" />
+      <path d="M4 8.5 5.6 3.8 20 5.4 18.4 10.1Z" fill="var(--sp-color-white-a85)" />
+      <path d="m5.6 3.8 3 .5-1.5 4.4-3-.5Zm6 1 3 .5-1.5 4.4-3-.5Zm6 1 2.4.3-1.6 4.5-2.4-.3Z" fill="var(--sp-color-bg)" />
       <rect x="4" y="10" width="16" height="10" rx="2" fill="#fff" />
-      <path d="m10 13 5 2.5-5 2.5Z" fill="#d9a441" />
+      <path d="m10 13 5 2.5-5 2.5Z" fill="var(--sp-color-primary)" />
     </svg>
   )
 }

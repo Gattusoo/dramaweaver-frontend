@@ -17,6 +17,73 @@
   --sp-color-error: #e07a6e;
   --sp-color-info: #8e9199;
   --sp-color-danger-soft: rgba(224, 122, 110, 0.1);
+  /* 主色上的文字/图标与品牌标识暗部；不用 --sp-color-bg 代替 #16171a */
+  --sp-color-on-primary: #16171a;
+  --sp-color-logo-cutout: #16161e;
+  --sp-color-fg-soft: #c7c7d2;
+  --sp-color-primary-a08: rgba(217, 164, 65, 0.08);
+  --sp-color-primary-border: rgba(217, 164, 65, 0.55);
+  --sp-color-modal-mask: rgba(4, 4, 8, 0.78);
+  --sp-color-overlay-panel: rgba(10, 10, 15, 0.6);
+  --sp-color-cover-duration-bg: rgba(12, 74, 110, 0.78);
+  --sp-color-flow-arrow: #5b5772;
+  --sp-color-empty-icon: #7d93a8;
+  --sp-color-media-placeholder-a: #161e26;
+  --sp-color-media-placeholder-b: #1b242e;
+  --sp-color-media-placeholder-fg: #6b7a8a;
+  --sp-color-wave-track: #3b3754;
+  --sp-color-border-strong: #4b4763;
+  --sp-color-drag-handle: #8a84bd;
+  /* 成功 / 警示 / 信息 / 危险：文本与半透明 tint（diff、harness、健康脉冲等） */
+  --sp-color-success-text: #86efac;
+  --sp-color-success-tint-08: rgba(34, 197, 94, 0.08);
+  --sp-color-success-tint-12: rgba(34, 197, 94, 0.12);
+  --sp-color-success-tint-30: rgba(34, 197, 94, 0.3);
+  --sp-color-success-live: rgba(22, 163, 74, 0.5);
+  --sp-color-success-live-end: rgba(22, 163, 74, 0);
+  --sp-color-warning-text: #fcd34d;
+  --sp-color-warning-strong: #b45309;
+  --sp-color-warning-tint-12: rgba(245, 158, 11, 0.12);
+  --sp-color-warning-tint-14: rgba(245, 158, 11, 0.14);
+  --sp-color-info-text: #93c5fd;
+  --sp-color-info-tint-12: rgba(96, 165, 250, 0.12);
+  --sp-color-danger-text: #fca5a5;
+  --sp-color-danger-strong: #b91c1c;
+  --sp-color-danger-tint-12: rgba(248, 113, 113, 0.12);
+  --sp-color-danger-tint-30: rgba(248, 113, 113, 0.3);
+  --sp-color-danger-tint-35: rgba(248, 113, 113, 0.35);
+  /* 白色 / 黑色半透明阶梯：遮罩、浮动角标、渐变信息条与卡片 hover 叠加 */
+  --sp-color-white-a06: rgba(255, 255, 255, 0.06);
+  --sp-color-white-a07: rgba(255, 255, 255, 0.07);
+  --sp-color-white-a08: rgba(255, 255, 255, 0.08);
+  --sp-color-white-a09: rgba(255, 255, 255, 0.09);
+  --sp-color-white-a10: rgba(255, 255, 255, 0.1);
+  --sp-color-white-a12: rgba(255, 255, 255, 0.12);
+  --sp-color-white-a14: rgba(255, 255, 255, 0.14);
+  --sp-color-white-a20: rgba(255, 255, 255, 0.2);
+  --sp-color-white-a25: rgba(255, 255, 255, 0.25);
+  --sp-color-white-a50: rgba(255, 255, 255, 0.5);
+  --sp-color-white-a65: rgba(255, 255, 255, 0.65);
+  --sp-color-white-a72: rgba(255, 255, 255, 0.72);
+  --sp-color-white-a78: rgba(255, 255, 255, 0.78);
+  --sp-color-white-a85: rgba(255, 255, 255, 0.85);
+  --sp-color-white-a88: rgba(255, 255, 255, 0.88);
+  --sp-color-white-a90: rgba(255, 255, 255, 0.9);
+  --sp-color-white-a92: rgba(255, 255, 255, 0.92);
+  --sp-color-white-a95: rgba(255, 255, 255, 0.95);
+  --sp-color-black-a15: rgba(0, 0, 0, 0.15);
+  --sp-color-black-a20: rgba(0, 0, 0, 0.2);
+  --sp-color-black-a25: rgba(0, 0, 0, 0.25);
+  --sp-color-black-a30: rgba(0, 0, 0, 0.3);
+  --sp-color-black-a40: rgba(0, 0, 0, 0.4);
+  --sp-color-black-a42: rgba(0, 0, 0, 0.42);
+  --sp-color-black-a45: rgba(0, 0, 0, 0.45);
+  --sp-color-black-a50: rgba(0, 0, 0, 0.5);
+  --sp-color-black-a60: rgba(0, 0, 0, 0.6);
+  --sp-color-black-a70: rgba(0, 0, 0, 0.7);
+  --sp-color-black-a72: rgba(0, 0, 0, 0.72);
+  --sp-color-black-a85: rgba(0, 0, 0, 0.85);
+  --sp-color-black-a88: rgba(0, 0, 0, 0.88);
   /* 文字色只保留两级 fg / muted-fg；--sp-text-* 仅给真实语义（成功/警示/危险/信息）使用 */
   --sp-text-cyan: #e6e7ea;
   --sp-text-mint: #4caf82;
@@ -134,7 +201,7 @@ body {
   height: 34px;
   border-radius: 8px;
   background: var(--sp-color-primary);
-  color: #16171a;
+  color: var(--sp-color-on-primary);
   font-size: 16px;
 }
 /* 登录/注册页品牌行 */
@@ -208,7 +275,7 @@ body {
 }
 .sp-rail__toggle:hover {
   color: var(--sp-color-fg);
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--sp-color-white-a06);
 }
 .sp-rail.is-collapsed .sp-rail__header {
   flex-direction: column;
@@ -243,7 +310,7 @@ body {
   position: absolute; top: -4px; right: -8px;
   min-width: 16px; height: 16px; padding: 0 4px;
   border-radius: 999px;
-  background: var(--sp-color-primary); color: #121316;
+  background: var(--sp-color-primary); color: var(--sp-color-bg);
   font-size: 10px; font-weight: 600; line-height: 16px;
   text-align: center;
 }
@@ -289,11 +356,11 @@ body {
 }
 .sp-rail__item:hover {
   color: var(--sp-color-fg);
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--sp-color-white-a06);
 }
 .sp-rail__item.is-active {
   color: var(--sp-color-fg);
-  background: rgba(255, 255, 255, 0.09);
+  background: var(--sp-color-white-a09);
 }
 .sp-rail__item.is-active .sp-rail__icon {
   color: var(--sp-color-accent);

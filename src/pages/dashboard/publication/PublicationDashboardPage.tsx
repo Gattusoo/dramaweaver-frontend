@@ -3,12 +3,18 @@ import { analyticsApi } from '@/api/resources'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { ProgressRing } from '@/components/ui/ProgressRing'
 import { useRequest } from '@/hooks/useRequest'
-import { colors } from '@/theme/tokens'
+import { colors, platformColor } from '@/theme/tokens'
 import { DashboardTabs } from '../DashboardTabs'
 import { KpiStrip, Panel, RankBars, StageFlow } from '../widgets'
 
 const PLATFORM_LABEL: Record<string, string> = { douyin: '抖音', kuaishou: '快手', bilibili: 'B 站', wechat_channels: '视频号', xiaohongshu: '小红书' }
-const PLATFORM_COLOR: Record<string, string> = { douyin: '#E5E7EB', kuaishou: '#EA580C', bilibili: '#14b8a6', wechat_channels: '#16A34A', xiaohongshu: '#DC2626' }
+const PLATFORM_COLOR: Record<string, string> = {
+  douyin: platformColor.douyin,
+  kuaishou: platformColor.kuaishou,
+  bilibili: platformColor.bilibili,
+  wechat_channels: platformColor.wechatChannels,
+  xiaohongshu: platformColor.xiaohongshu,
+}
 
 /**
  * 发布汇总（GET /api/analytics/publications/summary/）：
@@ -24,7 +30,7 @@ export default function PublicationDashboardPage() {
 
   const stages = data
     ? [
-        { key: 'pending', label: '待发布', value: data.pending, color: '#94A3B8' },
+        { key: 'pending', label: '待发布', value: data.pending, color: platformColor.pending },
         { key: 'uploading', label: '上传中', value: data.uploading, color: colors.accent },
         { key: 'reviewing', label: '平台审核中', value: data.reviewing, color: colors.info },
         { key: 'published', label: '已发布', value: data.published, color: colors.success },

@@ -26,7 +26,7 @@
   aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden;
   border: 1px solid var(--sp-color-border);
   background: var(--sp-color-card);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 1px 2px var(--sp-color-black-a25);
   transition: border-color 150ms var(--sp-ease);
   color: inherit;
 }
@@ -41,7 +41,7 @@
 .sp-work.is-paused .sp-work__cover-link {
   border-color: var(--sp-color-primary);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--sp-color-primary) 20%, transparent),
-              0 1px 2px rgba(0, 0, 0, 0.25);
+              0 1px 2px var(--sp-color-black-a25);
 }
 
 /* ---------- 有封面：背景图 + 底部渐变信息条 ---------- */
@@ -61,7 +61,7 @@
   margin: 0; padding: 2px 8px;
   border-radius: 999px; border: 0;
   font-size: 11px; font-weight: 500; line-height: 1.4;
-  background: rgba(0, 0, 0, 0.6); color: #fff;
+  background: var(--sp-color-black-a60); color: #fff;
   backdrop-filter: blur(6px);
 }
 
@@ -70,7 +70,7 @@
   position: absolute; inset: auto 0 0 0;
   display: flex; flex-direction: column; gap: 4px;
   padding: 32px 12px 12px;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent);
+  background: linear-gradient(to top, var(--sp-color-black-a85), transparent);
   color: #fff;
 }
 .sp-work__title {
@@ -79,13 +79,13 @@
 }
 .sp-work__meta-row {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  font-size: 12px; color: rgba(255, 255, 255, 0.78);
+  font-size: 12px; color: var(--sp-color-white-a78);
 }
 .sp-work__meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .sp-work__state {
   flex: none; padding: 2px 6px;
   border-radius: 5px;
-  background: var(--sp-color-primary); color: #16171a;
+  background: var(--sp-color-primary); color: var(--sp-color-on-primary);
   font-size: 11px; font-weight: 600;
 }
 
@@ -126,7 +126,7 @@
 /* 进度条：5px 粗、默认可见 */
 .sp-work__bar {
   height: 5px; border-radius: 3px;
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--sp-color-white-a12);
   overflow: hidden;
 }
 .sp-work__bar i {

@@ -55,7 +55,7 @@
   width: 100%; max-width: 920px;
   border: 1px solid var(--sp-color-border); border-radius: 14px;
   background: var(--sp-color-card);
-  box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+  box-shadow: 0 1px 2px var(--sp-color-black-a25);
   transition: border-color 150ms var(--sp-ease), box-shadow 150ms var(--sp-ease);
 }
 .cr-dock:focus-within {
@@ -107,7 +107,7 @@
 /* shadcn data-state=on: bg-background text-foreground shadow-sm */
 .cr-toggle[data-state='on'] {
   background: var(--sp-color-card); color: var(--sp-color-fg);
-  box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+  box-shadow: 0 1px 2px var(--sp-color-black-a25);
 }
 
 /* ---- 选项弹出的 chip（对齐 shadcn Button variant=outline size=sm）---- */
@@ -144,7 +144,7 @@
 .cr-dock__submit.ant-btn {
   flex: none; height: 36px; padding: 0 16px;
   border-radius: 8px; font-size: 14px; font-weight: 500;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+  box-shadow: 0 1px 2px var(--sp-color-black-a20);
 }
 .cr-dock__submit.ant-btn:not(:disabled):hover { opacity: 0.9; }
 
@@ -266,7 +266,7 @@
 .cr-filters button[aria-pressed='true'] {
   color: var(--sp-color-fg);
   background: var(--sp-color-card);
-  box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+  box-shadow: 0 1px 2px var(--sp-color-black-a25);
 }
 .cr-filters button span { margin-left: 5px; font-size: 11px; opacity: 0.6; }
 .cr-filters button:hover { color: var(--sp-color-fg); }
@@ -282,7 +282,7 @@
   border: 1px solid var(--sp-color-border); border-radius: 12px; overflow: hidden;
   background: var(--sp-color-card); color: inherit; text-align: left; cursor: pointer;
   break-inside: avoid;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+  box-shadow: 0 1px 2px var(--sp-color-black-a20);
   transition: border-color 150ms var(--sp-ease);
 }
 .cr-media:hover { border-color: color-mix(in srgb, var(--sp-color-fg) 20%, var(--sp-color-border)); }
@@ -294,18 +294,18 @@
 .cr-media__info {
   position: absolute; right: 0; bottom: 0; left: 0;
   display: flex; flex-direction: column; gap: 2px; padding: 32px 12px 10px;
-  background: linear-gradient(to top, rgba(0,0,0,0.85), transparent);
+  background: linear-gradient(to top, var(--sp-color-black-a85), transparent);
   opacity: 0; transition: opacity 150ms ease;
 }
 .cr-media:hover .cr-media__info, .cr-media:focus-visible .cr-media__info { opacity: 1; }
 .cr-media__info strong { overflow: hidden; color: #fff; font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.cr-media__info span { overflow: hidden; color: rgba(255,255,255,0.65); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.cr-media__info span { overflow: hidden; color: var(--sp-color-white-a65); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 
 /* shadcn Badge 结构：rounded-full px-2 py-0.5 text-xs font-medium */
 .cr-media__flag {
   position: absolute; top: 8px; right: 8px;
   padding: 2px 8px; border-radius: 999px;
-  background: rgba(0,0,0,0.72); color: #fff;
+  background: var(--sp-color-black-a72); color: #fff;
   font-size: 12px; font-weight: 500;
   backdrop-filter: blur(4px);
 }
@@ -327,8 +327,8 @@
 .cr-reference__prompt {
   position: absolute; top: 10px; right: 10px; left: 10px;
   display: -webkit-box; overflow: hidden; margin: 0;
-  color: rgba(255,255,255,0.92); font-size: 12px; line-height: 1.55;
-  text-shadow: 0 1px 4px rgba(0,0,0,0.5); opacity: 0;
+  color: var(--sp-color-white-a92); font-size: 12px; line-height: 1.55;
+  text-shadow: 0 1px 4px var(--sp-color-black-a50); opacity: 0;
   -webkit-box-orient: vertical; -webkit-line-clamp: 3; transition: opacity 150ms ease;
 }
 .cr-reference__use {
@@ -347,20 +347,20 @@
 /* 故事摘录 */
 .cr-story { display: flex; min-height: 260px; flex-direction: column; justify-content: flex-end; padding: 0; border: 1px solid var(--sp-color-border); text-align: left; }
 .cr-story__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.4) saturate(0.85); }
-.cr-story__overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.4) 55%, rgba(0,0,0,0.15) 100%); }
+.cr-story__overlay { position: absolute; inset: 0; background: linear-gradient(to top, var(--sp-color-black-a88) 0%, var(--sp-color-black-a40) 55%, var(--sp-color-black-a15) 100%); }
 .cr-story__kicker {
   position: relative; z-index: 1; align-self: flex-start; margin: 12px 12px 0;
-  padding: 2px 8px; border: 1px solid rgba(255,255,255,0.2); border-radius: 999px;
-  color: rgba(255,255,255,0.85); font-size: 11px; font-weight: 500;
+  padding: 2px 8px; border: 1px solid var(--sp-color-white-a20); border-radius: 999px;
+  color: var(--sp-color-white-a85); font-size: 11px; font-weight: 500;
 }
 .cr-story blockquote {
   position: relative; z-index: 1; display: -webkit-box; overflow: hidden; margin: auto 14px 6px;
-  color: rgba(255,255,255,0.95); font-family: 'Songti SC', SimSun, serif; font-size: 15px; line-height: 1.7;
-  text-shadow: 0 1px 6px rgba(0,0,0,0.6); -webkit-box-orient: vertical; -webkit-line-clamp: 4;
+  color: var(--sp-color-white-a95); font-family: 'Songti SC', SimSun, serif; font-size: 15px; line-height: 1.7;
+  text-shadow: 0 1px 6px var(--sp-color-black-a60); -webkit-box-orient: vertical; -webkit-line-clamp: 4;
 }
 .cr-story__foot { position: relative; z-index: 1; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 14px 12px; }
 .cr-story__foot strong { overflow: hidden; color: #fff; font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.cr-story__foot span { flex: none; color: rgba(255,255,255,0.5); font-size: 12px; }
+.cr-story__foot span { flex: none; color: var(--sp-color-white-a50); font-size: 12px; }
 
 /* 空态：shadcn Empty 结构（border-dashed） */
 .cr-empty {
@@ -372,7 +372,7 @@
 /* antd Popover 适配 shadcn Popover 视觉 */
 .cr-param-pop .ant-popover-inner {
   background: var(--sp-color-elevated); border: 1px solid var(--sp-color-border);
-  border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.3), 0 12px 32px rgba(0,0,0,0.25);
+  border-radius: 10px; box-shadow: 0 4px 12px var(--sp-color-black-a30), 0 12px 32px var(--sp-color-black-a25);
   padding: 0;
 }
 

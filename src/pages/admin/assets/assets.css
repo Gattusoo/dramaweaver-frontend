@@ -66,10 +66,10 @@
 .sp-lib-cover__wave span { flex: 1; min-width: 2px; border-radius: 2px; background: color-mix(in srgb, var(--sp-type) 55%, transparent); }
 .sp-lib-cover__type, .sp-lib-cover__dur {
   position: absolute; display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; border-radius: 999px;
-  font-size: 11px; line-height: 20px; background: rgba(255, 255, 255, 0.88); color: var(--sp-color-fg);
+  font-size: 11px; line-height: 20px; background: var(--sp-color-white-a88); color: var(--sp-color-fg);
 }
 .sp-lib-cover__type { top: 8px; left: 8px; color: var(--sp-type); font-weight: 600; }
-.sp-lib-cover__dur { right: 8px; bottom: 8px; background: rgba(12, 74, 110, 0.78); color: #fff; }
+.sp-lib-cover__dur { right: 8px; bottom: 8px; background: var(--sp-color-cover-duration-bg); color: #fff; }
 .sp-lib-cover--large { border-radius: var(--sp-radius); }
 .sp-lib-cover--large .sp-lib-cover__icon { font-size: 48px; }
 
@@ -102,7 +102,10 @@
   border: 1px solid var(--sp-color-border); border-radius: var(--sp-radius-lg); background: var(--sp-color-card);
   transition: border-color 150ms var(--sp-ease), box-shadow 150ms var(--sp-ease), transform 150ms var(--sp-ease);
 }
-.sp-voice--female { --sp-voice-a: #14b8a6; --sp-voice-b: #0891b2; }
+.sp-voice--female {
+  --sp-voice-a: #14b8a6;
+  --sp-voice-b: #0891b2;
+}
 .sp-voice:hover { border-color: color-mix(in srgb, var(--sp-voice-a) 35%, var(--sp-color-border)); box-shadow: var(--sp-shadow-md); transform: translateY(-1px); }
 .sp-voice__head { display: flex; align-items: center; gap: var(--sp-space-3); }
 .sp-voice__avatar {

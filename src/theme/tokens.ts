@@ -24,6 +24,56 @@ export const colors = {
   info: '#8E9199',
 } as const
 
+/** 素材类型分类色（与 index.css --sp-color-* 同值；accent 等复用 colors） */
+export const libraryTypeColor = {
+  intro: '#FBBF24',
+  outro: '#14B8A6',
+  image: '#4ADE80',
+  fallback: '#9AA4B2',
+} as const
+
+/** 发布平台与待发布阶段分类色（看板/占比条消费） */
+export const platformColor = {
+  douyin: '#E5E7EB',
+  kuaishou: '#EA580C',
+  bilibili: '#14B8A6',
+  wechatChannels: '#16A34A',
+  xiaohongshu: '#DC2626',
+  pending: '#94A3B8',
+} as const
+
+/** 时间轴角色标记色（暗底对比度 ≥ 3:1，避开品牌紫） */
+export const characterMarkerColors = {
+  amber: '#F0B35C',
+  teal: '#4EC9B0',
+  coral: '#E87A7A',
+  sky: '#6BB8FF',
+  orchid: '#C88BD9',
+  lime: '#8FD14F',
+} as const
+
+/** 题材封面占位渐变两端色（与白字对比 ≥ 4.5:1） */
+export const genreGradientColors = {
+  bossStart: '#082f49',
+  bossEnd: '#0369A1',
+  timeTravelStart: '#134E4A',
+  timeTravelEnd: '#0E7490',
+  rebirthStart: '#7F1D1D',
+  rebirthEnd: '#B91C1C',
+  sweetStart: '#0f766e',
+  sweetEnd: '#14b8a6',
+  counterStart: '#7C2D12',
+  counterEnd: '#C2410C',
+  wealthyStart: '#422006',
+  wealthyEnd: '#A16207',
+  suspenseStart: '#0F172A',
+  suspenseEnd: '#334155',
+  costumeStart: '#3F2A14',
+  costumeEnd: '#92400E',
+  fallbackStart: '#082f49',
+  fallbackEnd: '#0891b2',
+} as const
+
 /** 数据可视化分类色（按 provider_type 区分）：降低饱和，避免彩虹面板感 */
 export const providerTypeColor = {
   LLM: '#E2B769',

@@ -19,8 +19,8 @@ paths:
 ## 令牌与硬编码
 
 - 活跃令牌同步三处：`src/index.css --sp-*`、`src/theme/tokens.ts`、`src/components/auth/auth.css --sk-*`。`src/pages/public/public.css --lp-*` 当前入口不可达（见代码索引）；恢复公开页时一并同步，不能当作活跃样式。
-- 改色先 grep 原始 hex/rgba，逐个替换；`npm run gate` 会统计 hex 与 rgba（`--strict-colors` 让绕过 token 的色值直接失败）。不要相信 token 名——例如 `--sp-text-violet` 的值可能已经是中性色。
-- 全站/全局改动必须先列受影响路由与文件，逐路由截图；只改“代表性页面”不算完成。改色后重跑 `npm run gate`，确认 hex/rgba 统计没有回升。
+- 颜色只用 token：组件/样式禁止写原始 6 位 hex 或 rgba；`npm run gate` 已内置 `--strict-colors`，绕过 token 的色值直接 FAIL（目标 0）。新增颜色先落 `src/index.css --sp-*`（CSS/全局语义与半透明阶梯）或 `src/theme/tokens.ts`（JS 侧分类色/渐变调色板，gate 视为 token 定义），公开区走本地 `--lp-*`；不要用 `var(--x, #fallback)` 规避统计。3 位 `#fff`/`#000` 不在统计内。改色先 grep 原始 hex/rgba 逐个替换；不要相信 token 名——例如 `--sp-text-violet` 的值可能已经是中性色。
+- 全站/全局改动必须先列受影响路由与文件，逐路由截图；只改“代表性页面”不算完成。改色后重跑 `npm run gate`，确认 hex/rgba 绕过为 0、统计没有回升。
 - UI 完成必须有桌面 1440×900 + 移动 390×844 截图和 `manifest.json`；统一用 `node tests/visual_audit.mjs`，不要临时写一次性截图脚本。截图前等待动画 ≥500ms，避免 antd Modal 半透明入场帧误判。需要证明“确实改了”时跑 `npm run visual:diff`；确认变化后用 `-- --update` 接受基线。
 - 设计诊断顺序：内容密度 → 装饰层 → 信息层级 → 交互 → 颜色。用户说“AI 感/单调”时不要默认改色或换组件；先对照同品类平台（即梦/可灵/海螺/LibTV）并给出带 URL/截图的方案。
 - 一次只改一个页面/一个结构，用户确认后再铺开；禁止先全站换肤再让用户验收。

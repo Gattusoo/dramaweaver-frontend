@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-24T08:53:47.807Z",
+  "generatedAt": "2026-12-24T09:40:23.788Z",
   "root": ".",
   "scope": "前端源码结构；不是后端 API 契约或测试通过证明",
   "entry": "src/main.tsx",
@@ -3900,7 +3900,7 @@
     },
     "src/components/auth/auth.css": {
       "lines": 76,
-      "sha256": "06fec1b4a41ee9a371dc1ef6ded6fd5cbf4c4fa8721bf6e97f955713fd5694cc",
+      "sha256": "57eeaf7188bf203ea4cd75699dc4c62071e4e548fe8f9a01b368a1b77a3ce349",
       "exports": [],
       "imports": [],
       "dependencies": [],
@@ -3914,7 +3914,7 @@
     },
     "src/components/auth/AuthContent.tsx": {
       "lines": 89,
-      "sha256": "a6407aa2ec4f2a7da563e072d2f0b1bc4d7e67c09653fd6d00a81830eb5b7a54",
+      "sha256": "aa0d4c670a6b9a7d48785dcf30cd075f68b2111d9185a45b83091b6938ab311f",
       "exports": [
         {
           "name": "AuthContent",
@@ -4795,16 +4795,16 @@
       "endpoints": []
     },
     "src/components/tree/Timeline.tsx": {
-      "lines": 78,
-      "sha256": "1d483f208c58fbc2a357d3bc5bef69ba5a8e14663c09728435a815de1030bc38",
+      "lines": 86,
+      "sha256": "c4fefe58a9c5b4ba3720cd2d8edcdaa4ee51e2c06b9a3f129f71b9a96f65f4c5",
       "exports": [
         {
           "name": "ShotTimelineProps",
-          "line": 6
+          "line": 7
         },
         {
           "name": "ShotTimeline",
-          "line": 17
+          "line": 25
         }
       ],
       "imports": [
@@ -4824,12 +4824,18 @@
           "line": 3
         },
         {
+          "specifier": "@/theme/tokens",
+          "resolved": "src/theme/tokens.ts",
+          "line": 4
+        },
+        {
           "specifier": "@/utils/labels",
           "resolved": "src/utils/labels.ts",
-          "line": 4
+          "line": 5
         }
       ],
       "dependencies": [
+        "src/theme/tokens.ts",
         "src/types/models.ts",
         "src/utils/labels.ts"
       ],
@@ -5241,7 +5247,7 @@
     },
     "src/components/work/work.css": {
       "lines": 179,
-      "sha256": "3db6ceaaf90661de485c61a2b7f408633da954968eaef1d7bda6e6a78947caaf",
+      "sha256": "4b35da0e8e41b55650c0e5cf2b1c90e63777fe9014cccf9344254104c037b427",
       "exports": [],
       "imports": [],
       "dependencies": [],
@@ -5750,8 +5756,8 @@
       "endpoints": []
     },
     "src/index.css": {
-      "lines": 638,
-      "sha256": "f50a8c0a0195b3475336649abba34564fcc599b33ed5f3d2bf20ecb3b33395a5",
+      "lines": 705,
+      "sha256": "332c2179c7425804ee34c925cc21ae1f50380a048cb769e7324665a74609647e",
       "exports": [],
       "imports": [],
       "dependencies": [],
@@ -5764,7 +5770,7 @@
     },
     "src/layouts/MainLayout.tsx": {
       "lines": 298,
-      "sha256": "e6dca8260d8d21ce72393f3cb1bf71a8558aa424b7d7192ca62e19cc06222417",
+      "sha256": "d52e09ca854f3e5aafe6d941f011e9925c578f7fa44553a54ab74bc21ef6cdd9",
       "exports": [
         {
           "name": "MainLayout",
@@ -6831,8 +6837,8 @@
       "endpoints": []
     },
     "src/pages/admin/assets/assets.css": {
-      "lines": 130,
-      "sha256": "f06d4057863237ba07c4a232818a391913bc4ca70587778e1a6f56517899e618",
+      "lines": 133,
+      "sha256": "7f990f877bef12e0c20653f0a163bf4c3fee6a69b65d5dbdb4fb675a36ffae29",
       "exports": [],
       "imports": [],
       "dependencies": [],
@@ -7068,16 +7074,16 @@
       "endpoints": []
     },
     "src/pages/admin/assets/libraryMeta.tsx": {
-      "lines": 23,
-      "sha256": "a01adf535cbd2b8828829a1bc8d722f428670a3ee161d2aeaf9af18e73a2854d",
+      "lines": 24,
+      "sha256": "1286b1b8bcfc9d26d0dd3f01cb0979b39cb3368f315782d3a31b7d897e592735",
       "exports": [
         {
           "name": "typeMetaOf",
-          "line": 21
+          "line": 22
         },
         {
           "name": "typeLabelOf",
-          "line": 22
+          "line": 23
         }
       ],
       "imports": [
@@ -7092,17 +7098,23 @@
           "line": 4
         },
         {
+          "specifier": "@/theme/tokens",
+          "resolved": "src/theme/tokens.ts",
+          "line": 5
+        },
+        {
           "specifier": "@/types/models",
           "resolved": "src/types/models.ts",
-          "line": 5
+          "line": 6
         },
         {
           "specifier": "@/utils/labels",
           "resolved": "src/utils/labels.ts",
-          "line": 6
+          "line": 7
         }
       ],
       "dependencies": [
+        "src/theme/tokens.ts",
         "src/types/models.ts",
         "src/utils/labels.ts"
       ],
@@ -9684,7 +9696,7 @@
     },
     "src/pages/console/ai-providers/providers.css": {
       "lines": 241,
-      "sha256": "b7758f914f34bf6931f2e9383578d119ed0ef560f4fc4c4a27f22743c5e806be",
+      "sha256": "ac21ec259e956b635809edf1bfc903b72fafcb15d6bda2c0e0494a148c38c14e",
       "exports": [],
       "imports": [],
       "dependencies": [],
@@ -10295,7 +10307,7 @@
     },
     "src/pages/console/generation/console.css": {
       "lines": 40,
-      "sha256": "6cbaf83438d2a3cf57ecd1ed4e368aecd6fb0c66f3d932fdb5f30f9741effa8c",
+      "sha256": "50f2060f2bc7b1469c9fd9180d11e8befc91d445929d108b73fb1d686d4af556",
       "exports": [],
       "imports": [],
       "dependencies": [],
@@ -11152,7 +11164,7 @@
     },
     "src/pages/create/create.css": {
       "lines": 398,
-      "sha256": "810a63a45759da7bfc8486617b703f9cb4e336653b020fc6f8341bfd6a2a2d69",
+      "sha256": "f6c73cc16dabac6b2eb204d43938a1bd41e44e1d533c9f63ad03afe686d307df",
       "exports": [],
       "imports": [],
       "dependencies": [],
@@ -11510,7 +11522,7 @@
     },
     "src/pages/dashboard/dashboard.css": {
       "lines": 107,
-      "sha256": "44d7997aec7918feb46e8e1130927c1a13925eddcbc1f7499adcba567aa69a68",
+      "sha256": "bd78f13d8ec54d1202d3f99d81902f4aec6cb7bc7e21e6b1f52a0f926db11e60",
       "exports": [],
       "imports": [],
       "dependencies": [],
@@ -11644,7 +11656,7 @@
     },
     "src/pages/dashboard/provider/provider.css": {
       "lines": 33,
-      "sha256": "56222825451253258c8c2ae50603842721546920eda08e245515cdc8adf65000",
+      "sha256": "12b560409f104f40b198a7b7bbc7dfa8062b7f0192fff3edef88438f1cd0652f",
       "exports": [],
       "imports": [],
       "dependencies": [],
@@ -11767,12 +11779,12 @@
       "endpoints": []
     },
     "src/pages/dashboard/publication/PublicationDashboardPage.tsx": {
-      "lines": 89,
-      "sha256": "7fc0ba73fc52e56db93009036936e801bc246cad0306466e4f201d5294825a0a",
+      "lines": 95,
+      "sha256": "fdbf828d2179760561507d377bd2acce144bc749722e06c0e9e10d6ec40203f1",
       "exports": [
         {
           "name": "PublicationDashboardPage",
-          "line": 17
+          "line": 23
         }
       ],
       "imports": [
@@ -12839,8 +12851,8 @@
       "endpoints": []
     },
     "src/pages/public/public.css": {
-      "lines": 191,
-      "sha256": "3d7a2bad57cd1306a02558a14cbba32e187e3fbc8607558c08ee95fd124ba128",
+      "lines": 204,
+      "sha256": "db954e674bc4f46d0ec40390b82ff93a704467270fa705f954bbc21ef282cf85",
       "exports": [],
       "imports": [],
       "dependencies": [],
@@ -12850,24 +12862,32 @@
       "endpoints": []
     },
     "src/pages/public/publicTheme.ts": {
-      "lines": 43,
-      "sha256": "c61523717fe51e81b74b73dc2dec31504c83208859dd38b80efda5ca3a5f7111",
+      "lines": 45,
+      "sha256": "08c9d0ba1d781edf16742e7dba136856e130439780fc7bbf37e501216da31e55",
       "exports": [
         {
           "name": "genreGradient",
-          "line": 14
+          "line": 16
         },
         {
           "name": "isSafeImageSrc",
-          "line": 31
+          "line": 33
         },
         {
           "name": "coverStyle",
-          "line": 39
+          "line": 41
         }
       ],
-      "imports": [],
-      "dependencies": [],
+      "imports": [
+        {
+          "specifier": "@/theme/tokens",
+          "resolved": "src/theme/tokens.ts",
+          "line": 1
+        }
+      ],
+      "dependencies": [
+        "src/theme/tokens.ts"
+      ],
       "unresolvedImports": [],
       "externalDependencies": [],
       "importedBy": [
@@ -13000,7 +13020,7 @@
     },
     "src/pages/settings/SettingsPage.tsx": {
       "lines": 104,
-      "sha256": "c6428b9c2d420beb07cd08b6e4ca6c2ab7e582ee2ce32902666d1c83b23bf14a",
+      "sha256": "55cb3a1c5390e9cf9e71b842f95ce6b353ead1e2efb3d21325778cc8138cd838",
       "exports": [
         {
           "name": "SettingsPage",
@@ -13116,7 +13136,7 @@
     },
     "src/pages/studio/selection-quote.css": {
       "lines": 53,
-      "sha256": "c3cf6e612cbcf6c0221f78cc38c50951cd30047a63c1126609a1b30dae4aff86",
+      "sha256": "0bf61ca2f111f7133c145d437ff737ad46bf41adf6db49ecde88795322cdcd03",
       "exports": [],
       "imports": [],
       "dependencies": [],
@@ -13172,7 +13192,7 @@
     },
     "src/pages/studio/studio.css": {
       "lines": 433,
-      "sha256": "264792c3041d87916158a2fa27246609f8fc4c5dfb9f17c0c69665bd5f6aa329",
+      "sha256": "2905e333a169f2612353de73e4d0bdc4ad8fa7bf54c93f0b31258a3174780837",
       "exports": [],
       "imports": [],
       "dependencies": [],
@@ -14171,7 +14191,7 @@
     },
     "src/styles/components.css": {
       "lines": 536,
-      "sha256": "7c098a1c5a669eb5477549285e928fb0ba4c830246ea72498f39f0b45283df6e",
+      "sha256": "7f4a029ada444243f08c65d51f894444ebfde931f89b35677fe4e02b22e27f2d",
       "exports": [],
       "imports": [],
       "dependencies": [],
@@ -14183,24 +14203,40 @@
       "endpoints": []
     },
     "src/theme/tokens.ts": {
-      "lines": 97,
-      "sha256": "59ab3d24d7c968dfac693b3cdfbd25b149136e23eff930b0e9a1226fba2ce3ef",
+      "lines": 147,
+      "sha256": "f5c2088f243c1228de63792f6db04d50236c3917c972cb0218846e175605a1c3",
       "exports": [
         {
           "name": "colors",
           "line": 10
         },
         {
-          "name": "providerTypeColor",
+          "name": "libraryTypeColor",
           "line": 28
         },
         {
+          "name": "platformColor",
+          "line": 36
+        },
+        {
+          "name": "characterMarkerColors",
+          "line": 46
+        },
+        {
+          "name": "genreGradientColors",
+          "line": 56
+        },
+        {
+          "name": "providerTypeColor",
+          "line": 78
+        },
+        {
           "name": "fontFamily",
-          "line": 35
+          "line": 85
         },
         {
           "name": "themeConfig",
-          "line": 46
+          "line": 96
         }
       ],
       "imports": [
@@ -14216,13 +14252,16 @@
         "antd"
       ],
       "importedBy": [
+        "src/components/tree/Timeline.tsx",
         "src/main.tsx",
+        "src/pages/admin/assets/libraryMeta.tsx",
         "src/pages/console/ai-providers/AIProviderPage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
-        "src/pages/dev/ComponentsPreviewPage.tsx"
+        "src/pages/dev/ComponentsPreviewPage.tsx",
+        "src/pages/public/publicTheme.ts"
       ],
       "endpoints": []
     },

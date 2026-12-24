@@ -354,15 +354,19 @@ function checkRawColors() {
     `原始十六进制颜色 ${total} 次（token 定义 ${definitionCount}；组件/样式绕过 ${bypass} 次 / ${perFile.length} 文件，目标 0）`
   const rgbaMsg =
     `原始 rgba 颜色 ${rgbaTotal} 次（token 定义 ${rgbaDefinitionCount}；组件/样式绕过 ${rgbaBypass} 次 / ${perRgbaFile.length} 文件，目标 0）`
-  if (opts.strictColors && bypass > 0) addProblem(msg)
-  else addWarning(msg)
-  if (opts.strictColors && rgbaBypass > 0) addProblem(rgbaMsg)
-  else addWarning(rgbaMsg)
-  if (perFile.length) {
+  if (bypass > 0) {
+    if (opts.strictColors) addProblem(msg)
+    else addWarning(msg)
     addNote('绕过 token 的色值 Top: ' + perFile.slice(0, 8).map((x) => `${x.file}(${x.count})`).join('、'))
+  } else {
+    addNote(`原始十六进制颜色 ${total} 次（全部为 token 定义），组件/样式绕过 0 次`)
   }
-  if (perRgbaFile.length) {
+  if (rgbaBypass > 0) {
+    if (opts.strictColors) addProblem(rgbaMsg)
+    else addWarning(rgbaMsg)
     addNote('绕过 token 的 rgba Top: ' + perRgbaFile.slice(0, 8).map((x) => `${x.file}(${x.count})`).join('、'))
+  } else {
+    addNote(`原始 rgba 颜色 ${rgbaTotal} 次（全部为 token 定义），组件/样式绕过 0 次`)
   }
   return {
     total,

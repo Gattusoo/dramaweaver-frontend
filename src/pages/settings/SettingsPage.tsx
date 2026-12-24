@@ -18,7 +18,7 @@ export default function SettingsPage() {
         {/* 左侧：账号身份主卡 */}
         <section className="sp-settings__identity">
           <div className="sp-settings__identity-head">
-            <Avatar size={64} icon={<UserOutlined />} style={{ background: 'var(--sp-color-primary)', color: '#16171a' }} />
+            <Avatar size={64} icon={<UserOutlined />} style={{ background: 'var(--sp-color-primary)', color: 'var(--sp-color-on-primary)' }} />
             <div className="sp-settings__identity-name">{user?.username ?? '-'}</div>
             <div className="sp-settings__identity-email sp-muted">{user?.email || '未绑定邮箱'}</div>
             {user && (
