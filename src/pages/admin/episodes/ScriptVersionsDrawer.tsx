@@ -219,14 +219,17 @@ export function ScriptVersionsDrawer({ open, playId, episodeNumber, canWrite, on
   }
 
   const openMerge = () => {
-    if (versions.length < 3) {
+    const first = versions[0]
+    const second = versions[1]
+    const last = versions[versions.length - 1]
+    if (versions.length < 3 || !first || !second || !last) {
       message.info('三方合并至少需要三个版本')
       return
     }
-    const firstBranch = versions[0].branch_name
-    const ours = versions[0]
-    const theirs = versions.find((v) => v.branch_name !== firstBranch) ?? versions[1]
-    const base = versions[versions.length - 1]
+    const firstBranch = first.branch_name
+    const ours = first
+    const theirs = versions.find((v) => v.branch_name !== firstBranch) ?? second
+    const base = last
     mergeForm.setFieldsValue({
       base: base.id,
       ours: ours.id,

@@ -40,7 +40,8 @@ function toItems(messages: AssistantMessage[], proposals: AssistantProposal[], t
   const items: Item[] = []
   let group: ToolStep[] = []
   const flush = () => {
-    if (group.length) items.push({ kind: 'tools', key: `t-${group[0].use.id}`, steps: group })
+    const first = group[0]
+    if (first !== undefined) items.push({ kind: 'tools', key: `t-${first.use.id}`, steps: group })
     group = []
   }
   const pushOwnProposals = (id: number) => {

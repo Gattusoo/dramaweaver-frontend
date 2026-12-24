@@ -27,7 +27,7 @@ function createPublication(episodeId: number, channelId: number) {
     publications.unshift(pub)
   }
   // 与真实后端一致：格式校验前记录可能已创建；调用方失败后也应刷新列表。
-  if (!video) fail('发布记录缺少视频产出物')
+  if (!video) return fail('发布记录缺少视频产出物')
   pub.rendition = { status: 'not_needed', url: video.artifact_url || '/media/sample-video.mp4' }
   return pub
 }
@@ -67,16 +67,19 @@ export const distributionRoutes: Record<string, (ctx: Ctx) => unknown> = {
     channels.push(item)
     return item
   },
-  '(?:PUT|PATCH) /distribution-channels/(\\d+)/': ({ params, body }) => Object.assign(channels.find((row) => row.id === +params[0]) ?? fail('渠道不存在', 404), body),
+  '(?:PUT|PATCH) /distribution-channels/(\\d+)/': ({ params, body }) => Object.assign(channels.find((row) => row.id === Number(params[0])) ?? fail('渠道不存在', 404), body),
   'DELETE /distribution-channels/(\\d+)/': ({ params }) => {
-    const index = channels.findIndex((row) => row.id === +params[0])
+    const index = channels.findIndex((row) => row.id === Number(params[0]))
     if (index < 0) fail('渠道不存在', 404)
     channels.splice(index, 1)
-    for (let i = publications.length - 1; i >= 0; i--) if (publications[i].channel === +params[0]) publications.splice(i, 1)
+    for (let i = publications.length - 1; i >= 0; i--) {
+      const publication = publications[i]
+      if (publication?.channel === Number(params[0])) publications.splice(i, 1)
+    }
     return null
   },
   'GET /subtitle-tracks/': ({ query }) => S.paginate(tracks, query),
-  'GET /subtitle-tracks/(\\d+)/': ({ params }) => trackOf(+params[0]),
+  'GET /subtitle-tracks/(\\d+)/': ({ params }) => trackOf(Number(params[0])),
   'POST /subtitle-tracks/': ({ body }) => {
     const episodeId = typeof body.episode === 'number' ? body.episode : Number(body.episode)
     const language = typeof body.language === 'string' ? body.language : ''
@@ -93,16 +96,16 @@ export const distributionRoutes: Record<string, (ctx: Ctx) => unknown> = {
     return item
   },
   'PATCH /subtitle-tracks/(\\d+)/': ({ params, body }) => {
-    const track = trackOf(+params[0])
+    const track = trackOf(Number(params[0]))
     const language = typeof body.language === 'string' ? body.language : null
     if (language && tracks.some((other) => other.id !== track.id && other.episode === track.episode && other.language === language)) fail('同一分集的语言代码不可重复')
     if ('subtitle_data' in body) { track.status = 'REVIEW'; track.review_count++ }
     return Object.assign(track, body, { updated_at: S.nowIso() })
   },
-  'POST /subtitle-tracks/(\\d+)/approve/': ({ params }) => Object.assign(trackOf(+params[0]), { status: 'READY', updated_at: S.nowIso() }),
-  'GET /subtitle-tracks/(\\d+)/export/(srt|vtt)/': ({ params }) => new Blob([formatSubtitle(trackOf(+params[0]).subtitle_data, params[1] as 'srt' | 'vtt')], { type: params[1] === 'vtt' ? 'text/vtt' : 'application/x-subrip' }),
+  'POST /subtitle-tracks/(\\d+)/approve/': ({ params }) => Object.assign(trackOf(Number(params[0])), { status: 'READY', updated_at: S.nowIso() }),
+  'GET /subtitle-tracks/(\\d+)/export/(srt|vtt)/': ({ params }) => new Blob([formatSubtitle(trackOf(Number(params[0])).subtitle_data, params[1] as 'srt' | 'vtt')], { type: params[1] === 'vtt' ? 'text/vtt' : 'application/x-subrip' }),
   'DELETE /subtitle-tracks/(\\d+)/': ({ params }) => {
-    const track = trackOf(+params[0])
+    const track = trackOf(Number(params[0]))
     tracks.splice(tracks.indexOf(track), 1)
     const episode = episodeOf(track.episode).target
     episode.subtitle_tracks = episode.subtitle_tracks.filter((id) => id !== track.id)
@@ -110,12 +113,12 @@ export const distributionRoutes: Record<string, (ctx: Ctx) => unknown> = {
     return null
   },
   'GET /publications/': ({ query }) => S.paginate(publications, query),
-  'GET /publications/(\\d+)/': ({ params }) => publicationOf(+params[0]),
+  'GET /publications/(\\d+)/': ({ params }) => publicationOf(Number(params[0])),
   'POST /publications/': ({ body }) => createPublication(Number(body.episode), Number(body.channel)),
-  'PATCH /publications/(\\d+)/': ({ params, body }) => Object.assign(publicationOf(+params[0]), body, { updated_at: S.nowIso() }),
-  'DELETE /publications/(\\d+)/': ({ params }) => { const pub = publicationOf(+params[0]); publications.splice(publications.indexOf(pub), 1); return null },
+  'PATCH /publications/(\\d+)/': ({ params, body }) => Object.assign(publicationOf(Number(params[0])), body, { updated_at: S.nowIso() }),
+  'DELETE /publications/(\\d+)/': ({ params }) => { const pub = publicationOf(Number(params[0])); publications.splice(publications.indexOf(pub), 1); return null },
   'POST /publications/(\\d+)/rendition/': ({ params }) => {
-    const pub = publicationOf(+params[0])
+    const pub = publicationOf(Number(params[0]))
     const { play } = episodeOf(pub.episode)
     if (!videoOf(play, pub.episode)) fail('发布记录缺少视频产出物')
     pub.rendition = { status: 'processing' }
@@ -123,7 +126,7 @@ export const distributionRoutes: Record<string, (ctx: Ctx) => unknown> = {
     return pub
   },
   'POST /publications/(\\d+)/sync/': ({ params, body }) => {
-    const pub = publicationOf(+params[0])
+    const pub = publicationOf(Number(params[0]))
     const transitions: Partial<Record<PublicationStatus, readonly SyncStatus[]>> = { PENDING: ['uploading'], REJECTED: ['uploading'], UPLOADING: ['reviewing'], REVIEWING: ['published', 'rejected'] }
     const status = typeof body.status === 'string' ? body.status : ''
     const allowed: readonly string[] | undefined = transitions[pub.status]
@@ -139,7 +142,7 @@ export const distributionRoutes: Record<string, (ctx: Ctx) => unknown> = {
     return pub
   },
   'POST /plays/(\\d+)/publish/': ({ params, body }) => {
-    const play = S.findPlay(+params[0])
+    const play = S.findPlay(Number(params[0]))
     if (!play.episodes.length || play.episodes.some((ep) => ep.status !== 'COMPLETED')) fail('全部分集完成后才可发布')
     const channel = channels.find((row) => row.is_active && (!body?.channel || row.id === body.channel)) ?? fail('无可用的发布渠道')
     const ids = play.episodes.map((ep) => createPublication(ep.id, channel.id).id)
@@ -148,7 +151,7 @@ export const distributionRoutes: Record<string, (ctx: Ctx) => unknown> = {
   },
   // 旧 authorize/revoke 已随后端 membership 变更删除（改为 invite/members/remove/transfer-ownership）
   'POST /episodes/(\\d+)/preview/': ({ params }) => {
-    const { target: episode, play } = episodeOf(+params[0])
+    const { target: episode, play } = episodeOf(Number(params[0]))
     const record = task(play, episode.id, 'PREVIEW_RENDER')
     completeTask(record, () => {
       const assets = S.assetsOf(play)
@@ -162,7 +165,7 @@ export const distributionRoutes: Record<string, (ctx: Ctx) => unknown> = {
     return { task_record_id: record.id }
   },
   'POST /episodes/(\\d+)/derivatives/': ({ params, body }) => {
-    const { target: episode, play } = episodeOf(+params[0])
+    const { target: episode, play } = episodeOf(Number(params[0]))
     const video = videoOf(play, episode.id) ?? fail('该集尚无可用成片')
     const kinds = body.kinds as string[]
     if (!Array.isArray(kinds) || kinds.some((kind) => !['trailer', 'gif', 'posters', 'hls'].includes(kind))) fail('衍生品类型不正确')
@@ -180,7 +183,7 @@ export const distributionRoutes: Record<string, (ctx: Ctx) => unknown> = {
     return { task_record_id: record.id }
   },
   'POST /episodes/(\\d+)/poster/': ({ params, body }) => {
-    const { target: episode, play } = episodeOf(+params[0])
+    const { target: episode, play } = episodeOf(Number(params[0]))
     const video = videoOf(play, episode.id) ?? fail('该集尚无可用成片')
     const posters = (video.metadata.derivatives as { posters?: { url: string }[] } | undefined)?.posters ?? []
     if (!posters.some((poster) => poster.url === body.url)) fail('只能选择封面候选中的图片')

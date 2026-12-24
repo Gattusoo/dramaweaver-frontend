@@ -77,7 +77,9 @@ export function ScriptDraftModal({
     setDraft((prev) => {
       if (!prev) return prev
       const next = clone(prev)
-      next.scenes[index] = { ...next.scenes[index], ...patch }
+      const scene = next.scenes[index]
+      if (!scene) return prev
+      next.scenes[index] = { ...scene, ...patch }
       return next
     })
   }
@@ -86,10 +88,10 @@ export function ScriptDraftModal({
     setDraft((prev) => {
       if (!prev) return prev
       const next = clone(prev)
-      next.scenes[sceneIndex].beats[beatIndex] = {
-        ...next.scenes[sceneIndex].beats[beatIndex],
-        ...patch,
-      } as ScriptBeat
+      const scene = next.scenes[sceneIndex]
+      const beat = scene?.beats[beatIndex]
+      if (!scene || !beat) return prev
+      scene.beats[beatIndex] = { ...beat, ...patch } as ScriptBeat
       return next
     })
   }
@@ -98,7 +100,9 @@ export function ScriptDraftModal({
     setDraft((prev) => {
       if (!prev) return prev
       const next = clone(prev)
-      next.scenes[sceneIndex].beats.splice(beatIndex, 1)
+      const scene = next.scenes[sceneIndex]
+      if (!scene) return prev
+      scene.beats.splice(beatIndex, 1)
       return next
     })
   }
@@ -107,7 +111,9 @@ export function ScriptDraftModal({
     setDraft((prev) => {
       if (!prev) return prev
       const next = clone(prev)
-      next.scenes[sceneIndex].beats.push({ type: 'action', action: '' })
+      const scene = next.scenes[sceneIndex]
+      if (!scene) return prev
+      scene.beats.push({ type: 'action', action: '' })
       return next
     })
   }

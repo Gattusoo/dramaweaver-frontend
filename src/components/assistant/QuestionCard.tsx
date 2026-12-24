@@ -22,7 +22,8 @@ function formatAnswers(questions: AssistantQuestion[], answers: Record<string, A
     .filter((q) => !isEmpty(answers[q.id]))
     .map((q) => {
       const a = answers[q.id]
-      return `${q.prompt}\n→ ${Array.isArray(a) ? a.join('、') : a.trim()}`
+      const text = Array.isArray(a) ? a.join('、') : (a ?? '').trim()
+      return `${q.prompt}\n→ ${text}`
     })
     .join('\n\n')
 }

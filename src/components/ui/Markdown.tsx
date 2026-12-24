@@ -32,6 +32,7 @@ export function Markdown({ source }: { source: string }) {
 
   while (i < lines.length) {
     const line = lines[i]
+    if (line === undefined) break
     if (!line.trim()) {
       i += 1
       continue
@@ -39,8 +40,10 @@ export function Markdown({ source }: { source: string }) {
     if (line.trim().startsWith('```')) {
       const code: string[] = []
       i += 1
-      while (i < lines.length && !lines[i].trim().startsWith('```')) {
-        code.push(lines[i])
+      while (i < lines.length) {
+        const codeLine = lines[i]
+        if (codeLine === undefined || codeLine.trim().startsWith('```')) break
+        code.push(codeLine)
         i += 1
       }
       i += 1
@@ -53,16 +56,20 @@ export function Markdown({ source }: { source: string }) {
     }
     const heading = /^(#{1,6})\s+(.*)$/.exec(line)
     if (heading) {
-      const level = Math.min(heading[1].length + 2, 6) // 页面已有 h1，文档标题从 h3 起
+      const hashes = heading[1] ?? ''
+      const title = heading[2] ?? ''
+      const level = Math.min(hashes.length + 2, 6) // 页面已有 h1，文档标题从 h3 起
       const Tag = `h${level}` as 'h3' | 'h4' | 'h5' | 'h6'
-      blocks.push(<Tag key={key++}>{renderInline(heading[2])}</Tag>)
+      blocks.push(<Tag key={key++}>{renderInline(title)}</Tag>)
       i += 1
       continue
     }
     if (/^\s*[-*]\s+/.test(line)) {
       const items: string[] = []
-      while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
-        items.push(lines[i].replace(/^\s*[-*]\s+/, ''))
+      while (i < lines.length) {
+        const itemLine = lines[i]
+        if (itemLine === undefined || !/^\s*[-*]\s+/.test(itemLine)) break
+        items.push(itemLine.replace(/^\s*[-*]\s+/, ''))
         i += 1
       }
       blocks.push(
@@ -76,8 +83,10 @@ export function Markdown({ source }: { source: string }) {
     }
     if (line.trim().startsWith('|')) {
       const rows: string[][] = []
-      while (i < lines.length && lines[i].trim().startsWith('|')) {
-        if (!isTableSeparator(lines[i])) rows.push(splitRow(lines[i]))
+      while (i < lines.length) {
+        const rowLine = lines[i]
+        if (rowLine === undefined || !rowLine.trim().startsWith('|')) break
+        if (!isTableSeparator(rowLine)) rows.push(splitRow(rowLine))
         i += 1
       }
       const [head, ...body] = rows
@@ -106,8 +115,17 @@ export function Markdown({ source }: { source: string }) {
       continue
     }
     const paragraph: string[] = []
-    while (i < lines.length && lines[i].trim() && !lines[i].trim().startsWith('|') && !lines[i].trim().startsWith('```') && !/^(#{1,6})\s+/.test(lines[i]) && !/^\s*[-*]\s+/.test(lines[i])) {
-      paragraph.push(lines[i])
+    while (i < lines.length) {
+      const paragraphLine = lines[i]
+      if (
+        paragraphLine === undefined ||
+        !paragraphLine.trim() ||
+        paragraphLine.trim().startsWith('|') ||
+        paragraphLine.trim().startsWith('```') ||
+        /^(#{1,6})\s+/.test(paragraphLine) ||
+        /^\s*[-*]\s+/.test(paragraphLine)
+      ) break
+      paragraph.push(paragraphLine)
       i += 1
     }
     blocks.push(<p key={key++}>{renderInline(paragraph.join(' '))}</p>)

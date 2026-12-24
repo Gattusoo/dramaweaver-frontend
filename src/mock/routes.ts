@@ -299,7 +299,7 @@ const adaptersPayload = () => {
       protocols,
     }
   })
-  const groups: Record<string, { protocol: string; label: string }[]> = { LLM: [], IMAGE: [], TTS: [], VIDEO: [], CUSTOM: [] }
+  const groups: Record<ProviderType | 'CUSTOM', { protocol: string; label: string }[]> = { LLM: [], IMAGE: [], TTS: [], VIDEO: [], CUSTOM: [] }
   for (const family of families) {
     for (const impl of family.protocols) {
       if (family.family === 'custom') {
@@ -484,7 +484,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   // ---- 短剧 ----
   'GET /plays/': ({ query }) => S.paginate(S.db.plays, query),
   'GET /plays/(\\d+)/': ({ params }) => {
-    const p = S.findPlay(+params[0])
+    const p = S.findPlay(Number(params[0]))
     S.tick(p)
     return p
   },
@@ -528,7 +528,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     return play
   },
   '(?:PUT|PATCH) /plays/(\\d+)/': ({ params, body }) => {
-    const p = S.findPlay(+params[0])
+    const p = S.findPlay(Number(params[0]))
     requireManagePlay(p)
     const { status, agent_config_id, ...rest } = body
     Object.assign(p, rest, { updated_at: S.nowIso() })
@@ -541,14 +541,14 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     return p
   },
   'DELETE /plays/(\\d+)/': ({ params }) => {
-    requireManagePlay(S.findPlay(+params[0]))
-    clearFlowForPlay(+params[0])
-    S.db.plays = S.db.plays.filter((p) => p.id !== +params[0])
+    requireManagePlay(S.findPlay(Number(params[0])))
+    clearFlowForPlay(Number(params[0]))
+    S.db.plays = S.db.plays.filter((p) => p.id !== Number(params[0]))
     return null
   },
   // 与真实后端对齐的显式启动入口（status 对客户端只读，PATCH status 无效）
   'POST /plays/(\\d+)/start/': ({ params }) => {
-    const p = S.findPlay(+params[0])
+    const p = S.findPlay(Number(params[0]))
     requireManagePlay(p)
     if (!p.episodes.length) throw S.httpError(400, { detail: '短剧没有分集，无法启动；请先补齐分集' })
     if (p.status !== 'DRAFT') throw S.httpError(409, { detail: `短剧当前状态为 ${p.status}，只有草稿可启动` })
@@ -558,7 +558,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     return p
   },
   'POST /plays/(\\d+)/approve/': ({ params, body }) => {
-    const p = S.findPlay(+params[0])
+    const p = S.findPlay(Number(params[0]))
     requireWritePlay(p)
     if (!body.review_point) throw S.httpError(400, { detail: 'review_point 必填' })
     const reviewPoint = formatText(body.review_point, '')
@@ -566,7 +566,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     return p
   },
   'POST /plays/(\\d+)/reject/': ({ params, body }) => {
-    const p = S.findPlay(+params[0])
+    const p = S.findPlay(Number(params[0]))
     requireWritePlay(p)
     if (!body.review_point) throw S.httpError(400, { detail: 'review_point 必填' })
     const reviewPoint = formatText(body.review_point, '')
@@ -574,7 +574,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     return p
   },
   'POST /plays/(\\d+)/redo/': ({ params, body }) => {
-    const p = S.findPlay(+params[0])
+    const p = S.findPlay(Number(params[0]))
     requireWritePlay(p)
     if (!body.granularity || !body.target_id) throw S.httpError(400, { detail: 'granularity 和 target_id 必填' })
     // 参数校验后再计费；真实后端此处是异步 FAILED 任务，mock 用同步 402 近似
@@ -587,7 +587,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     return p
   },
   'POST /plays/(\\d+)/publish/': ({ params }) => {
-    const p = S.findPlay(+params[0])
+    const p = S.findPlay(Number(params[0]))
     requireManagePlay(p)
     const left = p.episodes.filter((e) => e.status !== 'COMPLETED').length
     if (!p.episodes.length) throw S.httpError(400, { detail: '短剧没有分集，无法发布' })
@@ -600,7 +600,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
 
   // ---- 本地工作台：保存版本 / 导出 ZIP / 导入预检与确认 / 清理缓存 ----
   'POST /plays/(\\d+)/save/': ({ params }) => {
-    const play = S.findPlay(+params[0])
+    const play = S.findPlay(Number(params[0]))
     if (!writablePlay(play)) throw S.httpError(403, { detail: '无权保存该短剧' })
     const prev = saveCache.get(play.id)
     const episodes: Record<number, { digest: string; version: number }> = {}
@@ -623,7 +623,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     }
   },
   'POST /plays/(\\d+)/export/': ({ params }) => {
-    const play = S.findPlay(+params[0])
+    const play = S.findPlay(Number(params[0]))
     if (!writablePlay(play)) throw S.httpError(403, { detail: '无权导出该短剧' })
     const assets = S.assetsOf(play).filter((a) => a.status === 'READY')
     const remote = assets.filter((a) => typeof a.metadata.remote_url === 'string').length
@@ -670,7 +670,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     }
   },
   'POST /plays/(\\d+)/clear-cache/': ({ params, body }) => {
-    const play = S.findPlay(+params[0])
+    const play = S.findPlay(Number(params[0]))
     if (!canManagePlay(play)) throw S.httpError(403, { detail: '仅项目所有者可清理缓存' })
     if ((body?.target ?? 'cache') !== 'cache') throw S.httpError(400, { detail: 'target 仅支持 cache' })
     const already = cacheCleared.get(play.id)
@@ -684,11 +684,11 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   // ---- 剧内成员与邀请（邀请接受制；对齐 apps/creation/views/play.py）----
   // mock 语义：当前登录用户恒为 me（id=1）；「对方接受邀请」在 mock 中即时模拟为 user 2 加入
   'GET /plays/(\\d+)/members/': ({ params }) => {
-    const play = S.findPlay(+params[0])
+    const play = S.findPlay(Number(params[0]))
     return { data: play.members }
   },
   'POST /plays/(\\d+)/invite/': ({ params, body }) => {
-    const playId = +params[0]
+    const playId = Number(params[0])
     const play = S.findPlay(playId)
     requireManagePlay(play)
     const rawRole = body?.role
@@ -715,7 +715,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     return { detail: '邀请已发送，待对方接受', invitations: rows.map((i) => ({ id: i.id, invitee: i.invitee, role: i.role, status: 'pending', expires_at: i.expires_at })) }
   },
   'POST /plays/(\\d+)/members/remove/': ({ params, body }) => {
-    const play = S.findPlay(+params[0])
+    const play = S.findPlay(Number(params[0]))
     requireManagePlay(play)
     const ids: number[] = Array.isArray(body?.user_ids) ? body.user_ids : []
     if (!ids.length || ids.some((i) => !Number.isInteger(i) || i <= 0)) throw S.httpError(400, { user_ids: 'user_ids 须为非空正整数列表' })
@@ -752,7 +752,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     return { detail: '已加入', play: inv.play, role: inv.role }
   },
   'POST /plays/(\\d+)/transfer-ownership/': ({ params, body }) => {
-    const play = S.findPlay(+params[0])
+    const play = S.findPlay(Number(params[0]))
     requireManagePlay(play)
     const toUser = body?.to_user
     if (typeof toUser !== 'number' || !Number.isInteger(toUser)) throw S.httpError(400, { to_user: 'to_user 必填（用户 ID）' })
@@ -767,7 +767,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
 
   // ---- 平台管理员审核通道（GET review / POST freeze|unfreeze；每次写审计——mock 无审计表，注释登记语义）----
   'GET /admin/plays/(\\d+)/review/': ({ params }) => {
-    const p = S.findPlay(+params[0])
+    const p = S.findPlay(Number(params[0]))
     return {
       id: p.id, title: p.title, genre: p.genre, synopsis: p.synopsis, status: p.status,
       created_by: p.created_by, frozen_reason: frozen[p.id] ?? '', audit_mode: p.audit_mode,
@@ -779,14 +779,14 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     }
   },
   'POST /admin/plays/(\\d+)/freeze/': ({ params, body }) => {
-    const p = S.findPlay(+params[0])
+    const p = S.findPlay(Number(params[0]))
     const reason = formatText(body?.reason, '').trim()
     if (!reason) throw S.httpError(400, { detail: '冻结必须填写原因（属主可见）' })
     frozen[p.id] = reason
     return { detail: '已冻结', frozen_reason: reason }
   },
   'POST /admin/plays/(\\d+)/unfreeze/': ({ params }) => {
-    const p = S.findPlay(+params[0])
+    const p = S.findPlay(Number(params[0]))
     delete frozen[p.id]
     return { detail: '已解冻' }
   },
@@ -811,7 +811,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     p.episodes.sort((a, b) => a.episode_number - b.episode_number)
     return ep
   },
-  '(?:PUT|PATCH) /(episodes|scenes|shots)/(\\d+)/': ({ params, body }) => Object.assign(S.locate(params[0], +params[1]).target, body, { updated_at: S.nowIso() }),
+  '(?:PUT|PATCH) /(episodes|scenes|shots)/(\\d+)/': ({ params, body }) => Object.assign(S.locate(params[0] ?? '', Number(params[1])).target, body, { updated_at: S.nowIso() }),
   'POST /characters/': ({ body }) => {
     const p = S.findPlay(Number(body.play))
     const voiceProfileId = body.voice_profile_id
@@ -833,31 +833,31 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     return c
   },
   '(?:PUT|PATCH) /characters/(\\d+)/': ({ params, body }) => {
-    const { target } = S.locate('characters', +params[0])
+    const { target } = S.locate('characters', Number(params[0]))
     const { voice_profile_id, ...rest } = body
     Object.assign(target, rest)
     if (voice_profile_id !== undefined) target.voice_profile = S.db.voices.find((v) => v.id === voice_profile_id) ?? null
     return target
   },
   'DELETE /characters/(\\d+)/': ({ params }) => {
-    const { play } = S.locate('characters', +params[0])
-    play.characters = play.characters.filter((c: { id: number }) => c.id !== +params[0])
+    const { play } = S.locate('characters', Number(params[0]))
+    play.characters = play.characters.filter((c: { id: number }) => c.id !== Number(params[0]))
     return null
   },
   'GET /assets/': ({ query }) => S.paginate(S.db.plays.filter(canReadPlay).flatMap((p) => S.assetsOf(p)), query),
   'GET /assets/(\\d+)/': ({ params }) => {
-    const found = findAsset(+params[0])
+    const found = findAsset(Number(params[0]))
     if (!found || !canReadPlay(found.play)) throw S.httpError(404, { detail: '未找到。' })
     return found.asset
   },
   'PATCH /assets/(\\d+)/': ({ params, body }) => {
-    const a = S.db.plays.flatMap((p) => S.assetsOf(p)).find((x) => x.id === +params[0])
+    const a = S.db.plays.flatMap((p) => S.assetsOf(p)).find((x) => x.id === Number(params[0]))
     if (!a) throw S.httpError(404, { detail: '未找到。' })
     return Object.assign(a, body)
   },
   // 资产版本对比：无 against → 同位置版本清单；有 against → 字段级 diff
   'GET /assets/(\\d+)/compare/': ({ params, query }) => {
-    const found = findAsset(+params[0])
+    const found = findAsset(Number(params[0]))
     // AssetViewSet(PlayScopedViewSet)：非成员不可见（404）
     if (!found || !canReadPlay(found.play)) throw S.httpError(404, { detail: '未找到。' })
     const { play, asset } = found
@@ -945,7 +945,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   },
   // 智能批量生成：逐镜头逐类型走既有守卫，三桶聚合
   'POST /plays/(\\d+)/batch-generate/': ({ params, body }) => {
-    const play = S.findPlay(+params[0])
+    const play = S.findPlay(Number(params[0]))
     // 后端 PlayViewSet.get_object 按成员可见范围过滤：非成员 404，成员但无写权限 403
     if (!canReadPlay(play)) throw S.httpError(404, { detail: '未找到。' })
     if (!writablePlay(play)) throw S.httpError(403, { detail: '无权修改该短剧' })
@@ -1035,7 +1035,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   },
   // 成片/预览鉴权下载（?version= 仅 VIDEO，历史版本允许 SUPERSEDED；REMOTE 无对象 410）
   'GET /assets/(\\d+)/download/': ({ params, query }) => {
-    const found = findAsset(+params[0])
+    const found = findAsset(Number(params[0]))
     if (!found || !canReadPlay(found.play)) throw S.httpError(404, { detail: '未找到。' })
     let { asset } = found
     const version = query.version == null ? undefined : Number(query.version)
@@ -1074,7 +1074,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     if (typeof localStorage !== 'undefined' && localStorage.getItem('sp-mock-task-probe-down') === '1') {
       throw S.httpError(500, { detail: '任务状态核对故障' })
     }
-    const found = findTaskRecord(+params[0])
+    const found = findTaskRecord(Number(params[0]))
     // PlayScopedViewSet.get_queryset：非成员不可见（404），成员按读权限可见
     if (!found || !canReadPlay(found.play)) throw S.httpError(404, { detail: '未找到。' })
     return found.task
@@ -1082,7 +1082,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
 
   // ---- 本地工作台任务动作：取消 / 失败重派 / 崩溃恢复 ----
   'POST /task-records/(\\d+)/cancel/': ({ params }) => {
-    const found = findTaskRecord(+params[0])
+    const found = findTaskRecord(Number(params[0]))
     if (!found || !canReadPlay(found.play)) throw S.httpError(404, { detail: '未找到。' })
     if (!writablePlay(found.play)) throw S.httpError(403, { detail: '无权操作该短剧的任务' })
     if (found.task.status === 'SUCCESS' || found.task.status === 'CANCELLED') {
@@ -1093,7 +1093,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     return { cancelled: true, task_id: found.task.id }
   },
   'POST /task-records/(\\d+)/retry-failed/': ({ params }) => {
-    const found = findTaskRecord(+params[0])
+    const found = findTaskRecord(Number(params[0]))
     if (!found || !canReadPlay(found.play)) throw S.httpError(404, { detail: '未找到。' })
     if (!writablePlay(found.play)) throw S.httpError(403, { detail: '无权操作该短剧的任务' })
     if (found.task.status !== 'FAILED') throw S.httpError(400, { detail: `仅失败任务可重派（当前 ${found.task.status}）` })
@@ -1111,7 +1111,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     return { retried: true, new_task_id: record.id }
   },
   'POST /task-records/(\\d+)/issue-recovery-token/': ({ params }) => {
-    const found = findTaskRecord(+params[0])
+    const found = findTaskRecord(Number(params[0]))
     if (!found || !canReadPlay(found.play)) throw S.httpError(404, { detail: '未找到。' })
     if (!writablePlay(found.play)) throw S.httpError(403, { detail: '无权操作该短剧的任务' })
     if (found.task.status !== 'RECOVERY_REQUIRED') throw S.httpError(400, { detail: '仅待恢复确认的任务可签发恢复令牌' })
@@ -1130,7 +1130,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     }
   },
   'POST /task-records/(\\d+)/confirm-recovery/': ({ params, body }) => {
-    const found = findTaskRecord(+params[0])
+    const found = findTaskRecord(Number(params[0]))
     if (!found || !canReadPlay(found.play)) throw S.httpError(404, { detail: '未找到。' })
     if (!writablePlay(found.play)) throw S.httpError(403, { detail: '无权操作该短剧的任务' })
     const token = formatText(body?.recovery_token, '')
@@ -1200,8 +1200,8 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   },
   '(?:PUT|PATCH) /ai-providers/(\\d+)/': ({ params, body }) => {
     const index = S.db.providers.findIndex((p) => p.id === Number(params[0]))
-    if (index < 0) throw S.httpError(404, { detail: '未找到。' })
     const old = S.db.providers[index]
+    if (index < 0 || !old) throw S.httpError(404, { detail: '未找到。' })
     if (!mockIsAdmin() && (old.visibility !== 'custom' || old.created_by !== mockUser().id)) {
       throw S.httpError(403, { detail: '仅可管理自己创建的 custom 供应商；platform 行由平台管理员维护。' })
     }
@@ -1240,7 +1240,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     return null
   },
   'POST /agent-configs/(\\d+)/clone/': ({ params }) => {
-    const src = S.db.agentConfigs.find((a) => a.id === +params[0])
+    const src = S.db.agentConfigs.find((a) => a.id === Number(params[0]))
     if (!src) throw S.httpError(404, { detail: '未找到。' })
     const copy = { ...structuredClone(src), id: S.nextId(), name: `${src.name} (副本)`, is_template: false, created_at: S.nowIso() }
     S.db.agentConfigs.push(copy)
@@ -1252,9 +1252,9 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   // 不再经过 mapAgentConfig 的 replace 全量校验。PUT 仍走 crud 的整体替换语义。其余字段行为与原 crud 一致。
   'PATCH /agent-configs/(\\d+)/': ({ params, body }) => {
     const list = S.db.agentConfigs
-    const index = list.findIndex((a) => a.id === +params[0])
-    if (index < 0) throw S.httpError(404, { detail: '未找到。' })
+    const index = list.findIndex((a) => a.id === Number(params[0]))
     const old = list[index]
+    if (index < 0 || !old) throw S.httpError(404, { detail: '未找到。' })
     const patch: Record<string, unknown> = body && typeof body === 'object' ? { ...body } : {}
     let assistantModels: Record<string, number | null> | undefined
     if ('assistant_models' in patch) {
@@ -1293,7 +1293,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   'GET /ai-gateway/adapters/': () => adaptersPayload(),
   // 连通性测试（views.py:332-416）：model_id 可选；IMAGE/VIDEO 需 confirm_cost；回显选中的模型
   'POST /ai-gateway/providers/(\\d+)/test/': ({ params, body }) => {
-    const p = S.db.providers.find((x) => x.id === +params[0])
+    const p = S.db.providers.find((x) => x.id === Number(params[0]))
     if (!p) throw S.httpError(404, { detail: 'provider 不存在' })
     // 保留原演示：SD-XL 熔断失败
     if (p.id === 5) return { success: false, latency_ms: 0, error: '连接超时：熔断器处于 OPEN 状态' }
@@ -1327,7 +1327,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   // responses/anthropic/gemini 仅 LLM 走实时；custom 家族实现无标准目录端点 → static。
   // mock 不模拟网络失败，live 成功即返回内置目录（失败回退 static 由前端按 source 标签如实展示）。
   'GET /ai-gateway/providers/(\\d+)/models/': ({ params }) => {
-    const p = S.db.providers.find((x) => x.id === +params[0])
+    const p = S.db.providers.find((x) => x.id === Number(params[0]))
     if (!p) throw S.httpError(404, { detail: '供应商不存在。' })
     const resolvedProtocol = resolveProviderProtocol(p)
     const canLive = resolvedProtocol === null || resolvedProtocol === 'openai_compat'
@@ -1373,7 +1373,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   // 批量导入（model_catalog.py:825-964）：models 优先；兼容 model_names 并告警 legacy_default_type；
   // 空选择 400 selection_required；同名不同类型/协议进 conflicts，不静默覆盖
   'POST /ai-gateway/providers/(\\d+)/models/import/': ({ params, body }) => {
-    const p = S.db.providers.find((x) => x.id === +params[0])
+    const p = S.db.providers.find((x) => x.id === Number(params[0]))
     if (!p) throw S.httpError(404, { detail: '供应商不存在。' })
     const warnings: string[] = []
     let items: { model_name: string; model_type: ProviderType; api_protocol?: string | null }[]
@@ -1639,7 +1639,7 @@ for (const act of ['start', 'redo', 'publish']) {
   const original = routes[key]
   if (!original) continue
   routes[key] = (ctx) => {
-    const play = S.findPlay(+ctx.params[0])
+    const play = S.findPlay(Number(ctx.params[0]))
     if (act === 'redo') requireWritePlay(play)
     else requireManagePlay(play)
     if (frozen[play.id]) {

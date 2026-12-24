@@ -21,6 +21,7 @@ function pendingFromHistory(msgs: AssistantMessage[]): PendingQuestions {
   const sorted = [...msgs].sort((a, b) => a.seq - b.seq)
   for (let i = sorted.length - 1; i >= 0; i--) {
     const m = sorted[i]
+    if (m === undefined) continue
     if (m.role === 'user') return null
     if (m.role !== 'assistant') continue
     const ask = asBlocks(m.content).find((b) => b.type === 'tool_use' && b.name === 'ask_user')
@@ -520,7 +521,7 @@ export function useAssistantSession(playId: number, initialSessionId: number | n
             }
             break
           }
-          await sleep(BACKOFF_MS[Math.min(failures++, BACKOFF_MS.length - 1)])
+          await sleep(BACKOFF_MS[Math.min(failures++, BACKOFF_MS.length - 1)] ?? 0)
         }
       }
       if (gen !== generation.current) return

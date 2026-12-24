@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-24T07:07:13.780Z",
+  "generatedAt": "2026-12-24T08:53:47.807Z",
   "root": ".",
   "scope": "前端源码结构；不是后端 API 契约或测试通过证明",
   "entry": "src/main.tsx",
@@ -559,8 +559,8 @@
       ]
     },
     "src/api/client.ts": {
-      "lines": 603,
-      "sha256": "ff791272f0ba7e357bf3bccb1f51fa034983c6401e664fdf25ea58918a69f097",
+      "lines": 604,
+      "sha256": "b8f36a4fa12b5332285078f260183551c7b416b88071b4bb48d8d4e90864c257",
       "exports": [
         {
           "name": "USE_MOCK",
@@ -616,35 +616,35 @@
         },
         {
           "name": "BillingErrorKind",
-          "line": 483
+          "line": 484
         },
         {
           "name": "BillingErrorInfo",
-          "line": 485
+          "line": 486
         },
         {
           "name": "billingErrorOf",
-          "line": 497
+          "line": 498
         },
         {
           "name": "billingErrorMessage",
-          "line": 524
+          "line": 525
         },
         {
           "name": "BillingFailureHint",
-          "line": 544
+          "line": 545
         },
         {
           "name": "billingFailureHint",
-          "line": 550
+          "line": 551
         },
         {
           "name": "getFieldErrors",
-          "line": 562
+          "line": 563
         },
         {
           "name": "getErrorMessage",
-          "line": 579
+          "line": 580
         }
       ],
       "imports": [
@@ -3264,8 +3264,8 @@
       "endpoints": []
     },
     "src/components/assistant/lineDiff.ts": {
-      "lines": 109,
-      "sha256": "71bac93c72378dc08f8f508ef0bdb2f25a332ed939f7b6a578dc0afb098af48a",
+      "lines": 146,
+      "sha256": "0000522719c2e5e92512359367b4b81cb86d456652cafb50b819e4049468f933",
       "exports": [
         {
           "name": "DiffLine",
@@ -3281,23 +3281,23 @@
         },
         {
           "name": "foldUnchanged",
-          "line": 35
-        },
-        {
-          "name": "InlineSeg",
           "line": 59
         },
         {
+          "name": "InlineSeg",
+          "line": 83
+        },
+        {
           "name": "inlineDiff",
-          "line": 66
+          "line": 90
         },
         {
           "name": "pairChangedLines",
-          "line": 84
+          "line": 108
         },
         {
           "name": "diffStats",
-          "line": 105
+          "line": 142
         }
       ],
       "imports": [],
@@ -3379,8 +3379,8 @@
       "endpoints": []
     },
     "src/components/assistant/MessageList.tsx": {
-      "lines": 198,
-      "sha256": "9be882f2a256559338adb47ee216764ac4bbebbf69f46d706d5131faef8b5150",
+      "lines": 199,
+      "sha256": "6ca28779165847de21b470d71df4de6a21ffd9b49a5a401ccf5d78420a38763d",
       "exports": [
         {
           "name": "MessageListProps",
@@ -3388,7 +3388,7 @@
         },
         {
           "name": "MessageList",
-          "line": 82
+          "line": 83
         }
       ],
       "imports": [
@@ -3660,8 +3660,8 @@
       "endpoints": []
     },
     "src/components/assistant/QuestionCard.tsx": {
-      "lines": 111,
-      "sha256": "39b10659b5bc328dc8dddb2e3db2d892ba33781c8f58dd313ebefd06c24d1142",
+      "lines": 112,
+      "sha256": "c758d5cfd794124fe1ab2d9d7fa041ce5fe2c2379b6a9090aca570efe85839d3",
       "exports": [
         {
           "name": "QuestionCardProps",
@@ -3669,7 +3669,7 @@
         },
         {
           "name": "QuestionCard",
-          "line": 34
+          "line": 35
         }
       ],
       "imports": [
@@ -4433,8 +4433,8 @@
       "endpoints": []
     },
     "src/components/creator-flow/ScriptDraftModal.tsx": {
-      "lines": 440,
-      "sha256": "e2eb49a3b4e2de21a2dd0b83a7e039222847de251c7d3239309faed9b93e564f",
+      "lines": 446,
+      "sha256": "bcfa3a6114b3f9b4f7323a488b53bad7f6d2b76df0d691882b4c8e0631798627",
       "exports": [
         {
           "name": "ScriptDraftModal",
@@ -4442,7 +4442,7 @@
         },
         {
           "name": "ScriptImportModal",
-          "line": 326
+          "line": 332
         }
       ],
       "imports": [
@@ -4533,8 +4533,8 @@
       "endpoints": []
     },
     "src/components/form/FailoverChain.tsx": {
-      "lines": 152,
-      "sha256": "c9fbe08aa0e3ce39a25b277b33d3eb828db3029e1c0c7bb2c735f0b0057f8ece",
+      "lines": 155,
+      "sha256": "68f1f0fbd2acbe82acf10cf2ca42e5abe9d01575850a76edb07762d530e327c7",
       "exports": [
         {
           "name": "FailoverChainProps",
@@ -4984,8 +4984,8 @@
       "endpoints": []
     },
     "src/components/ui/Markdown.tsx": {
-      "lines": 120,
-      "sha256": "93601361a94f426665be117262b425469b5231cd55bcae9afa85b3d049983d1b",
+      "lines": 138,
+      "sha256": "c6d0400113650dcd1676ba23c25515b59a5173dbf3a223be6562090e089de654",
       "exports": [
         {
           "name": "Markdown",
@@ -5416,8 +5416,8 @@
       ]
     },
     "src/hooks/useAssistantSession.ts": {
-      "lines": 1074,
-      "sha256": "e4ef4b42aaedffaefb9e8be8ea35014c127884fe295ff9061a57268e5cc83f9d",
+      "lines": 1075,
+      "sha256": "a68243cb3df359d85b54a1252359b256d4edd30c845f22c073eb8e18c63b5547",
       "exports": [
         {
           "name": "PendingQuestions",
@@ -5425,39 +5425,39 @@
         },
         {
           "name": "TurnNotice",
-          "line": 37
+          "line": 38
         },
         {
           "name": "SendResult",
-          "line": 39
+          "line": 40
         },
         {
           "name": "ApprovalPendingInfo",
-          "line": 42
+          "line": 43
         },
         {
           "name": "ApprovalDecisionOutcome",
-          "line": 53
+          "line": 54
         },
         {
           "name": "CancelWaitingOutcome",
-          "line": 57
+          "line": 58
         },
         {
           "name": "QueuedInstruction",
-          "line": 62
+          "line": 63
         },
         {
           "name": "PlanState",
-          "line": 65
+          "line": 66
         },
         {
           "name": "HarnessDiagnostics",
-          "line": 75
+          "line": 76
         },
         {
           "name": "useAssistantSession",
-          "line": 113
+          "line": 114
         }
       ],
       "imports": [
@@ -5942,8 +5942,8 @@
       "endpoints": []
     },
     "src/mock/adapter.ts": {
-      "lines": 322,
-      "sha256": "1057fd48bcc3d41d6f68b8edf697760c237d8e5c2eb8e4befa674afe9c270a7b",
+      "lines": 324,
+      "sha256": "eb5064d6dcfeb4cb44b9e847100858ade359ec804f33ea6a984cbb69189bfe1d",
       "exports": [
         {
           "name": "MockBody",
@@ -5963,15 +5963,15 @@
         },
         {
           "name": "mockResponse",
-          "line": 276
+          "line": 278
         },
         {
           "name": "state",
-          "line": 283
+          "line": 285
         },
         {
           "name": "mockAdapter",
-          "line": 285
+          "line": 287
         }
       ],
       "imports": [
@@ -5998,7 +5998,7 @@
         {
           "specifier": "./routes",
           "resolved": "src/mock/routes.ts",
-          "line": 288
+          "line": 290
         }
       ],
       "dependencies": [
@@ -6076,12 +6076,12 @@
       "endpoints": []
     },
     "src/mock/assistant.ts": {
-      "lines": 1586,
-      "sha256": "5cfc957a807ac66bc2d753132be82fb9eb3d80d1dd54837260017a3952827048",
+      "lines": 1590,
+      "sha256": "f2c74a32925ff86f969942f68779d1b9803e974aa7928d7f2431fe775707c8ec",
       "exports": [
         {
           "name": "assistantRoutes",
-          "line": 1150
+          "line": 1154
         }
       ],
       "imports": [
@@ -6199,7 +6199,7 @@
     },
     "src/mock/creatorFlow.ts": {
       "lines": 1266,
-      "sha256": "855ee820553b75228d32ab1b33a1507d5e6eee60421f1e30f8665b433b0c8009",
+      "sha256": "768eba429677494a84b76764447de42709d83a022be73dd0c4101ca79121e2a2",
       "exports": [
         {
           "name": "FlowScenario",
@@ -6360,8 +6360,8 @@
       "endpoints": []
     },
     "src/mock/distribution.ts": {
-      "lines": 191,
-      "sha256": "8428a04ab99d16d34b5d48dfb6a6c655ca305fe006a9a6dfbeb5f73e391babc7",
+      "lines": 194,
+      "sha256": "9e38260731271a125103c28de935182d0dc4c2d38d3791902c2008ac30075f20",
       "exports": [
         {
           "name": "distributionRoutes",
@@ -6404,12 +6404,12 @@
       "endpoints": []
     },
     "src/mock/learning.ts": {
-      "lines": 672,
-      "sha256": "74810e4e2b2daf78e0c1a227f9accf64853d1aafec36206d8317b885277e5a70",
+      "lines": 685,
+      "sha256": "a2dae00d537c930885ceba3e72f926e842e77ffbe0ae22814d10b77555a16315",
       "exports": [
         {
           "name": "learningRoutes",
-          "line": 470
+          "line": 482
         }
       ],
       "imports": [
@@ -6467,7 +6467,7 @@
     },
     "src/mock/routes.ts": {
       "lines": 1651,
-      "sha256": "da9ff4c491435b084228e09275606262e9185a1d0358b46699a5f2f6c189838d",
+      "sha256": "5e2cedca12375dd98438d95a9496a6ff8b2882ca38b62af470b748118f930d8e",
       "exports": [
         {
           "name": "routes",
@@ -6564,8 +6564,8 @@
       "endpoints": []
     },
     "src/mock/seed.ts": {
-      "lines": 477,
-      "sha256": "518950ab672ef96d21108edaaeae4cd3d8619cb5042d0477f1b22f31ec1afdf3",
+      "lines": 480,
+      "sha256": "bc20ae55a71a883e5a23aa0c1c4fbec68de7a1a4e25bf0ce682a85968704eb58",
       "exports": [
         {
           "name": "ago",
@@ -6605,19 +6605,19 @@
         },
         {
           "name": "plays",
-          "line": 322
+          "line": 325
         },
         {
           "name": "mkAssets",
-          "line": 384
+          "line": 387
         },
         {
           "name": "linkCurrentShotAssets",
-          "line": 440
+          "line": 443
         },
         {
           "name": "mkTasks",
-          "line": 455
+          "line": 458
         }
       ],
       "imports": [
@@ -6652,12 +6652,12 @@
       "endpoints": []
     },
     "src/mock/tools.ts": {
-      "lines": 581,
-      "sha256": "1050deb8cdbea455fbb2d71c78e9b6d2ba9d96ed6a308beddf798de86908c8c1",
+      "lines": 589,
+      "sha256": "90fd462da5645d2c698694bf5404ac2cafb0ea2ce512a6b08fac181f15671281",
       "exports": [
         {
           "name": "toolRoutes",
-          "line": 318
+          "line": 320
         }
       ],
       "imports": [
@@ -6702,8 +6702,8 @@
       "endpoints": []
     },
     "src/pages/admin/assets/AssetLibraryPage.tsx": {
-      "lines": 428,
-      "sha256": "b9f310a6ad53e92483b3df30c7f6c3f0e0a60ef5d0279235085850d4e8e8a914",
+      "lines": 434,
+      "sha256": "42334cf3fd4d83816f62475a14c5b0a8812cec42bbb2f1ae869a466fa1e61141",
       "exports": [
         {
           "name": "AssetLibraryPage",
@@ -7191,8 +7191,8 @@
       "endpoints": []
     },
     "src/pages/admin/assets/VoiceProfilePage.tsx": {
-      "lines": 260,
-      "sha256": "fdaecfc3011fce4e46c1ee40dc4d56dfb71643bc40762626f552087829fe3b40",
+      "lines": 266,
+      "sha256": "d13847e5c3ac1c36525a020eb86bb5ef797b44c810cd5a96e580918a7177c096",
       "exports": [
         {
           "name": "VoiceProfilePage",
@@ -7371,8 +7371,8 @@
       "endpoints": []
     },
     "src/pages/admin/episodes/EpisodeEditorPage.tsx": {
-      "lines": 329,
-      "sha256": "cd75d3366ae1dac636b909b4f72533e8b5cec7fb120b0fc26099b6c2a2033b55",
+      "lines": 331,
+      "sha256": "9beac13551dcec73f7b7b5c1b526413260fa242e656706fd47dc1e9d60ac40ed",
       "exports": [
         {
           "name": "EpisodeEditorPage",
@@ -7567,8 +7567,8 @@
       "endpoints": []
     },
     "src/pages/admin/episodes/ScriptVersionsDrawer.tsx": {
-      "lines": 506,
-      "sha256": "1c504737c2b65cb18a50aa63bcd663d0d66f69a9291442b417d0ded597e98789",
+      "lines": 509,
+      "sha256": "5ea644da55d44e6afe04f43491e13151f9a7e5e4e9967dbd9ad0de55887afd66",
       "exports": [
         {
           "name": "ScriptVersionsDrawerProps",
@@ -9239,7 +9239,7 @@
     },
     "src/pages/console/ai-providers/AIProviderPage.tsx": {
       "lines": 304,
-      "sha256": "70e245c4a535b2b02f9a71960fe6df14504fd6250a8d4bd9f9849ab68012f962",
+      "sha256": "636922de2aad8cf54f5eacb179dd23f9ac4cbebf9e002f611bbaa0be5e54f55f",
       "exports": [
         {
           "name": "AIProviderPage",
@@ -9580,8 +9580,8 @@
       "endpoints": []
     },
     "src/pages/console/ai-providers/ProviderModelDrawer.tsx": {
-      "lines": 723,
-      "sha256": "fa972b49a594674859662082d27a354411a72a42cde2cfc4a756e2e9fb3280af",
+      "lines": 728,
+      "sha256": "7ef1bbd2306cd804794d7458fd818a4b36cd441e6ca80dbd6121fcd1867e275f",
       "exports": [
         {
           "name": "ProviderModelDrawerProps",
@@ -9589,7 +9589,7 @@
         },
         {
           "name": "ProviderModelDrawer",
-          "line": 81
+          "line": 82
         }
       ],
       "imports": [
@@ -9696,12 +9696,12 @@
       "endpoints": []
     },
     "src/pages/console/assistant/EvaluationPage.tsx": {
-      "lines": 272,
-      "sha256": "9be8d9d98b39e426c30d2528a9969762ad5f74d521235f60838fde0d9444b8cd",
+      "lines": 280,
+      "sha256": "6f6b2c75b7e6b9a6c0eeb4dfc91fdf3086fb80cf2085e96557adf2f469c62e50",
       "exports": [
         {
           "name": "EvaluationPage",
-          "line": 103
+          "line": 104
         }
       ],
       "imports": [
@@ -11165,7 +11165,7 @@
     },
     "src/pages/create/CreateHomePage.tsx": {
       "lines": 510,
-      "sha256": "f3c5aabeafcfdb041fd9044e34fded810a298b65dc8e0303425d1fd57a3cf6d8",
+      "sha256": "106932f2d6b12942ded70f041ce9b0c3bcafcc05691b969ef348d92a48d81f04",
       "exports": [
         {
           "name": "CreateHomePage",
@@ -11900,8 +11900,8 @@
       "endpoints": []
     },
     "src/pages/dev/ComponentsPreviewPage.tsx": {
-      "lines": 151,
-      "sha256": "e5d458f706e4872e9bb8b2f7258b61e371d2944de3bf11f86f1099c7569caebd",
+      "lines": 153,
+      "sha256": "3a4fde6977c52c9934269a5752ebe4002eb6098a60e50c38d879a7f263112103",
       "exports": [
         {
           "name": "ComponentsPreviewPage",
@@ -12400,7 +12400,7 @@
     },
     "src/pages/distribution/PublicationPage.tsx": {
       "lines": 275,
-      "sha256": "31b9474a070f2fac8ba5205d349a6995f1c8b916d54cd611a42c427d9f20bda2",
+      "sha256": "98c470dcd50c49fccadfd071bdbd10b81eecac37c39a71a7e3333b806f2388d7",
       "exports": [
         {
           "name": "PublicationPage",
@@ -12579,8 +12579,8 @@
       "endpoints": []
     },
     "src/pages/distribution/SubtitleEditor.tsx": {
-      "lines": 87,
-      "sha256": "8972434d78d6a72f3c2f5768f9c7c9c401ecd353e077068c826525b5f3ffb885",
+      "lines": 90,
+      "sha256": "a1252af4086d892ca26d8aa54b920a764da7d9dced3f51f5be2c3ecf727e932b",
       "exports": [
         {
           "name": "SubtitleEditor",

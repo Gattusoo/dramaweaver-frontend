@@ -38,7 +38,9 @@ export default function ComponentsPreviewPage() {
   const [selectedShot, setSelectedShot] = useState<number>()
   // seed.plays 是未回填 current_* 的静态快照；预览 TaskTree 前按 mock 运行时同语义回填
   const detail = useMemo(() => {
-    const play = structuredClone(plays[1])
+    const source = plays[1] ?? plays[0]
+    if (!source) throw new Error('组件预览需要至少一条种子短剧')
+    const play = structuredClone(source)
     linkCurrentShotAssets(play, mkAssets(play))
     // 派生口径夹具：后端不维护 Shot.status，徽章必须按资产派生。
     // EP3 Scene 1 Shot 1 已有 READY 图片，把 raw status 故意置回 PENDING：

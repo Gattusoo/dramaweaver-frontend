@@ -52,12 +52,15 @@ export function FailoverChain({ models, providers, modelType, value = [], onChan
     if (to < 0 || to >= value.length || from === to) return
     const next = [...value]
     const [item] = next.splice(from, 1)
+    if (item === undefined) return
     next.splice(to, 0, item)
     onChange?.(next)
     setAnnounce(`${nameOf(item)} 移动到第 ${to + 1} 位`)
   }
   const remove = (idx: number) => {
-    setAnnounce(`已移除 ${nameOf(value[idx])}`)
+    const removed = value[idx]
+    if (removed === undefined) return
+    setAnnounce(`已移除 ${nameOf(removed)}`)
     onChange?.(value.filter((_, i) => i !== idx))
   }
 

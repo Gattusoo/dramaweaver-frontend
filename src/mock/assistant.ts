@@ -275,7 +275,8 @@ const approvalMock = {
     if (role == null) {
       if (idx >= 0) play.members.splice(idx, 1)
     } else if (idx >= 0) {
-      play.members[idx] = { ...play.members[idx], role }
+      const member = play.members[idx]
+      if (member) play.members[idx] = { ...member, role }
     } else {
       play.members.push({ user: userId, username: `user${userId}`, role, accepted_at: S.nowIso() })
     }
@@ -491,7 +492,10 @@ function treeStructure(entries: MockTreeEntry[]): SessionTreeEntryNode {
     content_preview: JSON.stringify(e.content).slice(0, 50),
     timestamp: e.timestamp,
   })
-  if (roots.length === 1) return build(roots[0])
+  if (roots.length === 1) {
+    const root = roots[0]
+    if (root) return build(root)
+  }
   return { id: 'virtual_root', type: 'virtual', children: roots.map(build) }
 }
 
@@ -623,12 +627,12 @@ function buildProposal(s: AssistantSession, p: Play, prompt: string, msgId: numb
   const shots = sortedShots(scene)
 
   // 插入镜头：after_shot_number=0 表示插到最前
-  if (/插入镜头|新增一个镜头|加一个镜头|新增镜头/.test(prompt) && scene) {
+  if (/插入镜头|新增一个镜头|加一个镜头|新增镜头/.test(prompt) && ep && scene) {
     const after = shots.at(-1)?.shot_number ?? 0
     return { ...base, kind: 'SHOT_CREATE', target_episode: ep.id, target_scene: scene.id, target_label: `第 ${ep.episode_number} 集 · 场景 ${scene.scene_number} · 在镜头 ${after} 之后插入`, base_snapshot: { shot_ids: shots.map((x) => x.id) }, payload: { after_shot_number: after, shot_type: 'CLOSE_UP', visual_prompt: '竖屏 9:16，特写，人物眼神由错愕转为决绝', dialogue: '林晚：这一次，换我说不。', dialogue_character_id: String(p.characters[1]?.id ?? ''), duration_estimate: 3 }, summary: '在场景结尾插入一个特写镜头，强化女主当众反击的决绝。', impacted_summary: { IMAGE: 1, AUDIO: 1 } }
   }
   // 删除镜头：payload 保留原内容用于展示（target_shot 因 SET_NULL 会变空）
-  if (/删除镜头/.test(prompt) && scene && shots.length) {
+  if (/删除镜头/.test(prompt) && ep && scene && shots.length) {
     const t = shots.at(-1)!
     return { ...base, kind: 'SHOT_DELETE', target_episode: ep.id, target_scene: scene.id, target_shot: t.id, target_label: `第 ${ep.episode_number} 集 · 场景 ${scene.scene_number} · 删除镜头 ${t.shot_number}`, base_snapshot: { shot_ids: shots.map((x) => x.id), shot_number: t.shot_number, visual_prompt: t.visual_prompt, dialogue: t.dialogue ?? '' }, payload: { shot_number: t.shot_number, visual_prompt: t.visual_prompt, dialogue: t.dialogue ?? '' }, summary: '删除这个拖节奏的镜头，让结尾更紧凑。', impacted_summary: { IMAGE: 1, AUDIO: 1, VIDEO: 1 } }
   }
@@ -641,7 +645,7 @@ function buildProposal(s: AssistantSession, p: Play, prompt: string, msgId: numb
     return { ...base, kind: 'CHARACTER_CREATE', target_label: '新角色 · 沈曼', base_snapshot: {}, payload: { name: '沈曼', role: 'SUPPORTING', description: '心机深沉的女二号，表面温柔', appearance_prompt: '27岁女性，酒红色长卷发，复古旗袍' }, summary: '新增女二号，制造三角冲突。', impacted_summary: { CHARACTER_REF: 1 } }
   }
   // 修改角色
-  if (/修改角色|改角色|角色.*(更有气势|形象|性格)/.test(prompt) && p.characters.length) {
+  if (/修改角色|改角色|角色.*(更有气势|形象|性格)/.test(prompt) && p.characters[0]) {
     const c = p.characters[0]
     return { ...base, kind: 'CHARACTER_EDIT', target_character: c.id, target_label: `角色 · ${c.name}`, base_snapshot: { name: c.name, role: c.role, description: c.description, appearance_prompt: c.appearance_prompt }, payload: { name: c.name, role: c.role, description: '外冷内热，暗中布局，深不可测', appearance_prompt: c.appearance_prompt }, summary: '让男主更富层次：表面冷峻，实则步步为营。', impacted_summary: { CHARACTER_REF: 1, IMAGE: 3 } }
   }
@@ -653,7 +657,7 @@ function buildProposal(s: AssistantSession, p: Play, prompt: string, msgId: numb
     return { ...base, kind: 'GENERATION', target_episode: ep.id, target_scene: action === 'redo_scene' ? scene.id : null, target_shot: action === 'redo_shot' ? targetId : null, target_label: label, base_snapshot: {}, payload: { action, target_id: String(targetId), estimated_tasks: action === 'preview_episode' ? 1 : shots.length * 2 }, summary: '重新生成受影响资产，让画面与最新剧本一致。', impacted_summary: {} }
   }
   // 场景字段修改
-  if (/场景|情绪/.test(prompt) && scene) {
+  if (/场景|情绪/.test(prompt) && ep && scene) {
     const snap = { description: scene.description, mood: scene.mood }
     return { ...base, kind: 'SCENE', target_scene: scene.id, target_label: `第 ${ep.episode_number} 集 · 场景 ${scene.scene_number}`, base_snapshot: snap, payload: { description: `${scene.description}，女主忽然回头，当众撕碎婚约`, mood: '压抑后爆发' }, summary: '让场景结尾从被动离开改为主动反击，情绪由压抑转为爆发。', impacted_summary: { STORYBOARD: 3, IMAGE: 3, AUDIO: 2 } }
   }
@@ -666,7 +670,7 @@ function buildProposal(s: AssistantSession, p: Play, prompt: string, msgId: numb
   const last = lines.findLastIndex((l) => l.trim())
   lines[last] = kind === 'OUTLINE' ? `${lines[last]}（结尾追加反转：幕后黑手竟是陈叔）` : '大雨中，林晚停下脚步，转身将请柬当众撕碎。'
   lines.splice(last + 1, 0, ...(kind === 'OUTLINE' ? [] : ['顾承泽：你……', '林晚：这一次，换我说不。']))
-  const label = kind === 'OUTLINE' ? '分集大纲' : `第 ${ep.episode_number} 集剧本`
+  const label = kind === 'OUTLINE' ? '分集大纲' : ep ? `第 ${ep.episode_number} 集剧本` : '分集剧本'
   const impacted = kind === 'OUTLINE' ? { EPISODE_SCRIPT: p.episodes.length } : { STORYBOARD: 6, IMAGE: 6, AUDIO: 4 }
   return { ...base, kind, target_asset: asset.id, target_label: label, base_version: asset.version, base_snapshot: { text }, payload: { text: lines.join('\n') }, summary: '把结尾从女主离开改为当众反击，并补两句对白强化反转。', impacted_summary: impacted }
 }
@@ -1180,13 +1184,13 @@ export const assistantRoutes: Record<string, (ctx: Ctx) => unknown> = {
     return sessionView(s)
   },
   'GET /assistant/sessions/(\\d+)/': ({ params }) => {
-    const s = findSession(+params[0])
+    const s = findSession(Number(params[0]))
     // 后端序列化 running_task_id / waiting_task_id / pending_approval 时触发惰性过期
     expireStale(s.id)
     return { ...sessionView(s), messages: messages.get(s.id) ?? [] }
   },
   'POST /assistant/sessions/(\\d+)/messages/': ({ params, body }) => {
-    const s = findSession(+params[0])
+    const s = findSession(Number(params[0]))
     const content = formatText(body.text ?? '', '').trim()
     if (!content) throw S.httpError(400, { text: ['消息不能为空'] })
     expireStale(s.id)
@@ -1251,12 +1255,12 @@ export const assistantRoutes: Record<string, (ctx: Ctx) => unknown> = {
     return { task_record_id: s.running_task_id, cursor, seq: message.seq, message }
   },
   'GET /assistant/sessions/(\\d+)/events/': async ({ params, query }) => {
-    const s = findSession(+params[0])
+    const s = findSession(Number(params[0]))
     const evs = await waitEvents(s, Number(query.cursor ?? 0), Number(query.wait ?? 25))
     return { events: evs, cursor: evs.at(-1)?.seq ?? query.cursor ?? s.last_cursor ?? '0' }
   },
   'POST /assistant/sessions/(\\d+)/cancel/': ({ params }) => {
-    const s = findSession(+params[0])
+    const s = findSession(Number(params[0]))
     expireStale(s.id)
     let taskId: number | null = null
     let mode: 'running' | 'waiting' | null = null
@@ -1296,17 +1300,17 @@ export const assistantRoutes: Record<string, (ctx: Ctx) => unknown> = {
   },
   'GET /assistant/approvals/(\\d+)/': ({ params }) => {
     const user = sessionUser()
-    const a = mockApprovalById(+params[0])
+    const a = mockApprovalById(Number(params[0]))
     if (!a || !canReadPlay(a.play, user)) throw S.httpError(404, { detail: '未找到。' })
     return serializeApproval(a, user)
   },
   'POST /assistant/approvals/(\\d+)/approve/': ({ params, body }) =>
-    decideMockApproval(+params[0], 'approved', body),
+    decideMockApproval(Number(params[0]), 'approved', body),
   'POST /assistant/approvals/(\\d+)/reject/': ({ params, body }) =>
-    decideMockApproval(+params[0], 'rejected', body),
+    decideMockApproval(Number(params[0]), 'rejected', body),
   'GET /assistant/runs/(\\d+)/approvals/': ({ params, query }) => {
     const user = sessionUser()
-    const run = runs.get(+params[0])
+    const run = runs.get(Number(params[0]))
     if (!run || !canReadPlay(run.playId, user)) throw S.httpError(404, { detail: '未找到。' })
     // 该端点先对会话做惰性过期（对齐后端 AssistantRunViewSet.approvals）
     expireStale(run.sessionId)
@@ -1323,8 +1327,8 @@ export const assistantRoutes: Record<string, (ctx: Ctx) => unknown> = {
 
   // ---- Harness：轮次 trace / 会话树 / 压缩 / 计划（与后端 views.py 同构）----
   'GET /assistant/sessions/(\\d+)/turns/(\\d+)/trace/': ({ params }) => {
-    const s = findSession(+params[0])
-    const recordId = +params[1]
+    const s = findSession(Number(params[0]))
+    const recordId = Number(params[1])
     const owner = turnOwners.get(recordId)
     if (owner === undefined || owner !== s.id) throw S.httpError(404, { detail: '轮次不存在' })
     if (harnessMock.failTrace) {
@@ -1337,7 +1341,7 @@ export const assistantRoutes: Record<string, (ctx: Ctx) => unknown> = {
     return { task_record_id: recordId, status: rec.status, trace: rec.trace }
   },
   'GET /assistant/sessions/(\\d+)/tree/': ({ params }) => {
-    const s = findSession(+params[0])
+    const s = findSession(Number(params[0]))
     const entries = treeOf(s)
     return {
       session_id: s.id,
@@ -1347,7 +1351,7 @@ export const assistantRoutes: Record<string, (ctx: Ctx) => unknown> = {
     }
   },
   'POST /assistant/sessions/(\\d+)/tree/navigate/': ({ params, body }) => {
-    const s = findSession(+params[0])
+    const s = findSession(Number(params[0]))
     if (s.running_task_id) throw S.httpError(409, { detail: '上一轮对话尚未结束' })
     if (harnessMock.failNavigateOnce) {
       harnessMock.failNavigateOnce = false
@@ -1371,7 +1375,7 @@ export const assistantRoutes: Record<string, (ctx: Ctx) => unknown> = {
     }
   },
   'POST /assistant/sessions/(\\d+)/tree/fork/': ({ params, body }) => {
-    const s = findSession(+params[0])
+    const s = findSession(Number(params[0]))
     const entries = treeOf(s)
     const target = formatText(body?.entry_id ?? '', '')
     const entry = entries.find((e) => e.id === target)
@@ -1379,7 +1383,7 @@ export const assistantRoutes: Record<string, (ctx: Ctx) => unknown> = {
     return { entry_id: entry.id, path: branchPath(entries, entry.id) }
   },
   'POST /assistant/sessions/(\\d+)/compact/': ({ params, body }) => {
-    const s = findSession(+params[0])
+    const s = findSession(Number(params[0]))
     if (s.running_task_id) throw S.httpError(409, { detail: '上一轮对话尚未结束，暂不能压缩' })
     const instructions = formatText(body?.instructions ?? '', '')
     if (instructions.length > 1000) throw S.httpError(400, { instructions: '过长（上限1000字）' })
@@ -1396,7 +1400,7 @@ export const assistantRoutes: Record<string, (ctx: Ctx) => unknown> = {
     return result
   },
   'GET /assistant/sessions/(\\d+)/plan/': ({ params }) => {
-    const s = findSession(+params[0])
+    const s = findSession(Number(params[0]))
     const plan = activePlanOf(s.id)
     if (!plan) return { plan: null, detail: '当前无活跃计划' }
     const snapshot: PlanSnapshot = {
@@ -1407,7 +1411,7 @@ export const assistantRoutes: Record<string, (ctx: Ctx) => unknown> = {
     return { plan: snapshot }
   },
   'POST /assistant/sessions/(\\d+)/plan/cancel/': ({ params }) => {
-    const s = findSession(+params[0])
+    const s = findSession(Number(params[0]))
     const plan = activePlanOf(s.id)
     if (!plan) throw S.httpError(404, { detail: '当前无活跃计划' })
     plan.status = 'ABANDONED'
@@ -1429,7 +1433,7 @@ export const assistantRoutes: Record<string, (ctx: Ctx) => unknown> = {
     )
   },
   'POST /assistant/proposals/(\\d+)/apply/': ({ params, body }) => {
-    const pr = findProposal(+params[0])
+    const pr = findProposal(Number(params[0]))
     const p = S.findPlay(pr.play)
     if (pr.status !== 'PENDING') throw S.httpError(409, { detail: '提案已处理', status: pr.status })
     if (!writable(p)) throw S.httpError(409, { detail: '流水线运行中，请在暂停或完成后应用' })
@@ -1516,7 +1520,7 @@ export const assistantRoutes: Record<string, (ctx: Ctx) => unknown> = {
     return pr
   },
   'POST /assistant/proposals/(\\d+)/discard/': ({ params }) => {
-    const pr = findProposal(+params[0])
+    const pr = findProposal(Number(params[0]))
     if (pr.status !== 'PENDING') throw S.httpError(409, { detail: '提案已处理', status: pr.status })
     pr.status = 'DISCARDED'
     return pr
@@ -1531,7 +1535,7 @@ export const assistantRoutes: Record<string, (ctx: Ctx) => unknown> = {
     if (typeof localStorage !== 'undefined' && localStorage.getItem('sp-mock-preview-down') === '1') {
       throw S.httpError(500, { detail: '预览服务暂不可用' })
     }
-    const pr = findProposal(+params[0])
+    const pr = findProposal(Number(params[0]))
     const stale = staleFor(pr, S.findPlay(pr.play))
     // before 取 mock 当前的真实数据（currentFields），after = before + payload
     const before = (currentFields(S.findPlay(pr.play), pr) ?? {}) as Record<string, unknown>
@@ -1568,11 +1572,11 @@ export const assistantRoutes: Record<string, (ctx: Ctx) => unknown> = {
 
   // 长期记忆：短剧成员可读；保存需带 revision，不一致返回 409 并附最新内容
   'GET /assistant/memories/(\\d+)/': ({ params }) => {
-    const p = S.findPlay(+params[0])
+    const p = S.findPlay(Number(params[0]))
     return memories.get(p.id) ?? { content: '', revision: EMPTY_REVISION, updated_at: null }
   },
   'PUT /assistant/memories/(\\d+)/': ({ params, body }) => {
-    const p = S.findPlay(+params[0])
+    const p = S.findPlay(Number(params[0]))
     const content = formatText(body.content ?? '', '')
     const revision = formatText(body.revision ?? '', '')
     if (content.length > MAX_MEMORY_CHARS) throw S.httpError(400, { content: [`记忆超过 ${MAX_MEMORY_CHARS} 字`] })

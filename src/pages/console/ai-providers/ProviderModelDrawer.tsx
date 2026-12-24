@@ -41,11 +41,12 @@ function ParametersChip({ model }: { model: AIModel }) {
   if (!fields || !Object.keys(fields).length) return null
   const keys = Object.keys(fields)
   const tooltip = keys
-    .map((k) => {
+    .flatMap((k) => {
       const f = fields[k]
+      if (!f) return []
       const enumCount = Array.isArray(f.values) ? ` · enum ${f.values.length}` : ''
       const def = f.default !== undefined ? ` · default ${formatText(f.default, f.default === null ? 'null' : '—')}` : ''
-      return `${k}: ${f.type ?? 'any'}${def}${enumCount}`
+      return [`${k}: ${f.type ?? 'any'}${def}${enumCount}`]
     })
     .join('\n')
   return (
@@ -348,7 +349,9 @@ export function ProviderModelDrawer({ provider, onClose, onChanged }: ProviderMo
 
   const rowBadges = (model: AIModel | ProviderModelOption) => modelBadges(model, { showType: false })
 
-  const existingRow = (m: AIModel) => (
+  const existingRow = (m: AIModel) => {
+    const refs = blocked[m.id]
+    return (
     <div key={m.id} className={`sp-prov-models__row${m.is_active === false ? ' is-off' : ''}`} data-model-name={m.model_name}>
       <Checkbox
         checked={selectedSet.has(m.id)}
@@ -371,7 +374,7 @@ export function ProviderModelDrawer({ provider, onClose, onChanged }: ProviderMo
           ))}
         </div>
         <div className="sp-prov-models__id">{m.model_name}</div>
-        {blocked[m.id] && <ReferencesAlert references={blocked[m.id]} />}
+        {refs && <ReferencesAlert references={refs} />}
       </div>
       <div className="sp-prov-models__meta">
         <ParametersChip model={m} />
@@ -409,7 +412,8 @@ export function ProviderModelDrawer({ provider, onClose, onChanged }: ProviderMo
         </AsyncPopconfirm>
       </div>
     </div>
-  )
+    )
+  }
 
   const availableRow = (m: ProviderModelOption) => {
     const type = effectiveType(m)
@@ -668,6 +672,7 @@ export function ProviderModelDrawer({ provider, onClose, onChanged }: ProviderMo
             {sectionHeader('冲突', conflictRows.length, undefined, <span className="sp-muted">旧模型未被覆盖</span>)}
             {conflictRows.map((c) => {
               const existing = existingByName.get(c.model_name.toLowerCase())
+              const refs = existing ? blocked[existing.id] : undefined
               return (
                 <div key={c.model_name} className="sp-prov-models__row is-conflict" data-conflict={c.model_name}>
                   <span className="sp-prov-models__icon is-conflict" aria-hidden="true">!</span>
@@ -681,7 +686,7 @@ export function ProviderModelDrawer({ provider, onClose, onChanged }: ProviderMo
                       <span className="sp-prov-models__diff-arrow">→</span>
                       本次请求：<b>{c.requested.model_type ? MODEL_TYPE_LABEL[c.requested.model_type] : '未知'} · {c.requested.api_protocol ?? '继承 provider'}</b>
                     </div>
-                    {existing && blocked[existing.id] && <ReferencesAlert references={blocked[existing.id]} />}
+                    {refs && <ReferencesAlert references={refs} />}
                   </div>
                   {existing && (
                     <div className="sp-prov-models__meta">

@@ -228,7 +228,9 @@ function checkHandler(rawCode: unknown): asserts rawCode is string {
   for (const line of code.split('\n')) {
     const m = /^\s*(?:from\s+([\w.]+)\s+import|import\s+(.+))/.exec(line)
     if (!m) continue
-    const names = m[1] ? [m[1]] : m[2].split(',').map((part) => part.trim().split(/\s+as\s+/)[0])
+    const fromModule = m[1]
+    const importList = m[2] ?? ''
+    const names = fromModule ? [fromModule] : importList.split(',').map((part) => part.trim().split(/\s+as\s+/)[0] ?? '')
     for (const name of names) {
       const root = name.split('.')[0]
       if (root && !IMPORT_WHITELIST.has(root)) fail(400, `不允许导入 ${name}；白名单：${[...IMPORT_WHITELIST].sort().join(', ')}`)
@@ -404,8 +406,14 @@ export const toolRoutes: Record<string, (ctx: Ctx) => unknown> = {
     const tool = toolById(Number(params[0]))
     if (!canManage(tool)) fail(403, '仅工具作者或平台管理员可操作')
     tools.splice(tools.indexOf(tool), 1)
-    for (let i = ratings.length - 1; i >= 0; i -= 1) if (ratings[i].tool === tool.id) ratings.splice(i, 1)
-    for (let i = logs.length - 1; i >= 0; i -= 1) if (logs[i].target === tool.id) logs.splice(i, 1)
+    for (let i = ratings.length - 1; i >= 0; i -= 1) {
+      const rating = ratings[i]
+      if (rating?.tool === tool.id) ratings.splice(i, 1)
+    }
+    for (let i = logs.length - 1; i >= 0; i -= 1) {
+      const log = logs[i]
+      if (log?.target === tool.id) logs.splice(i, 1)
+    }
     // 安装副本保留（installed_from SET_NULL），与后端语义一致
     for (const copy of tools) if (copy.installed_from === tool.id) copy.installed_from = null
     return null

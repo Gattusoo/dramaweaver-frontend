@@ -272,13 +272,14 @@ export function mkEpisodes(playId: number, total: number, status: PlayStatus, do
     const scenes: Scene[] = !hasScenes ? [] : Array.from({ length: 2 }, (_, s) => {
       const scId = nextId()
       const shots: Shot[] = Array.from({ length: 3 + ((i + s) % 2) }, (_, k) => {
-        const line = LINES[(k + i) % LINES.length]
+        const line = LINES[(k + i) % LINES.length] ?? ''
+        const speaker = chars[k % 2]
         return {
-          id: nextId(), scene: scId, shot_number: k + 1, shot_type: SHOT_TYPES[(k + s) % SHOT_TYPES.length],
+          id: nextId(), scene: scId, shot_number: k + 1, shot_type: SHOT_TYPES[(k + s) % SHOT_TYPES.length] ?? 'WIDE',
           visual_prompt: `竖屏 9:16，${s === 0 ? '总裁办公室，落地窗外城市夜景' : '雨夜街头，霓虹倒影'}，电影感光影`,
-          dialogue: line, dialogue_character: line ? chars[k % 2].id : null,
+          dialogue: line, dialogue_character: line && speaker ? speaker.id : null,
           action_note: k === 0 ? '镜头缓慢推近' : '', emotion_tag: s === 0 ? '紧张' : '悲伤',
-          duration_estimate: [2, 2, 3, 3][k % 4],
+          duration_estimate: [2, 2, 3, 3][k % 4] ?? 2,
           status: epStatus === 'COMPLETED' || epStatus === 'COMPOSING' || (epStatus === 'ASSET_GEN' && k === 0) ? 'READY' : 'PENDING',
           current_image_asset: null, current_audio_asset: null, created_at: ago(3000), updated_at: ago(30),
         }
@@ -293,7 +294,7 @@ export function mkEpisodes(playId: number, total: number, status: PlayStatus, do
     })
     return {
       id: epId, play: playId, episode_number: epNo,
-      title: `第${epNo}集 · ${['契约', '交锋', '心动', '误会', '真相', '反转'][i % 6]}`,
+      title: `第${epNo}集 · ${['契约', '交锋', '心动', '误会', '真相', '反转'][i % 6] ?? ''}`,
       synopsis: '女主发现契约背后另有隐情，男主身份即将曝光。', status: epStatus,
       duration_seconds: epStatus === 'COMPLETED' ? 75 : 0, video_url: '', current_video_asset: null,
       scenes, subtitle_tracks: [], created_at: ago(5000), updated_at: ago(20),
@@ -303,13 +304,15 @@ export function mkEpisodes(playId: number, total: number, status: PlayStatus, do
 
 function mkPlay(id: number, title: string, genre: string, total: number, done: number, status: PlayStatus, cfg = 1, genParams: PlayGenParams = {}): Play {
   const characters = status === 'DRAFT' ? [] : mkCharacters(id)
+  const agentConfig = agentConfigs[cfg - 1]
+  if (!agentConfig) throw new Error(`agentConfigs 缺少序号 ${cfg}`)
   return {
     id, title, genre, total_episodes: total, status,
     synopsis: `${title}——一部${genre}题材的竖屏短剧，节奏紧凑、反转密集，每集 60-90 秒。`,
     audit_mode: 'KEY_CHECKPOINTS', redo_granularity: 'SHOT', consistency_mode: 'REFERENCE_IMAGE',
     // 种子作品默认没有创作参数（后端缺省 {}），创作首页新建的才会带
     gen_params: genParams,
-    agent_config: { id: cfg, name: agentConfigs[cfg - 1].name, description: agentConfigs[cfg - 1].description },
+    agent_config: { id: cfg, name: agentConfig.name, description: agentConfig.description },
     created_by: 1,
     // 剧内 active 成员（后端 PlaySerializer.get_members）：owner 行是 created_by 的镜像
     members: [{ user: 1, username: 'admin', role: 'owner', accepted_at: ago(60 * 24 * (8 - id)) }],

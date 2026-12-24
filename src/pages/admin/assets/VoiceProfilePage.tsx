@@ -73,7 +73,13 @@ export default function VoiceProfilePage() {
     setEditing(item)
     if (item === 'new') {
       form.resetFields()
-      form.setFieldsValue({ gender: 'MALE', provider: providers[0]?.id, preview_url: '', parameters: {} })
+      const firstProvider = providers[0]?.id
+      form.setFieldsValue({
+        gender: 'MALE',
+        ...(firstProvider !== undefined ? { provider: firstProvider } : {}),
+        preview_url: '',
+        parameters: {},
+      })
     } else form.setFieldsValue(item)
   }
 

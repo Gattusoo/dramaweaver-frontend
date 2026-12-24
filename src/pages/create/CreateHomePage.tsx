@@ -111,7 +111,7 @@ export default function CreateHomePage() {
     setTotalEpisodes(isCreator ? 1 : PLAY_DEFAULTS.total_episodes)
   }
   const [agentConfigId, setAgentConfigId] = useState<number | null>(null)
-  const [genre, setGenre] = useState<string>(GENRES[0])
+  const [genre, setGenre] = useState<string>(GENRES[0] ?? '')
   // 模型高级参数：由当前模型 schema 驱动，模型切换时重置为默认值
   const [advOpen, setAdvOpen] = useState(false)
   const [advValues, setAdvValues] = useState<Record<string, string | number>>({})
@@ -178,10 +178,10 @@ export default function CreateHomePage() {
         agent_config_id: configId,
         gen_params: model
           ? {
-              create_type: curCreateType,
-              style: curStyle,
-              aspect_ratio: curAspect,
-              duration: curDuration,
+              ...(curCreateType !== undefined ? { create_type: curCreateType } : {}),
+              ...(curStyle !== undefined ? { style: curStyle } : {}),
+              ...(curAspect !== undefined ? { aspect_ratio: curAspect } : {}),
+              ...(curDuration !== undefined ? { duration: curDuration } : {}),
               count: 1,
               ...advMerged,
             }
@@ -287,7 +287,7 @@ export default function CreateHomePage() {
               {/* 时长 */}
               <div className="cr-param-field">
                 <span className="cr-param-field__label">时长</span>
-                <ParamPopover value={curDuration} options={gp.durations} onPick={setDuration}>
+                <ParamPopover value={curDuration ?? ''} options={gp.durations} onPick={setDuration}>
                   <button type="button" className="cr-seg cr-seg--pop" disabled={!!busy}>
                     <FieldTimeOutlined aria-hidden="true" />
                     <span>{curDuration}</span>

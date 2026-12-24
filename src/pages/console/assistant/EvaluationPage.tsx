@@ -50,7 +50,9 @@ function formatMetric(name: string, v: number): string {
 function MetricTrend({ name, points }: { name: string; points: EvaluationTrendPoint[] }) {
   const meta = METRIC_META[name]
   const label = meta?.label ?? name
-  if (!points.length) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无趋势数据" />
+  const first = points[0]
+  const last = points[points.length - 1]
+  if (first === undefined || last === undefined) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无趋势数据" />
   const W = 320
   const H = 96
   const PAD = 8
@@ -64,7 +66,6 @@ function MetricTrend({ name, points }: { name: string; points: EvaluationTrendPo
   const x = (i: number) => PAD + (points.length === 1 ? (W - PAD * 2) / 2 : (i / (points.length - 1)) * (W - PAD * 2))
   const y = (v: number) => H - PAD - ((v - min) / (max - min)) * (H - PAD * 2)
   const path = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(2)},${y(p.avg).toFixed(2)}`).join(' ')
-  const last = points[points.length - 1]
   const summary = points.map((p) => `${dayjs(p.day).format('M月D日')} ${formatMetric(name, p.avg)}（${p.n} 条）`).join('；')
 
   return (
@@ -93,7 +94,7 @@ function MetricTrend({ name, points }: { name: string; points: EvaluationTrendPo
         ))}
       </svg>
       <div className="sp-trend__axis sp-muted">
-        <span>{dayjs(points[0].day).format('M/D')}</span>
+        <span>{dayjs(first.day).format('M/D')}</span>
         <span>{dayjs(last.day).format('M/D')}</span>
       </div>
     </div>
@@ -153,7 +154,10 @@ export default function EvaluationPage() {
     },
   ]
 
-  const stats = metricNames.map((name) => ({ name, stat: data!.metrics[name] }))
+  const stats = metricNames.flatMap((name) => {
+    const stat = data?.metrics[name]
+    return stat ? [{ name, stat }] : []
+  })
 
   return (
     <>
@@ -256,11 +260,15 @@ export default function EvaluationPage() {
               <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="所选范围内没有可绘制的趋势数据" />
             ) : (
               <Row gutter={[16, 16]}>
-                {trendNames.map((name) => (
-                  <Col key={name} xs={24} md={12} xl={8}>
-                    <MetricTrend name={name} points={data.trend[name]} />
-                  </Col>
-                ))}
+                {trendNames.map((name) => {
+                  const points = data.trend[name]
+                  if (!points) return null
+                  return (
+                    <Col key={name} xs={24} md={12} xl={8}>
+                      <MetricTrend name={name} points={points} />
+                    </Col>
+                  )
+                })}
               </Row>
             )}
           </Card>

@@ -166,7 +166,7 @@ function resolveEpisode(play: Play, raw: unknown): Episode {
 
 /** 读取上下文：play + 成员权限 + episode；写操作另行校验 */
 function readContext(params: string[], query: Record<string, unknown>, body?: Record<string, unknown>) {
-  const play = S.findPlay(+params[0])
+  const play = S.findPlay(Number(params[0]))
   if (scenario.anonymous) throw httpError(401, { detail: '身份认证信息未提供。' })
   const role = memberRole(play, currentUser().id)
   if (!role) throw httpError(404, { detail: '未找到。' })
@@ -373,7 +373,7 @@ function parseImportText(text: string): ScriptDraft {
     }
     const dialogue = line.match(/^([^：:]{1,20})[：:]\s*(.+)$/)
     if (dialogue) {
-      const name = dialogue[1].trim()
+      const name = (dialogue[1] ?? '').trim()
       let character = byName.get(name)
       if (!character) {
         character = {
@@ -387,7 +387,7 @@ function parseImportText(text: string): ScriptDraft {
         byName.set(name, character)
         characters.push(character)
       }
-      current.beats.push({ type: 'dialogue', character_key: character.key, dialogue: dialogue[2].trim() })
+      current.beats.push({ type: 'dialogue', character_key: character.key, dialogue: (dialogue[2] ?? '').trim() })
     } else {
       current.beats.push({ type: 'action', action: line })
     }
@@ -1246,7 +1246,7 @@ export const flowRoutes: Record<string, (ctx: MockCtx) => unknown> = {
   'POST /plays/(\\d+)/flow/([^/.]+)/run/': ({ params, query, body }) => {
     const { play, role, episode } = readContext(params, query, body)
     requireWrite(play, role)
-    return handleRun(play, episode, params[1])
+    return handleRun(play, episode, params[1] ?? '')
   },
   'POST /plays/(\\d+)/flow/script/import/': ({ params, query, body }) => {
     const { play, role, episode } = readContext(params, query, body)

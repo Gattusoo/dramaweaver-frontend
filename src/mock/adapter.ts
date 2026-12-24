@@ -114,7 +114,9 @@ function tick(p: Play) {
   const i = FLOW.indexOf(p.status)
   if (i < 0 || p.status === 'COMPLETED') return
   const pauseAt = p.audit_mode !== 'NONE' ? PAUSE_AFTER[p.status] : undefined
-  setStatus(p, pauseAt ?? FLOW[i + 1])
+  const nextStatus = pauseAt ?? FLOW[i + 1]
+  if (!nextStatus) return
+  setStatus(p, nextStatus)
   const TASK_OF: Partial<Record<PlayStatus, string>> = { OUTLINING: 'OUTLINE', SCRIPTING: 'EPISODE_SCRIPT', STORYBOARDING: 'STORYBOARD', ASSET_GEN: 'IMAGE_GEN', COMPOSING: 'VIDEO_COMPOSE' }
   // 暂停 / 完成状态不派发任务，不能插入运行中的任务
   const taskType = TASK_OF[p.status]
@@ -168,7 +170,7 @@ function crud<T extends { id: number }>(
 ) {
   const update = ({ params, body }: MockCtx) => {
     let updated: T | undefined
-    set(get().map((x) => (x.id === +params[0] ? (updated = map(body, x)) : x)))
+    set(get().map((x) => (x.id === Number(params[0]) ? (updated = map(body, x)) : x)))
     return updated
   }
   const updateRoutes = splitPatch
@@ -176,7 +178,7 @@ function crud<T extends { id: number }>(
     : { [`(?:PUT|PATCH) ${base}/(\\d+)/`]: update }
   return {
     [`GET ${base}/`]: ({ query }: MockCtx) => paginate(get(), query),
-    [`GET ${base}/(\\d+)/`]: ({ params }: MockCtx) => get().find((x) => x.id === +params[0]) ?? (() => { throw httpError(404, { detail: '未找到。' }) })(),
+    [`GET ${base}/(\\d+)/`]: ({ params }: MockCtx) => get().find((x) => x.id === Number(params[0])) ?? (() => { throw httpError(404, { detail: '未找到。' }) })(),
     [`POST ${base}/`]: ({ body }: MockCtx) => {
       const item = map({ ...body, id: nextId++, created_at: nowIso() })
       set([...get(), item])
@@ -184,7 +186,7 @@ function crud<T extends { id: number }>(
     },
     ...updateRoutes,
     [`DELETE ${base}/(\\d+)/`]: ({ params }: MockCtx) => {
-      set(get().filter((x) => x.id !== +params[0]))
+      set(get().filter((x) => x.id !== Number(params[0])))
       return null
     },
   } as Record<string, Handler>

@@ -211,7 +211,7 @@ function reportOf(experiment: StrategyExperiment): ExperimentReport {
   }
   if (hasCost) {
     const costRows = variants.map((v, i) => {
-      const ids = experiment.variants[i].cost_record_ids ?? []
+      const ids = experiment.variants[i]?.cost_record_ids ?? []
       const total = ids.reduce((sum, id) => sum + 0.08 + (id % 9) * 0.013, 0)
       return {
         ...v,
@@ -223,8 +223,9 @@ function reportOf(experiment: StrategyExperiment): ExperimentReport {
     const sampled = costRows.filter((v) => (v.cost_samples ?? 0) > 0)
     report.variants = costRows
     report.cost_samples_sufficient = sampled.length >= 2
-    if (sampled.length >= 2) {
-      const [a, b] = sampled
+    const a = sampled[0]
+    const b = sampled[1]
+    if (a && b) {
       const diff = Math.round(((a.cost_avg ?? 0) - (b.cost_avg ?? 0)) * 1_000_000) / 1_000_000
       report.cost_conclusion = {
         variant_a: a.key,
@@ -244,7 +245,9 @@ function finishIfConclusive(experiment: StrategyExperiment) {
   const rows = report.variants
   if (!rows.length || rows.some((r) => r.samples < 5)) return
   const rates = rows.map((r) => r.success_rate ?? 0).sort((a, b) => b - a)
-  if (rates.length >= 2 && rates[0] - rates[1] >= 0.1 && experiment.status === 'RUNNING') {
+  const top = rates[0]
+  const second = rates[1]
+  if (top !== undefined && second !== undefined && top - second >= 0.1 && experiment.status === 'RUNNING') {
     experiment.status = 'COMPLETED'
     experiment.updated_at = S.nowIso()
   }
@@ -256,11 +259,19 @@ const METRIC_NAMES = ['task_completion', 'user_satisfaction', 'cost', 'latency',
 
 function evaluationOf(playId: number | null, days: number): EvaluationResponse {
   const plays = playId == null ? accessiblePlays() : accessiblePlays().filter((p) => p.id === playId)
-  const metrics: Record<string, { sum: number; count: number }> = {}
-  const trend: Record<string, EvaluationTrendPoint[]> = {}
-  for (const name of METRIC_NAMES) {
-    metrics[name] = { sum: 0, count: 0 }
-    trend[name] = []
+  const metrics: Record<(typeof METRIC_NAMES)[number], { sum: number; count: number }> = {
+    task_completion: { sum: 0, count: 0 },
+    user_satisfaction: { sum: 0, count: 0 },
+    cost: { sum: 0, count: 0 },
+    latency: { sum: 0, count: 0 },
+    tool_success_rate: { sum: 0, count: 0 },
+  }
+  const trend: Record<(typeof METRIC_NAMES)[number], EvaluationTrendPoint[]> = {
+    task_completion: [],
+    user_satisfaction: [],
+    cost: [],
+    latency: [],
+    tool_success_rate: [],
   }
   const now = mockNow()
   for (let d = days - 1; d >= 0; d--) {
@@ -437,6 +448,7 @@ function mergeContents(base: ScriptVersion, ours: ScriptVersion, theirs: ScriptV
       if (o == null && t == null) continue
       const deleted = o == null ? 'ours' : 'theirs'
       const kept = o == null ? t : o
+      if (!kept) continue
       if (b == null || b === kept) {
         if (b == null && kept) scenes[number] = kept
         continue
@@ -499,8 +511,9 @@ export const learningRoutes: Record<string, (ctx: Ctx) => unknown> = {
   },
   'DELETE /assistant/skill-library/(\\d+)/': ({ params }) => {
     const index = skills.findIndex((s) => s.id === Number(params[0]))
-    if (index < 0) fail(404, '未找到。')
-    checkSkillWrite(skills[index].play)
+    const skill = skills[index]
+    if (index < 0 || !skill) return fail(404, '未找到。')
+    checkSkillWrite(skill.play)
     skills.splice(index, 1)
     return null
   },

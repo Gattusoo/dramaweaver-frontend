@@ -47,7 +47,10 @@ export function SubtitleEditor({ track, episodeId, onClose, onSaved }: {
         <p className="sp-muted">时间单位为秒。结束时间必须晚于开始时间，字幕按时间顺序排列；重叠对白可使用重叠时间段。</p>
         <Form.List name="cues" rules={[{ validator: async (_, cues: SubtitleCue[] | undefined) => {
           if (!cues?.length) throw new Error('请至少添加一条字幕')
-          if (cues.some((cue, i) => i > 0 && cue.start < cues[i - 1].start)) throw new Error('字幕须按开始时间升序排列')
+          if (cues.some((cue, i) => {
+            const prev = cues[i - 1]
+            return i > 0 && prev !== undefined && cue.start < prev.start
+          })) throw new Error('字幕须按开始时间升序排列')
         } }]}>
           {(fields, { add, remove }, { errors }) => <>
             <div className="sp-subtitle-cues">

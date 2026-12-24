@@ -12,22 +12,46 @@ export function lineDiff(before: string, after: string, maxCells = 250_000): Dif
   // dp[i][j] = a[i:] 与 b[j:] 的 LCS 长度
   const dp = Array.from({ length: a.length + 1 }, () => new Uint32Array(b.length + 1))
   for (let i = a.length - 1; i >= 0; i--) {
+    const row = dp[i]
+    const nextRow = dp[i + 1]
+    if (!row || !nextRow) continue
     for (let j = b.length - 1; j >= 0; j--) {
-      dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1])
+      row[j] = a[i] === b[j] ? (nextRow[j + 1] ?? 0) + 1 : Math.max(nextRow[j] ?? 0, row[j + 1] ?? 0)
     }
   }
   const out: DiffLine[] = []
   let i = 0
   let j = 0
   while (i < a.length && j < b.length) {
-    if (a[i] === b[j]) {
-      out.push({ op: 'eq', text: a[i++] })
+    const ai = a[i]
+    const bj = b[j]
+    const row = dp[i]
+    const nextRow = dp[i + 1]
+    if (ai === undefined || bj === undefined || !row || !nextRow) break
+    if (ai === bj) {
+      out.push({ op: 'eq', text: ai })
+      i++
       j++
-    } else if (dp[i + 1][j] >= dp[i][j + 1]) out.push({ op: 'del', text: a[i++] })
-    else out.push({ op: 'add', text: b[j++] })
+    } else if ((nextRow[j] ?? 0) >= (row[j + 1] ?? 0)) {
+      out.push({ op: 'del', text: ai })
+      i++
+    } else {
+      out.push({ op: 'add', text: bj })
+      j++
+    }
   }
-  while (i < a.length) out.push({ op: 'del', text: a[i++] })
-  while (j < b.length) out.push({ op: 'add', text: b[j++] })
+  while (i < a.length) {
+    const ai = a[i]
+    if (ai === undefined) break
+    out.push({ op: 'del', text: ai })
+    i++
+  }
+  while (j < b.length) {
+    const bj = b[j]
+    if (bj === undefined) break
+    out.push({ op: 'add', text: bj })
+    j++
+  }
   return out
 }
 
@@ -85,18 +109,31 @@ export function pairChangedLines(lines: DiffLine[]): Map<DiffLine, string> {
   const pairs = new Map<DiffLine, string>()
   let i = 0
   while (i < lines.length) {
-    if (lines[i].op !== 'del') {
+    const current = lines[i]
+    if (current === undefined) break
+    if (current.op !== 'del') {
       i++
       continue
     }
     const delStart = i
-    while (i < lines.length && lines[i].op === 'del') i++
+    while (i < lines.length) {
+      const line = lines[i]
+      if (line === undefined || line.op !== 'del') break
+      i++
+    }
     const addStart = i
-    while (i < lines.length && lines[i].op === 'add') i++
+    while (i < lines.length) {
+      const line = lines[i]
+      if (line === undefined || line.op !== 'add') break
+      i++
+    }
     const n = Math.min(addStart - delStart, i - addStart)
     for (let k = 0; k < n; k++) {
-      pairs.set(lines[delStart + k], lines[addStart + k].text)
-      pairs.set(lines[addStart + k], lines[delStart + k].text)
+      const delLine = lines[delStart + k]
+      const addLine = lines[addStart + k]
+      if (delLine === undefined || addLine === undefined) continue
+      pairs.set(delLine, addLine.text)
+      pairs.set(addLine, delLine.text)
     }
   }
   return pairs

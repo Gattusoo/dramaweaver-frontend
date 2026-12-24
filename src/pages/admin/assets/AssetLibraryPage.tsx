@@ -169,9 +169,15 @@ export default function AssetLibraryPage() {
       // 后端 400 字段错误按 data.errors 映射到对应字段（保留用户输入）；无法映射的错误展示在表单顶部
       const fieldErrors = getFieldErrors(e)
       const known = Object.keys(fieldErrors).filter((k) => FORM_FIELD_KEYS.has(k))
-      if (known.length) {
-        form.setFields(known.map((name) => ({ name: name as keyof FormValues, errors: fieldErrors[name] })))
-        focusField(known[0])
+      const first = known[0]
+      if (first !== undefined) {
+        form.setFields(
+          known.flatMap((name) => {
+            const errors = fieldErrors[name]
+            return errors ? [{ name: name as keyof FormValues, errors }] : []
+          }),
+        )
+        focusField(first)
       }
       if (!known.length || Object.keys(fieldErrors).some((k) => !FORM_FIELD_KEYS.has(k))) {
         const msg = getErrorMessage(e, '保存失败')

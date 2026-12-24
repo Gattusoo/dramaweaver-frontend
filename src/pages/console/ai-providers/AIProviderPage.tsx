@@ -228,7 +228,7 @@ export default function AIProviderPage() {
                       <ArrowDownOutlined /> 失败时降级
                     </div>
                   )}
-                  {!p.is_active && i > 0 && chain[i - 1].is_active && <div className="sp-prov-chain__divider">已停用，不参与调度</div>}
+                  {!p.is_active && i > 0 && chain[i - 1]?.is_active && <div className="sp-prov-chain__divider">已停用，不参与调度</div>}
                   <ProviderCard
                     provider={p}
                     rank={i + 1}

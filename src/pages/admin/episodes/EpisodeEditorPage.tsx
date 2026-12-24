@@ -73,14 +73,16 @@ export default function EpisodeEditorPage() {
     const onScroll = () => {
       const atTop = window.scrollY <= 4
       const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
-      let current = sections[0]
+      const firstSection = sections[0]
+      if (firstSection === undefined) return
+      let current = firstSection
       // 页面一屏装下时 atTop 与 atBottom 同时为真，必须让顶部优先，否则会高亮最后一段
       if (!atTop) {
         if (atBottom) {
-          current = sections[sections.length - 1]
+          current = sections[sections.length - 1] ?? firstSection
         } else {
           const passed = sections.filter((el) => el.getBoundingClientRect().top <= ACTIVE_LINE)
-          current = passed[passed.length - 1] ?? sections[0]
+          current = passed[passed.length - 1] ?? firstSection
         }
       }
       setActiveSceneId(Number(current.dataset.sceneId))

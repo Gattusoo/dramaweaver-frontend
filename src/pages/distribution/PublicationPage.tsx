@@ -170,7 +170,7 @@ function PublicationWorkspace({ user }: { user: User }) {
       render: (_, publication) => {
         const rendition = publication.rendition ?? {}
         const meta = RENDITION_STATUS_META[rendition.status ?? '']
-        return <div><Tag color={meta?.color}>{meta?.label ?? '未判定'}</Tag>
+        return <div><Tag {...(meta?.color !== undefined ? { color: meta.color } : {})}>{meta?.label ?? '未判定'}</Tag>
           {rendition.error && <div style={{ marginTop: 4, color: 'var(--sp-color-error)' }}>展开查看适配错误</div>}
           {publication.reject_reason && <div className="sp-muted" style={{ marginTop: 4 }}>有拒绝原因，展开查看</div>}
         </div>

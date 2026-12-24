@@ -466,7 +466,8 @@ export function flowErrorOf(err: unknown): FlowErrorInfo {
 /** flow 错误文案：优先 blocker 第一条 message，回退 detail，再回退 fallback。 */
 export function flowErrorMessage(err: unknown, fallback = '操作失败'): string {
   const info = flowErrorOf(err)
-  if (info.blockers.length > 0) return localizeBackendMessage(info.blockers[0].message, fallback)
+  const firstBlocker = info.blockers[0]
+  if (firstBlocker !== undefined) return localizeBackendMessage(firstBlocker.message, fallback)
   if (info.detail) return localizeBackendMessage(info.detail, fallback)
   return fallback
 }
