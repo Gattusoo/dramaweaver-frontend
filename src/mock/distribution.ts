@@ -1,9 +1,9 @@
-import type { Publication, PublicationStatus, SubtitleCue, SubtitleTrack, SyncStatus } from '@/types/distribution'
+import type { Publication, PublicationStatus, SubtitleCue, SubtitleSource, SubtitleTrack, SyncStatus } from '@/types/distribution'
 import type { Asset, DistributionChannel, Episode, Play, TaskRecord } from '@/types/models'
-import { state as S } from './adapter'
+import { state as S, type MockCtx } from './adapter'
 import { channels as seedChannels } from './seed'
 
-type Ctx = { params: string[]; body: Record<string, any>; query: Record<string, any> }
+type Ctx = MockCtx
 const channels: DistributionChannel[] = structuredClone(seedChannels)
 const tracks: SubtitleTrack[] = []
 const publications: Publication[] = []
@@ -78,17 +78,24 @@ export const distributionRoutes: Record<string, (ctx: Ctx) => unknown> = {
   'GET /subtitle-tracks/': ({ query }) => S.paginate(tracks, query),
   'GET /subtitle-tracks/(\\d+)/': ({ params }) => trackOf(+params[0]),
   'POST /subtitle-tracks/': ({ body }) => {
-    const { target: episode } = episodeOf(body.episode)
-    if (tracks.some((track) => track.episode === body.episode && track.language === body.language)) fail('同一分集的语言代码不可重复')
-    const item: SubtitleTrack = { id: S.nextId(), episode: episode.id, language: body.language, source_type: body.source_type, status: 'PENDING',
-      asset: null, subtitle_data: body.subtitle_data ?? [], review_count: 0, created_at: S.nowIso(), updated_at: S.nowIso() }
+    const episodeId = typeof body.episode === 'number' ? body.episode : Number(body.episode)
+    const language = typeof body.language === 'string' ? body.language : ''
+    // source_type 为后端必填枚举；旧 mock 原样透传（缺失/非法不编造默认值，也不替代后端校验），仅在此写边界收口类型
+    const sourceType = body.source_type as SubtitleSource
+    const { target: episode } = episodeOf(episodeId)
+    if (tracks.some((track) => track.episode === episodeId && track.language === language)) fail('同一分集的语言代码不可重复')
+    // subtitle_data 契约是 SubtitleCue[]；旧 mock 仅对 null/undefined 回落 []，其余原样透传，仅在此写边界收口类型
+    const subtitleData = (body.subtitle_data ?? []) as SubtitleCue[]
+    const item: SubtitleTrack = { id: S.nextId(), episode: episode.id, language, source_type: sourceType, status: 'PENDING',
+      asset: null, subtitle_data: subtitleData, review_count: 0, created_at: S.nowIso(), updated_at: S.nowIso() }
     tracks.push(item)
     episode.subtitle_tracks.push(item.id)
     return item
   },
   'PATCH /subtitle-tracks/(\\d+)/': ({ params, body }) => {
     const track = trackOf(+params[0])
-    if (body.language && tracks.some((other) => other.id !== track.id && other.episode === track.episode && other.language === body.language)) fail('同一分集的语言代码不可重复')
+    const language = typeof body.language === 'string' ? body.language : null
+    if (language && tracks.some((other) => other.id !== track.id && other.episode === track.episode && other.language === language)) fail('同一分集的语言代码不可重复')
     if ('subtitle_data' in body) { track.status = 'REVIEW'; track.review_count++ }
     return Object.assign(track, body, { updated_at: S.nowIso() })
   },
@@ -104,7 +111,7 @@ export const distributionRoutes: Record<string, (ctx: Ctx) => unknown> = {
   },
   'GET /publications/': ({ query }) => S.paginate(publications, query),
   'GET /publications/(\\d+)/': ({ params }) => publicationOf(+params[0]),
-  'POST /publications/': ({ body }) => createPublication(body.episode, body.channel),
+  'POST /publications/': ({ body }) => createPublication(Number(body.episode), Number(body.channel)),
   'PATCH /publications/(\\d+)/': ({ params, body }) => Object.assign(publicationOf(+params[0]), body, { updated_at: S.nowIso() }),
   'DELETE /publications/(\\d+)/': ({ params }) => { const pub = publicationOf(+params[0]); publications.splice(publications.indexOf(pub), 1); return null },
   'POST /publications/(\\d+)/rendition/': ({ params }) => {
@@ -117,14 +124,17 @@ export const distributionRoutes: Record<string, (ctx: Ctx) => unknown> = {
   },
   'POST /publications/(\\d+)/sync/': ({ params, body }) => {
     const pub = publicationOf(+params[0])
-    const transitions: Partial<Record<PublicationStatus, SyncStatus[]>> = { PENDING: ['uploading'], REJECTED: ['uploading'], UPLOADING: ['reviewing'], REVIEWING: ['published', 'rejected'] }
-    if (!transitions[pub.status]?.includes(body.status)) fail('非法发布状态流转')
-    if (body.status === 'uploading' && (!['ready', 'not_needed'].includes(pub.rendition.status ?? '') || !pub.rendition.url)) fail('渠道版本尚未就绪')
-    pub.status = body.status.toUpperCase()
-    if (body.platform_video_id !== undefined) pub.platform_video_id = body.platform_video_id
-    if (body.platform_url !== undefined) pub.platform_url = body.platform_url
-    if (body.reject_reason !== undefined) pub.reject_reason = body.reject_reason
-    if (body.status === 'published') pub.published_at = S.nowIso()
+    const transitions: Partial<Record<PublicationStatus, readonly SyncStatus[]>> = { PENDING: ['uploading'], REJECTED: ['uploading'], UPLOADING: ['reviewing'], REVIEWING: ['published', 'rejected'] }
+    const status = typeof body.status === 'string' ? body.status : ''
+    const allowed: readonly string[] | undefined = transitions[pub.status]
+    if (!allowed?.includes(status)) fail('非法发布状态流转')
+    if (status === 'uploading' && (!['ready', 'not_needed'].includes(pub.rendition.status ?? '') || !pub.rendition.url)) fail('渠道版本尚未就绪')
+    // 合法 SyncStatus（仅 uploading/reviewing/published/rejected）的大写即读侧 PublicationStatus
+    pub.status = status.toUpperCase() as PublicationStatus
+    if (body.platform_video_id !== undefined) pub.platform_video_id = typeof body.platform_video_id === 'string' ? body.platform_video_id : ''
+    if (body.platform_url !== undefined) pub.platform_url = typeof body.platform_url === 'string' ? body.platform_url : ''
+    if (body.reject_reason !== undefined) pub.reject_reason = typeof body.reject_reason === 'string' ? body.reject_reason : ''
+    if (status === 'published') pub.published_at = S.nowIso()
     pub.updated_at = S.nowIso()
     return pub
   },

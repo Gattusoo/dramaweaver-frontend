@@ -1,7 +1,8 @@
 // Mock 用户供应商凭证（backend-user-credentials）：
 // Key 只写不读——模块内只保存末 4 位，绝不保存明文；真实后端还做加密落库。
 import type { UserProviderCredential } from '@/types/models'
-import { state as S } from './adapter'
+import { formatText } from '@/utils/text'
+import { state as S, type MockCtx } from './adapter'
 import { sessionUser } from './billing'
 import { ago } from './seed'
 
@@ -47,15 +48,18 @@ function validationError(errors: Record<string, string[]>) {
   return S.httpError(400, { detail: '参数校验失败', errors })
 }
 
-export const credentialRoutes: Record<string, (ctx: { params: string[]; body: any; query: Record<string, any> }) => unknown> = {
+const boolOr = (value: unknown, fallback: boolean): boolean => (typeof value === 'boolean' ? value : fallback)
+
+export const credentialRoutes: Record<string, (ctx: MockCtx) => unknown> = {
   'GET /user-credentials/': ({ query }) => S.paginate(own(), query),
 
   'POST /user-credentials/': ({ body }) => {
     const errors: Record<string, string[]> = {}
     const provider = providerOf(Number(body?.provider))
+    const apiKey = typeof body?.api_key === 'string' ? body.api_key : ''
     if (!provider) errors.provider = ['供应商不存在。']
     else if (provider.visibility !== 'custom') errors.provider = ['仅 visibility=custom 的供应商支持用户凭证；platform 行的 Key 由平台维护。']
-    if (typeof body?.api_key !== 'string' || !body.api_key.trim()) errors.api_key = ['创建凭证必须提供 api_key。']
+    if (!apiKey.trim()) errors.api_key = ['创建凭证必须提供 api_key。']
     if (Object.keys(errors).length) throw validationError(errors)
     if (credentials.some((c) => c.user === currentUser().id && c.provider === provider!.id)) {
       throw validationError({ provider: ['该供应商已存在凭证。'] })
@@ -65,9 +69,9 @@ export const credentialRoutes: Record<string, (ctx: { params: string[]; body: an
       user: currentUser().id,
       provider: provider!.id,
       provider_name: provider!.name,
-      label: String(body.label ?? '').slice(0, 100),
-      key_last4: last4(String(body.api_key).trim()),
-      is_active: body.is_active ?? true,
+      label: formatText(body.label ?? '', '').slice(0, 100),
+      key_last4: last4(apiKey.trim()),
+      is_active: boolOr(body.is_active, true),
       last_verified_at: null,
       created_at: now(),
       updated_at: now(),
@@ -79,26 +83,28 @@ export const credentialRoutes: Record<string, (ctx: { params: string[]; body: an
   '(?:PUT|PATCH) /user-credentials/(\\d+)/': ({ params, body }) => {
     const cred = credentials.find((c) => c.id === Number(params[0]) && c.user === currentUser().id)
     if (!cred) throw S.httpError(404, { detail: '未找到。' })
-    const nextProvider = body?.provider != null ? providerOf(Number(body.provider)) : providerOf(cred.provider)
+    const source = body ?? {}
+    const nextProvider = source.provider != null ? providerOf(Number(source.provider)) : providerOf(cred.provider)
     const errors: Record<string, string[]> = {}
     if (!nextProvider) errors.provider = ['供应商不存在。']
     else if (nextProvider.visibility !== 'custom') errors.provider = ['仅 visibility=custom 的供应商支持用户凭证。']
-    if (body?.api_key != null && (typeof body.api_key !== 'string' || !body.api_key.trim())) {
+    const apiKey = typeof source.api_key === 'string' ? source.api_key : ''
+    if (source.api_key != null && !apiKey.trim()) {
       errors.api_key = ['api_key 不可为空。']
     }
     if (Object.keys(errors).length) throw validationError(errors)
     if (nextProvider!.id !== cred.provider && credentials.some((c) => c.user === cred.user && c.provider === nextProvider!.id)) {
       throw validationError({ provider: ['该供应商已存在凭证。'] })
     }
-    if ('label' in (body ?? {})) cred.label = String(body.label ?? '').slice(0, 100)
-    if ('is_active' in (body ?? {})) cred.is_active = Boolean(body.is_active)
+    if ('label' in source) cred.label = formatText(source.label ?? '', '').slice(0, 100)
+    if ('is_active' in source) cred.is_active = boolOr(source.is_active, cred.is_active)
     if (nextProvider!.id !== cred.provider) {
       cred.provider = nextProvider!.id
       cred.provider_name = nextProvider!.name
     }
-    if (typeof body?.api_key === 'string' && body.api_key.trim()) {
-      cred.key_last4 = last4(body.api_key.trim())
-      cred.is_active = body.is_active ?? cred.is_active
+    if (typeof source.api_key === 'string' && source.api_key.trim()) {
+      cred.key_last4 = last4(source.api_key.trim())
+      cred.is_active = boolOr(source.is_active, cred.is_active)
     }
     cred.updated_at = now()
     return cred

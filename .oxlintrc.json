@@ -14,7 +14,7 @@
     "typescript/no-misused-promises": "error",
     "typescript/switch-exhaustiveness-check": "error",
     "typescript/await-thenable": "error",
-    "typescript/no-explicit-any": "warn",
+    "typescript/no-explicit-any": "error",
     "typescript/no-base-to-string": "error",
     "typescript/no-redundant-type-constituents": "error",
     "typescript/restrict-template-expressions": "error",

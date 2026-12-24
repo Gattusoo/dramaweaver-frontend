@@ -1,13 +1,13 @@
 // 素材库 mock：与后端 AssetLibrarySerializer / AssetLibraryPermission / bgm.visible_library_queryset 同构
 // （2026-12-18-backend-bgm-library-authorization）：公开 BGM 必填授权三字段、未授权公开 BGM 仅属主可见、
 // 私有条目仅属主可见/可写、平台管理员无豁免、非 owner 写公开条目 403（对象权限先于写入校验）。
-import type { LibraryAsset } from '@/types/models'
+import type { AssetType, LibraryAsset } from '@/types/models'
 import { missingBgmLicenseFields } from '@/utils/library'
 import { formatScalar } from '@/utils/text'
-import { state as S } from './adapter'
+import { isRecord, state as S, type MockCtx } from './adapter'
 import { sessionUser } from './billing'
 
-type Ctx = { params: string[]; body: any; query: Record<string, any> }
+type Ctx = MockCtx
 
 const LICENSE_ERROR = '公开 BGM 素材必须填写授权信息。'
 const NULL_ERROR = '该字段不能为 null。'
@@ -44,66 +44,73 @@ const visibleTo = (a: LibraryAsset, userId: number): boolean =>
   a.owner === userId || (a.is_public === true && !unauthorizedPublicBgm(a))
 
 /** 与 DRF ModelSerializer 字段校验同构：必填（POST/PUT 全量、PATCH 仅已提供字段）、null 拒绝、trim 后非空/长度、URL/枚举 */
-function fieldErrors(body: any, partial: boolean): Record<string, string[]> {
+function fieldErrors(body: unknown, partial: boolean): Record<string, string[]> {
   const errors: Record<string, string[]> = {}
-  const has = (key: string) => body != null && Object.prototype.hasOwnProperty.call(body, key)
+  const source = isRecord(body) ? body : null
+  const has = (key: string) => source != null && Object.prototype.hasOwnProperty.call(source, key)
+  const valueOf = (key: string): unknown => (source ? source[key] : undefined)
   const need = (key: string) => (partial ? has(key) : true)
   for (const key of NON_NULL_FIELDS) {
-    if (has(key) && body[key] === null) errors[key] = [NULL_ERROR]
+    if (has(key) && valueOf(key) === null) errors[key] = [NULL_ERROR]
   }
   if (!errors.name && need('name')) {
-    const v = body?.name
+    const v = valueOf('name')
     if (isBlank(v)) errors.name = [v == null || v === '' ? '此项必填' : '此项不能为空']
     else if (typeof v === 'string' && v.trim().length > MAX_NAME_LEN) errors.name = [`不能超过 ${MAX_NAME_LEN} 个字符`]
   }
   if (!errors.asset_type && need('asset_type')) {
-    const v = body?.asset_type
+    const v = valueOf('asset_type')
     if (isBlank(v)) errors.asset_type = ['此项必填']
     else if (!ASSET_TYPES.has(formatScalar(v, ''))) errors.asset_type = ['无效选项']
   }
   if (!errors.file_url && need('file_url')) {
-    const v = body?.file_url
+    const v = valueOf('file_url')
     if (isBlank(v)) errors.file_url = [v == null || v === '' ? '此项必填' : '此项不能为空']
     else if (!isValidUrl(v)) errors.file_url = ['请输入有效的 URL']
   }
   if (!errors.thumbnail_url && has('thumbnail_url')) {
-    const v = body?.thumbnail_url
+    const v = valueOf('thumbnail_url')
     if (!isBlank(v) && !isValidUrl(v)) errors.thumbnail_url = ['请输入有效的 URL']
   }
   // license ≤100 / source ≤500（DRF max_length 在 trim_whitespace 之后校验）；attribution 为 TextField 无长度上限
   if (!errors.license && has('license')) {
-    const v = body?.license
+    const v = valueOf('license')
     if (typeof v === 'string' && v.trim().length > MAX_LICENSE_LEN) errors.license = [`不能超过 ${MAX_LICENSE_LEN} 个字符`]
   }
   if (!errors.source && has('source')) {
-    const v = body?.source
+    const v = valueOf('source')
     if (typeof v === 'string' && v.trim().length > MAX_SOURCE_LEN) errors.source = [`不能超过 ${MAX_SOURCE_LEN} 个字符`]
   }
   return errors
 }
 
-function licenseErrors(eff: { asset_type: unknown; is_public: unknown; license: string; source: string; attribution: string }): Record<string, string[]> {
-  const assetType = typeof eff.asset_type === 'string' ? eff.asset_type : ''
-  const missing = missingBgmLicenseFields(assetType, eff.is_public as boolean | undefined, eff)
+type LibraryItemFields = Omit<LibraryAsset, 'id' | 'owner' | 'created_at'>
+
+function licenseErrors(eff: LibraryItemFields): Record<string, string[]> {
+  const missing = missingBgmLicenseFields(eff.asset_type, eff.is_public, eff)
   return Object.fromEntries(missing.map((field) => [field, [LICENSE_ERROR]]))
 }
 
-function buildItem(body: any, old?: LibraryAsset): Omit<LibraryAsset, 'id' | 'owner' | 'created_at'> {
-  const has = (key: string) => body != null && Object.prototype.hasOwnProperty.call(body, key)
+function buildItem(body: unknown, old?: LibraryAsset): LibraryItemFields {
+  const source = isRecord(body) ? body : null
+  const has = (key: string) => source != null && Object.prototype.hasOwnProperty.call(source, key)
+  const valueOf = (key: string): unknown => (source ? source[key] : undefined)
   return {
-    name: trimText(has('name') ? body.name : old?.name ?? ''),
-    asset_type: has('asset_type') ? body.asset_type : old?.asset_type ?? '',
-    file_url: trimText(has('file_url') ? body.file_url : old?.file_url ?? ''),
-    thumbnail_url: trimText(has('thumbnail_url') ? body.thumbnail_url : old?.thumbnail_url ?? ''),
-    metadata: has('metadata') ? body.metadata : old?.metadata ?? {},
-    license: trimText(has('license') ? body.license : old?.license ?? ''),
-    source: trimText(has('source') ? body.source : old?.source ?? ''),
-    attribution: trimText(has('attribution') ? body.attribution : old?.attribution ?? ''),
-    is_public: has('is_public') ? body.is_public : old?.is_public ?? true,
+    name: trimText(has('name') ? valueOf('name') : old?.name ?? ''),
+    // 仅 asset_type 由 fieldErrors 校验枚举；metadata（后端 JSONField）与 is_public 不做运行时类型校验，
+    // 保持旧 mock 原样透传，仅在此写边界收口类型
+    asset_type: (has('asset_type') ? valueOf('asset_type') : old?.asset_type ?? '') as AssetType,
+    file_url: trimText(has('file_url') ? valueOf('file_url') : old?.file_url ?? ''),
+    thumbnail_url: trimText(has('thumbnail_url') ? valueOf('thumbnail_url') : old?.thumbnail_url ?? ''),
+    metadata: (has('metadata') ? valueOf('metadata') : old?.metadata ?? {}) as LibraryAsset['metadata'],
+    license: trimText(has('license') ? valueOf('license') : old?.license ?? ''),
+    source: trimText(has('source') ? valueOf('source') : old?.source ?? ''),
+    attribution: trimText(has('attribution') ? valueOf('attribution') : old?.attribution ?? ''),
+    is_public: (has('is_public') ? valueOf('is_public') : old?.is_public ?? true) as boolean,
   }
 }
 
-function validateCreate(body: any) {
+function validateCreate(body: unknown) {
   const req = fieldErrors(body, false)
   if (Object.keys(req).length) throw S.httpError(400, { detail: '参数校验失败', errors: req })
   const eff = buildItem(body)
@@ -120,7 +127,7 @@ function findItemForWrite(id: number): LibraryAsset {
   return item
 }
 
-function updateItem(id: number, body: any, full: boolean): LibraryAsset {
+function updateItem(id: number, body: unknown, full: boolean): LibraryAsset {
   const item = findItemForWrite(id)
   const req = fieldErrors(body, !full)
   if (Object.keys(req).length) throw S.httpError(400, { detail: '参数校验失败', errors: req })

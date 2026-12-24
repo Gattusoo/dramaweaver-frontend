@@ -14,13 +14,13 @@ import type {
   StrategyExperiment,
 } from '@/types/learning'
 import type { Episode, Play } from '@/types/models'
-import { formatScalar } from '@/utils/text'
-import { state as S } from './adapter'
+import { formatScalar, formatText } from '@/utils/text'
+import { isRecord, state as S, type MockCtx, type MockBody } from './adapter'
 import { sessionUser } from './billing'
 import { ago } from './seed'
 import { mockNow } from './deterministic'
 
-type Ctx = { params: string[]; body: any; query: Record<string, any> }
+type Ctx = MockCtx
 
 const currentUser = () => sessionUser()
 const isAdmin = () => Boolean(currentUser().is_platform_admin)
@@ -100,10 +100,11 @@ const skillType = (v: unknown): SkillType => {
   return SKILL_TYPES.includes(text as SkillType) ? (text as SkillType) : 'OTHER'
 }
 
-function normalizeSkillPayload(body: any, old?: SkillLibraryEntry) {
+function normalizeSkillPayload(body: MockBody, old?: SkillLibraryEntry) {
   const play = body.play === null || body.play === undefined ? (old?.play ?? null) : Number(body.play)
-  const scope = (body.scope ?? old?.scope ?? (play == null ? 'GLOBAL' : 'PLAY')) as SkillScope
-  const name = String(body.name ?? old?.name ?? '').trim()
+  // scope 契约值为 GLOBAL / PLAY；旧 mock 对任意字符串原样透传，非字符串回落旧值/默认作用域
+  const scope = (typeof body.scope === 'string' ? body.scope : old?.scope ?? (play == null ? 'GLOBAL' : 'PLAY')) as SkillScope
+  const name = formatText(body.name ?? old?.name ?? '', '').trim()
   if (!name) fail(400, '技能名不能为空')
   if (scope === 'PLAY' && play == null) fail(400, 'PLAY 作用域必须指定短剧')
   const clean = (values: unknown) =>
@@ -111,15 +112,16 @@ function normalizeSkillPayload(body: any, old?: SkillLibraryEntry) {
       .filter((v): v is string => typeof v === 'string' && Boolean(v.trim()))
       .map((v) => v.trim())
       .slice(0, 8)
+  const isActive = typeof body.is_active === 'boolean' ? body.is_active : old?.is_active ?? true
   return {
     name,
     scope,
     play: scope === 'GLOBAL' ? null : play,
     skill_type: skillType(body.skill_type ?? old?.skill_type),
-    description: String(body.description ?? old?.description ?? '').slice(0, 500),
+    description: formatText(body.description ?? old?.description ?? '', '').slice(0, 500),
     trigger_conditions: clean(body.trigger_conditions ?? old?.trigger_conditions),
     execution_steps: clean(body.execution_steps ?? old?.execution_steps),
-    is_active: body.is_active ?? old?.is_active ?? true,
+    is_active: isActive,
   }
 }
 
@@ -158,8 +160,8 @@ const experiments: StrategyExperiment[] = [
   },
 ]
 
-function normalizeVariants(input: any): ExperimentVariant[] {
-  const rows = Array.isArray(input) ? input : []
+function normalizeVariants(input: unknown): ExperimentVariant[] {
+  const rows: unknown[] = Array.isArray(input) ? input : []
   return rows
     .filter((v): v is Record<string, unknown> => Boolean(v) && typeof v === 'object' && !Array.isArray(v))
     .map((v, i) => {
@@ -404,7 +406,7 @@ function diffOf(v1: ScriptVersion, v2: ScriptVersion): ScriptDiff {
   }
 }
 
-function mergeContents(base: ScriptVersion, ours: ScriptVersion, theirs: ScriptVersion, resolutions: Record<string, any>) {
+function mergeContents(base: ScriptVersion, ours: ScriptVersion, theirs: ScriptVersion, resolutions: Record<string, unknown>) {
   const conflicts: { path: string; base: unknown; ours: unknown; theirs: unknown }[] = []
   const pick = (path: string, b: unknown, o: unknown, t: unknown) => {
     if (o === t) return o
@@ -422,8 +424,9 @@ function mergeContents(base: ScriptVersion, ours: ScriptVersion, theirs: ScriptV
   const baseC = base.content ?? {}
   const oursC = ours.content ?? {}
   const theirsC = theirs.content ?? {}
-  const text = pick('text', baseC.text ?? '', oursC.text ?? '', theirsC.text ?? '')
-  const scenes: Record<string, any> = {}
+  // resolutions 允许任意 JSON 值；text 字段契约应为 string，mock 保持原样落库语义
+  const text = pick('text', baseC.text ?? '', oursC.text ?? '', theirsC.text ?? '') as string
+  const scenes: Record<string, Record<string, unknown>> = {}
   const numbers = new Set([...Object.keys(baseC.scenes ?? {}), ...Object.keys(oursC.scenes ?? {}), ...Object.keys(theirsC.scenes ?? {})])
   for (const number of [...numbers].sort((x, y) => Number(x) - Number(y))) {
     const b = (baseC.scenes ?? {})[number]
@@ -448,7 +451,9 @@ function mergeContents(base: ScriptVersion, ours: ScriptVersion, theirs: ScriptV
         scenes[number] = kept
         continue
       }
-      scenes[number] = choice
+      // 旧 mock 把任意 resolution 原样写入 scenes[number]；后端 script_versions.py:223 对非对象 choice 记为冲突并 409（既有差异，本 change 保持旧行为）
+      // 仅在此写边界收口 ScriptVersion.content 的场景形状
+      scenes[number] = choice as Record<string, unknown>
       continue
     }
     const merged: Record<string, unknown> = {}
@@ -513,12 +518,12 @@ export const learningRoutes: Record<string, (ctx: Ctx) => unknown> = {
     return S.paginate([...rows].sort((a, b) => b.created_at.localeCompare(a.created_at)), query)
   },
   'POST /assistant/experiments/': ({ body }) => {
-    const name = String(body?.name ?? '').trim()
+    const name = formatText(body?.name ?? '', '').trim()
     if (!name) fail(400, '实验名不能为空')
     const variants = normalizeVariants(body?.variants)
     if (variants.length < 2) fail(400, '至少需要两个变体')
     const created: StrategyExperiment = {
-      id: S.nextId(), name: name.slice(0, 200), description: String(body?.description ?? '').slice(0, 500),
+      id: S.nextId(), name: name.slice(0, 200), description: formatText(body?.description ?? '', '').slice(0, 500),
       variants, status: 'RUNNING', created_by: currentUser().id, created_at: S.nowIso(), updated_at: S.nowIso(),
     }
     experiments.push(created)
@@ -545,7 +550,7 @@ export const learningRoutes: Record<string, (ctx: Ctx) => unknown> = {
   'POST /assistant/experiments/(\\d+)/outcome/': ({ params, body }) => {
     const experiment = experiments.find((e) => e.id === Number(params[0])) ?? fail(404, '未找到。')
     if (!isAdmin() && experiment.created_by !== currentUser().id) fail(403, '无权记录该实验')
-    const key = String(body?.variant_key ?? '')
+    const key = formatText(body?.variant_key ?? '', '')
     const variant = experiment.variants.find((v) => v.key === key)
     if (!variant) fail(400, `变体 ${key} 不存在`)
     const success = body?.success === true || body?.success === 'true'
@@ -558,9 +563,10 @@ export const learningRoutes: Record<string, (ctx: Ctx) => unknown> = {
 
   // 评估聚合
   'GET /assistant/evaluation/': ({ query }) => {
-    const playId = query.play && String(query.play).match(/^\d+$/) ? Number(query.play) : null
+    const playRaw = query.play ? formatText(query.play, '') : ''
+    const playId = playRaw && /^\d+$/.test(playRaw) ? Number(playRaw) : null
     if (playId != null && !S.db.plays.some((p) => p.id === playId)) fail(404, '未找到。')
-    const raw = String(query.period ?? '7d')
+    const raw = formatText(query.period ?? '7d', '')
     const parsed = Number(raw.replace(/d$/, ''))
     const days = Math.max(1, Math.min(Number.isFinite(parsed) ? parsed : 7, 3650))
     return evaluationOf(playId, days)
@@ -573,7 +579,7 @@ export const learningRoutes: Record<string, (ctx: Ctx) => unknown> = {
     const episodeNumber = query.episode ? Number(query.episode) : (play.episodes[0]?.episode_number ?? 1)
     const episode = episodeOf(play, episodeNumber)
     let rows = ensureVersions(play, episodeNumber).filter((v) => v.episode === episode.id)
-    if (query.branch) rows = rows.filter((v) => v.branch_name === String(query.branch))
+    if (query.branch) rows = rows.filter((v) => v.branch_name === formatText(query.branch, ''))
     const latest = new Map<string, ScriptVersion>()
     for (const v of rows) {
       const current = latest.get(v.branch_name)
@@ -592,13 +598,13 @@ export const learningRoutes: Record<string, (ctx: Ctx) => unknown> = {
     if (!canView(play)) fail(404, '未找到。')
     if (!canWrite(play)) fail(403, '对该短剧只有只读权限')
     const episode = episodeOf(play, body?.episode ?? play.episodes[0]?.episode_number)
-    const branch = String(body?.branch_name ?? 'main').trim().slice(0, 100) || 'main'
+    const branch = formatText(body?.branch_name ?? 'main', '').trim().slice(0, 100) || 'main'
     const rows = ensureVersions(play, episode.episode_number)
     const parent = rows.filter((v) => v.episode === episode.id && v.branch_name === branch).sort((a, b) => b.version - a.version)[0] ?? null
     const created: ScriptVersion = {
       id: S.nextId(), play: play.id, episode: episode.id,
       version: nextVersion(rows, episode.id, branch), branch_name: branch, parent: parent?.id ?? null,
-      content: contentOf(episode), summary: String(body?.summary ?? '').slice(0, 500),
+      content: contentOf(episode), summary: formatText(body?.summary ?? '', '').slice(0, 500),
       created_by: currentUser().id, created_at: S.nowIso(),
     }
     rows.push(created)
@@ -611,14 +617,14 @@ export const learningRoutes: Record<string, (ctx: Ctx) => unknown> = {
     const rows = ensureVersions(play, play.episodes[0]?.episode_number ?? 1)
     const parent = [...versionStore.values()].flat().find((v) => v.id === Number(params[1]) && v.play === play.id)
     if (!parent) fail(404, '版本不存在')
-    const branch = String(body?.branch_name ?? '').trim().slice(0, 100)
+    const branch = formatText(body?.branch_name ?? '', '').trim().slice(0, 100)
     if (!branch) fail(400, '分支名不能为空')
     if (branch === parent!.branch_name) fail(400, '分支名与父版本相同，无需创建分支')
     const episodeRows = [...versionStore.values()].flat().filter((v) => v.play === play.id && v.episode === parent!.episode)
     const created: ScriptVersion = {
       id: S.nextId(), play: play.id, episode: parent!.episode, version: nextVersion(episodeRows, parent!.episode ?? 0, branch),
       branch_name: branch, parent: parent!.id, content: structuredClone(parent!.content),
-      summary: String(body?.summary ?? '').slice(0, 500), created_by: currentUser().id, created_at: S.nowIso(),
+      summary: formatText(body?.summary ?? '', '').slice(0, 500), created_by: currentUser().id, created_at: S.nowIso(),
     }
     const key = [...versionStore.entries()].find(([, list]) => list.some((v) => v.id === parent!.id))?.[0]
     if (key) versionStore.get(key)!.push(created)
@@ -631,8 +637,8 @@ export const learningRoutes: Record<string, (ctx: Ctx) => unknown> = {
     const rows = [...versionStore.values()].flat().filter((v) => v.play === play.id)
     const ours = rows.find((v) => v.id === Number(params[1]))
     if (!ours) fail(404, '版本不存在')
-    const against = query.against
-    if (!against || !String(against).match(/^\d+$/)) fail(400, '需要对比版本 id')
+    const against = query.against ? formatText(query.against, '') : ''
+    if (!/^\d+$/.test(against)) fail(400, '需要对比版本 id')
     const other = rows.find((v) => v.id === Number(against))
     if (!other) fail(404, '对比版本不存在')
     return diffOf(other!, ours!)
@@ -646,10 +652,10 @@ export const learningRoutes: Record<string, (ctx: Ctx) => unknown> = {
     if (ids.some((id) => !Number.isInteger(Number(id)))) fail(400, 'base / ours / theirs 均需版本 id')
     const [base, ours, theirs] = ids.map((id) => rows.find((v) => v.id === Number(id)))
     if (!base || !ours || !theirs) fail(404, '版本不存在或不属于该短剧')
-    const resolutions = body?.resolutions && typeof body.resolutions === 'object' && !Array.isArray(body.resolutions) ? body.resolutions : {}
+    const resolutions = isRecord(body?.resolutions) ? body.resolutions : {}
     const { content, conflicts } = mergeContents(base!, ours!, theirs!, resolutions)
     if (conflicts.length) fail(409, `存在 ${conflicts.length} 处未解决冲突`)
-    const branch = String(body?.branch_name ?? 'merge').trim().slice(0, 100) || 'merge'
+    const branch = formatText(body?.branch_name ?? 'merge', '').trim().slice(0, 100) || 'merge'
     const episodeRows = rows.filter((v) => v.episode === ours!.episode)
     const created: ScriptVersion = {
       id: S.nextId(), play: play.id, episode: ours!.episode, version: nextVersion(episodeRows, ours!.episode ?? 0, branch),

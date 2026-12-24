@@ -5,11 +5,12 @@ import type {
   ProposalFields, ReflectionData, SessionTreeEntryNode, ToolErrorData, TreeBranchEntry, TurnTrace,
 } from '@/types/assistant'
 import type { CharacterRole, Play, Scene, ShotType, TimeOfDay } from '@/types/models'
-import { state as S } from './adapter'
+import { formatText } from '@/utils/text'
+import { state as S, type MockBody, type MockCtx, type MockQuery } from './adapter'
 import { billingReject, sessionUser } from './billing'
 import { mockNow } from './deterministic'
 
-type Ctx = { params: string[]; body: any; query: Record<string, any> }
+type Ctx = MockCtx
 type Ev = AssistantEvent
 
 const sessions: AssistantSession[] = []
@@ -1032,10 +1033,10 @@ const findProposal = (id: number) => {
 const NO_REDO = new Set(['OUTLINE', 'SHOT_DELETE', 'GENERATION'])
 
 /** 审批列表过滤：status 大小写不敏感，非法值 → 空；session/run/play 非数字 → 空 */
-function filterApprovalList(list: AssistantApproval[], query: Record<string, any>, user = sessionUser()): AssistantApproval[] {
+function filterApprovalList(list: AssistantApproval[], query: MockQuery, user = sessionUser()): AssistantApproval[] {
   let rows = list.filter((a) => canReadPlay(a.play, user))
   if (query.status) {
-    const upper = String(query.status).toUpperCase()
+    const upper = formatText(query.status, '').toUpperCase()
     rows = APPROVAL_STATUSES.includes(upper as ApprovalStatus)
       ? rows.filter((a) => a.status === upper)
       : []
@@ -1043,28 +1044,30 @@ function filterApprovalList(list: AssistantApproval[], query: Record<string, any
   for (const [param, field] of [['session', 'session'], ['run', 'run'], ['play', 'play']] as const) {
     const value = query[param]
     if (!value) continue
-    const text = String(value).trim()
+    const text = formatText(value, '').trim()
     rows = /^\d+$/.test(text) ? rows.filter((a) => a[field] === Number(text)) : []
   }
   return rows
 }
 
-function decideMockApproval(approvalId: number, decision: 'approved' | 'rejected', body: any) {
+function decideMockApproval(approvalId: number, decision: 'approved' | 'rejected', body: MockBody) {
   const user = sessionUser()
   const a = mockApprovalById(approvalId)
   // 非成员 / 不存在：与后端 get_object 一致返回 404
   if (!a || !canReadPlay(a.play, user)) throw S.httpError(404, { detail: '未找到。' })
-  const reason = body?.reason ?? ''
-  if (typeof reason !== 'string') {
+  const reasonRaw: unknown = body?.reason ?? ''
+  if (typeof reasonRaw !== 'string') {
     throw S.httpError(400, { detail: '参数校验失败', errors: { reason: ['应为字符串'] } })
   }
+  const reason = reasonRaw
   if (reason.length > 2000) {
     throw S.httpError(400, { detail: '参数校验失败', errors: { reason: ['过长（上限2000字）'] } })
   }
-  const expected = body?.expected_args_hash ?? ''
-  if (typeof expected !== 'string' || expected.length > 64) {
+  const expectedRaw: unknown = body?.expected_args_hash ?? ''
+  if (typeof expectedRaw !== 'string' || expectedRaw.length > 64) {
     throw S.httpError(400, { detail: '参数校验失败', errors: { expected_args_hash: ['应为不超过64字符的字符串'] } })
   }
+  const expected = expectedRaw
   if (approvalMock.failNextDecide) {
     const injected = approvalMock.failNextDecide
     approvalMock.failNextDecide = null
@@ -1166,9 +1169,10 @@ export const assistantRoutes: Record<string, (ctx: Ctx) => unknown> = {
     )
   },
   'POST /assistant/sessions/': ({ body }) => {
-    S.findPlay(body.play_id)
+    const playId = Number(body.play_id)
+    S.findPlay(playId)
     const s: AssistantSession = {
-      id: S.nextId(), play: body.play_id, user: sessionUser().id, title: '新会话', status: 'ACTIVE',
+      id: S.nextId(), play: playId, user: sessionUser().id, title: '新会话', status: 'ACTIVE',
       total_cost: '0', total_tokens: 0, running_task_id: null, waiting_task_id: null, pending_approval: null,
       last_cursor: null, max_cost: '0.050000', created_at: S.nowIso(), updated_at: S.nowIso(),
     }
@@ -1183,7 +1187,7 @@ export const assistantRoutes: Record<string, (ctx: Ctx) => unknown> = {
   },
   'POST /assistant/sessions/(\\d+)/messages/': ({ params, body }) => {
     const s = findSession(+params[0])
-    const content = String(body.text ?? '').trim()
+    const content = formatText(body.text ?? '', '').trim()
     if (!content) throw S.httpError(400, { text: ['消息不能为空'] })
     expireStale(s.id)
     // 等待审批中：新消息返回 409 approval_pending，不创建新轮次（与后端 _approval_pending_response 对齐）
@@ -1308,7 +1312,7 @@ export const assistantRoutes: Record<string, (ctx: Ctx) => unknown> = {
     expireStale(run.sessionId)
     let rows = approvals.filter((a) => a.run === run.id)
     if (query.status) {
-      const upper = String(query.status).toUpperCase()
+      const upper = formatText(query.status, '').toUpperCase()
       rows = APPROVAL_STATUSES.includes(upper as ApprovalStatus)
         ? rows.filter((a) => a.status === upper)
         : []
@@ -1350,7 +1354,7 @@ export const assistantRoutes: Record<string, (ctx: Ctx) => unknown> = {
       throw S.httpError(409, { detail: '分支切换失败（mock 故障注入）' })
     }
     const entries = treeOf(s)
-    const target = String(body?.entry_id ?? '')
+    const target = formatText(body?.entry_id ?? '', '')
     const entry = entries.find((e) => e.id === target)
     if (!entry) throw S.httpError(400, { entry_id: '条目不存在' })
     const previous = treeActive.get(s.id) ?? null
@@ -1369,7 +1373,7 @@ export const assistantRoutes: Record<string, (ctx: Ctx) => unknown> = {
   'POST /assistant/sessions/(\\d+)/tree/fork/': ({ params, body }) => {
     const s = findSession(+params[0])
     const entries = treeOf(s)
-    const target = String(body?.entry_id ?? '')
+    const target = formatText(body?.entry_id ?? '', '')
     const entry = entries.find((e) => e.id === target)
     if (!entry) throw S.httpError(400, { entry_id: '条目不存在' })
     return { entry_id: entry.id, path: branchPath(entries, entry.id) }
@@ -1377,7 +1381,7 @@ export const assistantRoutes: Record<string, (ctx: Ctx) => unknown> = {
   'POST /assistant/sessions/(\\d+)/compact/': ({ params, body }) => {
     const s = findSession(+params[0])
     if (s.running_task_id) throw S.httpError(409, { detail: '上一轮对话尚未结束，暂不能压缩' })
-    const instructions = String(body?.instructions ?? '')
+    const instructions = formatText(body?.instructions ?? '', '')
     if (instructions.length > 1000) throw S.httpError(400, { instructions: '过长（上限1000字）' })
     const msgs = messages.get(s.id) ?? []
     const result: CompactionData = {
@@ -1415,8 +1419,15 @@ export const assistantRoutes: Record<string, (ctx: Ctx) => unknown> = {
       completed_steps: plan.steps.filter((st) => st.status === 'COMPLETED'),
     }
   },
-  'GET /assistant/proposals/': ({ query }) =>
-    S.paginate(proposals.filter((x) => x.play === Number(query.play) && (!query.session || x.session === Number(query.session)) && (!query.status || x.status === query.status)), query),
+  'GET /assistant/proposals/': ({ query }) => {
+    const playId = Number(query.play)
+    const sessionId = Number(query.session)
+    const status = formatText(query.status ?? '', '')
+    return S.paginate(
+      proposals.filter((x) => x.play === playId && (!query.session || x.session === sessionId) && (!query.status || x.status === status)),
+      query,
+    )
+  },
   'POST /assistant/proposals/(\\d+)/apply/': ({ params, body }) => {
     const pr = findProposal(+params[0])
     const p = S.findPlay(pr.play)
@@ -1562,8 +1573,8 @@ export const assistantRoutes: Record<string, (ctx: Ctx) => unknown> = {
   },
   'PUT /assistant/memories/(\\d+)/': ({ params, body }) => {
     const p = S.findPlay(+params[0])
-    const content = String(body.content ?? '')
-    const revision = String(body.revision ?? '')
+    const content = formatText(body.content ?? '', '')
+    const revision = formatText(body.revision ?? '', '')
     if (content.length > MAX_MEMORY_CHARS) throw S.httpError(400, { content: [`记忆超过 ${MAX_MEMORY_CHARS} 字`] })
     const cur = memories.get(p.id) ?? { content: '', revision: EMPTY_REVISION, updated_at: null }
     if (revision !== cur.revision) throw S.httpError(409, { detail: '记忆已被修改，请重新读取并合并后再保存', ...cur })

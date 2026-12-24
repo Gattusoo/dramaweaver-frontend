@@ -1,11 +1,16 @@
 // 内存 Mock 后端：响应结构与 Django REST 序列化器一致，并模拟流水线推进
 import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios'
-import type { Asset, Play, PlayStatus, TaskRecord } from '@/types/models'
+import type { AgentConfig, Asset, Character, Episode, Play, PlayStatus, Scene, Shot, TaskRecord } from '@/types/models'
 import * as seed from './seed'
 import { MOCK_DETERMINISTIC, mockNowIso, mockRandom } from './deterministic'
 
-type Ctx = { params: string[]; body: any; query: Record<string, any> }
-type Handler = (ctx: Ctx) => unknown
+/** 请求体 / 查询参数来自任意 JSON，按未知对象边界处理，字段使用处再显式收窄 */
+export type MockBody = Record<string, unknown>
+export type MockQuery = Record<string, unknown>
+export type MockCtx = { params: string[]; body: MockBody; query: MockQuery }
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+type Handler = (ctx: MockCtx) => unknown
 
 const db = {
   plays: structuredClone(seed.plays),
@@ -30,7 +35,7 @@ let nextId = 5000
 const nowIso = () => mockNowIso()
 
 /** DRF PageNumberPagination（PAGE_SIZE=20） */
-function paginate<T>(list: T[], query: Record<string, any>) {
+function paginate<T>(list: T[], query: MockQuery) {
   const page = Number(query.page ?? 1)
   const start = (page - 1) * 20
   return {
@@ -122,8 +127,19 @@ function tick(p: Play) {
   })
 }
 
+type Located =
+  | { target: Character; play: Play }
+  | { target: Episode; play: Play }
+  | { target: Scene; play: Play }
+  | { target: Shot; play: Play }
+
 /** 在所有短剧的生产树中定位实体（PATCH /episodes|scenes|shots|characters/{id}/） */
-function locate(kind: string, id: number): any {
+function locate(kind: 'characters', id: number): { target: Character; play: Play }
+function locate(kind: 'episodes', id: number): { target: Episode; play: Play }
+function locate(kind: 'scenes', id: number): { target: Scene; play: Play }
+function locate(kind: 'shots', id: number): { target: Shot; play: Play }
+function locate(kind: string, id: number): Located
+function locate(kind: string, id: number): Located {
   for (const p of db.plays) {
     if (kind === 'characters') {
       const c = p.characters.find((x) => x.id === id)
@@ -145,11 +161,12 @@ function crud<T extends { id: number }>(
   get: () => T[],
   set: (l: T[]) => void,
   base: string,
-  map: (b: any, old?: T) => T = (b, old) => ({ ...old, ...b }),
+  // 默认合并是 mock 通用写边界：请求字段由序列化器契约约定，非法值仍原样透传（与原 any 行为一致）
+  map: (b: MockBody, old?: T) => T = (b, old) => ({ ...old, ...b }) as T,
   /** true 时 PUT/PATCH 各自注册为独立 key，供路由表只覆盖 PATCH（如 agent-configs 的合并语义） */
   splitPatch = false,
 ) {
-  const update = ({ params, body }: Ctx) => {
+  const update = ({ params, body }: MockCtx) => {
     let updated: T | undefined
     set(get().map((x) => (x.id === +params[0] ? (updated = map(body, x)) : x)))
     return updated
@@ -158,22 +175,22 @@ function crud<T extends { id: number }>(
     ? { [`PUT ${base}/(\\d+)/`]: update, [`PATCH ${base}/(\\d+)/`]: update }
     : { [`(?:PUT|PATCH) ${base}/(\\d+)/`]: update }
   return {
-    [`GET ${base}/`]: ({ query }: Ctx) => paginate(get(), query),
-    [`GET ${base}/(\\d+)/`]: ({ params }: Ctx) => get().find((x) => x.id === +params[0]) ?? (() => { throw httpError(404, { detail: '未找到。' }) })(),
-    [`POST ${base}/`]: ({ body }: Ctx) => {
+    [`GET ${base}/`]: ({ query }: MockCtx) => paginate(get(), query),
+    [`GET ${base}/(\\d+)/`]: ({ params }: MockCtx) => get().find((x) => x.id === +params[0]) ?? (() => { throw httpError(404, { detail: '未找到。' }) })(),
+    [`POST ${base}/`]: ({ body }: MockCtx) => {
       const item = map({ ...body, id: nextId++, created_at: nowIso() })
       set([...get(), item])
       return item
     },
     ...updateRoutes,
-    [`DELETE ${base}/(\\d+)/`]: ({ params }: Ctx) => {
+    [`DELETE ${base}/(\\d+)/`]: ({ params }: MockCtx) => {
       set(get().filter((x) => x.id !== +params[0]))
       return null
     },
   } as Record<string, Handler>
 }
 
-const modelOf = (id: number | null | undefined) => seed.aiModels.find((m) => m.id === id) ?? null
+const modelOf = (id: unknown) => (typeof id === 'number' ? seed.aiModels.find((m) => m.id === id) ?? null : null)
 
 const ASSISTANT_MODEL_TIERS = ['small', 'medium', 'large'] as const
 
@@ -235,20 +252,25 @@ function normalizeAgentModels(
 }
 
 /** 配方写侧 *_model_id → 读侧嵌套 AIModel */
-function mapAgentConfig(body: any, old?: any) {
-  const next = { ...old, ...body }
+function mapAgentConfig(body: MockBody, old?: AgentConfig): AgentConfig {
+  const next: Record<string, unknown> = { ...old, ...body }
   for (const k of ['llm', 'tts', 'image', 'video', 'assistant']) {
     if (`${k}_model_id` in body) next[`${k}_model`] = modelOf(body[`${k}_model_id`])
     delete next[`${k}_model_id`]
   }
   if ('assistant_models' in body) next.assistant_models = normalizeAgentModels(body.assistant_models, 'replace')
   if (!next.assistant_models || typeof next.assistant_models !== 'object') next.assistant_models = {}
-  return next
+  // mock 写边界：body 字段契约由序列化器保证（或由 handler 校验），合并结果即读侧 AgentConfig 形状
+  return next as unknown as AgentConfig
 }
 
 function httpError(status: number, data: unknown) {
   return { __http: true, status, data }
 }
+
+const isMockHttpError = (value: unknown): value is { __http: true; status: number; data: unknown } =>
+  typeof value === 'object' && value !== null && '__http' in value
+  && value.__http === true && 'status' in value && typeof value.status === 'number' && 'data' in value
 
 /** handler 返回该标记时，可同时指定下载响应头（导出 ZIP / 成片下载） */
 export function mockResponse(data: unknown, headers: Record<string, string> = {}, status = 200) {
@@ -267,8 +289,9 @@ export async function mockAdapter(config: InternalAxiosRequestConfig): Promise<A
     await new Promise((r) => setTimeout(r, MOCK_DETERMINISTIC ? 0 : 150 + Math.random() * 250))
     const method = (config.method ?? 'get').toUpperCase()
     const url = (config.url ?? '').split('?')[0]
-    const body = typeof config.data === 'string' && config.data ? JSON.parse(config.data) : config.data
-    const query = Object.fromEntries(Object.entries(config.params ?? {}).filter(([, v]) => v !== undefined && v !== ''))
+    // 请求体来自任意 JSON：仅作边界类型声明，字段校验由各 handler 负责
+    const body = (typeof config.data === 'string' && config.data ? JSON.parse(config.data) : config.data) as MockBody
+    const query: MockQuery = Object.fromEntries(Object.entries(config.params ?? {}).filter(([, v]) => v !== undefined && v !== ''))
     const respond = (status: number, data: unknown, headers: Record<string, string> = {}): AxiosResponse => ({ data, status, statusText: String(status), headers, config })
 
     for (const [key, handler] of Object.entries(routes)) {
@@ -283,8 +306,11 @@ export async function mockAdapter(config: InternalAxiosRequestConfig): Promise<A
           return respond(res.status, res.data, res.headers)
         }
         return respond(200, raw)
-      } catch (e: any) {
-        if (e?.__http) throw new AxiosError(`Mock ${e.status}`, String(e.status), config, null, respond(e.status, e.data))
+      } catch (e) {
+        if (isMockHttpError(e)) {
+          const { status, data } = e
+          throw new AxiosError(`Mock ${status}`, String(status), config, null, respond(status, data))
+        }
         throw e
       }
     }

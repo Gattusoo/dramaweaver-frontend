@@ -4,7 +4,7 @@
 // - start/redo/publish/助手发送在余额不足时直接抛 402（code=4001，便于测试 UI）
 // - 每日渲染额度开关打开时渲染类写操作抛 402（code=4029）
 import type { User, Wallet, WalletEntry, WalletAdjustResult, WalletEntryType } from '@/types/models'
-import { state as S } from './adapter'
+import { state as S, type MockCtx } from './adapter'
 import { ago } from './seed'
 import { mockNow } from './deterministic'
 
@@ -232,7 +232,7 @@ function adjustBodyError(amount: unknown, note: unknown) {
   return errors
 }
 
-export const billingRoutes: Record<string, (ctx: { params: string[]; body: any; query: Record<string, any> }) => unknown> = {
+export const billingRoutes: Record<string, (ctx: MockCtx) => unknown> = {
   // 当前用户钱包（自查）：所有登录用户可读；mock 的当前用户由 login/register 更新
   'GET /wallet/': () => {
     const w = ensureWallet()
@@ -249,10 +249,16 @@ export const billingRoutes: Record<string, (ctx: { params: string[]; body: any; 
     if (!isAdmin()) throw S.httpError(403, { detail: '无权限执行此操作' })
     const w = wallets.find((x) => x.user === Number(params[0]))
     if (!w) throw S.httpError(404, { detail: '未找到。' })
-    const errors = adjustBodyError(body?.amount, body?.note)
+    const amount = body?.amount
+    const note = body?.note
+    const errors = adjustBodyError(amount, note)
     if (Object.keys(errors).length) {
       throw S.httpError(400, { detail: '参数校验失败', errors })
     }
-    return appendAdjust(w, body.amount, String(body.note).trim())
+    // adjustBodyError 已校验 amount / note 类型，这里为类型收窄保留同口径兜底
+    if (typeof amount !== 'number' || typeof note !== 'string') {
+      throw S.httpError(400, { detail: '参数校验失败', errors })
+    }
+    return appendAdjust(w, amount, note.trim())
   },
 }

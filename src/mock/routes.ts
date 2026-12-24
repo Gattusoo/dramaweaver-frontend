@@ -1,6 +1,10 @@
 // Mock 路由表：路径与 ShortPlayGenerating/shortplay/urls.py 一致
-import type { Asset, Episode, Play, PlayInvitation, ProviderType, TaskRecord } from '@/types/models'
-import { state as S } from './adapter'
+import type {
+  AIProvider, Asset, AuditMode, Character, CharacterRole, ConsistencyMode, Episode, Play, PlayGenParams,
+  PlayInvitation, PlayMemberRole, PlayStatus, ProviderType, RedoGranularity, TaskRecord,
+} from '@/types/models'
+import { formatText } from '@/utils/text'
+import { isRecord, state as S, type MockCtx, type MockBody } from './adapter'
 import { assetLibraryRoutes } from './assetLibrary'
 import { assistantRoutes } from './assistant'
 import { billingMock, billingReject, billingRoutes, sessionUser } from './billing'
@@ -12,7 +16,21 @@ import { clearFlowForPlay, flowRoutes } from './creatorFlow'
 import * as seed from './seed'
 import { MOCK_DETERMINISTIC, mockNow } from './deterministic'
 
-type Ctx = { params: string[]; body: any; query: Record<string, any> }
+type Ctx = MockCtx
+
+const AUDIT_MODES: readonly AuditMode[] = ['NONE', 'KEY_CHECKPOINTS', 'EVERY_STEP']
+const REDO_GRANULARITIES: readonly RedoGranularity[] = ['SHOT', 'SCENE', 'EPISODE']
+const CONSISTENCY_MODES: readonly ConsistencyMode[] = ['REFERENCE_IMAGE', 'LORA', 'NONE']
+const PLAY_STATUSES: readonly PlayStatus[] = [
+  'DRAFT', 'OUTLINING', 'PAUSED_AT_OUTLINE', 'SCRIPTING', 'PAUSED_AT_SCRIPT', 'STORYBOARDING',
+  'ASSET_GEN', 'PAUSED_AT_ASSETS', 'COMPOSING', 'COMPLETED', 'PUBLISHED',
+]
+
+/** 请求边界枚举收窄：命中允许值保留，缺失/非法回落默认值（mock 不替代后端校验） */
+function pickEnum<T extends string>(value: unknown, allowed: readonly T[], fallback: T): T {
+  if (typeof value !== 'string') return fallback
+  return allowed.find((item) => item === value) ?? fallback
+}
 
 // ---- AIProvider 行级权限（与后端 AIProviderViewSet 对齐） ----
 // 唯一当前用户解析：持久认证态优先，billingMock.setUser 为显式覆盖（登录/注册/测试）；
@@ -21,9 +39,9 @@ const mockUser = () => sessionUser()
 const mockIsAdmin = () => Boolean(mockUser().is_platform_admin)
 const authUser = () => ({ id: mockUser().id, username: mockUser().username })
 const authUserId = () => authUser().id
-const providerVisibleTo = (p: any) => p.visibility === 'platform' || p.created_by === mockUser().id
+const providerVisibleTo = (p: AIProvider) => p.visibility === 'platform' || p.created_by === mockUser().id
 /** 读侧不回传 api_key_encrypted（后端 write_only），只回 has_key */
-const publicProvider = (p: any) => {
+const publicProvider = (p: AIProvider) => {
   const { api_key_encrypted, ...rest } = p
   return { ...rest, has_key: Boolean(p.has_key || api_key_encrypted) }
 }
@@ -352,15 +370,16 @@ const effectiveProtocol = (p: { api_protocol?: string | null; adapter_type?: str
 /** 供应商写侧协议校验（serializers.py:222-277）：adapter_type 归一、protocol_conflict、
  *  协议能力匹配、protocol_config 仅 openai_compat。返回生效协议与应存储的协议。 */
 const validateProviderProtocol = (
-  body: any,
+  body: MockBody,
   providerType: string,
   fallbackProtocol: string | null = null,
 ): { effective: string | null; stored: string | null } => {
-  const adapterSubmitted = body && 'adapter_type' in body
-  const apiSubmitted = body && 'api_protocol' in body
+  const source = isRecord(body) ? body : null
+  const adapterSubmitted = source != null && 'adapter_type' in source
+  const apiSubmitted = source != null && 'api_protocol' in source
   let aliasProtocol: string | null = null
   if (adapterSubmitted) {
-    const key = String(body?.adapter_type ?? '').trim().toLowerCase()
+    const key = formatText(source?.adapter_type ?? '', '').trim().toLowerCase()
     if (key) {
       aliasProtocol = normalizeProtocolName(key)
       if (!aliasProtocol) throw S.httpError(400, { detail: `未知的 adapter_type: ${key}` })
@@ -368,13 +387,13 @@ const validateProviderProtocol = (
   }
   let explicit: string | null = null
   if (apiSubmitted) {
-    const raw = body?.api_protocol
-    explicit = raw ? normalizeProtocolName(String(raw)) : null
-    if (raw && !explicit) throw S.httpError(400, { detail: `未知的 api_protocol: ${raw}` })
+    const raw = source?.api_protocol
+    explicit = raw ? normalizeProtocolName(formatText(raw, '')) : null
+    if (raw && !explicit) throw S.httpError(400, { detail: `未知的 api_protocol: ${formatText(raw, '')}` })
   }
   if (apiSubmitted && adapterSubmitted && explicit && aliasProtocol && explicit !== aliasProtocol) {
     throw S.httpError(400, {
-      detail: `protocol_conflict: api_protocol=${explicit} 与 adapter_type=${body?.adapter_type}（归一为 ${aliasProtocol}）不一致`,
+      detail: `protocol_conflict: api_protocol=${explicit} 与 adapter_type=${formatText(source?.adapter_type ?? '', '')}（归一为 ${aliasProtocol}）不一致`,
     })
   }
   const stored = apiSubmitted ? explicit : (adapterSubmitted ? aliasProtocol : fallbackProtocol)
@@ -387,8 +406,8 @@ const validateProviderProtocol = (
       })
     }
   }
-  const config = body?.protocol_config
-  if (config && typeof config === 'object' && Object.keys(config).length) {
+  const config = source?.protocol_config
+  if (isRecord(config) && Object.keys(config).length) {
     // 与后端 validate_protocol_config 对齐：仅五个路径键，未知键 400
     const unknownKeys = Object.keys(config).filter((k) => !PROTOCOL_CONFIG_KEYS.includes(k))
     if (unknownKeys.length) {
@@ -405,23 +424,28 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   // ---- 认证 ----
   'POST /auth/login/': ({ body }) => {
     if (body?.password === 'wrong') throw S.httpError(401, { detail: '用户名或密码错误' })
-    const user = { ...me, username: body?.username || 'admin' }
+    const username = typeof body?.username === 'string' && body.username ? body.username : 'admin'
+    const user = { ...me, username }
     billingMock.setUser(user)
     return { access: 'mock-access', refresh: 'mock-refresh', user }
   },
   'POST /auth/register/': ({ body }) => {
-    const user = { ...me, id: 2, username: body.username, email: body.email, is_platform_admin: false }
+    const user = {
+      ...me, id: 2, username: formatText(body.username, ''), email: formatText(body.email, ''), is_platform_admin: false,
+    }
     billingMock.setUser(user)
     return { access: 'mock-access', refresh: 'mock-refresh', user }
   },
   'POST /auth/sms/send/': ({ body }) => {
-    if (!/^1\d{10}$/.test(body?.phone ?? '')) throw S.httpError(400, { detail: '请输入正确的手机号' })
+    const phone = formatText(body?.phone, '')
+    if (!/^1\d{10}$/.test(phone)) throw S.httpError(400, { detail: '请输入正确的手机号' })
     return { retry_after: 60 }
   },
   'POST /auth/sms/login/': ({ body }) => {
-    if (!/^1\d{10}$/.test(body?.phone ?? '')) throw S.httpError(400, { detail: '请输入正确的手机号' })
+    const phone = formatText(body?.phone, '')
+    if (!/^1\d{10}$/.test(phone)) throw S.httpError(400, { detail: '请输入正确的手机号' })
     if (body?.code !== '123456') throw S.httpError(400, { detail: '验证码错误或已过期' })
-    const user = { ...me, username: `用户${body.phone.slice(-4)}` }
+    const user = { ...me, username: `用户${phone.slice(-4)}` }
     billingMock.setUser(user)
     return { access: 'mock-access', refresh: 'mock-refresh', user }
   },
@@ -469,11 +493,16 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     // 创作者五步流程（creator-mvp-flow）：creator_flow 为只写字段，不落模型、不回显。
     // true 时默认单集 / audit_mode=NONE / auto_advance=false，并在同一事务建 Episode 1。
     const creatorFlow = Boolean(body.creator_flow)
-    const totalEpisodes = creatorFlow ? (body.total_episodes ?? 1) : (body.total_episodes ?? 10)
-    const auditMode = creatorFlow ? (body.audit_mode ?? 'NONE') : body.audit_mode
-    const genParams = creatorFlow
-      ? { auto_advance: false, ...(body.gen_params ?? {}) }
-      : (body.gen_params ?? {})
+    // 缺省值对齐后端 Play 模型：total_episodes=10、audit_mode=KEY_CHECKPOINTS、redo_granularity=SHOT、consistency_mode=NONE
+    const totalEpisodes = typeof body.total_episodes === 'number' && Number.isFinite(body.total_episodes)
+      ? body.total_episodes
+      : creatorFlow ? 1 : 10
+    const auditMode = pickEnum(body.audit_mode, AUDIT_MODES, creatorFlow ? 'NONE' : 'KEY_CHECKPOINTS')
+    const redoGranularity = pickEnum(body.redo_granularity, REDO_GRANULARITIES, 'SHOT')
+    const consistencyMode = pickEnum(body.consistency_mode, CONSISTENCY_MODES, 'NONE')
+    // 写边界：gen_params 由模型 capabilities 约定为标量键值，原样落库；不带时缺省 {}
+    const rawGenParams = isRecord(body.gen_params) ? body.gen_params : {}
+    const genParams = (creatorFlow ? { auto_advance: false, ...rawGenParams } : rawGenParams) as unknown as PlayGenParams
     const firstEpisode: Episode | null = creatorFlow
       ? {
           id: S.nextId(), play: 0, episode_number: 1, title: '第1集', synopsis: '',
@@ -484,9 +513,9 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     const playId = S.nextId()
     if (firstEpisode) firstEpisode.play = playId
     const play: Play = {
-      id: playId, title: body.title, synopsis: body.synopsis ?? '', genre: body.genre ?? '', total_episodes: totalEpisodes,
-      status: 'DRAFT', audit_mode: auditMode, redo_granularity: body.redo_granularity, consistency_mode: body.consistency_mode,
-      // 与后端一致：不带时缺省 {}，带了原样落库
+      id: playId, title: formatText(body.title, ''), synopsis: formatText(body.synopsis, ''), genre: formatText(body.genre, ''),
+      total_episodes: totalEpisodes, status: 'DRAFT', audit_mode: auditMode, redo_granularity: redoGranularity,
+      consistency_mode: consistencyMode,
       gen_params: genParams,
       agent_config: cfg ? { id: cfg.id, name: cfg.name, description: cfg.description } : null,
       // 与后端一致归属请求用户（刷新后 billingMock 可能已回落 admin，不能用它）
@@ -507,7 +536,8 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
       const cfg = S.db.agentConfigs.find((a) => a.id === agent_config_id)
       p.agent_config = cfg ? { id: cfg.id, name: cfg.name, description: cfg.description } : null
     }
-    if (status && status !== p.status) S.setStatus(p, status)
+    const nextStatus = pickEnum(status, PLAY_STATUSES, p.status)
+    if (nextStatus !== p.status) S.setStatus(p, nextStatus)
     return p
   },
   'DELETE /plays/(\\d+)/': ({ params }) => {
@@ -531,14 +561,16 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     const p = S.findPlay(+params[0])
     requireWritePlay(p)
     if (!body.review_point) throw S.httpError(400, { detail: 'review_point 必填' })
-    if (p.status.startsWith('PAUSED_AT_')) S.setStatus(p, S.RESUME[body.review_point] ?? p.status)
+    const reviewPoint = formatText(body.review_point, '')
+    if (p.status.startsWith('PAUSED_AT_')) S.setStatus(p, S.RESUME[reviewPoint] ?? p.status)
     return p
   },
   'POST /plays/(\\d+)/reject/': ({ params, body }) => {
     const p = S.findPlay(+params[0])
     requireWritePlay(p)
     if (!body.review_point) throw S.httpError(400, { detail: 'review_point 必填' })
-    S.setStatus(p, S.REJECT_BACK[body.review_point] ?? p.status)
+    const reviewPoint = formatText(body.review_point, '')
+    S.setStatus(p, S.REJECT_BACK[reviewPoint] ?? p.status)
     return p
   },
   'POST /plays/(\\d+)/redo/': ({ params, body }) => {
@@ -659,8 +691,9 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     const playId = +params[0]
     const play = S.findPlay(playId)
     requireManagePlay(play)
-    const role = body?.role
-    if (role !== 'editor' && role !== 'viewer') throw S.httpError(400, { role: '邀请角色仅支持 editor / viewer' })
+    const rawRole = body?.role
+    if (rawRole !== 'editor' && rawRole !== 'viewer') throw S.httpError(400, { role: '邀请角色仅支持 editor / viewer' })
+    const role: PlayMemberRole = rawRole === 'editor' ? 'editor' : 'viewer'
     const ids: number[] = Array.isArray(body?.user_ids) ? body.user_ids : []
     if (!ids.length || ids.some((i) => !Number.isInteger(i) || i <= 0)) throw S.httpError(400, { user_ids: 'user_ids 须为非空正整数列表' })
     // mock 全部用户存在，保留 ID 999 演示「用户不存在」
@@ -747,7 +780,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   },
   'POST /admin/plays/(\\d+)/freeze/': ({ params, body }) => {
     const p = S.findPlay(+params[0])
-    const reason = String(body?.reason ?? '').trim()
+    const reason = formatText(body?.reason, '').trim()
     if (!reason) throw S.httpError(400, { detail: '冻结必须填写原因（属主可见）' })
     frozen[p.id] = reason
     return { detail: '已冻结', frozen_reason: reason }
@@ -760,18 +793,42 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
 
   // ---- 生产树 ----
   'POST /episodes/': ({ body }) => {
-    const p = S.findPlay(body.play)
-    if (p.episodes.some((e) => e.episode_number === body.episode_number)) throw S.httpError(400, { non_field_errors: ['字段 play, episode_number 必须能构成唯一集合。'] })
-    const ep = { id: S.nextId(), status: 'PENDING', duration_seconds: 0, video_url: '', current_video_asset: null, scenes: [], subtitle_tracks: [], created_at: S.nowIso(), updated_at: S.nowIso(), ...body }
+    const p = S.findPlay(Number(body.play))
+    const episodeNumber = Number(body.episode_number)
+    if (p.episodes.some((e) => e.episode_number === episodeNumber)) throw S.httpError(400, { non_field_errors: ['字段 play, episode_number 必须能构成唯一集合。'] })
+    // 序列化器可写字段：duration_seconds / video_url / current_video_asset；status / created_at / updated_at 只读不取请求值
+    const rawDuration = body.duration_seconds
+    const durationSeconds = typeof rawDuration === 'number' && Number.isFinite(rawDuration) ? rawDuration : 0
+    const rawCurrentVideoAsset = body.current_video_asset
+    const currentVideoAsset = typeof rawCurrentVideoAsset === 'number' ? rawCurrentVideoAsset : null
+    const ep: Episode = {
+      id: S.nextId(), play: p.id, episode_number: episodeNumber,
+      title: formatText(body.title, ''), synopsis: formatText(body.synopsis, ''),
+      status: 'PENDING', duration_seconds: durationSeconds, video_url: formatText(body.video_url, ''), current_video_asset: currentVideoAsset,
+      scenes: [], subtitle_tracks: [], created_at: S.nowIso(), updated_at: S.nowIso(),
+    }
     p.episodes.push(ep)
     p.episodes.sort((a, b) => a.episode_number - b.episode_number)
     return ep
   },
   '(?:PUT|PATCH) /(episodes|scenes|shots)/(\\d+)/': ({ params, body }) => Object.assign(S.locate(params[0], +params[1]).target, body, { updated_at: S.nowIso() }),
   'POST /characters/': ({ body }) => {
-    const p = S.findPlay(body.play)
-    const { voice_profile_id, ...rest } = body
-    const c = { id: S.nextId(), reference_image: null, lora_model_id: '', created_at: S.nowIso(), updated_at: S.nowIso(), ...rest, voice_profile: S.db.voices.find((v) => v.id === voice_profile_id) ?? null }
+    const p = S.findPlay(Number(body.play))
+    const voiceProfileId = body.voice_profile_id
+    const voiceProfile = typeof voiceProfileId === 'number'
+      ? S.db.voices.find((v) => v.id === voiceProfileId) ?? null
+      : null
+    // 序列化器可写字段：reference_image / lora_model_id
+    const rawReferenceImage = body.reference_image
+    const referenceImage = typeof rawReferenceImage === 'number' ? rawReferenceImage : null
+    const c: Character = {
+      id: S.nextId(), play: p.id, name: formatText(body.name, ''),
+      // role 为后端必填枚举；旧 mock 原样透传（缺失/非法不编造默认值，也不替代后端校验），仅在此写边界收口类型
+      role: body.role as CharacterRole,
+      description: formatText(body.description, ''), appearance_prompt: formatText(body.appearance_prompt, ''),
+      reference_image: referenceImage, voice_profile: voiceProfile, lora_model_id: formatText(body.lora_model_id, ''),
+      created_at: S.nowIso(), updated_at: S.nowIso(),
+    }
     p.characters.push(c)
     return c
   },
@@ -906,11 +963,13 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
       if (!episode) throw S.httpError(400, { detail: `分集 ${targetId} 不存在或不属于该剧` })
       shots = episode.scenes.flatMap((s) => s.shots)
     } else {
-      throw S.httpError(400, { detail: `未知 scope: ${scope}（支持 scene | episode）` })
+      throw S.httpError(400, { detail: `未知 scope: ${formatText(scope)}（支持 scene | episode）` })
     }
-    const rawTypes = body?.asset_types == null ? ['IMAGE', 'AUDIO'] : ([] as string[]).concat(body.asset_types)
-    const unknown = rawTypes.filter((t) => !['IMAGE', 'AUDIO'].includes(t))
-    if (unknown.length) throw S.httpError(400, { detail: `asset_types 仅支持 IMAGE/AUDIO，收到: ${unknown.join(', ')}` })
+    const rawTypes: unknown[] = body?.asset_types == null
+      ? ['IMAGE', 'AUDIO']
+      : Array.isArray(body.asset_types) ? body.asset_types : [body.asset_types]
+    const unknown = rawTypes.filter((t) => typeof t !== 'string' || !['IMAGE', 'AUDIO'].includes(t))
+    if (unknown.length) throw S.httpError(400, { detail: `asset_types 仅支持 IMAGE/AUDIO，收到: ${unknown.map((t) => formatText(t)).join(', ')}` })
     if (!rawTypes.length) throw S.httpError(400, { detail: 'asset_types 不能为空' })
     const types = ['IMAGE', 'AUDIO'].filter((t) => rawTypes.includes(t))
 
@@ -1074,7 +1133,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     const found = findTaskRecord(+params[0])
     if (!found || !canReadPlay(found.play)) throw S.httpError(404, { detail: '未找到。' })
     if (!writablePlay(found.play)) throw S.httpError(403, { detail: '无权操作该短剧的任务' })
-    const token = String(body?.recovery_token ?? '')
+    const token = formatText(body?.recovery_token, '')
     const issued = recoveryTokens.get(found.task.id)
     if (!token) throw S.httpError(400, { detail: '缺少恢复令牌' })
     if (!issued || issued.expiresAt <= mockNow()) throw S.httpError(400, { detail: '恢复令牌缺失或已过期，请重新发起恢复' })
@@ -1106,14 +1165,15 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   // ---- 素材库 / 声线 / AI 配置 ----
   ...assetLibraryRoutes,
   ...S.crud(() => S.db.voices, (l) => (S.db.voices = l), '/voice-profiles'),
-  ...S.crud(() => S.db.providers, (l) => (S.db.providers = l), '/ai-providers', (b, old) => ({ models: [], ...old, ...b, api_key_encrypted: '' })),
+  // 写边界：body 字段由序列化器契约约定，合并后仍是读侧 AIProvider 形状
+  ...S.crud(() => S.db.providers, (l) => (S.db.providers = l), '/ai-providers', (b, old) => ({ models: [], ...old, ...b, api_key_encrypted: '' }) as unknown as AIProvider),
   // 覆盖 crud 的供应商读写：普通用户只看到 platform + 自己的 custom；只能改自己的 custom
   'GET /ai-providers/': ({ query }) =>
     S.paginate(S.db.providers.filter(providerVisibleTo).map(publicProvider), query),
   'POST /ai-providers/': ({ body }) => {
     const errors: Record<string, string[]> = {}
     // 与后端一致：普通用户提交 platform（或省略，默认 platform）→ 400；自定义行强制 created_by=自己
-    const visibility = body?.visibility ?? 'platform'
+    const visibility: AIProvider['visibility'] = body?.visibility === 'custom' ? 'custom' : 'platform'
     if (visibility === 'platform' && !mockIsAdmin()) errors.visibility = ['platform 行仅平台管理员可创建/修改。']
     if (visibility === 'custom' && body?.api_key_encrypted) errors.api_key_encrypted = ['custom 行不携带平台 Key；请使用 UserProviderCredential。']
     if (visibility === 'custom' && typeof body?.base_url === 'string' && !/^https:\/\//i.test(body.base_url)) {
@@ -1121,19 +1181,20 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
     }
     if (Object.keys(errors).length) throw providerValidationError(errors)
     // 写侧协议契约：归一 alias、拒绝 protocol_conflict / 能力不匹配 / 非法 protocol_config
-    const { stored: apiProtocol } = validateProviderProtocol(body, body?.provider_type ?? '')
+    const { stored: apiProtocol } = validateProviderProtocol(body, formatText(body?.provider_type, ''))
+    // 写边界：body 字段由 AIProviderPayload 契约约定，合并后仍是读侧 AIProvider 形状
     const provider = {
       models: [],
       api_key_encrypted: '',
       ...body,
       api_protocol: apiProtocol,
-      protocol_config: body?.protocol_config ?? {},
+      protocol_config: isRecord(body?.protocol_config) ? body.protocol_config : {},
       id: S.nextId(),
       visibility,
       created_by: visibility === 'custom' ? mockUser().id : null,
       has_key: visibility === 'platform' ? Boolean(body?.api_key_encrypted) : false,
       created_at: S.nowIso(),
-    }
+    } as unknown as AIProvider
     S.db.providers.push(provider)
     return publicProvider(provider)
   },
@@ -1162,7 +1223,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
       if (body && key in body) protocolBody[key] = body[key]
     }
     const nextProtocol = touchesProtocol
-      ? validateProviderProtocol(protocolBody, body?.provider_type ?? old.provider_type, fallbackProtocol).stored
+      ? validateProviderProtocol(protocolBody, formatText(body?.provider_type ?? old.provider_type, ''), fallbackProtocol).stored
       : old.api_protocol
     const next = { ...old, ...body, api_protocol: nextProtocol, api_key_encrypted: '' }
     if (body?.api_key_encrypted) next.has_key = true
@@ -1414,7 +1475,7 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
           }
         }
         // assistant_models.small/medium/large（lifecycle.py:56-61 用 _as_int(value) == model_pk）
-        const assistantModels = (cfg as any).assistant_models
+        const assistantModels = cfg.assistant_models
         if (assistantModels && typeof assistantModels === 'object') {
           const refId = (value: unknown): number | null => {
             if (value == null || typeof value === 'boolean') return null

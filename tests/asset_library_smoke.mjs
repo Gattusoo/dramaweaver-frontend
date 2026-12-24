@@ -116,7 +116,8 @@ async function refreshLibrary(page) {
   await spa(page, '/create')
   await spa(page, '/asset-library')
   await page.getByRole('heading', { name: '公共素材库' }).waitFor({ timeout: 10_000 })
-  await page.waitForTimeout(400)
+  // 固定 sleep 在并发/慢机器上会读到尚未渲染完成的空列表：等待首张卡片出现再断言
+  await page.locator('.sp-lib-card').first().waitFor({ timeout: 10_000 })
 }
 
 async function setView(page, view) {

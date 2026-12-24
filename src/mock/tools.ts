@@ -1,11 +1,11 @@
 // Mock 工具注册表与市场（对齐 backend ToolRegistry / ToolReviewLog / ToolRating 契约）
 import type { ToolRegistryEntry, ToolReviewAction, ToolType } from '@/types/assistant'
-import { formatScalar } from '@/utils/text'
-import { state as S } from './adapter'
+import { formatScalar, formatText } from '@/utils/text'
+import { state as S, type MockCtx } from './adapter'
 import { sessionUser } from './billing'
 import { ago } from './seed'
 
-type Ctx = { params: string[]; body: any; query: Record<string, any> }
+type Ctx = MockCtx
 
 type MockTool = {
   id: number
@@ -29,7 +29,7 @@ type MockLog = { id: number; target: number; actor: number; action: ToolReviewAc
 
 const currentUser = () => sessionUser()
 const isAdmin = () => Boolean(currentUser().is_platform_admin)
-const fail = (status: number, detail: string): never => {
+function fail(status: number, detail: string): never {
   throw S.httpError(status, { detail })
 }
 
@@ -197,7 +197,7 @@ const MAX_CODE_BYTES = 16 * 1024
 const MAX_DESCRIPTION = 300
 const MAX_CATEGORY = 50
 
-function checkSchema(schema: unknown) {
+function checkSchema(schema: unknown): Record<string, unknown> {
   if (schema == null) return {}
   if (typeof schema !== 'object' || Array.isArray(schema)) fail(400, 'input_schema 应为 JSON 对象')
   const s = schema as Record<string, unknown>
@@ -218,9 +218,9 @@ function checkSchema(schema: unknown) {
   return s
 }
 
-function checkHandler(rawCode: unknown) {
+function checkHandler(rawCode: unknown): asserts rawCode is string {
   if (typeof rawCode !== 'string' || !rawCode.trim()) fail(400, 'handler 源码不能为空')
-  const code = rawCode as string
+  const code = rawCode
   if (new TextEncoder().encode(code).length > MAX_CODE_BYTES) fail(400, `handler 源码超过 ${MAX_CODE_BYTES} 字节上限`)
   if (/^\s*async\s+def\s+run\s*\(/m.test(code)) fail(400, 'run 不能是 async 函数')
   if (!/^def\s+run\s*\(\s*args\s*\)\s*:/m.test(code)) fail(400, 'handler 必须在顶层定义 run(args: dict) 函数')
@@ -236,16 +236,16 @@ function checkHandler(rawCode: unknown) {
   }
 }
 
-function checkName(rawName: unknown, exceptId?: number) {
+function checkName(rawName: unknown, exceptId?: number): asserts rawName is string {
   if (typeof rawName !== 'string' || !NAME_RE.test(rawName)) fail(400, '工具名须为 3-50 位小写字母/数字/下划线且以字母开头')
-  const name = rawName as string
+  const name = rawName
   if (tools.some((t) => t.id !== exceptId && t.tool_name === name)) fail(400, `工具名 ${name} 已存在`)
   if (BUILTIN_NAMES.has(name)) fail(400, `工具名 ${name} 与内置工具重名`)
 }
 
-function checkDescription(rawDescription: unknown) {
+function checkDescription(rawDescription: unknown): asserts rawDescription is string {
   if (typeof rawDescription !== 'string' || !rawDescription.trim()) fail(400, '工具描述不能为空')
-  const description = rawDescription as string
+  const description = rawDescription
   if (description.length > MAX_DESCRIPTION) fail(400, `描述超过 ${MAX_DESCRIPTION} 字上限`)
 }
 
@@ -331,18 +331,21 @@ export const toolRoutes: Record<string, (ctx: Ctx) => unknown> = {
     const toolType = body?.tool_type ?? 'CUSTOM'
     if (toolType === 'OFFICIAL' && !isAdmin()) fail(403, '仅平台管理员可创建官方工具')
     if (toolType !== 'OFFICIAL' && toolType !== 'CUSTOM') fail(400, '工具类型非法')
-    checkName(body?.tool_name)
-    checkDescription(body?.description)
+    const toolName = body?.tool_name
+    checkName(toolName)
+    const description = body?.description
+    checkDescription(description)
     const schema = checkSchema(body?.input_schema)
-    checkHandler(body?.handler_code)
+    const handlerCode = body?.handler_code
+    checkHandler(handlerCode)
     const tool: MockTool = {
       id: S.nextId(),
-      tool_name: body.tool_name,
+      tool_name: toolName,
       tool_type: toolType,
-      category: String(body?.category ?? '').slice(0, MAX_CATEGORY),
-      description: body.description,
-      input_schema: schema as Record<string, unknown>,
-      handler_code: body.handler_code,
+      category: formatText(body?.category ?? '', '').slice(0, MAX_CATEGORY),
+      description,
+      input_schema: schema,
+      handler_code: handlerCode,
       author: currentUser().id,
       is_verified: false,
       is_active: false,
@@ -360,20 +363,36 @@ export const toolRoutes: Record<string, (ctx: Ctx) => unknown> = {
     const tool = toolById(Number(params[0]))
     if (!visibleTo(tool) || !canManage(tool)) fail(403, '仅工具作者或平台管理员可操作')
     const expected = body?.expected_version
-    if (expected == null || !Number.isInteger(expected)) fail(400, 'expected_version 必填且为整数')
+    if (typeof expected !== 'number' || !Number.isInteger(expected)) fail(400, 'expected_version 必填且为整数')
     if (expected !== tool.version) fail(409, `版本冲突：期望 ${expected}，当前 ${tool.version}`)
     const fields = ['tool_name', 'category', 'description', 'input_schema', 'handler_code'].filter((key) => key in (body ?? {}))
     if (!fields.length) fail(400, '无可更新字段')
-    if ('tool_name' in body) checkName(body.tool_name, tool.id)
-    if ('description' in body) checkDescription(body.description)
+    let nextName = tool.tool_name
+    if ('tool_name' in body) {
+      const candidate = body.tool_name
+      checkName(candidate, tool.id)
+      nextName = candidate
+    }
+    let nextDescription = tool.description
+    if ('description' in body) {
+      const candidate = body.description
+      checkDescription(candidate)
+      nextDescription = candidate
+    }
+    // 校验顺序与旧 mock 一致：tool_name → description → input_schema → handler_code
     const schema = 'input_schema' in body ? checkSchema(body.input_schema) : tool.input_schema
-    if ('handler_code' in body) checkHandler(body.handler_code)
+    let nextHandler = tool.handler_code
+    if ('handler_code' in body) {
+      const candidate = body.handler_code
+      checkHandler(candidate)
+      nextHandler = candidate
+    }
     Object.assign(tool, {
-      tool_name: 'tool_name' in body ? body.tool_name : tool.tool_name,
-      category: 'category' in body ? String(body.category ?? '').slice(0, MAX_CATEGORY) : tool.category,
-      description: 'description' in body ? body.description : tool.description,
+      tool_name: nextName,
+      category: 'category' in body ? formatText(body.category ?? '', '').slice(0, MAX_CATEGORY) : tool.category,
+      description: nextDescription,
       input_schema: schema,
-      handler_code: 'handler_code' in body ? body.handler_code : tool.handler_code,
+      handler_code: nextHandler,
       version: tool.version + 1,
       updated_at: S.nowIso(),
     })
@@ -485,8 +504,8 @@ export const toolRoutes: Record<string, (ctx: Ctx) => unknown> = {
 
   'GET /assistant/tools/marketplace/': ({ query }) => {
     if (!enabled()) return { tools: [], enabled: false }
-    const category = String(query.category ?? '').trim()
-    const q = String(query.q ?? '').trim().toLowerCase()
+    const category = formatText(query.category ?? '', '').trim()
+    const q = formatText(query.q ?? '', '').trim().toLowerCase()
     const rows = tools
       .filter((tool) => tool.tool_type === 'OFFICIAL' && tool.is_verified)
       .filter((tool) => !category || tool.category === category)

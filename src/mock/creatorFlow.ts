@@ -18,7 +18,7 @@ import type {
   ScriptScene,
 } from '@/types/creatorFlow'
 import type { Asset, Character, Episode, Play, Shot, TaskRecord } from '@/types/models'
-import { state as S } from './adapter'
+import { state as S, type MockCtx } from './adapter'
 import { billingReject, sessionUser } from './billing'
 import { voiceProfiles } from './seed'
 import { mockNow } from './deterministic'
@@ -1238,7 +1238,7 @@ function handleSaveDraft(play: Play, ep: Episode, body: Record<string, unknown>)
 }
 
 // ─── 路由 ─────────────────────────────────────────────────────────────────
-export const flowRoutes: Record<string, (ctx: { params: string[]; body: any; query: Record<string, any> }) => unknown> = {
+export const flowRoutes: Record<string, (ctx: MockCtx) => unknown> = {
   'GET /plays/(\\d+)/flow/': ({ params, query }) => {
     const { play, episode } = readContext(params, query)
     return buildFlow(play, episode)

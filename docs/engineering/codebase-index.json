@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-23T12:50:50.778Z",
+  "generatedAt": "2026-12-24T04:45:18.333Z",
   "root": ".",
   "scope": "前端源码结构；不是后端 API 契约或测试通过证明",
   "entry": "src/main.tsx",
@@ -5889,20 +5889,36 @@
       "endpoints": []
     },
     "src/mock/adapter.ts": {
-      "lines": 296,
-      "sha256": "ce611999ff3f5fb5aeb0b9cc9d576cef2e8bcad8694520ea00134600807b8906",
+      "lines": 322,
+      "sha256": "1057fd48bcc3d41d6f68b8edf697760c237d8e5c2eb8e4befa674afe9c270a7b",
       "exports": [
         {
+          "name": "MockBody",
+          "line": 8
+        },
+        {
+          "name": "MockQuery",
+          "line": 9
+        },
+        {
+          "name": "MockCtx",
+          "line": 10
+        },
+        {
+          "name": "isRecord",
+          "line": 11
+        },
+        {
           "name": "mockResponse",
-          "line": 254
+          "line": 276
         },
         {
           "name": "state",
-          "line": 261
+          "line": 283
         },
         {
           "name": "mockAdapter",
-          "line": 263
+          "line": 285
         }
       ],
       "imports": [
@@ -5929,7 +5945,7 @@
         {
           "specifier": "./routes",
           "resolved": "src/mock/routes.ts",
-          "line": 266
+          "line": 288
         }
       ],
       "dependencies": [
@@ -5957,12 +5973,12 @@
       "endpoints": []
     },
     "src/mock/assetLibrary.ts": {
-      "lines": 191,
-      "sha256": "6b6256235bfed3e370313f8461d08a3a446ad75ff5d373059a996f313c11efa6",
+      "lines": 198,
+      "sha256": "41bdd5f313cbf7779ada73f51864477f3248af3e71a32bfc892fad3da3ec94bb",
       "exports": [
         {
           "name": "assetLibraryRoutes",
-          "line": 134
+          "line": 141
         }
       ],
       "imports": [
@@ -6007,12 +6023,12 @@
       "endpoints": []
     },
     "src/mock/assistant.ts": {
-      "lines": 1575,
-      "sha256": "5a2903bc9e9e85d146e506daadcc856b074a87afb94740922963483a149c3b61",
+      "lines": 1586,
+      "sha256": "5cfc957a807ac66bc2d753132be82fb9eb3d80d1dd54837260017a3952827048",
       "exports": [
         {
           "name": "assistantRoutes",
-          "line": 1147
+          "line": 1150
         }
       ],
       "imports": [
@@ -6027,19 +6043,24 @@
           "line": 7
         },
         {
+          "specifier": "@/utils/text",
+          "resolved": "src/utils/text.ts",
+          "line": 8
+        },
+        {
           "specifier": "./adapter",
           "resolved": "src/mock/adapter.ts",
-          "line": 8
+          "line": 9
         },
         {
           "specifier": "./billing",
           "resolved": "src/mock/billing.ts",
-          "line": 9
+          "line": 10
         },
         {
           "specifier": "./deterministic",
           "resolved": "src/mock/deterministic.ts",
-          "line": 10
+          "line": 11
         }
       ],
       "dependencies": [
@@ -6047,7 +6068,8 @@
         "src/mock/billing.ts",
         "src/mock/deterministic.ts",
         "src/types/assistant.ts",
-        "src/types/models.ts"
+        "src/types/models.ts",
+        "src/utils/text.ts"
       ],
       "unresolvedImports": [],
       "externalDependencies": [],
@@ -6057,8 +6079,8 @@
       "endpoints": []
     },
     "src/mock/billing.ts": {
-      "lines": 258,
-      "sha256": "64534e1c0c8d72cecdcecd0abd67d5b2d6ec84f17323fd5815967ab1862c2242",
+      "lines": 264,
+      "sha256": "4d6f01fbc22ed1e27e2f832d6ad65d796775ec785e85a4b1241457452755ab2d",
       "exports": [
         {
           "name": "MOCK_ESTIMATE_POINTS",
@@ -6124,7 +6146,7 @@
     },
     "src/mock/creatorFlow.ts": {
       "lines": 1266,
-      "sha256": "f2278b053ce1c2b926e5272e165b6c3eb8a6370df6912143fdba08b7cb92ad67",
+      "sha256": "34d98953aa11c0536456d4c8b1a4a8b61a09cf5a00087f1698e2202bc64c4494",
       "exports": [
         {
           "name": "FlowScenario",
@@ -6195,12 +6217,12 @@
       "endpoints": []
     },
     "src/mock/credentials.ts": {
-      "lines": 127,
-      "sha256": "6df8bd91ca77533e8f10c15ebcff36a175d37769c7d6e74de302fe2ac728028b",
+      "lines": 133,
+      "sha256": "3a08e1a3378bd32f02824f406af3fa5e730cf4ce15d5456470465d5e71960255",
       "exports": [
         {
           "name": "credentialRoutes",
-          "line": 50
+          "line": 53
         }
       ],
       "imports": [
@@ -6210,26 +6232,32 @@
           "line": 3
         },
         {
+          "specifier": "@/utils/text",
+          "resolved": "src/utils/text.ts",
+          "line": 4
+        },
+        {
           "specifier": "./adapter",
           "resolved": "src/mock/adapter.ts",
-          "line": 4
+          "line": 5
         },
         {
           "specifier": "./billing",
           "resolved": "src/mock/billing.ts",
-          "line": 5
+          "line": 6
         },
         {
           "specifier": "./seed",
           "resolved": "src/mock/seed.ts",
-          "line": 6
+          "line": 7
         }
       ],
       "dependencies": [
         "src/mock/adapter.ts",
         "src/mock/billing.ts",
         "src/mock/seed.ts",
-        "src/types/models.ts"
+        "src/types/models.ts",
+        "src/utils/text.ts"
       ],
       "unresolvedImports": [],
       "externalDependencies": [],
@@ -6279,8 +6307,8 @@
       "endpoints": []
     },
     "src/mock/distribution.ts": {
-      "lines": 181,
-      "sha256": "c85a0e646474256ac189512fe2e6ba8c44c9cb9b6e9987f24dad29ac10f38346",
+      "lines": 191,
+      "sha256": "8428a04ab99d16d34b5d48dfb6a6c655ca305fe006a9a6dfbeb5f73e391babc7",
       "exports": [
         {
           "name": "distributionRoutes",
@@ -6323,12 +6351,12 @@
       "endpoints": []
     },
     "src/mock/learning.ts": {
-      "lines": 666,
-      "sha256": "c167d4419e4db63aa4b18880e37f18f0c0bd9bc9b234df12632fe0f47b1ca109",
+      "lines": 672,
+      "sha256": "74810e4e2b2daf78e0c1a227f9accf64853d1aafec36206d8317b885277e5a70",
       "exports": [
         {
           "name": "learningRoutes",
-          "line": 465
+          "line": 470
         }
       ],
       "imports": [
@@ -6385,12 +6413,12 @@
       "endpoints": []
     },
     "src/mock/routes.ts": {
-      "lines": 1590,
-      "sha256": "186e69324c5799fdb11efa78b628ff112ca43c245be107b8a777d5bc89fb9b12",
+      "lines": 1651,
+      "sha256": "5bc3889570226540b6d1280fef48b9fd00c67a30ddee6a7f85fdabbb586c6c38",
       "exports": [
         {
           "name": "routes",
-          "line": 404
+          "line": 423
         }
       ],
       "imports": [
@@ -6400,59 +6428,64 @@
           "line": 2
         },
         {
+          "specifier": "@/utils/text",
+          "resolved": "src/utils/text.ts",
+          "line": 6
+        },
+        {
           "specifier": "./adapter",
           "resolved": "src/mock/adapter.ts",
-          "line": 3
+          "line": 7
         },
         {
           "specifier": "./assetLibrary",
           "resolved": "src/mock/assetLibrary.ts",
-          "line": 4
+          "line": 8
         },
         {
           "specifier": "./assistant",
           "resolved": "src/mock/assistant.ts",
-          "line": 5
+          "line": 9
         },
         {
           "specifier": "./billing",
           "resolved": "src/mock/billing.ts",
-          "line": 6
+          "line": 10
         },
         {
           "specifier": "./credentials",
           "resolved": "src/mock/credentials.ts",
-          "line": 7
+          "line": 11
         },
         {
           "specifier": "./distribution",
           "resolved": "src/mock/distribution.ts",
-          "line": 8
+          "line": 12
         },
         {
           "specifier": "./learning",
           "resolved": "src/mock/learning.ts",
-          "line": 9
+          "line": 13
         },
         {
           "specifier": "./tools",
           "resolved": "src/mock/tools.ts",
-          "line": 10
+          "line": 14
         },
         {
           "specifier": "./creatorFlow",
           "resolved": "src/mock/creatorFlow.ts",
-          "line": 11
+          "line": 15
         },
         {
           "specifier": "./seed",
           "resolved": "src/mock/seed.ts",
-          "line": 12
+          "line": 16
         },
         {
           "specifier": "./deterministic",
           "resolved": "src/mock/deterministic.ts",
-          "line": 13
+          "line": 17
         }
       ],
       "dependencies": [
@@ -6467,7 +6500,8 @@
         "src/mock/learning.ts",
         "src/mock/seed.ts",
         "src/mock/tools.ts",
-        "src/types/models.ts"
+        "src/types/models.ts",
+        "src/utils/text.ts"
       ],
       "unresolvedImports": [],
       "externalDependencies": [],
@@ -6565,8 +6599,8 @@
       "endpoints": []
     },
     "src/mock/tools.ts": {
-      "lines": 562,
-      "sha256": "15c552b80cb3ca2e58d3145a5423cc7438bbde65d382a187a9d34e367a770ee6",
+      "lines": 581,
+      "sha256": "aa9c80e17d7ca053a2de9ea1845070da3783a848c967ef85a0da970db95fd4ea",
       "exports": [
         {
           "name": "toolRoutes",
@@ -16102,7 +16136,10 @@
         "src/components/assistant/labels.ts",
         "src/components/creator-flow/CreatorFlowPanel.tsx",
         "src/mock/assetLibrary.ts",
+        "src/mock/assistant.ts",
+        "src/mock/credentials.ts",
         "src/mock/learning.ts",
+        "src/mock/routes.ts",
         "src/mock/tools.ts",
         "src/pages/admin/assets/AssetLibraryPage.tsx",
         "src/pages/admin/assets/VoiceCard.tsx",
