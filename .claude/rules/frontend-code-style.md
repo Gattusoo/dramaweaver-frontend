@@ -31,7 +31,7 @@ paths:
 
 ## 导出与命名
 
-- 导出沿用所在文件现状：页面组件多用默认导出，子组件、工具函数、API、类型多用具名导出；不为了统一而迁移存量导出。新增组件文件只导出一个组件（`only-export-components` warn，关注 Fast Refresh）；新增代码不要建 barrel 文件。
+- 导出沿用所在文件现状：页面组件多用默认导出，子组件、工具函数、API、类型多用具名导出；不为了统一而迁移存量导出。新增组件文件只导出一个组件；组件文件只导出组件（允许导出类型/接口，`only-export-components` error，关注 Fast Refresh），共享常量/函数拆到同目录非组件模块（`.ts` 或只导出非组件的模块），不得把组件文件当工具模块；入口/路由文件需要导出组件（如 `AppRouter`）而不是路由表实例；新增代码不要建 barrel 文件。
 - 组件/页面文件 PascalCase（`.tsx`）；hook `useXxx.ts`；工具/类型/API 文件 camelCase；类型/接口 PascalCase；常量 UPPER_SNAKE_CASE；布尔值用 `is/has/can/should` 前缀。
 - 导入顺序：第三方包 → `@/` 别名 → 同目录相对路径；类型用 `import type`（`verbatimModuleSyntax`）。
 - 跨目录优先 `@/` 别名；依赖方向 `types ← api ← mock ← 页面/组件`。`npm run gate` 的 import 分层检查覆盖 `src/types|api|mock|pages|components`（存量白名单见 `scripts/quality_gate.mjs`）；`hooks/stores/utils/layouts` 目前不在扫描范围，仍按同一方向遵守。

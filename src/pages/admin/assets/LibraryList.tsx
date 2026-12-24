@@ -3,7 +3,8 @@ import { Button, Space, Table, Tag } from 'antd'
 import dayjs from 'dayjs'
 import type { LibraryAsset } from '@/types/models'
 import { formatDuration } from '@/utils/labels'
-import { LibraryCover, LicenseTag, typeLabelOf, typeMetaOf, VisibilityTag, type LibraryCardProps } from './LibraryCard'
+import { LibraryCover, LicenseTag, VisibilityTag, type LibraryCardProps } from './LibraryCard'
+import { typeLabelOf, typeMetaOf } from './libraryMeta'
 
 type Handlers = Omit<LibraryCardProps, 'asset' | 'editable'>
 

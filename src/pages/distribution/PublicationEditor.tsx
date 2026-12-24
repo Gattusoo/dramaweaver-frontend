@@ -5,25 +5,12 @@ import { getErrorMessage } from '@/api/client'
 import { publicationApi, subtitleApi } from '@/api/distribution'
 import { useRequest } from '@/hooks/useRequest'
 import { useAuthStore } from '@/stores/authStore'
-import type { Publication, PublicationPayload, PublicationStatus, PublicationSyncPayload, SyncStatus } from '@/types/distribution'
+import type { Publication, PublicationPayload, PublicationSyncPayload, SyncStatus } from '@/types/distribution'
 import type { DistributionChannel, Play, User } from '@/types/models'
 import { isHttpUrl, safeMediaUrl } from '@/utils/media'
 import { PUBLICATION_STATUS_META, SUBTITLE_STATUS_LABELS, SYNC_STATUS_LABELS } from '@/utils/statusMap'
 import { canManagePlay } from '@/utils/permissions'
-
-const SYNC_TARGETS: Record<PublicationStatus, SyncStatus[]> = {
-  PENDING: ['uploading'],
-  REJECTED: ['uploading'],
-  UPLOADING: ['reviewing'],
-  REVIEWING: ['published', 'rejected'],
-  PUBLISHED: [],
-  FAILED: [],
-}
-
-
-export function publicationSyncTargets(publication: Publication): SyncStatus[] {
-  return SYNC_TARGETS[publication.status] ?? []
-}
+import { publicationSyncTargets } from './publicationSync'
 
 function uploadReady(publication: Publication) {
   return ['ready', 'not_needed'].includes(publication.rendition?.status ?? '') && !!safeMediaUrl(publication.rendition?.url)

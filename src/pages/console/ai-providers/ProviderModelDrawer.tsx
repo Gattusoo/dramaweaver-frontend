@@ -10,7 +10,7 @@ import type { AIModel, AIProvider, ProviderType } from '@/types/models'
 import { PROVIDER_TYPE_LABEL } from '@/utils/labels'
 import { modelBadges } from '@/utils/modelBadges'
 import { firstGrapheme, formatText } from '@/utils/text'
-import { normalizeProtocol, protocolSupportsType } from './ProviderFormModal'
+import { importProtocolFor, normalizeProtocol } from './protocols'
 
 export interface ProviderModelDrawerProps {
   provider: AIProvider
@@ -31,18 +31,6 @@ const TYPE_FILTER_OPTIONS = [{ value: 'ALL', label: '全部' }, ...TYPE_OPTIONS]
 
 /** unknown 类型占位：不默认 LLM；用户显式选择后才可添加（design D2 Q8）。 */
 const PLACEHOLDER = '请选择类型'
-
-/** 导入时必须显式带 api_protocol：后端用 explicit || provider 默认协议做能力族校验。
- *  五类协议模型（2026-12-07 后端）：openai_compat 覆盖 LLM/IMAGE/TTS/VIDEO，用户改类型后的通用兜底；
- *  其余协议按其 types 只服务单一能力。 */
-export function importProtocolFor(provider: AIProvider, model: ProviderModelOption, type: ProviderType): string {
-  if (model.suggested_model_type === type && model.suggested_protocol) return model.suggested_protocol
-  const providerProtocol = normalizeProtocol(provider.api_protocol ?? provider.adapter_type)
-  // 历史脏数据可能让 provider 默认协议不支持当前能力（如 LLM provider 存了 bfl_async），
-  // 此时必须回退 openai_compat，否则逐行/全部添加会被后端判 protocol_capability_mismatch。
-  if (provider.provider_type === type && providerProtocol && protocolSupportsType(providerProtocol, type)) return providerProtocol
-  return 'openai_compat'
-}
 
 type ParameterField = { type?: string; default?: unknown; values?: unknown[] }
 

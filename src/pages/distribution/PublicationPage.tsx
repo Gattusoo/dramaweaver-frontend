@@ -17,7 +17,8 @@ import { formatDateTime } from '@/utils/labels'
 import { safeMediaUrl } from '@/utils/media'
 import { canManagePlay } from '@/utils/permissions'
 import { PUBLICATION_STATUS_META, RENDITION_STATUS_META } from '@/utils/statusMap'
-import { PublicationEditor, PublicationSyncModal, publicationSyncTargets } from './PublicationEditor'
+import { PublicationEditor, PublicationSyncModal } from './PublicationEditor'
+import { publicationSyncTargets } from './publicationSync'
 import './distribution.css'
 
 

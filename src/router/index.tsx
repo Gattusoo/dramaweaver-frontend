@@ -1,5 +1,5 @@
 import { lazy } from 'react'
-import { createBrowserRouter, Navigate, useParams } from 'react-router-dom'
+import { createBrowserRouter, Navigate, RouterProvider, useParams } from 'react-router-dom'
 import MainLayout from '@/layouts/MainLayout'
 import ProtectedRoute from './ProtectedRoute'
 
@@ -54,7 +54,7 @@ const Settings = lazy(() => import('@/pages/settings/SettingsPage'))
 const Credentials = lazy(() => import('@/pages/settings/CredentialsPage'))
 const ComponentsPreview = lazy(() => import('@/pages/dev/ComponentsPreviewPage'))
 
-export const router = createBrowserRouter([
+const router = createBrowserRouter([
   {
     element: <ProtectedRoute />,
     children: [
@@ -110,3 +110,8 @@ export const router = createBrowserRouter([
     ],
   },
 ])
+
+/** 路由入口：仅导出组件以满足 Fast Refresh；路由表本身保持模块私有。 */
+export function AppRouter() {
+  return <RouterProvider router={router} />
+}

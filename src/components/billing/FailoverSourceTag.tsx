@@ -11,7 +11,7 @@ import type { AIProvider, FailoverNodePricing, ProviderSource } from '@/types/mo
  * `visibility` 推导 source，`price_points` 一律按「未提供」展示——不得猜 0 或假装已确认扣费。
  * 后端把这两个字段接到消费端点后，用 `pricing` 覆盖推导结果即可（与凭证变更共用）。
  */
-export function sourceOfProvider(provider?: Pick<AIProvider, 'visibility'> | null): ProviderSource | undefined {
+function sourceOfProvider(provider?: Pick<AIProvider, 'visibility'> | null): ProviderSource | undefined {
   if (provider?.visibility === 'platform') return 'platform'
   if (provider?.visibility === 'custom') return 'credential'
   return undefined

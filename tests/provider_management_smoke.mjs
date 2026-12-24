@@ -512,7 +512,7 @@ try {
     (protocolValueText.match(/填 access_key[\s\S]{0,50}/) ?? [''])[0].replace(/\n/g, ' '))
   // 类级回归：本地 alias 映射必须与后端 protocols.py PROTOCOL_ALIASES 一致（含 custom 系列历史别名）
   const aliasMap = await page.evaluate(async () => {
-    const { normalizeProtocol } = await import('/src/pages/console/ai-providers/ProviderFormModal.tsx')
+    const { normalizeProtocol } = await import('/src/pages/console/ai-providers/protocols.ts')
     const keys = ['openai', 'deepseek', 'gemini', 'siliconflow', 'kling', 'hailuo', 'flux', 'sd_comfyui', 'custom_openai', 'custom_openai_image', 'custom_openai_tts']
     return Object.fromEntries(keys.map((k) => [k, normalizeProtocol(k)]))
   })
@@ -527,7 +527,7 @@ try {
   // 类级回归：历史脏数据（LLM provider 存了仅 IMAGE 的协议）导入时必须回退 openai_compat，
   // 不能把不匹配的 provider 默认协议原样提交（否则后端 protocol_capability_mismatch 400）。
   const dirtyFallback = await page.evaluate(async () => {
-    const { importProtocolFor } = await import('/src/pages/console/ai-providers/ProviderModelDrawer.tsx')
+    const { importProtocolFor } = await import('/src/pages/console/ai-providers/protocols.ts')
     return importProtocolFor(
       { provider_type: 'LLM', api_protocol: 'bfl_async' },
       { model_name: 'dirty-model', suggested_model_type: 'LLM', suggested_protocol: null },

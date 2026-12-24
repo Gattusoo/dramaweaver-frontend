@@ -3,7 +3,7 @@ import { Button, Select, Space, Tooltip } from 'antd'
 import { useState } from 'react'
 import { FailoverSourceTag } from '@/components/billing/FailoverSourceTag'
 import type { AIModel, AIProvider, ProviderType } from '@/types/models'
-import { modelLabel } from './ModelSelector'
+import { modelLabel } from './modelLabel'
 
 export interface FailoverChainProps {
   models: AIModel[]

@@ -5,7 +5,8 @@ import { ImageViewer } from '@/components/asset/ImageViewer'
 import type { LibraryAsset } from '@/types/models'
 import { isAudioAssetType, isImageAssetType, isPublicBgm, missingBgmLicenseFields } from '@/utils/library'
 import { formatDateTime, formatDuration } from '@/utils/labels'
-import { LibraryCover, typeLabelOf, typeMetaOf } from './LibraryCard'
+import { LibraryCover } from './LibraryCard'
+import { typeLabelOf, typeMetaOf } from './libraryMeta'
 
 export interface LibraryDrawerProps {
   asset: LibraryAsset | null

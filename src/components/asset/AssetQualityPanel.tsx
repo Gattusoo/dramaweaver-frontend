@@ -3,7 +3,7 @@ import { Button, Tag } from 'antd'
 import type { AssetQuality } from '@/types/assetOptimization'
 
 /** 后端 suggestions 既可能是 {suggestions, prompt_patch}，也可能直接是字符串数组 */
-export function qualitySuggestions(q: AssetQuality): string[] {
+function qualitySuggestions(q: AssetQuality): string[] {
   const s = q.suggestions
   if (Array.isArray(s)) return s.filter(Boolean)
   return (s?.suggestions ?? []).filter(Boolean)

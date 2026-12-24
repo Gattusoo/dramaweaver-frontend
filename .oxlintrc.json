@@ -9,7 +9,7 @@
     "react/exhaustive-deps": "error",
     "react/set-state-in-effect": "error",
     "react/refs": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }],
+    "react/only-export-components": ["error", { "allowConstantExport": true }],
     "typescript/no-floating-promises": "error",
     "typescript/no-misused-promises": "error",
     "typescript/switch-exhaustiveness-check": "error",
