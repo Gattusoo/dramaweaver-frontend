@@ -15,6 +15,7 @@
  * - 归档 gate：未完成任务、complete 未归档、未完成真实联调项可见
  * - 令牌 gate：--sp-* / --sk-* / --lp-* / tokens.ts 不一致时告警
  * - 色值 gate：统计 src/** 中绕过 token 的原始十六进制与 rgba
+ * - 静态品牌资产 gate：index.html theme-color 与 public 下 SVG 仅用核心调色板、无渐变滤镜
  * - 文档 gate：相对链接存在性、PROGRESS.md 快照预算
  * - 运行时 gate：类型检查、lint、build、代码索引回归、openspec validate
  */
@@ -385,6 +386,122 @@ function checkRawColors() {
 }
 
 const normHex = (value) => value?.replace(/^#/, '').toLowerCase() ?? null
+
+/** 静态入口与 public SVG 的色值必须来自核心调色板，theme-color 与背景令牌同步，禁止渐变/滤镜 */
+function checkStaticBrandAssets() {
+  const issuesBefore = problems.length
+  const indexText = stripComments(readFileSync(join(ROOT, 'index.html'), 'utf8'))
+  const indexCss = readFileSync(join(ROOT, 'src', 'index.css'), 'utf8')
+  const tokensText = readFileSync(join(ROOT, 'src', 'theme', 'tokens.ts'), 'utf8')
+  const bg = readVar(indexCss, '--sp-color-bg')
+  const tsBg = readTsColor(tokensText, 'background')
+
+  const themeTags = [...indexText.matchAll(/<meta\b[^>]*>/gi)]
+    .map((m) => m[0])
+    .filter((tag) => /\bname\s*=\s*["']theme-color["']/i.test(tag))
+  if (!themeTags.length) {
+    addProblem('index.html 缺少 meta[name="theme-color"]')
+  }
+  for (const tag of themeTags) {
+    const content = /\bcontent\s*=\s*["']([^"']*)["']/i.exec(tag)?.[1] ?? ''
+    const hex = /^#[0-9a-fA-F]{6}$/.test(content) ? normHex(content) : null
+    if (!hex) {
+      addProblem(`index.html theme-color 必须为 6 位 hex，实际 content="${content}"`)
+    } else if (!bg || hex !== bg || (tsBg && hex !== tsBg)) {
+      addProblem(
+        `index.html theme-color 与背景令牌不一致：theme-color=#${hex} / --sp-color-bg=#${bg ?? '?'} / tokens.background=#${tsBg ?? '?'}`,
+      )
+    }
+  }
+
+  const palette = new Set(['ffffff'])
+  for (const key of [
+    'primary',
+    'primaryHover',
+    'accent',
+    'background',
+    'card',
+    'elevated',
+    'foreground',
+    'muted',
+    'mutedForeground',
+    'border',
+  ]) {
+    const value = readTsColor(tokensText, key)
+    if (value) palette.add(value)
+  }
+
+  const colorFnRe =
+    /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix|device-cmyk|light-dark)\s*\(/gi
+  const namedValueRe =
+    /\b(?:fill|stroke|stop-color|flood-color|lighting-color|color|background|background-color|border-color)\s*[:=]\s*["']?([a-zA-Z][a-zA-Z-]*)\b/gi
+  const namedColors = new Set(
+    (
+      'aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown ' +
+      'burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan ' +
+      'darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid ' +
+      'darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet ' +
+      'deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ' +
+      'ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki ' +
+      'lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow ' +
+      'lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray ' +
+      'lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine ' +
+      'mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise ' +
+      'mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab ' +
+      'orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru ' +
+      'pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown ' +
+      'seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan ' +
+      'teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen'
+    ).split(' '),
+  )
+  const featureRules = [
+    [/<(?:[a-zA-Z][\w-]*:)?(?:linear|radial|conic)Gradient\b/i, 'SVG 渐变'],
+    [/\b(?:repeating-)?(?:linear|radial|conic)-gradient\s*\(/i, 'CSS 渐变'],
+    [/<filter\b|\bfilter\s*[:=]/i, '滤镜'],
+    [/color\s*\(\s*display-p3/i, 'display-p3'],
+  ]
+  const assetFiles = [join(ROOT, 'index.html'), ...walkFiles(join(ROOT, 'public'), ['.svg'])]
+  const colorOffenders = []
+  const featureOffenders = []
+  for (const file of assetFiles) {
+    const rel = relative(ROOT, file).replace(/\\/g, '/')
+    const text = stripComments(readFileSync(file, 'utf8'))
+    const hexes =
+      text.match(/#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b/g) ?? []
+    const badHexes = []
+    for (const raw of hexes) {
+      if (raw.length === 7) {
+        const normalized = normHex(raw)
+        if (!normalized || !palette.has(normalized)) badHexes.push(raw.toLowerCase())
+      } else {
+        badHexes.push(raw.toLowerCase()) // 仅允许 6 位核心调色板 hex；3/4/8 位视为非法
+      }
+    }
+    const colorFns = [...new Set((text.match(colorFnRe) ?? []).map((s) => s.replace(/\s+/g, '').toLowerCase()))]
+    const named = [
+      ...new Set(
+        [...text.matchAll(namedValueRe)]
+          .map((m) => m[1].toLowerCase())
+          .filter((value) => namedColors.has(value)),
+      ),
+    ]
+    const badColors = [...new Set([...badHexes, ...colorFns, ...named])]
+    if (badColors.length) colorOffenders.push(`${rel}(${badColors.join('、')})`)
+    const badFeatures = featureRules.filter(([re]) => re.test(text)).map(([, label]) => label)
+    if (badFeatures.length) featureOffenders.push(`${rel}(${badFeatures.join('、')})`)
+  }
+  if (colorOffenders.length) {
+    addProblem('静态品牌资产含非法色值（仅允许核心调色板 6 位 hex）：' + colorOffenders.join('；'))
+  }
+  if (featureOffenders.length) {
+    addProblem('静态品牌资产含禁用特性（渐变 / 滤镜 / display-p3）：' + featureOffenders.join('；'))
+  }
+
+  if (!existsSync(join(ROOT, 'public', 'favicon.svg'))) addProblem('缺少 public/favicon.svg')
+  if (problems.length === issuesBefore) {
+    addNote('静态品牌资产：theme-color 与 --sp-color-bg 一致，静态 SVG 仅用核心调色板 6 位 hex 且无渐变/滤镜')
+  }
+}
 
 function readVar(text, name) {
   const re = new RegExp(`${name}\\s*:\\s*#?([0-9a-fA-F]{6})`)
@@ -919,6 +1036,7 @@ function main() {
   const completeNotArchived = checkCompleteNotArchived(changes, archiveInfo.archivedCount)
   checkGitignore()
   const colorInfo = checkRawColors()
+  checkStaticBrandAssets()
   const tokenMismatches = checkTokenSync()
   const docInfo = checkDocLinks()
   const progressInfo = checkProgressBudget()
