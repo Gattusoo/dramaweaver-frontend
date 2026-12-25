@@ -1,6 +1,7 @@
 import { lazy } from 'react'
 import { createBrowserRouter, Navigate, RouterProvider, useParams } from 'react-router-dom'
 import MainLayout from '@/layouts/MainLayout'
+import { useAuthStore } from '@/stores/authStore'
 import ProtectedRoute from './ProtectedRoute'
 
 /** 根路径：无论登录与否都进创作工作台（未登录可浏览，受限操作按需弹登录）。 */
@@ -14,6 +15,20 @@ function PlayEditRedirect() {
   return <Navigate to={`/plays/${id}`} replace />
 }
 
+/** /ai-providers 角色分流：管理员进管理 hub，普通用户/访客进设置 hub（访客由 hub 给登录提示，不发供应商请求） */
+function AIProvidersRedirect() {
+  const user = useAuthStore((s) => s.user)
+  const token = useAuthStore((s) => s.token)
+  if (token && user?.is_platform_admin) return <Navigate to="/admin?tab=ai-providers" replace />
+  return <Navigate to="/settings?tab=providers" replace />
+}
+
+/** /dashboard/:view 旧链接 → 管理 hub 看板视图 */
+function DashboardRedirect() {
+  const { view } = useParams()
+  return <Navigate to={`/admin?tab=dashboard&view=${view ?? 'provider'}`} replace />
+}
+
 // 按路由拆分代码
 const NotFound = lazy(() => import('@/pages/NotFoundPage'))
 
@@ -21,37 +36,16 @@ const CreateHome = lazy(() => import('@/pages/create/CreateHomePage'))
 const PlayList = lazy(() => import('@/pages/admin/plays/PlayListPage'))
 const PlayDetail = lazy(() => import('@/pages/admin/plays/PlayDetailPage'))
 const EpisodeEditor = lazy(() => import('@/pages/admin/episodes/EpisodeEditorPage'))
-const AssetLibrary = lazy(() => import('@/pages/admin/assets/AssetLibraryPage'))
-const VoiceProfiles = lazy(() => import('@/pages/admin/assets/VoiceProfilePage'))
 const PlayAccess = lazy(() => import('@/pages/admin/plays/PlayAccessPage'))
-const AdminReview = lazy(() => import('@/pages/admin/plays/AdminReviewPage'))
-const AdminWallets = lazy(() => import('@/pages/admin/wallets/AdminWalletsPage'))
-const Wallet = lazy(() => import('@/pages/wallet/WalletPage'))
 const Subtitles = lazy(() => import('@/pages/distribution/SubtitlePage'))
 const EpisodeOutputs = lazy(() => import('@/pages/distribution/EpisodeOutputsPage'))
 const Publications = lazy(() => import('@/pages/distribution/PublicationPage'))
-const DistributionChannels = lazy(() => import('@/pages/distribution/ChannelPage'))
-
-const AgentConfigList = lazy(() => import('@/pages/console/agent-configs/AgentConfigListPage'))
 const AgentConfigEditor = lazy(() => import('@/pages/console/agent-configs/AgentConfigEditorPage'))
-const Skills = lazy(() => import('@/pages/console/assistant/SkillsPage'))
-const Experiments = lazy(() => import('@/pages/console/assistant/ExperimentsPage'))
-const Evaluation = lazy(() => import('@/pages/console/assistant/EvaluationPage'))
-const Tools = lazy(() => import('@/pages/console/assistant/ToolsPage'))
-const ToolMarketplace = lazy(() => import('@/pages/console/assistant/ToolMarketplacePage'))
-const ToolReview = lazy(() => import('@/pages/console/assistant/ToolReviewPage'))
-const AIProviders = lazy(() => import('@/pages/console/ai-providers/AIProviderPage'))
-const ConsoleIndex = lazy(() => import('@/pages/console/generation/ConsoleIndexPage'))
 const GenerationConsole = lazy(() => import('@/pages/console/generation/GenerationConsolePage'))
 const Studio = lazy(() => import('@/pages/studio/StudioPage'))
-
-const ProviderDashboard = lazy(() => import('@/pages/dashboard/provider/ProviderDashboardPage'))
-const CostDashboard = lazy(() => import('@/pages/dashboard/cost/CostDashboardPage'))
-const ProductionDashboard = lazy(() => import('@/pages/dashboard/production/ProductionDashboardPage'))
-const PublicationDashboard = lazy(() => import('@/pages/dashboard/publication/PublicationDashboardPage'))
-
-const Settings = lazy(() => import('@/pages/settings/SettingsPage'))
-const Credentials = lazy(() => import('@/pages/settings/CredentialsPage'))
+const SettingsHub = lazy(() => import('@/pages/settings/SettingsHubPage'))
+const AdminHub = lazy(() => import('@/pages/admin/AdminHubPage'))
+const AssetsHub = lazy(() => import('@/pages/admin/assets/AssetsHubPage'))
 const ComponentsPreview = lazy(() => import('@/pages/dev/ComponentsPreviewPage'))
 
 const router = createBrowserRouter([
@@ -75,34 +69,33 @@ const router = createBrowserRouter([
           { path: 'plays/:id/episodes/:episodeId/subtitles', element: <Subtitles /> },
           { path: 'plays/:id/episodes/:episodeId/outputs', element: <EpisodeOutputs /> },
           { path: 'publications', element: <Publications /> },
-          { path: 'distribution-channels', element: <DistributionChannels /> },
-          { path: 'asset-library', element: <AssetLibrary /> },
-          { path: 'voice-profiles', element: <VoiceProfiles /> },
+          { path: 'distribution-channels', element: <Navigate to="/admin?tab=channels" replace /> },
+          { path: 'assets', element: <AssetsHub /> },
+          { path: 'asset-library', element: <Navigate to="/assets?tab=public" replace /> },
+          { path: 'voice-profiles', element: <Navigate to="/assets?tab=voices" replace /> },
 
-          { path: 'agent-configs', element: <AgentConfigList /> },
+          { path: 'settings', element: <SettingsHub /> },
+          { path: 'settings/credentials', element: <Navigate to="/settings?tab=providers&sub=credentials" replace /> },
+          { path: 'wallet', element: <Navigate to="/settings?tab=wallet" replace /> },
+          { path: 'agent-configs', element: <Navigate to="/settings?tab=assistant&sub=agent-configs" replace /> },
           { path: 'agent-configs/:id', element: <AgentConfigEditor /> },
-          { path: 'assistant/skills', element: <Skills /> },
-          { path: 'assistant/experiments', element: <Experiments /> },
-          { path: 'assistant/evaluation', element: <Evaluation /> },
-          { path: 'assistant/tools', element: <Tools /> },
-          { path: 'assistant/tools/marketplace', element: <ToolMarketplace /> },
-          { path: 'assistant/tools/reviews', element: <ToolReview /> },
-          { path: 'ai-providers', element: <AIProviders /> },
-          { path: 'admin/review', element: <AdminReview /> },
-          { path: 'admin/wallets', element: <AdminWallets /> },
-          { path: 'wallet', element: <Wallet /> },
-          { path: 'console', element: <ConsoleIndex /> },
+          { path: 'assistant/skills', element: <Navigate to="/settings?tab=assistant&sub=skills" replace /> },
+          { path: 'assistant/experiments', element: <Navigate to="/settings?tab=assistant&sub=experiments" replace /> },
+          { path: 'assistant/evaluation', element: <Navigate to="/settings?tab=assistant&sub=evaluation" replace /> },
+          { path: 'assistant/tools', element: <Navigate to="/settings?tab=tools&sub=mine" replace /> },
+          { path: 'assistant/tools/marketplace', element: <Navigate to="/settings?tab=tools&sub=marketplace" replace /> },
+          { path: 'assistant/tools/reviews', element: <Navigate to="/admin?tab=tool-reviews" replace /> },
+          { path: 'ai-providers', element: <AIProvidersRedirect /> },
+          { path: 'admin', element: <AdminHub /> },
+          { path: 'admin/review', element: <Navigate to="/admin?tab=review" replace /> },
+          { path: 'admin/wallets', element: <Navigate to="/admin?tab=wallets" replace /> },
+          { path: 'console', element: <Navigate to="/plays?view=queue" replace /> },
           { path: 'console/:playId', element: <GenerationConsole /> },
           { path: 'studio/:playId', element: <Studio /> },
 
-          { path: 'dashboard', element: <Navigate to="/dashboard/provider" replace /> },
-          { path: 'dashboard/provider', element: <ProviderDashboard /> },
-          { path: 'dashboard/cost', element: <CostDashboard /> },
-          { path: 'dashboard/production', element: <ProductionDashboard /> },
-          { path: 'dashboard/publication', element: <PublicationDashboard /> },
+          { path: 'dashboard', element: <Navigate to="/admin?tab=dashboard&view=provider" replace /> },
+          { path: 'dashboard/:view', element: <DashboardRedirect /> },
 
-          { path: 'settings', element: <Settings /> },
-          { path: 'settings/credentials', element: <Credentials /> },
           { path: 'dev/components', element: <ComponentsPreview /> },
           { path: '*', element: <NotFound /> },
         ],

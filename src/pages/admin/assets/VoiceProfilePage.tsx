@@ -1,5 +1,5 @@
 import { CloudServerOutlined, ManOutlined, PlusOutlined, SearchOutlined, SoundOutlined, TeamOutlined, WomanOutlined } from '@ant-design/icons'
-import { App, Button, Form, Input, Modal, Segmented, Select, Skeleton } from 'antd'
+import { App, Button, Form, Input, Modal, Segmented, Select, Skeleton, Tag } from 'antd'
 import { useMemo, useState } from 'react'
 import { getErrorMessage } from '@/api/client'
 import { playsApi } from '@/api/plays'
@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { StatCard } from '@/components/ui/StatCard'
 import { useRequest } from '@/hooks/useRequest'
+import { useAuthStore } from '@/stores/authStore'
 import type { Gender, VoiceProfile } from '@/types/models'
 import { GENDER_OPTIONS } from '@/utils/labels'
 import { VoiceCard, type VoiceBinding } from './VoiceCard'
@@ -21,6 +22,8 @@ type Sort = 'new' | 'name' | 'usage'
  */
 export default function VoiceProfilePage() {
   const { message, modal } = App.useApp()
+  const user = useAuthStore((s) => s.user)
+  const isAdmin = Boolean(user?.is_platform_admin)
   const [editing, setEditing] = useState<VoiceProfile | 'new' | null>(null)
   const [saving, setSaving] = useState(false)
   const [q, setQ] = useState('')
@@ -135,9 +138,13 @@ export default function VoiceProfilePage() {
         title="声线管理"
         subtitle="为角色绑定 TTS 声线，生成对白音频时使用"
         extra={
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => openEditor('new')}>
-            新增声线
-          </Button>
+          isAdmin ? (
+            <Button type="primary" icon={<PlusOutlined />} onClick={() => openEditor('new')}>
+              新增声线
+            </Button>
+          ) : (
+            <Tag>只读</Tag>
+          )
         }
       />
 
@@ -219,13 +226,17 @@ export default function VoiceProfilePage() {
           filtering ? (
             <EmptyState title="没有符合条件的声线" description="换个关键词，或清除筛选后再看看" actionText="清除筛选" onAction={resetFilters} />
           ) : (
-            <EmptyState title="还没有声线" description="先在 AI 供应商里接入 TTS 服务，再把供应商侧的声线登记到这里" actionText="新增声线" onAction={() => openEditor('new')} />
+            <EmptyState
+              title="还没有声线"
+              description="先在 AI 供应商里接入 TTS 服务，再把供应商侧的声线登记到这里"
+              {...(isAdmin ? { actionText: '新增声线', onAction: () => openEditor('new') } : {})}
+            />
           )
         ) : (
           <ul className="sp-voice-grid">
             {filtered.map((v) => (
               <li key={v.id}>
-                <VoiceCard voice={v} providerName={providerName(v.provider)} bindings={boundOf(v.id)} onEdit={openEditor} onDelete={remove} onCopy={(text) => { void copy(text) }} />
+                <VoiceCard voice={v} providerName={providerName(v.provider)} bindings={boundOf(v.id)} canManage={isAdmin} onEdit={openEditor} onDelete={remove} onCopy={(text) => { void copy(text) }} />
               </li>
             ))}
           </ul>

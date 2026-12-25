@@ -40,6 +40,10 @@ try {
     localStorage.setItem('shortplay-auth', JSON.stringify({
       state: { token: 'mock-access', user: { id: 1, username: 'admin', role: 'admin' } }, version: 0,
     }))
+    // 挂起首屏 GET /assistant/sessions/，直到首条消息新建会话后才释放，并一次性延迟首条发送响应：
+    // 确定性覆盖「列表迟到抢先选中会话 → pendingResume 错过订阅」竞态（曾随机超时 25s）。
+    localStorage.setItem('sp-mock-hold-sessions', '1')
+    localStorage.setItem('sp-mock-send-delay', '600')
   })
   record('login', true)
 
@@ -48,9 +52,12 @@ try {
   const composer = page.locator('#sp-composer-input')
   await composer.waitFor({ state: 'visible', timeout: 15000 })
   await composer.fill('第 1 集剧本结尾反转再狠一点')
-  // 输入区初挂载时发送按钮可能仍禁用（会话加载中）；等可发送再按 Enter，避免消息被吞
-  await page.locator('button[aria-label="发送"]:not([disabled])').waitFor({ state: 'visible', timeout: 15000 })
-  await composer.press('Enter')
+  // 输入区初挂载时发送按钮可能仍禁用（会话加载中）；等可发送后显式点击发送按钮（不走 Enter，
+  // 避开 Windows IME composition 偶发吞 Enter 的抖动），再确认消息已进消息流。
+  const sendBtn = page.locator('button[aria-label="发送"]:not([disabled])')
+  await sendBtn.waitFor({ state: 'visible', timeout: 15000 })
+  await sendBtn.click()
+  await page.getByText('第 1 集剧本结尾反转再狠一点', { exact: false }).first().waitFor({ state: 'visible', timeout: 10000 })
   await page.getByRole('button', { name: /在工作区审阅|查看修改/ }).first().waitFor({ state: 'visible', timeout: 25000 })
   await page.waitForTimeout(800)
 

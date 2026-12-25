@@ -50,8 +50,9 @@ try {
   const page = await adminContext.newPage()
   page.on('pageerror', (e) => console.log('PAGEERROR', e.message.slice(0, 200)))
   await setSession(page, 'smoke_admin')
-  await page.goto(`${base}/ai-providers`, { waitUntil: 'networkidle' })
-  await page.waitForTimeout(1500)
+  await page.goto(`${base}/admin?tab=ai-providers`, { waitUntil: 'networkidle' })
+  await page.getByRole('heading', { name: '平台供应商' }).waitFor({ timeout: 15_000 })
+  await page.waitForTimeout(800)
 
   const providerId = await page.evaluate(async () => {
     const { http } = await import('/src/api/client.ts')
@@ -112,8 +113,9 @@ try {
   const ownerContext = await browser.newContext({ viewport: { width: 1440, height: 900 } })
   const ownerPage = await ownerContext.newPage()
   await setSession(ownerPage, 'smoke_owner')
-  await ownerPage.goto(`${base}/ai-providers`, { waitUntil: 'networkidle' })
-  await ownerPage.waitForTimeout(1500)
+  await ownerPage.goto(`${base}/settings?tab=providers`, { waitUntil: 'networkidle' })
+  await ownerPage.getByRole('heading', { name: '自定义供应商', exact: true }).waitFor({ timeout: 15_000 })
+  await ownerPage.waitForTimeout(800)
   const ownerCard = ownerPage.locator('article.sp-prov').filter({ hasText: '属主自定义供应商' }).first()
   const disabled = {
     manage: await ownerCard.getByRole('button', { name: '模型管理' }).isDisabled(),

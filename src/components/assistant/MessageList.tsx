@@ -172,7 +172,7 @@ export function MessageList({ sessionId, messages, proposals, running, activeToo
             <div className="sp-chat__error" role="alert">
               <span>
                 {notice.text}
-                <a href="/wallet" style={{ marginLeft: 8, whiteSpace: 'nowrap' }}>
+                <a href="/settings?tab=wallet" style={{ marginLeft: 8, whiteSpace: 'nowrap' }}>
                   查看钱包
                 </a>
               </span>

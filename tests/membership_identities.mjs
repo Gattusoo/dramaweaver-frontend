@@ -2,7 +2,7 @@
  * 剧内成员体系身份回归（mock 模式，无需后端）：
  * 五种身份 —— owner / editor / viewer / 非成员 / 平台管理员：
  *  1. 权限矩阵：canViewPlay / canWritePlay / canManagePlay（平台管理员不天然拥有业务权限）。
- *  2. 管理菜单：管理员审核项仅平台管理员可见（发布记录等非 adminOnly 项始终可见）。
+ *  2. 一级导航：平台管理员显示「管理」入口，普通身份不显示；账号菜单仅钱包/设置/退出，不含管理工具。
  *  3. 管理员审核门：普通身份看到「仅平台管理员可访问」。
  *  4. 成员页：仅 owner 可见邀请/转让卡片；其他身份看到「仅属主可管理成员与转让」。
  *  5. 发布入口：owner 可新增；editor/viewer/非成员/平台管理员均为只读视图。
@@ -70,12 +70,19 @@ try {
     await page.goto(`${base}/create`, { waitUntil: 'domcontentloaded' })
     await sleep(600)
 
-    // editor/viewer：先在应用内完成邀请→接受，成员表才有对应行
+    // editor/viewer：先在应用内完成邀请→接受，成员表才有对应行。
+    // mock 当前用户以持久认证态为准，邀请接口需属主身份：临时切到 owner(1) 邀请，再恢复本用例身份。
     if (testCase.prep) {
       await page.evaluate(async (prep) => {
         const { http } = await import('/src/api/client.ts')
-        const r = await http.post('/plays/1/invite/', { user_ids: [prep.invitee], role: prep.role })
-        await http.post('/plays/invitations/accept/', { invitation_id: r.invitations[0].id })
+        const { billingMock } = await import('/src/mock/billing.ts')
+        billingMock.setUser({ id: 1, username: 'owner1', is_platform_admin: false })
+        try {
+          const r = await http.post('/plays/1/invite/', { user_ids: [prep.invitee], role: prep.role })
+          await http.post('/plays/invitations/accept/', { invitation_id: r.invitations[0].id })
+        } finally {
+          billingMock.reset()
+        }
       }, testCase.prep)
     }
 
@@ -99,14 +106,16 @@ try {
       matrix.view === testCase.expect.view && matrix.write === testCase.expect.write && matrix.manage === testCase.expect.manage,
       `view=${matrix.view} write=${matrix.write} manage=${matrix.manage}`)
 
-    // ---- 2. 管理菜单（桌面端在侧栏「管理」下拉中）----
-    await page.locator('nav.sp-rail button[aria-haspopup="menu"]').click()
-    await page.locator('.ant-dropdown-menu').first().waitFor({ state: 'visible', timeout: 4000 }).catch(() => {})
-    const menuText = await page.locator('.ant-dropdown-menu').first().innerText().catch(() => '')
+    // ---- 2. 一级导航「管理」入口（仅平台管理员）+ 账号菜单（钱包/设置/退出）----
+    const adminNavCount = await page.locator('nav.sp-rail button[aria-label="管理"]').count()
+    record(`${key}-nav-admin-entry`, (adminNavCount === 1) === testCase.expect.admin, `adminEntries=${adminNavCount}`)
+    await page.getByRole('button', { name: /用户菜单/ }).click()
+    await page.locator('.ant-dropdown:visible').waitFor({ timeout: 4000 })
+    const menuText = await page.locator('.ant-dropdown:visible').innerText()
     await page.keyboard.press('Escape')
-    const hasAdminReview = menuText.includes('管理员审核')
-    record(`${key}-menu-admin-review`, hasAdminReview === testCase.expect.admin && menuText.includes('发布记录'),
-      `has管理员审核=${hasAdminReview} 有发布记录=${menuText.includes('发布记录')}`)
+    const accountMenuOk = menuText.includes('钱包') && menuText.includes('设置') && menuText.includes('退出登录') &&
+      !menuText.includes('管理员审核') && !menuText.includes('钱包管理') && !menuText.includes('工具市场')
+    record(`${key}-account-menu-clean`, accountMenuOk, menuText.replace(/\s+/g, ' '))
 
     // ---- 3. 管理员审核门 ----
     await nav('/admin/review', '管理员审核')

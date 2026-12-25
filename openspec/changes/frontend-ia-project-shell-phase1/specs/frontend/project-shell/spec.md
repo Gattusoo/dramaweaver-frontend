@@ -1,5 +1,9 @@
 # Spec Delta
 
+## Purpose
+
+提供角色分层的一级导航与项目壳层 Phase 1：普通创作者只看到创作、作品、素材与设置 hub，平台管理员额外拥有管理 hub；作品页承载作品墙与生产队列，素材与声线收进 `/assets`，旧路由重定向兼容，权限仍以后端为准。
+
 ## ADDED Requirements
 
 ### Requirement: 角色分层的一级导航
@@ -29,7 +33,7 @@
 
 ### Requirement: 作品页是唯一跨项目列表
 
-系统 SHALL 以 `/plays` 作为唯一跨项目作品列表。该页 SHALL 支持 `view=all|queue`：`all` 保留现有作品卡、搜索、筛选、排序与待拍板置顶；`queue` 以同一批 `playsApi.list()` 数据按审核暂停 / 生成中 / 草稿 / 已完成分组，复用统计卡，保留搜索与类型筛选，状态多选由分组替代。队列视图 SHALL 保留 15 秒轮询（仅 `view=queue` 开启），队列卡片/行 SHALL 进入 `/plays/:id?stage=runs`，待审核卡 SHALL 保留 `action=review`；`view=all` 的作品卡 SHALL 仍打开概览。旧 `ConsoleIndexPage` 的表格与迷你流水线视图 SHALL NOT 作为队列的第二套页面保留，流水线明细由项目 `runs` 阶段承载。系统 SHALL NOT 再提供独立的 `/console` 索引页作为一级目的地；`/console` SHALL 重定向到 `/plays?view=queue`。
+系统 SHALL 以 `/plays` 作为唯一跨项目作品列表。该页 SHALL 支持 `view=all|queue`：`all` 保留现有作品卡、搜索、筛选、排序与待拍板置顶；`queue` 以同一批 `playsApi.list()` 数据按审核暂停 / 生成中 / 草稿 / 已完成分组，复用统计卡，保留搜索与类型筛选，状态多选由分组替代。队列视图 SHALL 保留 15 秒轮询（仅 `view=queue` 开启），队列卡片/行 SHALL 进入 `/plays/:id?stage=runs`，待审核卡 SHALL 保留 `action=review`；`view=all` 的作品卡 SHALL 仍打开概览。Phase 1 尚未实现项目壳层 `runs` 阶段，`PlayDetailPage` SHALL 将 `/plays/:id?stage=runs` 兼容重定向到 `/console/:id` 并保留 `action` 等其余 query（`action=review` 由控制台打开审核弹窗）；Phase 2 落地 `runs` 阶段后移除该桥接。旧 `ConsoleIndexPage` 的表格与迷你流水线视图 SHALL NOT 作为队列的第二套页面保留，流水线明细由项目 `runs` 阶段承载。系统 SHALL NOT 再提供独立的 `/console` 索引页作为一级目的地；`/console` SHALL 重定向到 `/plays?view=queue`。
 
 #### Scenario: 访问旧控制台索引
 
@@ -54,7 +58,8 @@
 
 - **WHEN** 用户在 `view=queue` 点击一部生成中的短剧
 - **THEN** 进入 `/plays/:id?stage=runs`
-- **AND** 待审核卡仍能直接带 `action=review` 打开审核
+- **AND** Phase 1 兼容桥接重定向到 `/console/:id`
+- **AND** 待审核卡仍能直接带 `action=review` 打开审核弹窗
 
 ---
 

@@ -1,25 +1,13 @@
 import {
   AppstoreOutlined,
-  AudioOutlined,
-  AuditOutlined,
-  BarChartOutlined,
   BellOutlined,
-  BranchesOutlined,
-  CloudServerOutlined,
-  CloudUploadOutlined,
-  ControlOutlined,
-  ExperimentOutlined,
   FolderOpenOutlined,
-  MenuFoldOutlined,
-  MenuUnfoldOutlined,
-  LineChartOutlined,
   LoginOutlined,
   LogoutOutlined,
-  ReadOutlined,
+  MenuFoldOutlined,
+  MenuUnfoldOutlined,
   RightOutlined,
-  SafetyCertificateOutlined,
   SettingOutlined,
-  ShopOutlined,
   ThunderboltOutlined,
   ToolOutlined,
   UserOutlined,
@@ -37,29 +25,11 @@ import { playsApi } from '@/api/plays'
 import { REVIEW_POINT_LABEL, REVIEW_POINT_OF, isPausedStatus } from '@/utils/statusMap'
 import type { Play } from '@/types/models'
 
-/** 主导航（即梦式展开侧栏）：创作类入口常驻，管理类收进底部「管理」 */
+/** 主导航（即梦式展开侧栏）：普通创作者 创作 / 作品 / 素材；平台管理员额外「管理」 */
 const RAIL = [
   { to: '/create', icon: <ThunderboltOutlined />, label: '创作' },
   { to: '/plays', icon: <AppstoreOutlined />, label: '作品' },
-  { to: '/asset-library', icon: <FolderOpenOutlined />, label: '素材' },
-  { to: '/voice-profiles', icon: <AudioOutlined />, label: '声线' },
-  { to: '/console', icon: <ControlOutlined />, label: '队列' },
-]
-
-const ADMIN = [
-  { to: '/publications', icon: <CloudUploadOutlined />, label: '发布记录' },
-  { to: '/distribution-channels', icon: <CloudServerOutlined />, label: '发布渠道', adminOnly: true },
-  { to: '/admin/review', icon: <SafetyCertificateOutlined />, label: '管理员审核', adminOnly: true },
-  { to: '/admin/wallets', icon: <WalletOutlined />, label: '钱包管理', adminOnly: true },
-  { to: '/agent-configs', icon: <ExperimentOutlined />, label: '智能体配置' },
-  { to: '/assistant/skills', icon: <ReadOutlined />, label: '技能库' },
-  { to: '/assistant/experiments', icon: <BranchesOutlined />, label: '策略实验' },
-  { to: '/assistant/evaluation', icon: <LineChartOutlined />, label: '评估指标' },
-  { to: '/assistant/tools', icon: <ToolOutlined />, label: '我的工具' },
-  { to: '/assistant/tools/marketplace', icon: <ShopOutlined />, label: '工具市场' },
-  { to: '/assistant/tools/reviews', icon: <AuditOutlined />, label: '工具审核', adminOnly: true },
-  { to: '/ai-providers', icon: <CloudServerOutlined />, label: 'AI 供应商' },
-  { to: '/dashboard/provider', icon: <BarChartOutlined />, label: '数据看板' },
+  { to: '/assets', icon: <FolderOpenOutlined />, label: '素材' },
 ]
 
 const isUnder = (pathname: string, to: string) => pathname === to || pathname.startsWith(`${to}/`)
@@ -159,6 +129,7 @@ export default function MainLayout() {
   const token = useAuthStore((s) => s.token)
   const openAuth = useAuthModalStore((s) => s.openModal)
   const logout = useLogout()
+  const isAdmin = user?.is_platform_admin === true
 
   // 未登录访客可浏览本布局（参照可灵：未登录能进看内容），但点创作/管理/设置等受限入口时弹登录
   const goNav = (to: string) => {
@@ -166,23 +137,32 @@ export default function MainLayout() {
     void navigate(to)
   }
 
-  // 平台管理员标记（后端 2026-11-16 退役全局角色）：只解锁管理入口，不赋予剧内业务权限
-  const visibleAdmin = ADMIN.filter((item) => !item.adminOnly || user?.is_platform_admin)
-  // 取最长匹配：/assistant/tools/marketplace 同时命中 /assistant/tools，菜单只高亮最具体的一项
-  const activeAdminItem = [...visibleAdmin]
-    .filter((a) => isUnder(pathname, a.to) || (a.to.startsWith('/dashboard') && pathname.startsWith('/dashboard')))
-    .sort((a, b) => b.to.length - a.to.length)[0]
-  const adminActive = Boolean(activeAdminItem)
-  const adminMenu: MenuProps['items'] = visibleAdmin.map((a) => ({ key: a.to, icon: a.icon, label: a.label, onClick: () => goNav(a.to) }))
+  const adminActive = isUnder(pathname, '/admin')
+  const adminButton = (
+    <button
+      type="button"
+      className={`sp-rail__item${adminActive ? ' is-active' : ''}`}
+      aria-label="管理"
+      onClick={() => goNav('/admin')}
+    >
+      <span className="sp-rail__icon" aria-hidden="true"><ToolOutlined /></span>
+      {!railCollapsed && <span className="sp-rail__label">管理</span>}
+    </button>
+  )
 
   const userMenu: MenuProps['items'] = user
     ? [
         { key: 'name', label: <span className="sp-muted">{user.username}</span>, disabled: true },
         { type: 'divider' },
-        // 手机上没有侧栏，管理项放进用户菜单
-        ...(isPhone ? [...(adminMenu ?? []), { type: 'divider' as const }] : []),
-        { key: 'wallet', icon: <WalletOutlined />, label: '钱包', onClick: () => goNav('/wallet') },
-        { key: 'settings', icon: <SettingOutlined />, label: '账号设置', onClick: () => goNav('/settings') },
+        // 手机上没有侧栏，管理员入口放进用户菜单
+        ...(isPhone && isAdmin
+          ? [
+              { key: 'admin', icon: <ToolOutlined />, label: '管理', onClick: () => goNav('/admin') },
+              { type: 'divider' as const },
+            ]
+          : []),
+        { key: 'wallet', icon: <WalletOutlined />, label: '钱包', onClick: () => goNav('/settings?tab=wallet') },
+        { key: 'settings', icon: <SettingOutlined />, label: '设置', onClick: () => goNav('/settings') },
         { key: 'logout', icon: <LogoutOutlined />, label: '退出登录', danger: true, onClick: () => { void logout() } },
       ]
     : [
@@ -221,7 +201,9 @@ export default function MainLayout() {
         )}
         <ul className="sp-rail__list">
           {RAIL.map((r) => {
-            const active = isUnder(pathname, r.to)
+            const active = r.to === '/plays'
+              ? isUnder(pathname, '/plays') || pathname.startsWith('/console')
+              : isUnder(pathname, r.to)
             const item = (
               <button
                 type="button"
@@ -247,20 +229,11 @@ export default function MainLayout() {
           <div className="sp-rail__foot">
             {/* 待办收件箱：铃铛 + 角标，点击展开浮层 */}
             <InboxRailItem />
-            <Dropdown menu={{ items: adminMenu, selectedKeys: activeAdminItem ? [activeAdminItem.to] : [] }} trigger={['click']} placement="topLeft">
-              {railCollapsed ? (
-                <Tooltip title="管理" placement="right" mouseEnterDelay={0.25}>
-                  <button type="button" className={`sp-rail__item${adminActive ? ' is-active' : ''}`} aria-label="管理" aria-haspopup="menu">
-                    <span className="sp-rail__icon" aria-hidden="true"><ToolOutlined /></span>
-                  </button>
-                </Tooltip>
-              ) : (
-                <button type="button" className={`sp-rail__item${adminActive ? ' is-active' : ''}`} aria-label="管理" aria-haspopup="menu">
-                  <span className="sp-rail__icon" aria-hidden="true"><ToolOutlined /></span>
-                  <span className="sp-rail__label">管理</span>
-                </button>
-              )}
-            </Dropdown>
+            {isAdmin && (railCollapsed ? (
+              <Tooltip title="管理" placement="right" mouseEnterDelay={0.25}>
+                {adminButton}
+              </Tooltip>
+            ) : adminButton)}
           </div>
         )}
       </nav>

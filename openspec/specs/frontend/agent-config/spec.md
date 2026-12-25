@@ -1,9 +1,24 @@
 # frontend/agent-config Specification
 
 ## Purpose
-定义前端智能体配置——AgentConfig 编辑器、模型选择、降级链配置、prompt 模板编辑、克隆。
+定义前端智能体配置——AgentConfig 列表与编辑器入口、模型选择、降级链配置、prompt 模板编辑、克隆。
 
 ## Requirements
+
+### Requirement: AgentConfig 列表与入口
+
+系统 SHALL 以 `/settings?tab=assistant&sub=agent-configs` 作为智能体配方列表入口；旧 `/agent-configs` SHALL 重定向到该地址。编辑器 SHALL 保留独立路由 `/agent-configs/new` 与 `/agent-configs/:id`，不嵌入设置 hub 的 tab 内；编辑器的返回与删除后跳转 SHALL 回到设置 hub 的配方列表。访客访问设置 hub 时 SHALL 只看到登录提示，不挂载会发 token 请求的列表或编辑器。
+
+#### Scenario: 配方列表入口
+
+- **WHEN** 用户访问 `/agent-configs`
+- **THEN** 重定向到 `/settings?tab=assistant&sub=agent-configs`
+- **AND** 渲染智能体配方列表
+
+#### Scenario: 配方编辑路由保留
+
+- **WHEN** 用户在设置 hub 点击新建或编辑配方
+- **THEN** 进入 `/agent-configs/new` 或 `/agent-configs/:id` 独立编辑路由
 
 ### Requirement: AgentConfig 编辑器
 

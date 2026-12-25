@@ -10,6 +10,8 @@ import './work.css'
 
 export interface WorkCardProps {
   play: Play
+  /** 卡片/「打开」的默认目标；作品墙默认详情概览，队列视图传 `?stage=runs` */
+  openTo?: string | undefined
   /** 待拍板时 hover 操作区追加「去审核」入口；仅 /plays 传入，默认不渲染 */
   reviewTo?: string | undefined
 }
@@ -21,13 +23,14 @@ export interface WorkCardProps {
  * - 无封面时退回 muted 平色卡 + 题材徽章 + 标题 + 简介片段
  * - hover 浮层提供快捷操作：打开详情 / 创作助手（与详情页头部入口同名同址）；传入 reviewTo 且待拍板时追加「去审核」
  */
-export function WorkCard({ play, reviewTo }: WorkCardProps) {
+export function WorkCard({ play, openTo, reviewTo }: WorkCardProps) {
   const navigate = useNavigate()
   const done = completedEpisodes(play)
   const pct = episodeProgress(play)
   const paused = isPausedStatus(play.status)
   const meta = getStatusMeta(play.status)
   const hasCover = Boolean(play.thumbnail_url && /^https?:\/\//.test(play.thumbnail_url))
+  const target = openTo ?? `/plays/${play.id}`
 
   const openStudio = (e: React.MouseEvent) => {
     e.preventDefault()
@@ -38,7 +41,7 @@ export function WorkCard({ play, reviewTo }: WorkCardProps) {
   return (
     <div className={`sp-work${paused ? ' is-paused' : ''}${hasCover ? '' : ' no-cover'}`}>
       <Link
-        to={`/plays/${play.id}`}
+        to={target}
         className="sp-work__cover-link"
         aria-label={`${play.title}，${play.genre}，${meta.label}，已完成 ${done}/${play.total_episodes} 集`}
       >
@@ -87,7 +90,7 @@ export function WorkCard({ play, reviewTo }: WorkCardProps) {
               <CheckOutlined /> 去审核
             </Link>
           )}
-          <Link to={`/plays/${play.id}`} className="sp-work__action" aria-label="打开详情">
+          <Link to={target} className="sp-work__action" aria-label="打开详情">
             <RightOutlined /> 打开
           </Link>
           <button type="button" className="sp-work__action" onClick={openStudio} aria-label="进入创作助手">

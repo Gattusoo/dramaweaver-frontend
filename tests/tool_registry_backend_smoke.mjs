@@ -722,7 +722,7 @@ try {
   const pageErrors = []
   page.on('pageerror', (e) => pageErrors.push(e.stack || e.message || String(e)))
 
-  await page.goto(`${FRONTEND}/assistant/tools`, { waitUntil: 'domcontentloaded' })
+  await page.goto(`${FRONTEND}/settings?tab=tools&sub=mine`, { waitUntil: 'domcontentloaded' })
   await page.getByRole('heading', { name: '我的工具' }).waitFor({ timeout: 20_000 })
   await page.getByText('smoke_word_count', { exact: false }).first().waitFor({ timeout: 15_000 })
   const toolsText = await page.locator('body').innerText()
@@ -731,7 +731,7 @@ try {
       !toolsText.includes('smoke_other_private') && !toolsText.includes('smoke_other_created'),
     '自己的工具 + 已验证官方可见，他人私有不可见')
 
-  await page.goto(`${FRONTEND}/assistant/tools/marketplace`, { waitUntil: 'domcontentloaded' })
+  await page.goto(`${FRONTEND}/settings?tab=tools&sub=marketplace`, { waitUntil: 'domcontentloaded' })
   await page.getByRole('heading', { name: '工具市场' }).waitFor({ timeout: 20_000 })
   await page.getByText('smoke_official_stats', { exact: false }).first().waitFor({ timeout: 15_000 })
   const marketText2 = await page.locator('body').innerText()
@@ -740,8 +740,8 @@ try {
       marketText2.includes('已安装 1 次'),
     '均分/评分人数/安装数来自真实后端')
 
-  await page.goto(`${FRONTEND}/assistant/tools/reviews`, { waitUntil: 'domcontentloaded' })
-  await page.getByText('仅平台管理员可访问审核工作台', { exact: false }).first().waitFor({ timeout: 15_000 })
+  await page.goto(`${FRONTEND}/admin?tab=tool-reviews`, { waitUntil: 'domcontentloaded' })
+  await page.getByText('仅平台管理员可访问', { exact: false }).first().waitFor({ timeout: 15_000 })
   record('ui-review-nonadmin', true, '非管理员显示权限提示')
 
   const adminCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
@@ -749,7 +749,7 @@ try {
   const adminPage = await adminCtx.newPage()
   const adminErrors = []
   adminPage.on('pageerror', (e) => adminErrors.push(e.stack || e.message || String(e)))
-  await adminPage.goto(`${FRONTEND}/assistant/tools/reviews`, { waitUntil: 'domcontentloaded' })
+  await adminPage.goto(`${FRONTEND}/admin?tab=tool-reviews`, { waitUntil: 'domcontentloaded' })
   await adminPage.getByRole('heading', { name: '工具审核' }).waitFor({ timeout: 20_000 })
   await adminPage.getByText('smoke_ui_pending', { exact: false }).first().waitFor({ timeout: 15_000 })
   const adminText = await adminPage.locator('body').innerText()

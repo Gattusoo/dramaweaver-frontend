@@ -81,7 +81,9 @@ try {
 
   // ================= 1. 费用分析：页内页签 + 成本优化报告 =================
   await page.goto(`${base}/dashboard/cost`, { waitUntil: 'domcontentloaded' })
-  await page.getByRole('heading', { name: '费用分析' }).waitFor({ timeout: 15_000 })
+  await page.waitForURL(/\/admin\?tab=dashboard&view=cost/, { timeout: 10_000 })
+  await page.getByRole('link', { name: '费用分析' }).waitFor({ timeout: 15_000 })
+  record('admin-dashboard-embedded-no-pageheader', (await page.getByRole('heading', { name: '费用分析' }).count()) === 0)
   await page.getByRole('tab', { name: '费用总览' }).waitFor({ timeout: 10_000 })
   await page.getByRole('tab', { name: '成本优化' }).waitFor({ timeout: 10_000 })
   record('cost-page-tabs', (await page.getByRole('tab', { name: '费用总览' }).count()) === 1 && (await page.getByRole('tab', { name: '成本优化' }).count()) === 1)
@@ -165,13 +167,12 @@ try {
   const userErrors = []
   userPage.on('pageerror', (e) => userErrors.push(e.message))
   await userPage.goto(`${base}/dashboard/cost`, { waitUntil: 'domcontentloaded' })
-  await userPage.getByRole('heading', { name: '费用分析' }).waitFor({ timeout: 15_000 })
-  await userPage.getByRole('tab', { name: '成本优化' }).click()
-  await userPage.getByText('成本优化报告加载失败').waitFor({ timeout: 10_000 })
-  const userErrText = await userPage.locator('.ant-tabs-content-active').innerText()
-  record('non-admin-report-error-state',
-    userErrText.includes('仅平台管理员') && !userErrText.includes('该月暂无成本数据'),
-    userErrText.slice(0, 200))
+  await userPage.waitForURL(/\/admin\?tab=dashboard&view=cost/, { timeout: 10_000 })
+  await userPage.getByText('仅平台管理员可访问').waitFor({ timeout: 15_000 })
+  record('non-admin-admin-hub-403',
+    (await userPage.getByText('仅平台管理员可访问').count()) > 0 &&
+      (await userPage.getByText('成本优化报告加载失败').count()) === 0,
+    userPage.url())
   const nonAdminStatus = await userPage.evaluate(async () => {
     const { analyticsApi } = await import('/src/api/resources.ts')
     try { await analyticsApi.costOptimizationReport() } catch (e) { return e.response?.status }
@@ -308,7 +309,7 @@ try {
   record('editor-ui-save-tiers', JSON.stringify(savedAfterUi) === JSON.stringify({ small: 8, medium: 2, large: 1 }), JSON.stringify(savedAfterUi))
 
   // mock 状态在内存中：用 SPA 路由离开再进入验证回显（整页 reload 会重置 mock 种子）
-  await spa(page, '/agent-configs')
+  await spa(page, '/settings?tab=assistant&sub=agent-configs')
   await spa(page, '/agent-configs/1')
   await page.getByText('多级模型（成本优化）').waitFor({ timeout: 15_000 })
   // antd v6 Select 用 .ant-select-content 承载已选值（不是 v5 的 .ant-select-selection-item）

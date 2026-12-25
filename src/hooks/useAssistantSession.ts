@@ -162,6 +162,8 @@ export function useAssistantSession(playId: number, initialSessionId: number | n
   const sessionIdRef = useRef<number | null>(sessionId)
   /** 首条消息新建会话时，把订阅起点交给“切换会话”effect */
   const pendingResume = useRef<{ sid: number; cursor: string; message: AssistantMessage } | null>(null)
+  /** 首条消息发送中：阻止首屏 listSessions 抢先自动选中会话，否则 pendingResume 晚到会错过切换 effect 的订阅 */
+  const creatingSessionRef = useRef(false)
   /** 实时 hook 在 useAssistantSession 闭包之外调用回调，用 ref 指向最新的收尾/降级实现 */
   const realtimeFinalizeRef = useRef<(sid: number) => void>(() => undefined)
   const realtimeFallbackRef = useRef<(sid: number, cursor: string | null) => void>(() => undefined)
@@ -597,8 +599,13 @@ export function useAssistantSession(playId: number, initialSessionId: number | n
       .listSessions(playId)
       .then((list) => {
         if (!alive) return
-        setSessions(list)
-        setSessionId((cur) => cur ?? list[0]?.id ?? null)
+        // 发送首条消息期间可能已新建会话：与本地列表合并，不用迟到的首屏响应覆盖新会话
+        setSessions((prev) => {
+          const seen = new Set(list.map((s) => s.id))
+          return [...list, ...prev.filter((s) => !seen.has(s.id))]
+        })
+        // 新建会话发送中不自动选中（否则 sessionId 先变、pendingResume 后到，切换 effect 错过订阅）
+        setSessionId((cur) => cur ?? (creatingSessionRef.current ? null : list[0]?.id ?? null))
       })
       .catch(() => undefined)
     return () => {
@@ -716,6 +723,7 @@ export function useAssistantSession(playId: number, initialSessionId: number | n
       const view = viewGen.current
       const isNew = sessionId == null
       let sid = sessionId
+      if (isNew) creatingSessionRef.current = true
       try {
         if (sid == null) {
           const created = await assistantApi.createSession(playId)
@@ -788,6 +796,8 @@ export function useAssistantSession(playId: number, initialSessionId: number | n
         }
         setNotice({ kind: 'error', text: '发送失败，请检查网络后重试' })
         return 'error'
+      } finally {
+        if (isNew) creatingSessionRef.current = false
       }
     },
     [playId, questions, reloadApprovals, sessionId, startPolling],

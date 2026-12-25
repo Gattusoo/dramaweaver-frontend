@@ -119,9 +119,15 @@ try {
   await rowWith(page, 'SiliconFlow').waitFor({ state: 'hidden', timeout: 5000 }).catch(() => undefined)
   record('credential-deleted', (await rowWith(page, 'SiliconFlow').count()) === 0)
 
-  // 来源标注：Qwen 有启用凭证 →「我的渠道」；SiliconFlow 刚删凭证 →「未配置凭证」
+  // /ai-providers 角色分流：管理员进管理 hub 的平台供应商 tab
   await spa(page, '/ai-providers')
-  await page.getByRole('heading', { name: 'AI 供应商' }).waitFor({ timeout: 10_000 })
+  await page.waitForURL(/\/admin\?tab=ai-providers/, { timeout: 5000 })
+  await page.getByRole('heading', { name: '平台供应商' }).waitFor({ timeout: 10_000 })
+  record('admin-ai-providers-redirect-platform', true, page.url())
+
+  // 来源标注：设置 hub 自定义供应商 tab；Qwen 有启用凭证 →「我的渠道」；SiliconFlow 刚删凭证 →「未配置凭证」
+  await spa(page, '/settings?tab=providers')
+  await page.getByRole('heading', { name: '自定义供应商' }).waitFor({ timeout: 10_000 })
   const qwenCard = page.locator('article').filter({ hasText: 'Qwen' }).first()
   await qwenCard.waitFor({ timeout: 10_000 })
   await qwenCard.getByText(/我的渠道/).waitFor({ timeout: 8000 })
@@ -173,9 +179,10 @@ try {
   await userPage.getByText(/校验通过/).waitFor({ timeout: 8000 })
   record('user-verify-own-credential', true)
 
-  // 供应商页：平台只读、看不到他人 custom、不请求状态端点
+  // 供应商页：/ai-providers 普通用户分流到设置 hub；平台只读、看不到他人 custom、不请求状态端点
   await spa(userPage, '/ai-providers')
-  await userPage.getByRole('heading', { name: 'AI 供应商' }).waitFor({ timeout: 10_000 })
+  await userPage.waitForURL(/\/settings\?tab=providers/, { timeout: 5000 })
+  await userPage.getByRole('heading', { name: '自定义供应商' }).waitFor({ timeout: 10_000 })
   const deepseekCard = userPage.locator('article').filter({ hasText: 'DeepSeek' }).first()
   await deepseekCard.waitFor({ timeout: 10_000 })
   record('provider-platform-readonly', (await deepseekCard.innerText()).includes('只读') && (await deepseekCard.getByRole('button', { name: /配\s*置/ }).count()) === 0)

@@ -32,15 +32,16 @@ npm run index:check
 
 ## 2. 当前结构快照
 
-静态扫描结果（2026-12-04；以重新生成的 JSON 为准）：
+静态扫描结果（2026-12-24；以重新生成的 JSON 为准）：
 
 | 项目 | 数量 |
 |---|---:|
-| `src` 下 TS / TSX / CSS 文件 | 197 |
-| 从 `main.tsx` 导入图可达 | 194 |
-| 路由配置，包括外层布局 / 重定向 / 通配 | 39 |
-| 页面路由，排除布局 / 重定向 / 通配 | 33 |
-| API 调用点，含 REST / 下载 / WebSocket | 168 |
+| `src` 下 TS / TSX / CSS 文件 | 221 |
+| 从 `main.tsx` 导入图可达 | 218 |
+| 路由配置，包括外层布局 / 重定向 / 通配 | 38 |
+| 页面路由，排除布局 / 重定向 / 通配 | 15 |
+| 重定向路由 | 21 |
+| API 调用点，含 REST / 下载 / WebSocket | 177 |
 | 未解析的项目内导入 | 0 |
 
 `src/api/` 是接口门面，`src/types/` 是前端类型，`src/mock/` 是开发替身；三者都不是后端存在性或正确性的证明。
@@ -86,38 +87,39 @@ index.html
 | 路由 | 页面入口 | 主要关联模块 |
 |---|---|---|
 | `/create` | `src/pages/create/CreateHomePage.tsx` | `ArchiveItem.tsx`、`references.ts`、`create.css`；`playsApi`；`aiModelApi` / `agentConfigApi` |
-| `/plays` | `src/pages/admin/plays/PlayListPage.tsx` | `ImportPlayModal.tsx`、`MyInvitationsCard.tsx`、`WorkCard.tsx` |
+| `/plays` | `src/pages/admin/plays/PlayListPage.tsx` | `view=all` 作品墙 / `view=queue` 生产队列（`PlayQueueView.tsx`、`playQueue.css`）；`WorkCard.tsx`、`ImportPlayModal.tsx`、`MyInvitationsCard.tsx` |
 | `/plays/:id` | `src/pages/admin/plays/PlayDetailPage.tsx` | `EpisodeCards.tsx`、`CharacterList.tsx`、`PlaySettingsDrawer.tsx`、`CreatorFlowPanel.tsx` |
 | `/plays/:id/episodes/:episodeId` | `src/pages/admin/episodes/EpisodeEditorPage.tsx` | `ShotCards.tsx`、`ShotEditDrawer.tsx`、`SceneEditModal.tsx`、`BatchGenerateModal.tsx`、`ScriptVersionsDrawer.tsx` |
 | `/plays/:id/access` | `src/pages/admin/plays/PlayAccessPage.tsx` | 成员 / 邀请 / 转让；`permissions.ts` |
-| `/console` | `src/pages/console/generation/ConsoleIndexPage.tsx` | 队列首页；导入；`playsApi` |
-| `/console/:playId` | `src/pages/console/generation/GenerationConsolePage.tsx` | `ConsoleSections.tsx`、`ReviewModal.tsx`、`RedoModal.tsx`、`HealthCard.tsx`、`TaskRecoveryModal.tsx` |
+| `/console/:playId` | `src/pages/console/generation/GenerationConsolePage.tsx` | `ConsoleSections.tsx`、`ReviewModal.tsx`、`RedoModal.tsx`、`HealthCard.tsx`、`TaskRecoveryModal.tsx`（旧 `/console` 重定向 `/plays?view=queue`） |
 | `/studio/:playId` | `src/pages/studio/StudioPage.tsx` → `StudioWorkspace.tsx` | `StudioNavigator.tsx`、`StudioCanvas.tsx`、`useAssistantSession.ts`、`useAssistantRealtime.ts`、`components/assistant/**` |
 
-旧自动流程控制台与五步 creator flow 并存：修改创建或生产流程时，先读 `CreateHomePage.tsx`、`PlayDetailPage.tsx`、`GenerationConsolePage.tsx` 与 `components/creator-flow/CreatorFlowPanel.tsx` 的实际分支，不能假设只有一条链。
+旧自动流程控制台与五步 creator flow 并存：修改创建或生产流程时，先读 `CreateHomePage.tsx`、`PlayDetailPage.tsx`、`GenerationConsolePage.tsx` 与 `components/creator-flow/CreatorFlowPanel.tsx` 的实际分支，不能假设只有一条链。旧 `ConsoleIndexPage` 已删除，队列复用 `PlayQueueView` 与同一份 `playsApi.list()`。
 
 ### 资源、供应商与配置
 
 | 路由 | 页面入口 | 主要关联模块 |
 |---|---|---|
-| `/asset-library` | `src/pages/admin/assets/AssetLibraryPage.tsx` | `LibraryCard.tsx`、`LibraryList.tsx`、`LibraryDrawer.tsx`；`resources.ts` |
-| `/voice-profiles` | `src/pages/admin/assets/VoiceProfilePage.tsx` | `VoiceCard.tsx`；`resources.ts`、`plays.ts` |
-| `/ai-providers` | `src/pages/console/ai-providers/AIProviderPage.tsx` | `ProviderCard.tsx`、`ProviderFormModal.tsx`、`ProviderModelDrawer.tsx`；`resources.ts` |
-| `/agent-configs` | `src/pages/console/agent-configs/AgentConfigListPage.tsx` | 配方列表；`resources.ts` |
+| `/assets` | `src/pages/admin/assets/AssetsHubPage.tsx` | `tab=public` 公共素材 `AssetLibraryPage.tsx`；`tab=voices` 声线 `VoiceProfilePage.tsx`（非管理员只读，写操作仅管理员） |
+| `/settings` | `src/pages/settings/SettingsHubPage.tsx` | `tab=account` `SettingsPage.tsx`；`tab=wallet` `WalletPage.tsx`；`tab=providers` `AIProviderPage.tsx`（`sub=custom` 自定义供应商 / `sub=credentials` `CredentialsPage.tsx`）；`tab=assistant`（`sub=agent-configs` 配方列表 / `sub=skills` / `sub=experiments` / `sub=evaluation`）；`tab=tools`（`sub=mine` / `sub=marketplace`） |
 | `/agent-configs/:id` | `src/pages/console/agent-configs/AgentConfigEditorPage.tsx` | `ModelSections.tsx`、表单选择器 / 降级链 |
-| `/settings` | `src/pages/settings/SettingsPage.tsx` | 登录账号设置 |
-| `/settings/credentials` | `src/pages/settings/CredentialsPage.tsx` | `api/credentials.ts`、`useCredentialedProviderIds.ts` |
+| `/ai-providers`（重定向） | `AIProvidersRedirect` | 管理员 → `/admin?tab=ai-providers`；普通用户/访客 → `/settings?tab=providers` |
+
+`AIProviderPage` 按 `mode` 分视图：`custom`（平台目录 + 本人自定义，仅本人自定义可编辑）、`platform`（仅平台供应商，管理员管理）、`all`（默认）。`SettingsHubPage` 只渲染 tab 栏，子页面保留自己的 PageHeader。
 
 ### 助手管理与学习
 
-| 路由 | 页面入口 | 主要关联模块 |
+以下页面作为设置 hub 子页渲染，保留各自入口文件与 PageHeader；旧独立路由全部重定向到对应 `sub`：
+
+| 规范地址 | 页面入口 | 主要关联模块 |
 |---|---|---|
-| `/assistant/skills` | `src/pages/console/assistant/SkillsPage.tsx` | `api/learning.ts`、剧内权限、技能库 |
-| `/assistant/experiments` | `src/pages/console/assistant/ExperimentsPage.tsx` | `api/learning.ts`、实验报告 / outcome |
-| `/assistant/evaluation` | `src/pages/console/assistant/EvaluationPage.tsx` | `api/learning.ts`、`playsApi` |
-| `/assistant/tools` | `src/pages/console/assistant/ToolsPage.tsx` | `api/assistant.ts` 中 `toolApi` |
-| `/assistant/tools/marketplace` | `src/pages/console/assistant/ToolMarketplacePage.tsx` | 市场 / 安装 / 评分 |
-| `/assistant/tools/reviews` | `src/pages/console/assistant/ToolReviewPage.tsx` | 平台管理员审核队列 |
+| `/settings?tab=assistant&sub=agent-configs` | `src/pages/console/agent-configs/AgentConfigListPage.tsx` | 配方列表；`resources.ts` |
+| `/settings?tab=assistant&sub=skills` | `src/pages/console/assistant/SkillsPage.tsx` | `api/learning.ts`、剧内权限、技能库 |
+| `/settings?tab=assistant&sub=experiments` | `src/pages/console/assistant/ExperimentsPage.tsx` | `api/learning.ts`、实验报告 / outcome |
+| `/settings?tab=assistant&sub=evaluation` | `src/pages/console/assistant/EvaluationPage.tsx` | `api/learning.ts`、`playsApi` |
+| `/settings?tab=tools&sub=mine` | `src/pages/console/assistant/ToolsPage.tsx` | `api/assistant.ts` 中 `toolApi` |
+| `/settings?tab=tools&sub=marketplace` | `src/pages/console/assistant/ToolMarketplacePage.tsx` | 市场 / 安装 / 评分 |
+| `/admin?tab=tool-reviews` | `src/pages/console/assistant/ToolReviewPage.tsx` | 平台管理员审核队列 |
 
 助手 UI 组件与管理页面分开：会话、消息、提案、记忆、Harness 在 `src/components/assistant/`；CRUD 工作台在上述 `pages/console/assistant/`。
 
@@ -128,18 +130,11 @@ index.html
 | `/plays/:id/episodes/:episodeId/subtitles` | `src/pages/distribution/SubtitlePage.tsx` | `SubtitleEditor.tsx`、`api/distribution.ts` |
 | `/plays/:id/episodes/:episodeId/outputs` | `src/pages/distribution/EpisodeOutputsPage.tsx` | `plays.ts`、`AssetDownloadButton.tsx` |
 | `/publications` | `src/pages/distribution/PublicationPage.tsx` | `PublicationEditor.tsx`、`api/distribution.ts` |
-| `/distribution-channels` | `src/pages/distribution/ChannelPage.tsx` | `resources.ts` 的 `channelApi` |
-| `/dashboard/provider` | `src/pages/dashboard/provider/ProviderDashboardPage.tsx` | `resources.ts` 的 `gatewayApi`、`DashboardTabs.tsx` |
-| `/dashboard/cost` | `src/pages/dashboard/cost/CostDashboardPage.tsx` | `resources.ts` 的 `analyticsApi` |
-| `/dashboard/production` | `src/pages/dashboard/production/ProductionDashboardPage.tsx` | `analyticsApi.production` |
-| `/dashboard/publication` | `src/pages/dashboard/publication/PublicationDashboardPage.tsx` | `analyticsApi.publications` |
-| `/admin/review` | `src/pages/admin/plays/AdminReviewPage.tsx` | `plays.ts` 的 `adminPlayApi`；跨剧只读 / 冻结 |
-| `/admin/wallets` | `src/pages/admin/wallets/AdminWalletsPage.tsx` | `api/wallet.ts` |
-| `/wallet` | `src/pages/wallet/WalletPage.tsx` | 当前用户钱包；`api/wallet.ts` |
+| `/admin` | `src/pages/admin/AdminHubPage.tsx` | `tab=review` `AdminReviewPage.tsx`；`tab=wallets` `AdminWalletsPage.tsx`；`tab=channels` `ChannelPage.tsx`；`tab=ai-providers` `AIProviderPage.tsx`（平台视图）；`tab=tool-reviews` `ToolReviewPage.tsx`；`tab=dashboard&view=provider|cost|production|publication` 四看板（`DashboardTabs.tsx`，嵌入时不渲染各自 PageHeader）；访客登录提示，非管理员 403 |
 | `/dev/components` | `src/pages/dev/ComponentsPreviewPage.tsx` | 开发组件预览 |
 | `*` | `src/pages/NotFoundPage.tsx` | 兜底页面 |
 
-纯重定向：`/` → `/create`；`/plays/new` → `/create`；`/plays/:id/edit` → `/plays/:id`；`/dashboard` → `/dashboard/provider`。
+纯重定向（共 21 条，P1-D6）：`/` → `/create`；`/plays/new` → `/create`；`/plays/:id/edit` → `/plays/:id`；`/console` → `/plays?view=queue`；`/asset-library` → `/assets?tab=public`；`/voice-profiles` → `/assets?tab=voices`；`/wallet` → `/settings?tab=wallet`；`/settings/credentials` → `/settings?tab=providers&sub=credentials`；`/agent-configs` → `/settings?tab=assistant&sub=agent-configs`；`/assistant/skills` → `/settings?tab=assistant&sub=skills`；`/assistant/experiments` → `/settings?tab=assistant&sub=experiments`；`/assistant/evaluation` → `/settings?tab=assistant&sub=evaluation`；`/assistant/tools` → `/settings?tab=tools&sub=mine`；`/assistant/tools/marketplace` → `/settings?tab=tools&sub=marketplace`；`/assistant/tools/reviews` → `/admin?tab=tool-reviews`；`/ai-providers` → 管理员 `/admin?tab=ai-providers`，其余 `/settings?tab=providers`；`/admin/review` → `/admin?tab=review`；`/admin/wallets` → `/admin?tab=wallets`；`/distribution-channels` → `/admin?tab=channels`；`/dashboard` → `/admin?tab=dashboard&view=provider`；`/dashboard/:view` → `/admin?tab=dashboard&view=:view`。
 
 ## 4. 领域 → API / 类型 / mock
 
@@ -164,10 +159,10 @@ index.html
 
 | 目的 | 入口 | 静态范围 / 注意事项 |
 |---|---|---|
-| 核心 mock 回归 | `npm run smoke` → `scripts/smoke_mock.mjs` | 8 个核心套件 |
-| 扩展 mock 回归 | `npm run smoke:all` | 17 个套件，串行 |
-| 桌面 / 移动截图 | `npm run visual` / `npm run visual:full` | 默认 8 路由；full 静态清单 25 个具体地址（含默认 8） |
-| 隔离真实后端 | `tests/smoke_*.py` + 对应 `*_backend_smoke.mjs` | 按脚本说明启动；临时 sqlite，stub Celery，不碰真实 DB |
+| 核心 mock 回归 | `npm run smoke` → `scripts/smoke_mock.mjs` | 9 个核心套件（含 `ia_shell_smoke.mjs`） |
+| 扩展 mock 回归 | `npm run smoke:all` | 23 个套件，串行 |
+| 桌面 / 移动截图 | `npm run visual` / `npm run visual:full` | 默认 24 路由；full 静态清单 31 个具体地址（含默认 24） |
+| 隔离真实后端 | `tests/smoke_*.py` + 对应 `*_backend_smoke.mjs` | 按脚本说明启动；临时 sqlite，stub Celery，不碰真实 DB；IA 权限矩阵见 `ia_shell_backend_smoke.mjs` + `smoke_ia_shell.py` |
 | 静态 / 全量门禁 | `npm run gate` / `npm run gate:full` | 索引一致性已纳入静态 gate；full 另执行索引回归 |
 
 领域到回归入口：
@@ -189,7 +184,7 @@ index.html
 
 `creator_flow_smoke.mjs` 有对应真实后端脚本，但当前**未列入** `smoke_mock.mjs` 的 `--all` 清单；需要时通过 `--test creator_flow_smoke.mjs` 显式执行，不要声称 `smoke:all` 已覆盖它。`provider_discovery_smoke.mjs` 虽以 `_smoke.mjs` 命名，实际要求隔离 Django。
 
-`visual:full` 静态清单目前缺 `/assistant/skills`、`/assistant/experiments`、`/assistant/evaluation`；重定向与动态路由需另行确认实际样例。`unreachableSourceFiles` 中两个 TSX 是 `ShotTable.tsx` 与 `EpisodeTable.tsx`；先核实用途，再决定复用或删除，不要把它们误当现行编辑器。
+`visual:full` 使用 `DEFAULT_ROUTES`（24 条：一级导航、设置/管理/素材 hub 各 tab、队列、四看板）+ 7 条详情/保留地址（`/`、`/plays/1`、`/studio/1`、`/console/4`、`/agent-configs/new`、`/publications`、`/dev/components`）；纯重定向路由不按旧页面截图，由 `ia_shell_smoke.mjs` 逐条断言最终地址。`unreachableSourceFiles` 中两个 TSX 是 `ShotTable.tsx` 与 `EpisodeTable.tsx`，另一个是入口不可达的 `pages/public/public.css`；先核实用途，再决定复用或删除，不要把它们误当现行编辑器。
 
 ## 6. 修改时的最短核对路径
 

@@ -1,7 +1,7 @@
-import { DownOutlined, ImportOutlined, PlusOutlined, SearchOutlined, VideoCameraOutlined } from '@ant-design/icons'
-import { Button, Checkbox, Dropdown, Input, Space } from 'antd'
+import { CloudUploadOutlined, DownOutlined, ImportOutlined, PlusOutlined, SearchOutlined, VideoCameraOutlined } from '@ant-design/icons'
+import { Button, Checkbox, Dropdown, Input, Segmented, Space } from 'antd'
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { playsApi } from '@/api/plays'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -12,6 +12,7 @@ import { canWritePlay } from '@/utils/permissions'
 import { getStatusMeta, isPausedStatus } from '@/utils/statusMap'
 import { ImportPlayModal } from './ImportPlayModal'
 import { MyInvitationsCard } from './MyInvitationsCard'
+import { PlayQueueView } from './PlayQueueView'
 
 const STATUS_FILTERS = [
   'DRAFT',
@@ -44,10 +45,10 @@ function matchesSearch(p: { title: string; synopsis?: string; genre?: string }, 
   )
 }
 
-/** 作品墙：3:4 作品卡片流（与创作首页「最近作品」同一组件）。
- *  待拍板（审核暂停）的卡排在网格最前，组内仍按当前排序键排序。 */
+/** 作品页：view=all 作品墙 / view=queue 状态队列，同一份 playsApi.list() 数据；队列视图 15s 轮询 */
 export default function PlayListPage() {
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const user = useAuthStore((s) => s.user)
   const [keyword, setKeyword] = useState('')
   const [statusFilter, setStatusFilter] = useState<string[]>([])
@@ -56,6 +57,10 @@ export default function PlayListPage() {
   const [importOpen, setImportOpen] = useState(false)
   const [filterOpen, setFilterOpen] = useState(false)
 
+  const rawView = searchParams.get('view')
+  const view = rawView === 'queue' ? 'queue' : 'all'
+  const isQueue = view === 'queue'
+
   // 搜索防抖 300ms
   const [searchQuery, setSearchQuery] = useState('')
   useEffect(() => {
@@ -63,7 +68,8 @@ export default function PlayListPage() {
     return () => window.clearTimeout(t)
   }, [keyword])
 
-  const { data, loading } = useRequest(() => playsApi.list())
+  // 仅队列视图开启 15s 轮询；作品墙与队列共用同一次列表请求
+  const { data, loading } = useRequest(() => playsApi.list(), [], isQueue ? { pollInterval: 15_000 } : {})
 
   // 类型选项：从用户实际作品的 genre 动态聚合 + 计数（不用预设 GENRES 常量，避免漏掉用户自定义类型）
   const genreOptions = useMemo(() => {
@@ -76,41 +82,54 @@ export default function PlayListPage() {
       .map(([genre, count]) => ({ value: genre, label: `${genre} (${count})` }))
   }, [data])
 
-  // 全文搜索 + 多选筛选 + 排序（前端完成，后端列表接口不支持过滤参数）
-  const plays = useMemo(() => {
+  // 搜索 + 类型筛选：两种视图共用；队列按状态分组，状态多选只在作品墙生效
+  const basePlays = useMemo(() => {
     let result = data ?? []
     if (searchQuery) result = result.filter((p) => matchesSearch(p, searchQuery))
-    if (statusFilter.length > 0) result = result.filter((p) => statusFilter.includes(p.status))
     if (genreFilter.length > 0) result = result.filter((p) => p.genre && genreFilter.includes(p.genre))
+    return result
+  }, [data, searchQuery, genreFilter])
 
+  // 作品墙：状态多选 + 排序；待拍板（审核暂停）排最前
+  const plays = useMemo(() => {
+    let result = basePlays
+    if (!isQueue && statusFilter.length > 0) result = result.filter((p) => statusFilter.includes(p.status))
     const compare = (a: (typeof result)[number], b: (typeof result)[number]) => {
       if (sort === 'created') return +new Date(b.created_at) - +new Date(a.created_at)
       if (sort === 'title') return a.title.localeCompare(b.title, 'zh-CN')
       return +new Date(b.updated_at) - +new Date(a.updated_at)
     }
-    // 待拍板优先；同一分组内沿用当前排序键
     return [...result].sort((a, b) => Number(isPausedStatus(b.status)) - Number(isPausedStatus(a.status)) || compare(a, b))
-  }, [data, searchQuery, statusFilter, genreFilter, sort])
+  }, [basePlays, statusFilter, sort, isQueue])
 
   const totalCount = data?.length ?? 0
   const pendingCount = useMemo(() => (data ?? []).filter((p) => isPausedStatus(p.status)).length, [data])
-  const hasFilter = Boolean(searchQuery || statusFilter.length > 0 || genreFilter.length > 0)
-  const activeFilterCount = statusFilter.length + genreFilter.length + (sort !== 'updated' ? 1 : 0)
+  const hasFilter = Boolean(searchQuery || genreFilter.length > 0 || (!isQueue && statusFilter.length > 0))
+  const activeFilterCount = genreFilter.length + (!isQueue ? statusFilter.length + (sort !== 'updated' ? 1 : 0) : 0)
+
+  const switchView = (next: 'all' | 'queue') => {
+    const params = new URLSearchParams(searchParams)
+    params.set('view', next)
+    setSearchParams(params, { replace: true })
+    if (next === 'queue') setStatusFilter([])
+  }
 
   const filterContent = (
     <div className="sp-filter-panel" onClick={(e) => e.stopPropagation()}>
-      <div className="sp-filter-panel__section">
-        <div className="sp-filter-panel__label">状态</div>
-        <Checkbox.Group
-          value={statusFilter}
-          onChange={(values) => setStatusFilter(values as string[])}
-          className="sp-filter-panel__group"
-        >
-          {STATUS_FILTERS.map((s) => (
-            <Checkbox key={s.value} value={s.value}>{s.label}</Checkbox>
-          ))}
-        </Checkbox.Group>
-      </div>
+      {!isQueue && (
+        <div className="sp-filter-panel__section">
+          <div className="sp-filter-panel__label">状态</div>
+          <Checkbox.Group
+            value={statusFilter}
+            onChange={(values) => setStatusFilter(values as string[])}
+            className="sp-filter-panel__group"
+          >
+            {STATUS_FILTERS.map((s) => (
+              <Checkbox key={s.value} value={s.value}>{s.label}</Checkbox>
+            ))}
+          </Checkbox.Group>
+        </div>
+      )}
       <div className="sp-filter-panel__section">
         <div className="sp-filter-panel__label">类型（按你的作品聚合）</div>
         {genreOptions.length === 0 ? (
@@ -127,22 +146,24 @@ export default function PlayListPage() {
           </Checkbox.Group>
         )}
       </div>
-      <div className="sp-filter-panel__section">
-        <div className="sp-filter-panel__label">排序</div>
-        <Checkbox.Group
-          value={[sort]}
-          onChange={(values) => {
-            const next = (values as SortKey[]).filter((v) => v !== sort)
-            if (next[0]) setSort(next[0])
-          }}
-          className="sp-filter-panel__group"
-        >
-          {SORT_OPTIONS.map((s) => (
-            <Checkbox key={s.value} value={s.value} checked={sort === s.value}>{s.label}</Checkbox>
-          ))}
-        </Checkbox.Group>
-      </div>
-      {(statusFilter.length > 0 || genreFilter.length > 0 || sort !== 'updated') && (
+      {!isQueue && (
+        <div className="sp-filter-panel__section">
+          <div className="sp-filter-panel__label">排序</div>
+          <Checkbox.Group
+            value={[sort]}
+            onChange={(values) => {
+              const next = (values as SortKey[]).filter((v) => v !== sort)
+              if (next[0]) setSort(next[0])
+            }}
+            className="sp-filter-panel__group"
+          >
+            {SORT_OPTIONS.map((s) => (
+              <Checkbox key={s.value} value={s.value} checked={sort === s.value}>{s.label}</Checkbox>
+            ))}
+          </Checkbox.Group>
+        </div>
+      )}
+      {(genreFilter.length > 0 || (!isQueue && (statusFilter.length > 0 || sort !== 'updated'))) && (
         <div className="sp-filter-panel__footer">
           <Button
             type="link"
@@ -167,12 +188,26 @@ export default function PlayListPage() {
         subtitle={
           loading
             ? '加载中…'
-            : hasFilter
-              ? `筛选出 ${plays.length} / ${totalCount} 部`
-              : `${totalCount} 部${pendingCount > 0 ? ` · ${pendingCount} 部待处理` : ''}`
+            : isQueue
+              ? `共 ${totalCount} 部 · 按状态分组跟踪进度`
+              : hasFilter
+                ? `筛选出 ${plays.length} / ${totalCount} 部`
+                : `${totalCount} 部${pendingCount > 0 ? ` · ${pendingCount} 部待处理` : ''}`
         }
         extra={
-          <Space>
+          <Space wrap>
+            <Segmented
+              aria-label="作品视图"
+              value={view}
+              onChange={(v) => switchView(v === 'queue' ? 'queue' : 'all')}
+              options={[
+                { value: 'all', label: '作品墙' },
+                { value: 'queue', label: '队列' },
+              ]}
+            />
+            <Button icon={<CloudUploadOutlined />} onClick={() => { void navigate('/publications') }}>
+              发布记录
+            </Button>
             <Button icon={<ImportOutlined />} onClick={() => setImportOpen(true)}>
               导入
             </Button>
@@ -206,41 +241,47 @@ export default function PlayListPage() {
         </div>
       </PageHeader>
 
-      <MyInvitationsCard />
-
-      {loading && !data ? (
-        <div className="sp-work-grid" aria-busy="true">
-          {Array.from({ length: 12 }, (_, i) => (
-            <WorkCardSkeleton key={i} />
-          ))}
-        </div>
-      ) : plays.length === 0 ? (
-        hasFilter ? (
-          <EmptyState title="没有符合条件的短剧" description="试试调整搜索词或筛选条件" icon={<SearchOutlined />} />
-        ) : (
-          <EmptyState
-            title="暂无短剧"
-            description="创建第一部短剧，交给智能体完成大纲、剧本到成片的全流程"
-            icon={<VideoCameraOutlined />}
-            actionText="去创作"
-            onAction={() => { void navigate('/create') }}
-          />
-        )
+      {isQueue ? (
+        <PlayQueueView plays={basePlays} loading={loading} filtering={hasFilter} />
       ) : (
-        <ul className="sp-work-grid">
-          {plays.map((p) => (
-            <li key={p.id}>
-              <WorkCard
-                play={p}
-                reviewTo={
-                  isPausedStatus(p.status) && canWritePlay(user, p)
-                    ? `/console/${p.id}?action=review`
-                    : undefined
-                }
+        <>
+          <MyInvitationsCard />
+
+          {loading && !data ? (
+            <div className="sp-work-grid" aria-busy="true">
+              {Array.from({ length: 12 }, (_, i) => (
+                <WorkCardSkeleton key={i} />
+              ))}
+            </div>
+          ) : plays.length === 0 ? (
+            hasFilter ? (
+              <EmptyState title="没有符合条件的短剧" description="试试调整搜索词或筛选条件" icon={<SearchOutlined />} />
+            ) : (
+              <EmptyState
+                title="暂无短剧"
+                description="创建第一部短剧，交给智能体完成大纲、剧本到成片的全流程"
+                icon={<VideoCameraOutlined />}
+                actionText="去创作"
+                onAction={() => { void navigate('/create') }}
               />
-            </li>
-          ))}
-        </ul>
+            )
+          ) : (
+            <ul className="sp-work-grid">
+              {plays.map((p) => (
+                <li key={p.id}>
+                  <WorkCard
+                    play={p}
+                    reviewTo={
+                      isPausedStatus(p.status) && canWritePlay(user, p)
+                        ? `/console/${p.id}?action=review`
+                        : undefined
+                    }
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
       )}
 
       <ImportPlayModal

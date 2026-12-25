@@ -2,9 +2,9 @@
  * 学习 / 评估 / 剧本版本前端消费冒烟（mock 模式，无需后端）。
  *
  * 覆盖：
- * 1. /assistant/skills：全局 + 短剧技能、按作用域过滤、新建、归档与含归档视图。
- * 2. /assistant/experiments：普通成功率报告、cost_comparison 费用报告、记录结果。
- * 3. /assistant/evaluation：指标均值、按日趋势 SVG、周期切换。
+ * 1. /settings?tab=assistant&sub=skills：全局 + 短剧技能、按作用域过滤、新建、归档与含归档视图。
+ * 2. /settings?tab=assistant&sub=experiments：普通成功率报告、cost_comparison 费用报告、记录结果。
+ * 3. /settings?tab=assistant&sub=evaluation：指标均值、按日趋势 SVG、周期切换。
  * 4. 分集编辑器「版本」抽屉：列表分组、新建快照、版本对比、建分支、三方合并。
  *
  * 用法：node tests/learning_smoke.mjs <frontend-url>
@@ -61,7 +61,7 @@ try {
   page.on('pageerror', (e) => pageErrors.push(`pageerror: ${e.message}`))
 
   // ---- 1. 技能库 ----
-  await page.goto(`${base}/assistant/skills`, { waitUntil: 'domcontentloaded' })
+  await page.goto(`${base}/settings?tab=assistant&sub=skills`, { waitUntil: 'domcontentloaded' })
   await page.getByRole('heading', { name: '技能库' }).waitFor({ timeout: 15_000 })
   await page.getByText('先立反转再补情绪', { exact: true }).waitFor({ timeout: 8000 })
   record('skills-global-list', true)
@@ -100,7 +100,7 @@ try {
   record('skills-archive-and-view', (await page.getByRole('button', { name: /启\s*用/ }).count()) > 0)
 
   // ---- 2. 策略实验 ----
-  await spa(page, '/assistant/experiments')
+  await spa(page, '/settings?tab=assistant&sub=experiments')
   await page.getByRole('heading', { name: '策略实验' }).waitFor({ timeout: 10_000 })
   await page.getByText('提案生成策略 A/B', { exact: true }).waitFor({ timeout: 8000 })
   await page.locator('tr', { hasText: '提案生成策略 A/B' }).getByRole('button', { name: /报\s*告/ }).click()
@@ -123,7 +123,7 @@ try {
   record('experiment-outcome', true)
 
   // ---- 3. 评估指标 ----
-  await spa(page, '/assistant/evaluation')
+  await spa(page, '/settings?tab=assistant&sub=evaluation')
   await page.getByRole('heading', { name: '评估指标' }).waitFor({ timeout: 10_000 })
   await page.getByText('任务完成率', { exact: true }).first().waitFor({ timeout: 8000 })
   const svgCount = await page.locator('svg[role="img"]').count()

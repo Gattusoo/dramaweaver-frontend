@@ -94,7 +94,7 @@ function GenerationConsoleWorkspace({ playId }: { playId: number }) {
   if (!play) {
     const notFound = isAxiosError(error) && error.response?.status === 404
     return notFound ? (
-      <Result status="404" title="短剧不存在" extra={<Button onClick={() => { void navigate('/console') }}>返回控制台</Button>} />
+      <Result status="404" title="短剧不存在" extra={<Button onClick={() => { void navigate('/plays?view=queue') }}>返回控制台</Button>} />
     ) : (
       // 首次加载失败时 statusRef 为空，轮询不会启动，需要手动重试
       <Result
@@ -106,7 +106,7 @@ function GenerationConsoleWorkspace({ playId }: { playId: number }) {
             <Button type="primary" onClick={() => void refresh()}>
               重试
             </Button>
-            <Button onClick={() => { void navigate('/console') }}>返回控制台</Button>
+            <Button onClick={() => { void navigate('/plays?view=queue') }}>返回控制台</Button>
           </Space>
         }
       />
@@ -240,7 +240,7 @@ function GenerationConsoleWorkspace({ playId }: { playId: number }) {
           description={
             <span>
               任务在派发阶段被计费校验拒绝，未进入生成队列；处理余额或额度后重新提交。
-              <a href="/wallet" style={{ marginLeft: 8 }}>
+              <a href="/settings?tab=wallet" style={{ marginLeft: 8 }}>
                 查看钱包
               </a>
             </span>

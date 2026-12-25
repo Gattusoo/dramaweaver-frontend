@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-24T09:40:23.788Z",
+  "generatedAt": "2026-12-25T02:53:06.038Z",
   "root": ".",
   "scope": "前端源码结构；不是后端 API 契约或测试通过证明",
   "entry": "src/main.tsx",
   "router": "src/router/index.tsx",
   "summary": {
-    "sourceFiles": 214,
-    "reachableSourceFiles": 211,
-    "routeEntries": 39,
-    "pageRoutes": 33,
-    "redirectRoutes": 4,
+    "sourceFiles": 221,
+    "reachableSourceFiles": 218,
+    "routeEntries": 38,
+    "pageRoutes": 15,
+    "redirectRoutes": 21,
     "endpoints": 177,
     "unresolvedImports": 0
   },
@@ -1446,7 +1446,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -3380,7 +3379,7 @@
     },
     "src/components/assistant/MessageList.tsx": {
       "lines": 199,
-      "sha256": "6ca28779165847de21b470d71df4de6a21ffd9b49a5a401ccf5d78420a38763d",
+      "sha256": "a77090dab2ae83befa74d4aae4d5ac2c3b0f48f7437a618c1ae80bd22a5accb2",
       "exports": [
         {
           "name": "MessageListProps",
@@ -4095,7 +4094,7 @@
     },
     "src/components/billing/BillingErrorContent.tsx": {
       "lines": 29,
-      "sha256": "3f34480584b97e0b054f1b81f2f910f98e256905b1ee1dfdb37f13f86b747952",
+      "sha256": "2b781d749ddbe2fdd7575ee017ba52fa582aa1a8eea4dcd27872de38dd18780a",
       "exports": [
         {
           "name": "BillingErrorContentProps",
@@ -4128,7 +4127,7 @@
     },
     "src/components/billing/BillingFailureTag.tsx": {
       "lines": 36,
-      "sha256": "7a1f7885dd2d9f96a1fb3a90abb88fcce5f3b902b16a00a025b7bbd6ee6b57cb",
+      "sha256": "ea056008e9e6eea81fc2b956f3daa7493aa4cbd679281e5d5c48648f6b3ae2a8",
       "exports": [
         {
           "name": "BillingFailureTagProps",
@@ -4337,7 +4336,7 @@
     },
     "src/components/creator-flow/QuickModelConfigModal.tsx": {
       "lines": 275,
-      "sha256": "3a36d8beb08a52e09185d5a099c6bd7f1a45e29be37b8c6ce443ad85551b13c7",
+      "sha256": "0e4bdd0097d813a42a854d2a78adc549ece547bedcb4c568c6820ce284d77e15",
       "exports": [
         {
           "name": "QuickModelConfigModalProps",
@@ -4850,6 +4849,32 @@
       ],
       "endpoints": []
     },
+    "src/components/ui/AdminRequired.tsx": {
+      "lines": 15,
+      "sha256": "3db81692d2ac128e4ccbf6022addee943e31e56f1579cbe051c7d666415e175a",
+      "exports": [
+        {
+          "name": "AdminRequired",
+          "line": 4
+        }
+      ],
+      "imports": [
+        {
+          "specifier": "antd",
+          "resolved": null,
+          "line": 1
+        }
+      ],
+      "dependencies": [],
+      "unresolvedImports": [],
+      "externalDependencies": [
+        "antd"
+      ],
+      "importedBy": [
+        "src/pages/admin/AdminHubPage.tsx"
+      ],
+      "endpoints": []
+    },
     "src/components/ui/AsyncPopconfirm.tsx": {
       "lines": 70,
       "sha256": "5feec1dc95c52ad2ceb7b0167a3a897e9c50d5ee7779bf4f83ee6e26cc8f0d3f",
@@ -4974,18 +4999,126 @@
         "antd"
       ],
       "importedBy": [
+        "src/components/ui/LoginPrompt.tsx",
         "src/pages/admin/assets/AssetLibraryPage.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/plays/PlayListPage.tsx",
+        "src/pages/admin/plays/PlayQueueView.tsx",
         "src/pages/console/agent-configs/AgentConfigListPage.tsx",
         "src/pages/console/ai-providers/AIProviderPage.tsx",
         "src/pages/console/assistant/ToolMarketplacePage.tsx",
         "src/pages/console/assistant/ToolReviewPage.tsx",
         "src/pages/console/assistant/ToolsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
         "src/pages/dev/ComponentsPreviewPage.tsx",
         "src/pages/settings/CredentialsPage.tsx"
+      ],
+      "endpoints": []
+    },
+    "src/components/ui/hub.css": {
+      "lines": 58,
+      "sha256": "cf86445af2c4aece15e2851380336786a94601a207a594cceedbbdc64c078139",
+      "exports": [],
+      "imports": [],
+      "dependencies": [],
+      "unresolvedImports": [],
+      "externalDependencies": [],
+      "importedBy": [
+        "src/components/ui/HubTabs.tsx"
+      ],
+      "endpoints": []
+    },
+    "src/components/ui/HubTabs.tsx": {
+      "lines": 43,
+      "sha256": "f0a89035b06c2f4d4999d915135a3ce479a13a197a350a85265609386fc915f2",
+      "exports": [
+        {
+          "name": "HubTabItem",
+          "line": 4
+        },
+        {
+          "name": "HubTabsProps",
+          "line": 9
+        },
+        {
+          "name": "HubTabs",
+          "line": 18
+        }
+      ],
+      "imports": [
+        {
+          "specifier": "react",
+          "resolved": null,
+          "line": 1
+        },
+        {
+          "specifier": "./hub.css",
+          "resolved": "src/components/ui/hub.css",
+          "line": 2
+        }
+      ],
+      "dependencies": [
+        "src/components/ui/hub.css"
+      ],
+      "unresolvedImports": [],
+      "externalDependencies": [
+        "react"
+      ],
+      "importedBy": [
+        "src/pages/admin/AdminHubPage.tsx",
+        "src/pages/admin/assets/AssetsHubPage.tsx",
+        "src/pages/settings/SettingsHubPage.tsx"
+      ],
+      "endpoints": []
+    },
+    "src/components/ui/LoginPrompt.tsx": {
+      "lines": 29,
+      "sha256": "aab54f96ea0e96deba10c987475fcfed8152a4bf007376796ca239ca53cc3276",
+      "exports": [
+        {
+          "name": "LoginPromptProps",
+          "line": 6
+        },
+        {
+          "name": "LoginPrompt",
+          "line": 12
+        }
+      ],
+      "imports": [
+        {
+          "specifier": "react-router-dom",
+          "resolved": null,
+          "line": 1
+        },
+        {
+          "specifier": "@/components/ui/EmptyState",
+          "resolved": "src/components/ui/EmptyState.tsx",
+          "line": 2
+        },
+        {
+          "specifier": "@/components/ui/PageHeader",
+          "resolved": "src/components/ui/PageHeader.tsx",
+          "line": 3
+        },
+        {
+          "specifier": "@/stores/authModalStore",
+          "resolved": "src/stores/authModalStore.ts",
+          "line": 4
+        }
+      ],
+      "dependencies": [
+        "src/components/ui/EmptyState.tsx",
+        "src/components/ui/PageHeader.tsx",
+        "src/stores/authModalStore.ts"
+      ],
+      "unresolvedImports": [],
+      "externalDependencies": [
+        "react-router-dom"
+      ],
+      "importedBy": [
+        "src/pages/admin/AdminHubPage.tsx",
+        "src/pages/admin/assets/AssetsHubPage.tsx",
+        "src/pages/settings/SettingsHubPage.tsx"
       ],
       "endpoints": []
     },
@@ -5053,6 +5186,7 @@
         "react-router-dom"
       ],
       "importedBy": [
+        "src/components/ui/LoginPrompt.tsx",
         "src/pages/admin/assets/AssetLibraryPage.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/plays/AdminReviewPage.tsx",
@@ -5068,7 +5202,6 @@
         "src/pages/console/assistant/ToolMarketplacePage.tsx",
         "src/pages/console/assistant/ToolReviewPage.tsx",
         "src/pages/console/assistant/ToolsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
@@ -5180,7 +5313,7 @@
       ],
       "importedBy": [
         "src/pages/admin/assets/VoiceProfilePage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
+        "src/pages/admin/plays/PlayQueueView.tsx",
         "src/pages/dev/ComponentsPreviewPage.tsx"
       ],
       "endpoints": []
@@ -5235,7 +5368,6 @@
         "src/pages/admin/plays/EpisodeTable.tsx",
         "src/pages/admin/plays/PlayDetailPage.tsx",
         "src/pages/console/ai-providers/ProviderCard.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/ConsoleSections.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
@@ -5259,8 +5391,8 @@
       "endpoints": []
     },
     "src/components/work/WorkCard.tsx": {
-      "lines": 113,
-      "sha256": "305d26c0d3854b6e0b337eb6952cc79111c6e36a79bd3f00072349a5bf2282b4",
+      "lines": 116,
+      "sha256": "8b96dfd6ac0b5fe02a538e782737c258895747fa0b7abe2becf52f841fe9aba1",
       "exports": [
         {
           "name": "WorkCardProps",
@@ -5268,11 +5400,11 @@
         },
         {
           "name": "WorkCard",
-          "line": 24
+          "line": 26
         },
         {
           "name": "WorkCardSkeleton",
-          "line": 103
+          "line": 106
         }
       ],
       "imports": [
@@ -5337,7 +5469,8 @@
         "react-router-dom"
       ],
       "importedBy": [
-        "src/pages/admin/plays/PlayListPage.tsx"
+        "src/pages/admin/plays/PlayListPage.tsx",
+        "src/pages/admin/plays/PlayQueueView.tsx"
       ],
       "endpoints": []
     },
@@ -5422,8 +5555,8 @@
       ]
     },
     "src/hooks/useAssistantSession.ts": {
-      "lines": 1075,
-      "sha256": "a68243cb3df359d85b54a1252359b256d4edd30c845f22c073eb8e18c63b5547",
+      "lines": 1085,
+      "sha256": "37ef8e61fdb2c1f5642bf2f5a70b66ab250be3f3f27383782d467de0f7b9c215",
       "exports": [
         {
           "name": "PendingQuestions",
@@ -5733,7 +5866,6 @@
         "src/pages/console/assistant/ToolMarketplacePage.tsx",
         "src/pages/console/assistant/ToolReviewPage.tsx",
         "src/pages/console/assistant/ToolsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -5769,12 +5901,12 @@
       "endpoints": []
     },
     "src/layouts/MainLayout.tsx": {
-      "lines": 298,
-      "sha256": "d52e09ca854f3e5aafe6d941f011e9925c578f7fa44553a54ab74bc21ef6cdd9",
+      "lines": 271,
+      "sha256": "6ba7caf54c041ba13ede3cf90d294e236a9818c4b876707738a2551561d28220",
       "exports": [
         {
           "name": "MainLayout",
-          "line": 152
+          "line": 122
         }
       ],
       "imports": [
@@ -5786,57 +5918,57 @@
         {
           "specifier": "antd",
           "resolved": null,
-          "line": 28
+          "line": 16
         },
         {
           "specifier": "react",
           "resolved": null,
-          "line": 29
+          "line": 17
         },
         {
           "specifier": "react-router-dom",
           "resolved": null,
-          "line": 30
+          "line": 18
         },
         {
           "specifier": "@/components/ui/PageLoading",
           "resolved": "src/components/ui/PageLoading.tsx",
-          "line": 31
+          "line": 19
         },
         {
           "specifier": "@/hooks/useLogout",
           "resolved": "src/hooks/useLogout.ts",
-          "line": 32
+          "line": 20
         },
         {
           "specifier": "@/hooks/useRequest",
           "resolved": "src/hooks/useRequest.ts",
-          "line": 33
+          "line": 21
         },
         {
           "specifier": "@/stores/authModalStore",
           "resolved": "src/stores/authModalStore.ts",
-          "line": 34
+          "line": 22
         },
         {
           "specifier": "@/stores/authStore",
           "resolved": "src/stores/authStore.ts",
-          "line": 35
+          "line": 23
         },
         {
           "specifier": "@/api/plays",
           "resolved": "src/api/plays.ts",
-          "line": 36
+          "line": 24
         },
         {
           "specifier": "@/utils/statusMap",
           "resolved": "src/utils/statusMap.ts",
-          "line": 37
+          "line": 25
         },
         {
           "specifier": "@/types/models",
           "resolved": "src/types/models.ts",
-          "line": 38
+          "line": 26
         }
       ],
       "dependencies": [
@@ -6082,12 +6214,12 @@
       "endpoints": []
     },
     "src/mock/assistant.ts": {
-      "lines": 1590,
-      "sha256": "f2c74a32925ff86f969942f68779d1b9803e974aa7928d7f2431fe775707c8ec",
+      "lines": 1608,
+      "sha256": "fedc4f047972c0247ffcab420b92cb8f8863840bb162d7b924c40abb784a72de",
       "exports": [
         {
           "name": "assistantRoutes",
-          "line": 1154
+          "line": 1156
         }
       ],
       "imports": [
@@ -6707,6 +6839,117 @@
       ],
       "endpoints": []
     },
+    "src/pages/admin/AdminHubPage.tsx": {
+      "lines": 90,
+      "sha256": "b99b7c2ceb8f588163fb19241fc81c2b5579c781dedac89f81ecb4987e119a44",
+      "exports": [
+        {
+          "name": "AdminHubPage",
+          "line": 41
+        }
+      ],
+      "imports": [
+        {
+          "specifier": "react-router-dom",
+          "resolved": null,
+          "line": 1
+        },
+        {
+          "specifier": "@/components/ui/HubTabs",
+          "resolved": "src/components/ui/HubTabs.tsx",
+          "line": 2
+        },
+        {
+          "specifier": "@/components/ui/AdminRequired",
+          "resolved": "src/components/ui/AdminRequired.tsx",
+          "line": 3
+        },
+        {
+          "specifier": "@/components/ui/LoginPrompt",
+          "resolved": "src/components/ui/LoginPrompt.tsx",
+          "line": 4
+        },
+        {
+          "specifier": "@/stores/authStore",
+          "resolved": "src/stores/authStore.ts",
+          "line": 5
+        },
+        {
+          "specifier": "@/pages/admin/plays/AdminReviewPage",
+          "resolved": "src/pages/admin/plays/AdminReviewPage.tsx",
+          "line": 6
+        },
+        {
+          "specifier": "@/pages/admin/wallets/AdminWalletsPage",
+          "resolved": "src/pages/admin/wallets/AdminWalletsPage.tsx",
+          "line": 7
+        },
+        {
+          "specifier": "@/pages/console/ai-providers/AIProviderPage",
+          "resolved": "src/pages/console/ai-providers/AIProviderPage.tsx",
+          "line": 8
+        },
+        {
+          "specifier": "@/pages/console/assistant/ToolReviewPage",
+          "resolved": "src/pages/console/assistant/ToolReviewPage.tsx",
+          "line": 9
+        },
+        {
+          "specifier": "@/pages/dashboard/DashboardTabs",
+          "resolved": "src/pages/dashboard/DashboardTabs.tsx",
+          "line": 10
+        },
+        {
+          "specifier": "@/pages/dashboard/cost/CostDashboardPage",
+          "resolved": "src/pages/dashboard/cost/CostDashboardPage.tsx",
+          "line": 11
+        },
+        {
+          "specifier": "@/pages/dashboard/production/ProductionDashboardPage",
+          "resolved": "src/pages/dashboard/production/ProductionDashboardPage.tsx",
+          "line": 12
+        },
+        {
+          "specifier": "@/pages/dashboard/provider/ProviderDashboardPage",
+          "resolved": "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
+          "line": 13
+        },
+        {
+          "specifier": "@/pages/dashboard/publication/PublicationDashboardPage",
+          "resolved": "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
+          "line": 14
+        },
+        {
+          "specifier": "@/pages/distribution/ChannelPage",
+          "resolved": "src/pages/distribution/ChannelPage.tsx",
+          "line": 15
+        }
+      ],
+      "dependencies": [
+        "src/components/ui/AdminRequired.tsx",
+        "src/components/ui/HubTabs.tsx",
+        "src/components/ui/LoginPrompt.tsx",
+        "src/pages/admin/plays/AdminReviewPage.tsx",
+        "src/pages/admin/wallets/AdminWalletsPage.tsx",
+        "src/pages/console/ai-providers/AIProviderPage.tsx",
+        "src/pages/console/assistant/ToolReviewPage.tsx",
+        "src/pages/dashboard/DashboardTabs.tsx",
+        "src/pages/dashboard/cost/CostDashboardPage.tsx",
+        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
+        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
+        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
+        "src/pages/distribution/ChannelPage.tsx",
+        "src/stores/authStore.ts"
+      ],
+      "unresolvedImports": [],
+      "externalDependencies": [
+        "react-router-dom"
+      ],
+      "importedBy": [
+        "src/router/index.tsx"
+      ],
+      "endpoints": []
+    },
     "src/pages/admin/assets/AssetLibraryPage.tsx": {
       "lines": 434,
       "sha256": "42334cf3fd4d83816f62475a14c5b0a8812cec42bbb2f1ae869a466fa1e61141",
@@ -6832,7 +7075,7 @@
         "react"
       ],
       "importedBy": [
-        "src/router/index.tsx"
+        "src/pages/admin/assets/AssetsHubPage.tsx"
       ],
       "endpoints": []
     },
@@ -6847,6 +7090,63 @@
       "importedBy": [
         "src/pages/admin/assets/AssetLibraryPage.tsx",
         "src/pages/admin/assets/VoiceProfilePage.tsx"
+      ],
+      "endpoints": []
+    },
+    "src/pages/admin/assets/AssetsHubPage.tsx": {
+      "lines": 42,
+      "sha256": "9862e493bdb6182c1f3e9afa61eeda100cce0288026926280405ca451a3d906f",
+      "exports": [
+        {
+          "name": "AssetsHubPage",
+          "line": 18
+        }
+      ],
+      "imports": [
+        {
+          "specifier": "react-router-dom",
+          "resolved": null,
+          "line": 1
+        },
+        {
+          "specifier": "@/components/ui/HubTabs",
+          "resolved": "src/components/ui/HubTabs.tsx",
+          "line": 2
+        },
+        {
+          "specifier": "@/components/ui/LoginPrompt",
+          "resolved": "src/components/ui/LoginPrompt.tsx",
+          "line": 3
+        },
+        {
+          "specifier": "@/stores/authStore",
+          "resolved": "src/stores/authStore.ts",
+          "line": 4
+        },
+        {
+          "specifier": "@/pages/admin/assets/AssetLibraryPage",
+          "resolved": "src/pages/admin/assets/AssetLibraryPage.tsx",
+          "line": 5
+        },
+        {
+          "specifier": "@/pages/admin/assets/VoiceProfilePage",
+          "resolved": "src/pages/admin/assets/VoiceProfilePage.tsx",
+          "line": 6
+        }
+      ],
+      "dependencies": [
+        "src/components/ui/HubTabs.tsx",
+        "src/components/ui/LoginPrompt.tsx",
+        "src/pages/admin/assets/AssetLibraryPage.tsx",
+        "src/pages/admin/assets/VoiceProfilePage.tsx",
+        "src/stores/authStore.ts"
+      ],
+      "unresolvedImports": [],
+      "externalDependencies": [
+        "react-router-dom"
+      ],
+      "importedBy": [
+        "src/router/index.tsx"
       ],
       "endpoints": []
     },
@@ -7132,8 +7432,8 @@
       "endpoints": []
     },
     "src/pages/admin/assets/VoiceCard.tsx": {
-      "lines": 123,
-      "sha256": "d574601ff26bfd8d1defc30a279b994cd496877099130315c760ad48f22eda9b",
+      "lines": 129,
+      "sha256": "26827bb17ff8684f9e1ae834288189d0014a4b8c28dfbbcb180f025ab9b13128",
       "exports": [
         {
           "name": "VoiceBinding",
@@ -7145,7 +7445,7 @@
         },
         {
           "name": "VoiceCard",
-          "line": 28
+          "line": 30
         }
       ],
       "imports": [
@@ -7203,12 +7503,12 @@
       "endpoints": []
     },
     "src/pages/admin/assets/VoiceProfilePage.tsx": {
-      "lines": 266,
-      "sha256": "d13847e5c3ac1c36525a020eb86bb5ef797b44c810cd5a96e580918a7177c096",
+      "lines": 277,
+      "sha256": "c4ea9f0b19b20b482228b45f259e186e0c71b03e3f0e43e7c4d7a5586cd3cf54",
       "exports": [
         {
           "name": "VoiceProfilePage",
-          "line": 22
+          "line": 23
         }
       ],
       "imports": [
@@ -7263,24 +7563,29 @@
           "line": 10
         },
         {
+          "specifier": "@/stores/authStore",
+          "resolved": "src/stores/authStore.ts",
+          "line": 11
+        },
+        {
           "specifier": "@/types/models",
           "resolved": "src/types/models.ts",
-          "line": 11
+          "line": 12
         },
         {
           "specifier": "@/utils/labels",
           "resolved": "src/utils/labels.ts",
-          "line": 12
+          "line": 13
         },
         {
           "specifier": "./VoiceCard",
           "resolved": "src/pages/admin/assets/VoiceCard.tsx",
-          "line": 13
+          "line": 14
         },
         {
           "specifier": "./assets.css",
           "resolved": "src/pages/admin/assets/assets.css",
-          "line": 14
+          "line": 15
         }
       ],
       "dependencies": [
@@ -7293,6 +7598,7 @@
         "src/hooks/useRequest.ts",
         "src/pages/admin/assets/VoiceCard.tsx",
         "src/pages/admin/assets/assets.css",
+        "src/stores/authStore.ts",
         "src/types/models.ts",
         "src/utils/labels.ts"
       ],
@@ -7303,7 +7609,7 @@
         "react"
       ],
       "importedBy": [
-        "src/router/index.tsx"
+        "src/pages/admin/assets/AssetsHubPage.tsx"
       ],
       "endpoints": []
     },
@@ -7991,7 +8297,7 @@
         "react"
       ],
       "importedBy": [
-        "src/router/index.tsx"
+        "src/pages/admin/AdminHubPage.tsx"
       ],
       "endpoints": []
     },
@@ -8271,8 +8577,7 @@
         "react"
       ],
       "importedBy": [
-        "src/pages/admin/plays/PlayListPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx"
+        "src/pages/admin/plays/PlayListPage.tsx"
       ],
       "endpoints": []
     },
@@ -8490,8 +8795,8 @@
       "endpoints": []
     },
     "src/pages/admin/plays/PlayDetailPage.tsx": {
-      "lines": 709,
-      "sha256": "bb20ddd8abf1ae6cd16dce6cb17f5979e96a4d6e55be4f4b08626727ed298205",
+      "lines": 719,
+      "sha256": "f534b208d557feb8f9afb7c4b7834b15e28989d4b1e321718f7c2153fefd59a7",
       "exports": [
         {
           "name": "PlayDetailPage",
@@ -8690,8 +8995,8 @@
       "endpoints": []
     },
     "src/pages/admin/plays/PlayListPage.tsx": {
-      "lines": 257,
-      "sha256": "b55ca75be8a9bfe0186652f92540929099a6677b08bba5e1410a108b8abadb9f",
+      "lines": 298,
+      "sha256": "23b18cf120224fbbace89797d503ece507eb0de346112741524e0344e2884466",
       "exports": [
         {
           "name": "PlayListPage",
@@ -8768,6 +9073,11 @@
           "specifier": "./MyInvitationsCard",
           "resolved": "src/pages/admin/plays/MyInvitationsCard.tsx",
           "line": 14
+        },
+        {
+          "specifier": "./PlayQueueView",
+          "resolved": "src/pages/admin/plays/PlayQueueView.tsx",
+          "line": 15
         }
       ],
       "dependencies": [
@@ -8778,6 +9088,7 @@
         "src/hooks/useRequest.ts",
         "src/pages/admin/plays/ImportPlayModal.tsx",
         "src/pages/admin/plays/MyInvitationsCard.tsx",
+        "src/pages/admin/plays/PlayQueueView.tsx",
         "src/stores/authStore.ts",
         "src/utils/permissions.ts",
         "src/utils/statusMap.ts"
@@ -8791,6 +9102,116 @@
       ],
       "importedBy": [
         "src/router/index.tsx"
+      ],
+      "endpoints": []
+    },
+    "src/pages/admin/plays/playQueue.css": {
+      "lines": 20,
+      "sha256": "fb18c8eeeff99e6266066b0c6a8421da7a9cf00f242ec08646e74cfdffbdcd43",
+      "exports": [],
+      "imports": [],
+      "dependencies": [],
+      "unresolvedImports": [],
+      "externalDependencies": [],
+      "importedBy": [
+        "src/pages/admin/plays/PlayQueueView.tsx"
+      ],
+      "endpoints": []
+    },
+    "src/pages/admin/plays/PlayQueueView.tsx": {
+      "lines": 105,
+      "sha256": "c73820c848fbff64a4d5f9b4766bd93dfd2676489b16e19bfde125bc3ca4871e",
+      "exports": [
+        {
+          "name": "PlayQueueViewProps",
+          "line": 31
+        },
+        {
+          "name": "PlayQueueView",
+          "line": 38
+        }
+      ],
+      "imports": [
+        {
+          "specifier": "@ant-design/icons",
+          "resolved": null,
+          "line": 1
+        },
+        {
+          "specifier": "antd",
+          "resolved": null,
+          "line": 2
+        },
+        {
+          "specifier": "react",
+          "resolved": null,
+          "line": 3
+        },
+        {
+          "specifier": "react-router-dom",
+          "resolved": null,
+          "line": 4
+        },
+        {
+          "specifier": "@/components/ui/EmptyState",
+          "resolved": "src/components/ui/EmptyState.tsx",
+          "line": 5
+        },
+        {
+          "specifier": "@/components/ui/StatCard",
+          "resolved": "src/components/ui/StatCard.tsx",
+          "line": 6
+        },
+        {
+          "specifier": "@/components/work/WorkCard",
+          "resolved": "src/components/work/WorkCard.tsx",
+          "line": 7
+        },
+        {
+          "specifier": "@/stores/authStore",
+          "resolved": "src/stores/authStore.ts",
+          "line": 8
+        },
+        {
+          "specifier": "@/types/models",
+          "resolved": "src/types/models.ts",
+          "line": 9
+        },
+        {
+          "specifier": "@/utils/permissions",
+          "resolved": "src/utils/permissions.ts",
+          "line": 10
+        },
+        {
+          "specifier": "@/utils/statusMap",
+          "resolved": "src/utils/statusMap.ts",
+          "line": 11
+        },
+        {
+          "specifier": "./playQueue.css",
+          "resolved": "src/pages/admin/plays/playQueue.css",
+          "line": 12
+        }
+      ],
+      "dependencies": [
+        "src/components/ui/EmptyState.tsx",
+        "src/components/ui/StatCard.tsx",
+        "src/components/work/WorkCard.tsx",
+        "src/pages/admin/plays/playQueue.css",
+        "src/stores/authStore.ts",
+        "src/types/models.ts",
+        "src/utils/permissions.ts",
+        "src/utils/statusMap.ts"
+      ],
+      "unresolvedImports": [],
+      "externalDependencies": [
+        "@ant-design/icons",
+        "antd",
+        "react",
+        "react-router-dom"
+      ],
+      "importedBy": [
+        "src/pages/admin/plays/PlayListPage.tsx"
       ],
       "endpoints": []
     },
@@ -8980,13 +9401,13 @@
         "react"
       ],
       "importedBy": [
-        "src/router/index.tsx"
+        "src/pages/admin/AdminHubPage.tsx"
       ],
       "endpoints": []
     },
     "src/pages/console/agent-configs/AgentConfigEditorPage.tsx": {
       "lines": 214,
-      "sha256": "f76b407a146b354651b5414eb13bdda4fd38955575da393d1489ad420bda422d",
+      "sha256": "5d6955010cafc6d8053fda8ab232a90d21ffced51b88e23f652338701243d37a",
       "exports": [
         {
           "name": "AgentConfigEditorPage",
@@ -9172,7 +9593,7 @@
         "react-router-dom"
       ],
       "importedBy": [
-        "src/router/index.tsx"
+        "src/pages/settings/SettingsHubPage.tsx"
       ],
       "endpoints": []
     },
@@ -9250,8 +9671,8 @@
       "endpoints": []
     },
     "src/pages/console/ai-providers/AIProviderPage.tsx": {
-      "lines": 304,
-      "sha256": "636922de2aad8cf54f5eacb179dd23f9ac4cbebf9e002f611bbaa0be5e54f55f",
+      "lines": 343,
+      "sha256": "8114194ee34750a35aef8347432326a222aae9e8e38cfa8ea9e0478132f930bb",
       "exports": [
         {
           "name": "AIProviderPage",
@@ -9380,7 +9801,8 @@
         "react-router-dom"
       ],
       "importedBy": [
-        "src/router/index.tsx"
+        "src/pages/admin/AdminHubPage.tsx",
+        "src/pages/settings/SettingsHubPage.tsx"
       ],
       "endpoints": []
     },
@@ -9513,8 +9935,8 @@
       "endpoints": []
     },
     "src/pages/console/ai-providers/ProviderFormModal.tsx": {
-      "lines": 333,
-      "sha256": "357c60d36b10fbb9270d185143b1d8c3fab6b5de9ebff9e9865b1636c7faf806",
+      "lines": 336,
+      "sha256": "90462a6520a2ef3d0f887f228f2c1342f43ebb2463d5cf00403e77dd41116561",
       "exports": [
         {
           "name": "ProviderFormModalProps",
@@ -9522,7 +9944,7 @@
         },
         {
           "name": "ProviderFormModal",
-          "line": 32
+          "line": 34
         }
       ],
       "imports": [
@@ -9784,7 +10206,7 @@
         "react"
       ],
       "importedBy": [
-        "src/router/index.tsx"
+        "src/pages/settings/SettingsHubPage.tsx"
       ],
       "endpoints": []
     },
@@ -9865,7 +10287,7 @@
         "react"
       ],
       "importedBy": [
-        "src/router/index.tsx"
+        "src/pages/settings/SettingsHubPage.tsx"
       ],
       "endpoints": []
     },
@@ -9986,13 +10408,13 @@
         "react"
       ],
       "importedBy": [
-        "src/router/index.tsx"
+        "src/pages/settings/SettingsHubPage.tsx"
       ],
       "endpoints": []
     },
     "src/pages/console/assistant/ToolMarketplacePage.tsx": {
       "lines": 300,
-      "sha256": "28749a6b898696d09d2fef6f0134c04a18907cd143493614de6d29f7f6daee4c",
+      "sha256": "19d8df34a7dad79884fb4f80be2a638e305ba9c0ca088a786b2b9a457e0f7901",
       "exports": [
         {
           "name": "ToolMarketplacePage",
@@ -10091,13 +10513,13 @@
         "react-router-dom"
       ],
       "importedBy": [
-        "src/router/index.tsx"
+        "src/pages/settings/SettingsHubPage.tsx"
       ],
       "endpoints": []
     },
     "src/pages/console/assistant/ToolReviewPage.tsx": {
       "lines": 298,
-      "sha256": "f47fd9d252fdd9768b0829c44e020b5fdc1c70407a358d674702573bac556ceb",
+      "sha256": "8a8e723a2c8ad4a6c39b3b125933337b4a9cbda27f1febd0fc484aa87987053e",
       "exports": [
         {
           "name": "ToolReviewPage",
@@ -10190,13 +10612,13 @@
         "react-router-dom"
       ],
       "importedBy": [
-        "src/router/index.tsx"
+        "src/pages/admin/AdminHubPage.tsx"
       ],
       "endpoints": []
     },
     "src/pages/console/assistant/ToolsPage.tsx": {
       "lines": 510,
-      "sha256": "ff86f285b02f058841be554c7dee3daee329ef3b6e162d4ada0c7c17d1604d04",
+      "sha256": "685bd833554c60563eda9dbbbc1319a34afa778019d26fd8f7356f5a4eec2d24",
       "exports": [
         {
           "name": "ToolsPage",
@@ -10301,143 +10723,7 @@
         "react-router-dom"
       ],
       "importedBy": [
-        "src/router/index.tsx"
-      ],
-      "endpoints": []
-    },
-    "src/pages/console/generation/console.css": {
-      "lines": 40,
-      "sha256": "50f2060f2bc7b1469c9fd9180d11e8befc91d445929d108b73fb1d686d4af556",
-      "exports": [],
-      "imports": [],
-      "dependencies": [],
-      "unresolvedImports": [],
-      "externalDependencies": [],
-      "importedBy": [
-        "src/pages/console/generation/ConsoleIndexPage.tsx"
-      ],
-      "endpoints": []
-    },
-    "src/pages/console/generation/ConsoleIndexPage.tsx": {
-      "lines": 243,
-      "sha256": "87e4ba90cfd0d48751d7f3f4e15ca60a4203eaff958e96141330029415ad4cd5",
-      "exports": [
-        {
-          "name": "ConsoleIndexPage",
-          "line": 83
-        }
-      ],
-      "imports": [
-        {
-          "specifier": "@ant-design/icons",
-          "resolved": null,
-          "line": 1
-        },
-        {
-          "specifier": "antd",
-          "resolved": null,
-          "line": 2
-        },
-        {
-          "specifier": "react",
-          "resolved": null,
-          "line": 3
-        },
-        {
-          "specifier": "react-router-dom",
-          "resolved": null,
-          "line": 4
-        },
-        {
-          "specifier": "@/api/plays",
-          "resolved": "src/api/plays.ts",
-          "line": 5
-        },
-        {
-          "specifier": "@/components/ui/EmptyState",
-          "resolved": "src/components/ui/EmptyState.tsx",
-          "line": 6
-        },
-        {
-          "specifier": "@/components/ui/PageHeader",
-          "resolved": "src/components/ui/PageHeader.tsx",
-          "line": 7
-        },
-        {
-          "specifier": "@/components/ui/StatCard",
-          "resolved": "src/components/ui/StatCard.tsx",
-          "line": 8
-        },
-        {
-          "specifier": "@/components/ui/StatusBadge",
-          "resolved": "src/components/ui/StatusBadge.tsx",
-          "line": 9
-        },
-        {
-          "specifier": "@/hooks/useRequest",
-          "resolved": "src/hooks/useRequest.ts",
-          "line": 10
-        },
-        {
-          "specifier": "@/pages/admin/plays/ImportPlayModal",
-          "resolved": "src/pages/admin/plays/ImportPlayModal.tsx",
-          "line": 11
-        },
-        {
-          "specifier": "@/pages/public/CoverGlyph",
-          "resolved": "src/pages/public/CoverGlyph.tsx",
-          "line": 12
-        },
-        {
-          "specifier": "@/pages/public/publicTheme",
-          "resolved": "src/pages/public/publicTheme.ts",
-          "line": 13
-        },
-        {
-          "specifier": "@/types/models",
-          "resolved": "src/types/models.ts",
-          "line": 14
-        },
-        {
-          "specifier": "@/utils/labels",
-          "resolved": "src/utils/labels.ts",
-          "line": 15
-        },
-        {
-          "specifier": "@/utils/statusMap",
-          "resolved": "src/utils/statusMap.ts",
-          "line": 16
-        },
-        {
-          "specifier": "./console.css",
-          "resolved": "src/pages/console/generation/console.css",
-          "line": 17
-        }
-      ],
-      "dependencies": [
-        "src/api/plays.ts",
-        "src/components/ui/EmptyState.tsx",
-        "src/components/ui/PageHeader.tsx",
-        "src/components/ui/StatCard.tsx",
-        "src/components/ui/StatusBadge.tsx",
-        "src/hooks/useRequest.ts",
-        "src/pages/admin/plays/ImportPlayModal.tsx",
-        "src/pages/console/generation/console.css",
-        "src/pages/public/CoverGlyph.tsx",
-        "src/pages/public/publicTheme.ts",
-        "src/types/models.ts",
-        "src/utils/labels.ts",
-        "src/utils/statusMap.ts"
-      ],
-      "unresolvedImports": [],
-      "externalDependencies": [
-        "@ant-design/icons",
-        "antd",
-        "react",
-        "react-router-dom"
-      ],
-      "importedBy": [
-        "src/router/index.tsx"
+        "src/pages/settings/SettingsHubPage.tsx"
       ],
       "endpoints": []
     },
@@ -10542,7 +10828,7 @@
     },
     "src/pages/console/generation/GenerationConsolePage.tsx": {
       "lines": 340,
-      "sha256": "b1393215442285b6ba9ade8a820e440b96879d46fdddfccc161d2d9d87b792cc",
+      "sha256": "9bdf4cad7db4d3e5610501429f49016c0de6c129c380bd57db5f1b931f2fcf7d",
       "exports": [
         {
           "name": "GenerationConsolePage",
@@ -11335,8 +11621,8 @@
       "endpoints": []
     },
     "src/pages/dashboard/cost/CostDashboardPage.tsx": {
-      "lines": 189,
-      "sha256": "861e6b28f8e6274167744625a34e449888d235fef91fe4a8da93e862b2a2492f",
+      "lines": 205,
+      "sha256": "454556e5fc5a41b74bc9c4d670f30b66b7038218c8b0809eb770f40cd773f9ef",
       "exports": [
         {
           "name": "CostDashboardPage",
@@ -11435,7 +11721,7 @@
         "react"
       ],
       "importedBy": [
-        "src/router/index.tsx"
+        "src/pages/admin/AdminHubPage.tsx"
       ],
       "endpoints": []
     },
@@ -11534,16 +11820,16 @@
       "endpoints": []
     },
     "src/pages/dashboard/DashboardTabs.tsx": {
-      "lines": 41,
-      "sha256": "f8d5fe0a0d027a4b2dd8e2218517c9657011ecbf8afcd0edcc9ebff72584245d",
+      "lines": 61,
+      "sha256": "42191c4ba17bf8454d372e0b4789a9763583a2cc9755ad78e742eb14ec29206e",
       "exports": [
         {
           "name": "DashboardTabs",
-          "line": 13
+          "line": 16
         },
         {
           "name": "MeterBar",
-          "line": 27
+          "line": 47
         }
       ],
       "imports": [
@@ -11572,6 +11858,7 @@
         "react-router-dom"
       ],
       "importedBy": [
+        "src/pages/admin/AdminHubPage.tsx",
         "src/pages/dashboard/cost/CostDashboardPage.tsx",
         "src/pages/dashboard/production/ProductionDashboardPage.tsx",
         "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
@@ -11580,8 +11867,8 @@
       "endpoints": []
     },
     "src/pages/dashboard/production/ProductionDashboardPage.tsx": {
-      "lines": 74,
-      "sha256": "3c06b5d8ccf49e3d1073c6fddfdb176ac16b264487abdf7719d3d2734e6e9442",
+      "lines": 76,
+      "sha256": "de419aff2ebf224b90b2215fa52d023d36fedb919ec0bd34c6d7c881a5927aad",
       "exports": [
         {
           "name": "ProductionDashboardPage",
@@ -11650,7 +11937,7 @@
         "antd"
       ],
       "importedBy": [
-        "src/router/index.tsx"
+        "src/pages/admin/AdminHubPage.tsx"
       ],
       "endpoints": []
     },
@@ -11668,8 +11955,8 @@
       "endpoints": []
     },
     "src/pages/dashboard/provider/ProviderDashboardPage.tsx": {
-      "lines": 197,
-      "sha256": "b4e16426b6d620e85f97482d4bb8ce4fe79af564b857c2cb1d7e25852e9459fe",
+      "lines": 202,
+      "sha256": "73fa0289799ac652be99aafc46cc7e71481e509a7dbda1e30a36bc3efbb37bdc",
       "exports": [
         {
           "name": "ProviderDashboardPage",
@@ -11774,13 +12061,13 @@
         "react"
       ],
       "importedBy": [
-        "src/router/index.tsx"
+        "src/pages/admin/AdminHubPage.tsx"
       ],
       "endpoints": []
     },
     "src/pages/dashboard/publication/PublicationDashboardPage.tsx": {
-      "lines": 95,
-      "sha256": "fdbf828d2179760561507d377bd2acce144bc749722e06c0e9e10d6ec40203f1",
+      "lines": 97,
+      "sha256": "644d21bedac1ab175432aa74863e9c48c4c9d73370543df1b62abd1995c71bce",
       "exports": [
         {
           "name": "PublicationDashboardPage",
@@ -11843,7 +12130,7 @@
         "antd"
       ],
       "importedBy": [
-        "src/router/index.tsx"
+        "src/pages/admin/AdminHubPage.tsx"
       ],
       "endpoints": []
     },
@@ -12141,7 +12428,7 @@
         "react"
       ],
       "importedBy": [
-        "src/router/index.tsx"
+        "src/pages/admin/AdminHubPage.tsx"
       ],
       "endpoints": []
     },
@@ -12845,7 +13132,6 @@
       "importedBy": [
         "src/components/work/WorkCard.tsx",
         "src/pages/admin/plays/PlayDetailPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx"
       ],
       "endpoints": []
@@ -12893,7 +13179,6 @@
       "importedBy": [
         "src/components/work/WorkCard.tsx",
         "src/pages/admin/plays/PlayDetailPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/ArchiveItem.tsx",
         "src/pages/public/CoverGlyph.tsx"
@@ -12902,7 +13187,7 @@
     },
     "src/pages/settings/CredentialsPage.tsx": {
       "lines": 352,
-      "sha256": "2f0bd1dfc29ac60895619e36eb213fe01d9b6d468d499a5bd6dd4336a5b4da9a",
+      "sha256": "4173446103137add94060a2d410f3aa9cf4a3f741ff8af6dd86cf7c02e16c59d",
       "exports": [
         {
           "name": "CredentialsPage",
@@ -13001,7 +13286,7 @@
         "react-router-dom"
       ],
       "importedBy": [
-        "src/router/index.tsx"
+        "src/pages/settings/SettingsHubPage.tsx"
       ],
       "endpoints": []
     },
@@ -13018,9 +13303,114 @@
       ],
       "endpoints": []
     },
+    "src/pages/settings/SettingsHubPage.tsx": {
+      "lines": 100,
+      "sha256": "42ae43ce01fb6966f161b66eb57a509a460feec51a18f9a13ec9cea4f04f5e6d",
+      "exports": [
+        {
+          "name": "SettingsHubPage",
+          "line": 47
+        }
+      ],
+      "imports": [
+        {
+          "specifier": "react-router-dom",
+          "resolved": null,
+          "line": 1
+        },
+        {
+          "specifier": "@/components/ui/HubTabs",
+          "resolved": "src/components/ui/HubTabs.tsx",
+          "line": 2
+        },
+        {
+          "specifier": "@/components/ui/LoginPrompt",
+          "resolved": "src/components/ui/LoginPrompt.tsx",
+          "line": 3
+        },
+        {
+          "specifier": "@/stores/authStore",
+          "resolved": "src/stores/authStore.ts",
+          "line": 4
+        },
+        {
+          "specifier": "@/pages/console/agent-configs/AgentConfigListPage",
+          "resolved": "src/pages/console/agent-configs/AgentConfigListPage.tsx",
+          "line": 5
+        },
+        {
+          "specifier": "@/pages/console/ai-providers/AIProviderPage",
+          "resolved": "src/pages/console/ai-providers/AIProviderPage.tsx",
+          "line": 6
+        },
+        {
+          "specifier": "@/pages/console/assistant/EvaluationPage",
+          "resolved": "src/pages/console/assistant/EvaluationPage.tsx",
+          "line": 7
+        },
+        {
+          "specifier": "@/pages/console/assistant/ExperimentsPage",
+          "resolved": "src/pages/console/assistant/ExperimentsPage.tsx",
+          "line": 8
+        },
+        {
+          "specifier": "@/pages/console/assistant/SkillsPage",
+          "resolved": "src/pages/console/assistant/SkillsPage.tsx",
+          "line": 9
+        },
+        {
+          "specifier": "@/pages/console/assistant/ToolMarketplacePage",
+          "resolved": "src/pages/console/assistant/ToolMarketplacePage.tsx",
+          "line": 10
+        },
+        {
+          "specifier": "@/pages/console/assistant/ToolsPage",
+          "resolved": "src/pages/console/assistant/ToolsPage.tsx",
+          "line": 11
+        },
+        {
+          "specifier": "@/pages/settings/CredentialsPage",
+          "resolved": "src/pages/settings/CredentialsPage.tsx",
+          "line": 12
+        },
+        {
+          "specifier": "@/pages/settings/SettingsPage",
+          "resolved": "src/pages/settings/SettingsPage.tsx",
+          "line": 13
+        },
+        {
+          "specifier": "@/pages/wallet/WalletPage",
+          "resolved": "src/pages/wallet/WalletPage.tsx",
+          "line": 14
+        }
+      ],
+      "dependencies": [
+        "src/components/ui/HubTabs.tsx",
+        "src/components/ui/LoginPrompt.tsx",
+        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
+        "src/pages/console/ai-providers/AIProviderPage.tsx",
+        "src/pages/console/assistant/EvaluationPage.tsx",
+        "src/pages/console/assistant/ExperimentsPage.tsx",
+        "src/pages/console/assistant/SkillsPage.tsx",
+        "src/pages/console/assistant/ToolMarketplacePage.tsx",
+        "src/pages/console/assistant/ToolsPage.tsx",
+        "src/pages/settings/CredentialsPage.tsx",
+        "src/pages/settings/SettingsPage.tsx",
+        "src/pages/wallet/WalletPage.tsx",
+        "src/stores/authStore.ts"
+      ],
+      "unresolvedImports": [],
+      "externalDependencies": [
+        "react-router-dom"
+      ],
+      "importedBy": [
+        "src/router/index.tsx"
+      ],
+      "endpoints": []
+    },
     "src/pages/settings/SettingsPage.tsx": {
       "lines": 104,
-      "sha256": "55cb3a1c5390e9cf9e71b842f95ce6b353ead1e2efb3d21325778cc8138cd838",
+      "sha256": "8d129c4c03e748191d65d6b36b696ca4c0a242f8236659e6b0a33fddca103be1",
       "exports": [
         {
           "name": "SettingsPage",
@@ -13083,7 +13473,7 @@
         "react-router-dom"
       ],
       "importedBy": [
-        "src/router/index.tsx"
+        "src/pages/settings/SettingsHubPage.tsx"
       ],
       "endpoints": []
     },
@@ -13697,7 +14087,7 @@
     },
     "src/pages/wallet/WalletPage.tsx": {
       "lines": 240,
-      "sha256": "3f81fd93ec520716291692afaf5128b9f020c0276a6814d69999cad0be88cae8",
+      "sha256": "b1c2624ea255bef21ec918bba19dad63b68dea1621715c4fb5009ef255e5fc72",
       "exports": [
         {
           "name": "WalletPage",
@@ -13790,17 +14180,17 @@
         "react"
       ],
       "importedBy": [
-        "src/router/index.tsx"
+        "src/pages/settings/SettingsHubPage.tsx"
       ],
       "endpoints": []
     },
     "src/router/index.tsx": {
-      "lines": 118,
-      "sha256": "4a8b239c11564bcc978dd55738c910d25ad1eab14c5e2d34d6c61e18cc8ad9a8",
+      "lines": 111,
+      "sha256": "161eed403ffca783c590d7ec019cbb96030f18c40672fde5c8e2dbbef1aa88a0",
       "exports": [
         {
           "name": "AppRouter",
-          "line": 115
+          "line": 108
         }
       ],
       "imports": [
@@ -13820,218 +14210,116 @@
           "line": 3
         },
         {
+          "specifier": "@/stores/authStore",
+          "resolved": "src/stores/authStore.ts",
+          "line": 4
+        },
+        {
           "specifier": "./ProtectedRoute",
           "resolved": "src/router/ProtectedRoute.tsx",
-          "line": 4
+          "line": 5
         },
         {
           "specifier": "@/pages/NotFoundPage",
           "resolved": "src/pages/NotFoundPage.tsx",
-          "line": 18
+          "line": 33
         },
         {
           "specifier": "@/pages/create/CreateHomePage",
           "resolved": "src/pages/create/CreateHomePage.tsx",
-          "line": 20
+          "line": 35
         },
         {
           "specifier": "@/pages/admin/plays/PlayListPage",
           "resolved": "src/pages/admin/plays/PlayListPage.tsx",
-          "line": 21
+          "line": 36
         },
         {
           "specifier": "@/pages/admin/plays/PlayDetailPage",
           "resolved": "src/pages/admin/plays/PlayDetailPage.tsx",
-          "line": 22
+          "line": 37
         },
         {
           "specifier": "@/pages/admin/episodes/EpisodeEditorPage",
           "resolved": "src/pages/admin/episodes/EpisodeEditorPage.tsx",
-          "line": 23
-        },
-        {
-          "specifier": "@/pages/admin/assets/AssetLibraryPage",
-          "resolved": "src/pages/admin/assets/AssetLibraryPage.tsx",
-          "line": 24
-        },
-        {
-          "specifier": "@/pages/admin/assets/VoiceProfilePage",
-          "resolved": "src/pages/admin/assets/VoiceProfilePage.tsx",
-          "line": 25
+          "line": 38
         },
         {
           "specifier": "@/pages/admin/plays/PlayAccessPage",
           "resolved": "src/pages/admin/plays/PlayAccessPage.tsx",
-          "line": 26
-        },
-        {
-          "specifier": "@/pages/admin/plays/AdminReviewPage",
-          "resolved": "src/pages/admin/plays/AdminReviewPage.tsx",
-          "line": 27
-        },
-        {
-          "specifier": "@/pages/admin/wallets/AdminWalletsPage",
-          "resolved": "src/pages/admin/wallets/AdminWalletsPage.tsx",
-          "line": 28
-        },
-        {
-          "specifier": "@/pages/wallet/WalletPage",
-          "resolved": "src/pages/wallet/WalletPage.tsx",
-          "line": 29
+          "line": 39
         },
         {
           "specifier": "@/pages/distribution/SubtitlePage",
           "resolved": "src/pages/distribution/SubtitlePage.tsx",
-          "line": 30
+          "line": 40
         },
         {
           "specifier": "@/pages/distribution/EpisodeOutputsPage",
           "resolved": "src/pages/distribution/EpisodeOutputsPage.tsx",
-          "line": 31
+          "line": 41
         },
         {
           "specifier": "@/pages/distribution/PublicationPage",
           "resolved": "src/pages/distribution/PublicationPage.tsx",
-          "line": 32
-        },
-        {
-          "specifier": "@/pages/distribution/ChannelPage",
-          "resolved": "src/pages/distribution/ChannelPage.tsx",
-          "line": 33
-        },
-        {
-          "specifier": "@/pages/console/agent-configs/AgentConfigListPage",
-          "resolved": "src/pages/console/agent-configs/AgentConfigListPage.tsx",
-          "line": 35
+          "line": 42
         },
         {
           "specifier": "@/pages/console/agent-configs/AgentConfigEditorPage",
           "resolved": "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
-          "line": 36
-        },
-        {
-          "specifier": "@/pages/console/assistant/SkillsPage",
-          "resolved": "src/pages/console/assistant/SkillsPage.tsx",
-          "line": 37
-        },
-        {
-          "specifier": "@/pages/console/assistant/ExperimentsPage",
-          "resolved": "src/pages/console/assistant/ExperimentsPage.tsx",
-          "line": 38
-        },
-        {
-          "specifier": "@/pages/console/assistant/EvaluationPage",
-          "resolved": "src/pages/console/assistant/EvaluationPage.tsx",
-          "line": 39
-        },
-        {
-          "specifier": "@/pages/console/assistant/ToolsPage",
-          "resolved": "src/pages/console/assistant/ToolsPage.tsx",
-          "line": 40
-        },
-        {
-          "specifier": "@/pages/console/assistant/ToolMarketplacePage",
-          "resolved": "src/pages/console/assistant/ToolMarketplacePage.tsx",
-          "line": 41
-        },
-        {
-          "specifier": "@/pages/console/assistant/ToolReviewPage",
-          "resolved": "src/pages/console/assistant/ToolReviewPage.tsx",
-          "line": 42
-        },
-        {
-          "specifier": "@/pages/console/ai-providers/AIProviderPage",
-          "resolved": "src/pages/console/ai-providers/AIProviderPage.tsx",
           "line": 43
-        },
-        {
-          "specifier": "@/pages/console/generation/ConsoleIndexPage",
-          "resolved": "src/pages/console/generation/ConsoleIndexPage.tsx",
-          "line": 44
         },
         {
           "specifier": "@/pages/console/generation/GenerationConsolePage",
           "resolved": "src/pages/console/generation/GenerationConsolePage.tsx",
-          "line": 45
+          "line": 44
         },
         {
           "specifier": "@/pages/studio/StudioPage",
           "resolved": "src/pages/studio/StudioPage.tsx",
+          "line": 45
+        },
+        {
+          "specifier": "@/pages/settings/SettingsHubPage",
+          "resolved": "src/pages/settings/SettingsHubPage.tsx",
           "line": 46
         },
         {
-          "specifier": "@/pages/dashboard/provider/ProviderDashboardPage",
-          "resolved": "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
+          "specifier": "@/pages/admin/AdminHubPage",
+          "resolved": "src/pages/admin/AdminHubPage.tsx",
+          "line": 47
+        },
+        {
+          "specifier": "@/pages/admin/assets/AssetsHubPage",
+          "resolved": "src/pages/admin/assets/AssetsHubPage.tsx",
           "line": 48
-        },
-        {
-          "specifier": "@/pages/dashboard/cost/CostDashboardPage",
-          "resolved": "src/pages/dashboard/cost/CostDashboardPage.tsx",
-          "line": 49
-        },
-        {
-          "specifier": "@/pages/dashboard/production/ProductionDashboardPage",
-          "resolved": "src/pages/dashboard/production/ProductionDashboardPage.tsx",
-          "line": 50
-        },
-        {
-          "specifier": "@/pages/dashboard/publication/PublicationDashboardPage",
-          "resolved": "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
-          "line": 51
-        },
-        {
-          "specifier": "@/pages/settings/SettingsPage",
-          "resolved": "src/pages/settings/SettingsPage.tsx",
-          "line": 53
-        },
-        {
-          "specifier": "@/pages/settings/CredentialsPage",
-          "resolved": "src/pages/settings/CredentialsPage.tsx",
-          "line": 54
         },
         {
           "specifier": "@/pages/dev/ComponentsPreviewPage",
           "resolved": "src/pages/dev/ComponentsPreviewPage.tsx",
-          "line": 55
+          "line": 49
         }
       ],
       "dependencies": [
         "src/layouts/MainLayout.tsx",
         "src/pages/NotFoundPage.tsx",
-        "src/pages/admin/assets/AssetLibraryPage.tsx",
-        "src/pages/admin/assets/VoiceProfilePage.tsx",
+        "src/pages/admin/AdminHubPage.tsx",
+        "src/pages/admin/assets/AssetsHubPage.tsx",
         "src/pages/admin/episodes/EpisodeEditorPage.tsx",
-        "src/pages/admin/plays/AdminReviewPage.tsx",
         "src/pages/admin/plays/PlayAccessPage.tsx",
         "src/pages/admin/plays/PlayDetailPage.tsx",
         "src/pages/admin/plays/PlayListPage.tsx",
-        "src/pages/admin/wallets/AdminWalletsPage.tsx",
         "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
-        "src/pages/console/agent-configs/AgentConfigListPage.tsx",
-        "src/pages/console/ai-providers/AIProviderPage.tsx",
-        "src/pages/console/assistant/EvaluationPage.tsx",
-        "src/pages/console/assistant/ExperimentsPage.tsx",
-        "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/assistant/ToolMarketplacePage.tsx",
-        "src/pages/console/assistant/ToolReviewPage.tsx",
-        "src/pages/console/assistant/ToolsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/create/CreateHomePage.tsx",
-        "src/pages/dashboard/cost/CostDashboardPage.tsx",
-        "src/pages/dashboard/production/ProductionDashboardPage.tsx",
-        "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
-        "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
         "src/pages/dev/ComponentsPreviewPage.tsx",
-        "src/pages/distribution/ChannelPage.tsx",
         "src/pages/distribution/EpisodeOutputsPage.tsx",
         "src/pages/distribution/PublicationPage.tsx",
         "src/pages/distribution/SubtitlePage.tsx",
-        "src/pages/settings/CredentialsPage.tsx",
-        "src/pages/settings/SettingsPage.tsx",
+        "src/pages/settings/SettingsHubPage.tsx",
         "src/pages/studio/StudioPage.tsx",
-        "src/pages/wallet/WalletPage.tsx",
-        "src/router/ProtectedRoute.tsx"
+        "src/router/ProtectedRoute.tsx",
+        "src/stores/authStore.ts"
       ],
       "unresolvedImports": [],
       "externalDependencies": [
@@ -14109,6 +14397,7 @@
         "src/api/client.ts",
         "src/components/auth/AuthContent.tsx",
         "src/components/auth/AuthModal.tsx",
+        "src/components/ui/LoginPrompt.tsx",
         "src/hooks/useLogout.ts",
         "src/layouts/MainLayout.tsx",
         "src/pages/create/CreateHomePage.tsx",
@@ -14160,13 +14449,17 @@
         "src/hooks/useCredentialedProviderIds.ts",
         "src/hooks/useLogout.ts",
         "src/layouts/MainLayout.tsx",
+        "src/pages/admin/AdminHubPage.tsx",
         "src/pages/admin/assets/AssetLibraryPage.tsx",
+        "src/pages/admin/assets/AssetsHubPage.tsx",
+        "src/pages/admin/assets/VoiceProfilePage.tsx",
         "src/pages/admin/episodes/EpisodeEditorPage.tsx",
         "src/pages/admin/plays/AdminReviewPage.tsx",
         "src/pages/admin/plays/MyInvitationsCard.tsx",
         "src/pages/admin/plays/PlayAccessPage.tsx",
         "src/pages/admin/plays/PlayDetailPage.tsx",
         "src/pages/admin/plays/PlayListPage.tsx",
+        "src/pages/admin/plays/PlayQueueView.tsx",
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/admin/wallets/AdminWalletsPage.tsx",
         "src/pages/console/ai-providers/AIProviderPage.tsx",
@@ -14183,9 +14476,11 @@
         "src/pages/distribution/PublicationPage.tsx",
         "src/pages/distribution/SubtitlePage.tsx",
         "src/pages/settings/CredentialsPage.tsx",
+        "src/pages/settings/SettingsHubPage.tsx",
         "src/pages/settings/SettingsPage.tsx",
         "src/pages/studio/StudioWorkspace.tsx",
-        "src/pages/wallet/WalletPage.tsx"
+        "src/pages/wallet/WalletPage.tsx",
+        "src/router/index.tsx"
       ],
       "endpoints": []
     },
@@ -15437,6 +15732,7 @@
         "src/pages/admin/plays/EpisodeTable.tsx",
         "src/pages/admin/plays/MyInvitationsCard.tsx",
         "src/pages/admin/plays/PlayAccessPage.tsx",
+        "src/pages/admin/plays/PlayQueueView.tsx",
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/admin/wallets/AdminWalletsPage.tsx",
         "src/pages/console/agent-configs/AgentConfigListPage.tsx",
@@ -15447,7 +15743,6 @@
         "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
         "src/pages/console/ai-providers/protocols.ts",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/ConsoleSections.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
@@ -15951,7 +16246,6 @@
         "src/pages/console/ai-providers/ProviderFormModal.tsx",
         "src/pages/console/ai-providers/ProviderModelDrawer.tsx",
         "src/pages/console/assistant/ExperimentsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/ConsoleSections.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
@@ -16156,6 +16450,7 @@
         "src/pages/admin/plays/PlayAccessPage.tsx",
         "src/pages/admin/plays/PlayDetailPage.tsx",
         "src/pages/admin/plays/PlayListPage.tsx",
+        "src/pages/admin/plays/PlayQueueView.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/distribution/EpisodeOutputsPage.tsx",
@@ -16326,7 +16621,7 @@
         "src/pages/admin/plays/AdminReviewPage.tsx",
         "src/pages/admin/plays/PlayDetailPage.tsx",
         "src/pages/admin/plays/PlayListPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
+        "src/pages/admin/plays/PlayQueueView.tsx",
         "src/pages/console/generation/ConsoleSections.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -16390,7 +16685,7 @@
       "component": "MainLayout",
       "module": "src/router/index.tsx",
       "redirect": null,
-      "line": 61
+      "line": 55
     },
     {
       "path": "/",
@@ -16399,7 +16694,7 @@
       "component": "RootRedirect",
       "module": "src/router/index.tsx",
       "redirect": "/create",
-      "line": 65
+      "line": 59
     },
     {
       "path": "/create",
@@ -16408,7 +16703,7 @@
       "component": "CreateHome",
       "module": "src/pages/create/CreateHomePage.tsx",
       "redirect": null,
-      "line": 66
+      "line": 60
     },
     {
       "path": "/plays",
@@ -16417,7 +16712,7 @@
       "component": "PlayList",
       "module": "src/pages/admin/plays/PlayListPage.tsx",
       "redirect": null,
-      "line": 67
+      "line": 61
     },
     {
       "path": "/plays/new",
@@ -16426,7 +16721,7 @@
       "component": "Navigate",
       "module": "src/router/index.tsx",
       "redirect": "/create",
-      "line": 69
+      "line": 63
     },
     {
       "path": "/plays/:id",
@@ -16435,7 +16730,7 @@
       "component": "PlayDetail",
       "module": "src/pages/admin/plays/PlayDetailPage.tsx",
       "redirect": null,
-      "line": 70
+      "line": 64
     },
     {
       "path": "/plays/:id/edit",
@@ -16444,7 +16739,7 @@
       "component": "PlayEditRedirect",
       "module": "src/router/index.tsx",
       "redirect": "/plays/{id}",
-      "line": 72
+      "line": 66
     },
     {
       "path": "/plays/:id/episodes/:episodeId",
@@ -16453,7 +16748,7 @@
       "component": "EpisodeEditor",
       "module": "src/pages/admin/episodes/EpisodeEditorPage.tsx",
       "redirect": null,
-      "line": 73
+      "line": 67
     },
     {
       "path": "/plays/:id/access",
@@ -16462,7 +16757,7 @@
       "component": "PlayAccess",
       "module": "src/pages/admin/plays/PlayAccessPage.tsx",
       "redirect": null,
-      "line": 74
+      "line": 68
     },
     {
       "path": "/plays/:id/episodes/:episodeId/subtitles",
@@ -16471,7 +16766,7 @@
       "component": "Subtitles",
       "module": "src/pages/distribution/SubtitlePage.tsx",
       "redirect": null,
-      "line": 75
+      "line": 69
     },
     {
       "path": "/plays/:id/episodes/:episodeId/outputs",
@@ -16480,7 +16775,7 @@
       "component": "EpisodeOutputs",
       "module": "src/pages/distribution/EpisodeOutputsPage.tsx",
       "redirect": null,
-      "line": 76
+      "line": 70
     },
     {
       "path": "/publications",
@@ -16489,43 +16784,79 @@
       "component": "Publications",
       "module": "src/pages/distribution/PublicationPage.tsx",
       "redirect": null,
-      "line": 77
+      "line": 71
     },
     {
       "path": "/distribution-channels",
       "index": false,
+      "role": "redirect",
+      "component": "Navigate",
+      "module": "src/router/index.tsx",
+      "redirect": "/admin?tab=channels",
+      "line": 72
+    },
+    {
+      "path": "/assets",
+      "index": false,
       "role": "page",
-      "component": "DistributionChannels",
-      "module": "src/pages/distribution/ChannelPage.tsx",
+      "component": "AssetsHub",
+      "module": "src/pages/admin/assets/AssetsHubPage.tsx",
       "redirect": null,
-      "line": 78
+      "line": 73
     },
     {
       "path": "/asset-library",
       "index": false,
-      "role": "page",
-      "component": "AssetLibrary",
-      "module": "src/pages/admin/assets/AssetLibraryPage.tsx",
-      "redirect": null,
-      "line": 79
+      "role": "redirect",
+      "component": "Navigate",
+      "module": "src/router/index.tsx",
+      "redirect": "/assets?tab=public",
+      "line": 74
     },
     {
       "path": "/voice-profiles",
       "index": false,
+      "role": "redirect",
+      "component": "Navigate",
+      "module": "src/router/index.tsx",
+      "redirect": "/assets?tab=voices",
+      "line": 75
+    },
+    {
+      "path": "/settings",
+      "index": false,
       "role": "page",
-      "component": "VoiceProfiles",
-      "module": "src/pages/admin/assets/VoiceProfilePage.tsx",
+      "component": "SettingsHub",
+      "module": "src/pages/settings/SettingsHubPage.tsx",
       "redirect": null,
-      "line": 80
+      "line": 77
+    },
+    {
+      "path": "/settings/credentials",
+      "index": false,
+      "role": "redirect",
+      "component": "Navigate",
+      "module": "src/router/index.tsx",
+      "redirect": "/settings?tab=providers&sub=credentials",
+      "line": 78
+    },
+    {
+      "path": "/wallet",
+      "index": false,
+      "role": "redirect",
+      "component": "Navigate",
+      "module": "src/router/index.tsx",
+      "redirect": "/settings?tab=wallet",
+      "line": 79
     },
     {
       "path": "/agent-configs",
       "index": false,
-      "role": "page",
-      "component": "AgentConfigList",
-      "module": "src/pages/console/agent-configs/AgentConfigListPage.tsx",
-      "redirect": null,
-      "line": 82
+      "role": "redirect",
+      "component": "Navigate",
+      "module": "src/router/index.tsx",
+      "redirect": "/settings?tab=assistant&sub=agent-configs",
+      "line": 80
     },
     {
       "path": "/agent-configs/:id",
@@ -16534,106 +16865,106 @@
       "component": "AgentConfigEditor",
       "module": "src/pages/console/agent-configs/AgentConfigEditorPage.tsx",
       "redirect": null,
-      "line": 83
+      "line": 81
     },
     {
       "path": "/assistant/skills",
       "index": false,
-      "role": "page",
-      "component": "Skills",
-      "module": "src/pages/console/assistant/SkillsPage.tsx",
-      "redirect": null,
-      "line": 84
+      "role": "redirect",
+      "component": "Navigate",
+      "module": "src/router/index.tsx",
+      "redirect": "/settings?tab=assistant&sub=skills",
+      "line": 82
     },
     {
       "path": "/assistant/experiments",
       "index": false,
-      "role": "page",
-      "component": "Experiments",
-      "module": "src/pages/console/assistant/ExperimentsPage.tsx",
-      "redirect": null,
-      "line": 85
+      "role": "redirect",
+      "component": "Navigate",
+      "module": "src/router/index.tsx",
+      "redirect": "/settings?tab=assistant&sub=experiments",
+      "line": 83
     },
     {
       "path": "/assistant/evaluation",
       "index": false,
-      "role": "page",
-      "component": "Evaluation",
-      "module": "src/pages/console/assistant/EvaluationPage.tsx",
-      "redirect": null,
-      "line": 86
+      "role": "redirect",
+      "component": "Navigate",
+      "module": "src/router/index.tsx",
+      "redirect": "/settings?tab=assistant&sub=evaluation",
+      "line": 84
     },
     {
       "path": "/assistant/tools",
       "index": false,
-      "role": "page",
-      "component": "Tools",
-      "module": "src/pages/console/assistant/ToolsPage.tsx",
-      "redirect": null,
-      "line": 87
+      "role": "redirect",
+      "component": "Navigate",
+      "module": "src/router/index.tsx",
+      "redirect": "/settings?tab=tools&sub=mine",
+      "line": 85
     },
     {
       "path": "/assistant/tools/marketplace",
       "index": false,
-      "role": "page",
-      "component": "ToolMarketplace",
-      "module": "src/pages/console/assistant/ToolMarketplacePage.tsx",
-      "redirect": null,
-      "line": 88
+      "role": "redirect",
+      "component": "Navigate",
+      "module": "src/router/index.tsx",
+      "redirect": "/settings?tab=tools&sub=marketplace",
+      "line": 86
     },
     {
       "path": "/assistant/tools/reviews",
       "index": false,
-      "role": "page",
-      "component": "ToolReview",
-      "module": "src/pages/console/assistant/ToolReviewPage.tsx",
-      "redirect": null,
-      "line": 89
+      "role": "redirect",
+      "component": "Navigate",
+      "module": "src/router/index.tsx",
+      "redirect": "/admin?tab=tool-reviews",
+      "line": 87
     },
     {
       "path": "/ai-providers",
       "index": false,
+      "role": "redirect",
+      "component": "AIProvidersRedirect",
+      "module": "src/router/index.tsx",
+      "redirect": "/settings?tab=providers",
+      "line": 88
+    },
+    {
+      "path": "/admin",
+      "index": false,
       "role": "page",
-      "component": "AIProviders",
-      "module": "src/pages/console/ai-providers/AIProviderPage.tsx",
+      "component": "AdminHub",
+      "module": "src/pages/admin/AdminHubPage.tsx",
       "redirect": null,
-      "line": 90
+      "line": 89
     },
     {
       "path": "/admin/review",
       "index": false,
-      "role": "page",
-      "component": "AdminReview",
-      "module": "src/pages/admin/plays/AdminReviewPage.tsx",
-      "redirect": null,
-      "line": 91
+      "role": "redirect",
+      "component": "Navigate",
+      "module": "src/router/index.tsx",
+      "redirect": "/admin?tab=review",
+      "line": 90
     },
     {
       "path": "/admin/wallets",
       "index": false,
-      "role": "page",
-      "component": "AdminWallets",
-      "module": "src/pages/admin/wallets/AdminWalletsPage.tsx",
-      "redirect": null,
-      "line": 92
-    },
-    {
-      "path": "/wallet",
-      "index": false,
-      "role": "page",
-      "component": "Wallet",
-      "module": "src/pages/wallet/WalletPage.tsx",
-      "redirect": null,
-      "line": 93
+      "role": "redirect",
+      "component": "Navigate",
+      "module": "src/router/index.tsx",
+      "redirect": "/admin?tab=wallets",
+      "line": 91
     },
     {
       "path": "/console",
       "index": false,
-      "role": "page",
-      "component": "ConsoleIndex",
-      "module": "src/pages/console/generation/ConsoleIndexPage.tsx",
-      "redirect": null,
-      "line": 94
+      "role": "redirect",
+      "component": "Navigate",
+      "module": "src/router/index.tsx",
+      "redirect": "/plays?view=queue",
+      "line": 92
     },
     {
       "path": "/console/:playId",
@@ -16642,7 +16973,7 @@
       "component": "GenerationConsole",
       "module": "src/pages/console/generation/GenerationConsolePage.tsx",
       "redirect": null,
-      "line": 95
+      "line": 93
     },
     {
       "path": "/studio/:playId",
@@ -16651,7 +16982,7 @@
       "component": "Studio",
       "module": "src/pages/studio/StudioPage.tsx",
       "redirect": null,
-      "line": 96
+      "line": 94
     },
     {
       "path": "/dashboard",
@@ -16659,62 +16990,17 @@
       "role": "redirect",
       "component": "Navigate",
       "module": "src/router/index.tsx",
-      "redirect": "/dashboard/provider",
-      "line": 98
+      "redirect": "/admin?tab=dashboard&view=provider",
+      "line": 96
     },
     {
-      "path": "/dashboard/provider",
+      "path": "/dashboard/:view",
       "index": false,
-      "role": "page",
-      "component": "ProviderDashboard",
-      "module": "src/pages/dashboard/provider/ProviderDashboardPage.tsx",
-      "redirect": null,
-      "line": 99
-    },
-    {
-      "path": "/dashboard/cost",
-      "index": false,
-      "role": "page",
-      "component": "CostDashboard",
-      "module": "src/pages/dashboard/cost/CostDashboardPage.tsx",
-      "redirect": null,
-      "line": 100
-    },
-    {
-      "path": "/dashboard/production",
-      "index": false,
-      "role": "page",
-      "component": "ProductionDashboard",
-      "module": "src/pages/dashboard/production/ProductionDashboardPage.tsx",
-      "redirect": null,
-      "line": 101
-    },
-    {
-      "path": "/dashboard/publication",
-      "index": false,
-      "role": "page",
-      "component": "PublicationDashboard",
-      "module": "src/pages/dashboard/publication/PublicationDashboardPage.tsx",
-      "redirect": null,
-      "line": 102
-    },
-    {
-      "path": "/settings",
-      "index": false,
-      "role": "page",
-      "component": "Settings",
-      "module": "src/pages/settings/SettingsPage.tsx",
-      "redirect": null,
-      "line": 104
-    },
-    {
-      "path": "/settings/credentials",
-      "index": false,
-      "role": "page",
-      "component": "Credentials",
-      "module": "src/pages/settings/CredentialsPage.tsx",
-      "redirect": null,
-      "line": 105
+      "role": "redirect",
+      "component": "DashboardRedirect",
+      "module": "src/router/index.tsx",
+      "redirect": "/admin?tab=dashboard&view={view}",
+      "line": 97
     },
     {
       "path": "/dev/components",
@@ -16723,7 +17009,7 @@
       "component": "ComponentsPreview",
       "module": "src/pages/dev/ComponentsPreviewPage.tsx",
       "redirect": null,
-      "line": 106
+      "line": 99
     },
     {
       "path": "*",
@@ -16732,7 +17018,7 @@
       "component": "NotFound",
       "module": "src/pages/NotFoundPage.tsx",
       "redirect": null,
-      "line": 107
+      "line": 100
     }
   ],
   "endpoints": [
@@ -16757,9 +17043,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -16784,9 +17069,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -16811,9 +17095,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -16838,9 +17121,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -16865,9 +17147,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -16892,9 +17173,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -16919,9 +17199,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -16946,9 +17225,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -16973,9 +17251,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17000,9 +17277,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17027,9 +17303,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17054,9 +17329,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17081,9 +17355,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17108,9 +17381,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17135,9 +17407,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17162,9 +17433,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17189,9 +17459,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17216,9 +17485,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17243,9 +17511,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17270,9 +17537,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17297,9 +17563,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17324,9 +17589,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17351,9 +17615,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17378,9 +17641,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17405,9 +17667,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17432,9 +17693,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17459,9 +17719,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17486,9 +17745,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17513,9 +17771,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17540,9 +17797,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17567,9 +17823,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17594,9 +17849,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17621,9 +17875,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17648,9 +17901,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17675,9 +17927,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17702,9 +17953,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17729,9 +17979,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17756,9 +18005,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17783,9 +18031,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17810,9 +18057,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17837,9 +18083,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17864,9 +18109,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
+        "/admin",
+        "/settings",
         "/studio/:playId"
       ]
     },
@@ -17958,11 +18202,11 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
         "/create",
         "/plays/:id",
-        "/settings/credentials"
+        "/settings"
       ]
     },
     {
@@ -17978,11 +18222,11 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
         "/create",
         "/plays/:id",
-        "/settings/credentials"
+        "/settings"
       ]
     },
     {
@@ -17998,11 +18242,11 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
         "/create",
         "/plays/:id",
-        "/settings/credentials"
+        "/settings"
       ]
     },
     {
@@ -18018,11 +18262,11 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
         "/create",
         "/plays/:id",
-        "/settings/credentials"
+        "/settings"
       ]
     },
     {
@@ -18038,11 +18282,11 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
         "/create",
         "/plays/:id",
-        "/settings/credentials"
+        "/settings"
       ]
     },
     {
@@ -18386,10 +18630,8 @@
         "src/pages/console/assistant/SkillsPage.tsx"
       ],
       "routes": [
-        "/assistant/evaluation",
-        "/assistant/experiments",
-        "/assistant/skills",
-        "/plays/:id/episodes/:episodeId"
+        "/plays/:id/episodes/:episodeId",
+        "/settings"
       ]
     },
     {
@@ -18406,10 +18648,8 @@
         "src/pages/console/assistant/SkillsPage.tsx"
       ],
       "routes": [
-        "/assistant/evaluation",
-        "/assistant/experiments",
-        "/assistant/skills",
-        "/plays/:id/episodes/:episodeId"
+        "/plays/:id/episodes/:episodeId",
+        "/settings"
       ]
     },
     {
@@ -18426,10 +18666,8 @@
         "src/pages/console/assistant/SkillsPage.tsx"
       ],
       "routes": [
-        "/assistant/evaluation",
-        "/assistant/experiments",
-        "/assistant/skills",
-        "/plays/:id/episodes/:episodeId"
+        "/plays/:id/episodes/:episodeId",
+        "/settings"
       ]
     },
     {
@@ -18446,10 +18684,8 @@
         "src/pages/console/assistant/SkillsPage.tsx"
       ],
       "routes": [
-        "/assistant/evaluation",
-        "/assistant/experiments",
-        "/assistant/skills",
-        "/plays/:id/episodes/:episodeId"
+        "/plays/:id/episodes/:episodeId",
+        "/settings"
       ]
     },
     {
@@ -18466,10 +18702,8 @@
         "src/pages/console/assistant/SkillsPage.tsx"
       ],
       "routes": [
-        "/assistant/evaluation",
-        "/assistant/experiments",
-        "/assistant/skills",
-        "/plays/:id/episodes/:episodeId"
+        "/plays/:id/episodes/:episodeId",
+        "/settings"
       ]
     },
     {
@@ -18486,10 +18720,8 @@
         "src/pages/console/assistant/SkillsPage.tsx"
       ],
       "routes": [
-        "/assistant/evaluation",
-        "/assistant/experiments",
-        "/assistant/skills",
-        "/plays/:id/episodes/:episodeId"
+        "/plays/:id/episodes/:episodeId",
+        "/settings"
       ]
     },
     {
@@ -18506,10 +18738,8 @@
         "src/pages/console/assistant/SkillsPage.tsx"
       ],
       "routes": [
-        "/assistant/evaluation",
-        "/assistant/experiments",
-        "/assistant/skills",
-        "/plays/:id/episodes/:episodeId"
+        "/plays/:id/episodes/:episodeId",
+        "/settings"
       ]
     },
     {
@@ -18526,10 +18756,8 @@
         "src/pages/console/assistant/SkillsPage.tsx"
       ],
       "routes": [
-        "/assistant/evaluation",
-        "/assistant/experiments",
-        "/assistant/skills",
-        "/plays/:id/episodes/:episodeId"
+        "/plays/:id/episodes/:episodeId",
+        "/settings"
       ]
     },
     {
@@ -18546,10 +18774,8 @@
         "src/pages/console/assistant/SkillsPage.tsx"
       ],
       "routes": [
-        "/assistant/evaluation",
-        "/assistant/experiments",
-        "/assistant/skills",
-        "/plays/:id/episodes/:episodeId"
+        "/plays/:id/episodes/:episodeId",
+        "/settings"
       ]
     },
     {
@@ -18566,10 +18792,8 @@
         "src/pages/console/assistant/SkillsPage.tsx"
       ],
       "routes": [
-        "/assistant/evaluation",
-        "/assistant/experiments",
-        "/assistant/skills",
-        "/plays/:id/episodes/:episodeId"
+        "/plays/:id/episodes/:episodeId",
+        "/settings"
       ]
     },
     {
@@ -18586,10 +18810,8 @@
         "src/pages/console/assistant/SkillsPage.tsx"
       ],
       "routes": [
-        "/assistant/evaluation",
-        "/assistant/experiments",
-        "/assistant/skills",
-        "/plays/:id/episodes/:episodeId"
+        "/plays/:id/episodes/:episodeId",
+        "/settings"
       ]
     },
     {
@@ -18606,10 +18828,8 @@
         "src/pages/console/assistant/SkillsPage.tsx"
       ],
       "routes": [
-        "/assistant/evaluation",
-        "/assistant/experiments",
-        "/assistant/skills",
-        "/plays/:id/episodes/:episodeId"
+        "/plays/:id/episodes/:episodeId",
+        "/settings"
       ]
     },
     {
@@ -18626,10 +18846,8 @@
         "src/pages/console/assistant/SkillsPage.tsx"
       ],
       "routes": [
-        "/assistant/evaluation",
-        "/assistant/experiments",
-        "/assistant/skills",
-        "/plays/:id/episodes/:episodeId"
+        "/plays/:id/episodes/:episodeId",
+        "/settings"
       ]
     },
     {
@@ -18646,10 +18864,8 @@
         "src/pages/console/assistant/SkillsPage.tsx"
       ],
       "routes": [
-        "/assistant/evaluation",
-        "/assistant/experiments",
-        "/assistant/skills",
-        "/plays/:id/episodes/:episodeId"
+        "/plays/:id/episodes/:episodeId",
+        "/settings"
       ]
     },
     {
@@ -18666,10 +18882,8 @@
         "src/pages/console/assistant/SkillsPage.tsx"
       ],
       "routes": [
-        "/assistant/evaluation",
-        "/assistant/experiments",
-        "/assistant/skills",
-        "/plays/:id/episodes/:episodeId"
+        "/plays/:id/episodes/:episodeId",
+        "/settings"
       ]
     },
     {
@@ -18686,10 +18900,8 @@
         "src/pages/console/assistant/SkillsPage.tsx"
       ],
       "routes": [
-        "/assistant/evaluation",
-        "/assistant/experiments",
-        "/assistant/skills",
-        "/plays/:id/episodes/:episodeId"
+        "/plays/:id/episodes/:episodeId",
+        "/settings"
       ]
     },
     {
@@ -18720,7 +18932,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -18732,10 +18943,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -18745,8 +18954,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -18777,7 +18986,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -18789,10 +18997,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -18802,8 +19008,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -18834,7 +19040,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -18846,10 +19051,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -18859,8 +19062,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -18891,7 +19094,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -18903,10 +19105,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -18916,8 +19116,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -18948,7 +19148,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -18960,10 +19159,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -18973,8 +19170,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -19005,7 +19202,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -19017,10 +19213,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -19030,8 +19224,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -19062,7 +19256,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -19074,10 +19267,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -19087,8 +19278,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -19119,7 +19310,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -19131,10 +19321,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -19144,8 +19332,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -19176,7 +19364,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -19188,10 +19375,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -19201,8 +19386,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -19233,7 +19418,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -19245,10 +19429,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -19258,8 +19440,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -19290,7 +19472,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -19302,10 +19483,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -19315,8 +19494,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -19347,7 +19526,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -19359,10 +19537,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -19372,8 +19548,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -19404,7 +19580,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -19416,10 +19591,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -19429,8 +19602,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -19461,7 +19634,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -19473,10 +19645,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -19486,8 +19656,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -19518,7 +19688,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -19530,10 +19699,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -19543,8 +19710,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -19575,7 +19742,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -19587,10 +19753,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -19600,8 +19764,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -19632,7 +19796,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -19644,10 +19807,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -19657,8 +19818,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -19689,7 +19850,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -19701,10 +19861,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -19714,8 +19872,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -19746,7 +19904,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -19758,10 +19915,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -19771,8 +19926,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -19803,7 +19958,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -19815,10 +19969,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -19828,8 +19980,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -19860,7 +20012,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -19872,10 +20023,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -19885,8 +20034,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -19917,7 +20066,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -19929,10 +20077,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -19942,8 +20088,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -19974,7 +20120,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -19986,10 +20131,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -19999,8 +20142,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -20031,7 +20174,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -20043,10 +20185,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -20056,8 +20196,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -20088,7 +20228,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -20100,10 +20239,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -20113,8 +20250,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -20145,7 +20282,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -20157,10 +20293,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -20170,8 +20304,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -20202,7 +20336,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -20214,10 +20347,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -20227,8 +20358,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -20259,7 +20390,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -20271,10 +20401,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -20284,8 +20412,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -20316,7 +20444,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -20328,10 +20455,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -20341,8 +20466,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -20373,7 +20498,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -20385,10 +20509,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -20398,8 +20520,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -20430,7 +20552,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -20442,10 +20563,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -20455,8 +20574,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -20487,7 +20606,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -20499,10 +20617,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -20512,8 +20628,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -20544,7 +20660,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -20556,10 +20671,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -20569,8 +20682,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -20601,7 +20714,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -20613,10 +20725,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -20626,8 +20736,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -20658,7 +20768,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -20670,10 +20779,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -20683,8 +20790,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -20715,7 +20822,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -20727,10 +20833,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -20740,8 +20844,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -20772,7 +20876,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -20784,10 +20887,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -20797,8 +20898,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -20829,7 +20930,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -20841,10 +20941,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -20854,8 +20952,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -20886,7 +20984,6 @@
         "src/pages/admin/plays/PlaySettingsDrawer.tsx",
         "src/pages/console/assistant/EvaluationPage.tsx",
         "src/pages/console/assistant/SkillsPage.tsx",
-        "src/pages/console/generation/ConsoleIndexPage.tsx",
         "src/pages/console/generation/GenerationConsolePage.tsx",
         "src/pages/console/generation/RedoModal.tsx",
         "src/pages/console/generation/ReviewModal.tsx",
@@ -20898,10 +20995,8 @@
         "src/pages/studio/StudioWorkspace.tsx"
       ],
       "routes": [
-        "/admin/review",
-        "/assistant/evaluation",
-        "/assistant/skills",
-        "/console",
+        "/admin",
+        "/assets",
         "/console/:playId",
         "/create",
         "/plays",
@@ -20911,8 +21006,8 @@
         "/plays/:id/episodes/:episodeId/outputs",
         "/plays/:id/episodes/:episodeId/subtitles",
         "/publications",
-        "/studio/:playId",
-        "/voice-profiles"
+        "/settings",
+        "/studio/:playId"
       ]
     },
     {
@@ -20946,21 +21041,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -20994,21 +21082,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -21042,21 +21123,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -21090,21 +21164,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -21138,21 +21205,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -21186,21 +21246,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -21234,21 +21287,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -21282,21 +21328,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -21330,21 +21369,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -21378,21 +21410,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -21426,21 +21451,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -21474,21 +21492,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -21522,21 +21533,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -21570,21 +21574,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -21618,21 +21615,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -21666,21 +21656,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -21714,21 +21697,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -21762,21 +21738,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -21810,21 +21779,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -21858,21 +21820,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -21906,21 +21861,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -21954,21 +21902,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -22002,21 +21943,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -22050,21 +21984,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -22098,21 +22025,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -22146,21 +22066,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -22194,21 +22107,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -22242,21 +22148,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -22290,21 +22189,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -22338,21 +22230,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -22386,21 +22271,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -22434,21 +22312,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -22482,21 +22353,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -22530,21 +22394,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -22578,21 +22435,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -22626,21 +22476,14 @@
         "src/pages/settings/CredentialsPage.tsx"
       ],
       "routes": [
-        "/agent-configs",
+        "/admin",
         "/agent-configs/:id",
-        "/ai-providers",
-        "/asset-library",
+        "/assets",
         "/console/:playId",
         "/create",
-        "/dashboard/cost",
-        "/dashboard/production",
-        "/dashboard/provider",
-        "/dashboard/publication",
-        "/distribution-channels",
         "/plays/:id",
         "/publications",
-        "/settings/credentials",
-        "/voice-profiles"
+        "/settings"
       ]
     },
     {
@@ -22655,8 +22498,8 @@
         "src/pages/wallet/WalletPage.tsx"
       ],
       "routes": [
-        "/admin/wallets",
-        "/wallet"
+        "/admin",
+        "/settings"
       ]
     },
     {
@@ -22671,8 +22514,8 @@
         "src/pages/wallet/WalletPage.tsx"
       ],
       "routes": [
-        "/admin/wallets",
-        "/wallet"
+        "/admin",
+        "/settings"
       ]
     },
     {
@@ -22687,8 +22530,8 @@
         "src/pages/wallet/WalletPage.tsx"
       ],
       "routes": [
-        "/admin/wallets",
-        "/wallet"
+        "/admin",
+        "/settings"
       ]
     },
     {
@@ -22707,7 +22550,6 @@
         "src/pages/console/generation/TaskRecoveryModal.tsx"
       ],
       "routes": [
-        "/console",
         "/console/:playId",
         "/plays",
         "/plays/:id",
@@ -22730,7 +22572,6 @@
         "src/pages/console/generation/TaskRecoveryModal.tsx"
       ],
       "routes": [
-        "/console",
         "/console/:playId",
         "/plays",
         "/plays/:id",
@@ -22753,7 +22594,6 @@
         "src/pages/console/generation/TaskRecoveryModal.tsx"
       ],
       "routes": [
-        "/console",
         "/console/:playId",
         "/plays",
         "/plays/:id",
@@ -22776,7 +22616,6 @@
         "src/pages/console/generation/TaskRecoveryModal.tsx"
       ],
       "routes": [
-        "/console",
         "/console/:playId",
         "/plays",
         "/plays/:id",
@@ -22799,7 +22638,6 @@
         "src/pages/console/generation/TaskRecoveryModal.tsx"
       ],
       "routes": [
-        "/console",
         "/console/:playId",
         "/plays",
         "/plays/:id",
@@ -22822,7 +22660,6 @@
         "src/pages/console/generation/TaskRecoveryModal.tsx"
       ],
       "routes": [
-        "/console",
         "/console/:playId",
         "/plays",
         "/plays/:id",
@@ -22845,7 +22682,6 @@
         "src/pages/console/generation/TaskRecoveryModal.tsx"
       ],
       "routes": [
-        "/console",
         "/console/:playId",
         "/plays",
         "/plays/:id",
@@ -22868,7 +22704,6 @@
         "src/pages/console/generation/TaskRecoveryModal.tsx"
       ],
       "routes": [
-        "/console",
         "/console/:playId",
         "/plays",
         "/plays/:id",
@@ -22891,7 +22726,6 @@
         "src/pages/console/generation/TaskRecoveryModal.tsx"
       ],
       "routes": [
-        "/console",
         "/console/:playId",
         "/plays",
         "/plays/:id",
@@ -22914,7 +22748,6 @@
         "src/pages/console/generation/TaskRecoveryModal.tsx"
       ],
       "routes": [
-        "/console",
         "/console/:playId",
         "/plays",
         "/plays/:id",
@@ -22937,7 +22770,6 @@
         "src/pages/console/generation/TaskRecoveryModal.tsx"
       ],
       "routes": [
-        "/console",
         "/console/:playId",
         "/plays",
         "/plays/:id",
@@ -22974,7 +22806,8 @@
       "tests/membership_smoke.mjs",
       "tests/billing_smoke.mjs",
       "tests/credentials_smoke.mjs",
-      "tests/mock_409_smoke.mjs"
+      "tests/mock_409_smoke.mjs",
+      "tests/ia_shell_smoke.mjs"
     ],
     "allMockSuites": [
       "tests/correctness_smoke.mjs",
@@ -22985,6 +22818,7 @@
       "tests/billing_smoke.mjs",
       "tests/credentials_smoke.mjs",
       "tests/mock_409_smoke.mjs",
+      "tests/ia_shell_smoke.mjs",
       "tests/provider_badges_smoke.mjs",
       "tests/provider_management_smoke.mjs",
       "tests/shot_status_smoke.mjs",
@@ -23013,6 +22847,7 @@
       "tests/smoke_error_envelope.py",
       "tests/smoke_gen_params.py",
       "tests/smoke_harness.py",
+      "tests/smoke_ia_shell.py",
       "tests/smoke_learning.py",
       "tests/smoke_membership.py",
       "tests/smoke_model_quick_config.py",
@@ -23029,47 +22864,62 @@
       "defaultRoutes": [
         "/create",
         "/plays",
-        "/console",
-        "/asset-library",
-        "/wallet",
-        "/settings",
-        "/ai-providers",
-        "/dashboard/cost"
+        "/plays?view=queue",
+        "/assets?tab=public",
+        "/assets?tab=voices",
+        "/settings?tab=account",
+        "/settings?tab=wallet",
+        "/settings?tab=providers&sub=custom",
+        "/settings?tab=providers&sub=credentials",
+        "/settings?tab=assistant&sub=agent-configs",
+        "/settings?tab=assistant&sub=skills",
+        "/settings?tab=assistant&sub=experiments",
+        "/settings?tab=assistant&sub=evaluation",
+        "/settings?tab=tools&sub=mine",
+        "/settings?tab=tools&sub=marketplace",
+        "/admin?tab=review",
+        "/admin?tab=wallets",
+        "/admin?tab=channels",
+        "/admin?tab=ai-providers",
+        "/admin?tab=tool-reviews",
+        "/admin?tab=dashboard&view=provider",
+        "/admin?tab=dashboard&view=cost",
+        "/admin?tab=dashboard&view=production",
+        "/admin?tab=dashboard&view=publication"
       ],
       "fullRoutes": [
         "/create",
         "/plays",
-        "/console",
-        "/asset-library",
-        "/wallet",
-        "/settings",
-        "/ai-providers",
-        "/dashboard/cost",
+        "/plays?view=queue",
+        "/assets?tab=public",
+        "/assets?tab=voices",
+        "/settings?tab=account",
+        "/settings?tab=wallet",
+        "/settings?tab=providers&sub=custom",
+        "/settings?tab=providers&sub=credentials",
+        "/settings?tab=assistant&sub=agent-configs",
+        "/settings?tab=assistant&sub=skills",
+        "/settings?tab=assistant&sub=experiments",
+        "/settings?tab=assistant&sub=evaluation",
+        "/settings?tab=tools&sub=mine",
+        "/settings?tab=tools&sub=marketplace",
+        "/admin?tab=review",
+        "/admin?tab=wallets",
+        "/admin?tab=channels",
+        "/admin?tab=ai-providers",
+        "/admin?tab=tool-reviews",
+        "/admin?tab=dashboard&view=provider",
+        "/admin?tab=dashboard&view=cost",
+        "/admin?tab=dashboard&view=production",
+        "/admin?tab=dashboard&view=publication",
         "/plays/1",
         "/studio/1",
         "/console/4",
-        "/settings/credentials",
+        "/agent-configs/new",
         "/publications",
-        "/distribution-channels",
-        "/voice-profiles",
-        "/agent-configs",
-        "/assistant/tools",
-        "/assistant/tools/marketplace",
-        "/assistant/tools/reviews",
-        "/dashboard/provider",
-        "/dashboard/production",
-        "/dashboard/publication",
-        "/admin/review",
-        "/admin/wallets",
         "/dev/components"
       ],
-      "actualRoutesMissingFromFull": [
-        "/plays/new",
-        "/assistant/skills",
-        "/assistant/experiments",
-        "/assistant/evaluation",
-        "/dashboard"
-      ]
+      "actualRoutesMissingFromFull": []
     }
   }
 }

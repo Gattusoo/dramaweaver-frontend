@@ -93,7 +93,7 @@ function AgentConfigEditor({ id }: { id: string }) {
 
   if (!isNew && loading && !config) return <Skeleton active paragraph={{ rows: 14 }} />
   if (!isNew && (error || !config)) {
-    return <Result status="404" title="配方不存在" extra={<Button onClick={() => { void navigate('/agent-configs') }}>返回配方列表</Button>} />
+    return <Result status="404" title="配方不存在" extra={<Button onClick={() => { void navigate('/settings?tab=assistant&sub=agent-configs') }}>返回配方列表</Button>} />
   }
 
   const save = async () => {
@@ -139,7 +139,7 @@ function AgentConfigEditor({ id }: { id: string }) {
     try {
       await agentConfigApi.remove(configId)
       message.success('已删除')
-      void navigate('/agent-configs', { replace: true })
+      void navigate('/settings?tab=assistant&sub=agent-configs', { replace: true })
     } catch (e) {
       message.error(getErrorMessage(e, '删除失败'))
     }
@@ -150,7 +150,7 @@ function AgentConfigEditor({ id }: { id: string }) {
       <PageHeader
         title={isNew ? '新建配方' : `编辑配方：${config?.name}`}
         subtitle={config?.is_template ? <Tag color="cyan">模板配方</Tag> : undefined}
-        backTo="/agent-configs"
+        backTo="/settings?tab=assistant&sub=agent-configs"
         extra={
           !isNew && (
             <>
@@ -193,7 +193,7 @@ function AgentConfigEditor({ id }: { id: string }) {
           <span className="sp-muted" role="status" style={{ fontSize: 13 }}>
             {dirty ? '有未保存的修改' : '所有修改已保存'}
           </span>
-          <Button onClick={() => { void navigate('/agent-configs') }}>返回</Button>
+          <Button onClick={() => { void navigate('/settings?tab=assistant&sub=agent-configs') }}>返回</Button>
           <Button type="primary" icon={<SaveOutlined />} loading={saving} onClick={() => { void save() }}>
             保存
           </Button>

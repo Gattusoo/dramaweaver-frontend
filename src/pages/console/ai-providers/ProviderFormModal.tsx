@@ -12,6 +12,8 @@ export interface ProviderFormModalProps {
   /** null 关闭；'new' 新增；对象为编辑 */
   target: AIProvider | 'new' | null
   defaultType: ProviderType
+  /** 嵌入设置 / 管理 hub 时锁定新建可见性，避免在自定义入口创建平台供应商（反之亦然） */
+  defaultVisibility?: 'platform' | 'custom'
   onClose: () => void
   onSaved: () => void
 }
@@ -29,7 +31,7 @@ function maskKey(hasKey: boolean | undefined) {
   return hasKey ? '已配置（密钥不回显）' : '未配置'
 }
 
-export function ProviderFormModal({ target, defaultType, onClose, onSaved }: ProviderFormModalProps) {
+export function ProviderFormModal({ target, defaultType, defaultVisibility, onClose, onSaved }: ProviderFormModalProps) {
   const { message } = App.useApp()
   const user = useAuthStore((s) => s.user)
   const isAdmin = Boolean(user?.is_platform_admin)
@@ -44,7 +46,8 @@ export function ProviderFormModal({ target, defaultType, onClose, onSaved }: Pro
   const editing = target && target !== 'new' ? target : null
   // 跟随当前协议显示特殊填写提示（可灵 ak:sk、海螺 GroupId 等；legacy adapter_type 先归一）
   const adapterType = Form.useWatch('adapter_type', form) as string | undefined
-  const visibility = (Form.useWatch('visibility', form) as 'platform' | 'custom' | undefined) ?? (isAdmin ? 'platform' : 'custom')
+  const fallbackVisibility = defaultVisibility ?? (isAdmin ? 'platform' : 'custom')
+  const visibility = (Form.useWatch('visibility', form) as 'platform' | 'custom' | undefined) ?? fallbackVisibility
   const isCustom = visibility === 'custom'
   // 协议分组下拉选项：admin 用 adapters 端点的 families（五类家族）；普通用户走 FALLBACK。
   const protocolOptions = useMemo(() => {
@@ -108,7 +111,7 @@ export function ProviderFormModal({ target, defaultType, onClose, onSaved }: Pro
     } else {
       form.setFieldsValue({
         provider_type: defaultType,
-        visibility: isAdmin ? 'platform' : 'custom',
+        visibility: fallbackVisibility,
         max_rpm: 60,
         max_concurrent: 5,
         timeout_seconds: 60,
@@ -117,7 +120,7 @@ export function ProviderFormModal({ target, defaultType, onClose, onSaved }: Pro
         is_active: true,
       })
     }
-  }, [target, editing, defaultType, form, isAdmin])
+  }, [target, editing, defaultType, form, fallbackVisibility])
 
   const save = async () => {
     let values: FormValues
@@ -167,7 +170,7 @@ export function ProviderFormModal({ target, defaultType, onClose, onSaved }: Pro
   return (
     <Modal
       open={!!target}
-      title={isNew ? (isAdmin ? '新增供应商' : '接入自定义供应商') : `配置 ${editing?.name ?? ''}`}
+      title={isNew ? (defaultVisibility === 'custom' || !isAdmin ? '接入自定义供应商' : '新增供应商') : `配置 ${editing?.name ?? ''}`}
       okText="保存"
       cancelText="取消"
       confirmLoading={saving}
@@ -212,7 +215,7 @@ export function ProviderFormModal({ target, defaultType, onClose, onSaved }: Pro
           }
         >
           <Select
-            disabled={!isAdmin || !isNew}
+            disabled={!isAdmin || !isNew || Boolean(defaultVisibility)}
             options={[
               { value: 'platform', label: 'platform · 平台内置' },
               { value: 'custom', label: 'custom · 用户自建' },

@@ -40,6 +40,7 @@ const CORE_TESTS = [
   'billing_smoke.mjs',
   'credentials_smoke.mjs',
   'mock_409_smoke.mjs',
+  'ia_shell_smoke.mjs',
 ]
 
 const ALL_MOCK_TESTS = [

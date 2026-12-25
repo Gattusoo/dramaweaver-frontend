@@ -272,8 +272,8 @@ try {
   adminPage.on('pageerror', (e) => adminErrors.push(e.stack || e.message))
 
   await adminPage.goto(`${base}/dashboard/cost`, { waitUntil: 'domcontentloaded' })
-  await adminPage.getByRole('heading', { name: '费用分析' }).waitFor({ timeout: 20_000 })
-  await adminPage.getByRole('tab', { name: '费用总览' }).waitFor({ timeout: 10_000 })
+  await adminPage.waitForURL(/\/admin\?tab=dashboard&view=cost/, { timeout: 15_000 })
+  await adminPage.getByRole('tab', { name: '费用总览' }).waitFor({ timeout: 20_000 })
   await adminPage.getByRole('tab', { name: '成本优化' }).click()
   const active = adminPage.locator('.ant-tabs-content-active')
   await active.getByText('月度总费用').waitFor({ timeout: 10_000 })
@@ -335,12 +335,11 @@ try {
   ownerPage.on('pageerror', (e) => ownerErrors.push(e.stack || e.message))
 
   await ownerPage.goto(`${base}/dashboard/cost`, { waitUntil: 'domcontentloaded' })
-  await ownerPage.getByRole('heading', { name: '费用分析' }).waitFor({ timeout: 20_000 })
-  await ownerPage.getByRole('tab', { name: '成本优化' }).click()
-  await ownerPage.getByText('成本优化报告加载失败').waitFor({ timeout: 15_000 })
-  const ownerErrText = await ownerPage.locator('.ant-tabs-content-active').innerText()
+  await ownerPage.waitForURL(/\/admin\?tab=dashboard&view=cost/, { timeout: 15_000 })
+  await ownerPage.getByText('仅平台管理员可访问').waitFor({ timeout: 20_000 })
+  const ownerErrText = await ownerPage.locator('#main-content').innerText()
   record('ui-non-admin-report-error-state',
-    /仅平台管理员/.test(ownerErrText) && !ownerErrText.includes('该月暂无成本数据'),
+    /仅平台管理员/.test(ownerErrText) && !ownerErrText.includes('成本优化报告加载失败') && !ownerErrText.includes('该月暂无成本数据'),
     ownerErrText.slice(0, 200))
 
   // ============ 5. 配方编辑 UI：三档选择 / 保存 / 回读 / 清档 ============

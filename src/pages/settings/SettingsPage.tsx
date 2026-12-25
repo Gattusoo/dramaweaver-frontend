@@ -79,7 +79,7 @@ export default function SettingsPage() {
             <p className="sp-muted" style={{ margin: '0 0 12px', fontSize: 13 }}>
               用户自建供应商的 API Key 只写不读，仅本人可见；平台供应商使用平台 Key，无需在此配置。
             </p>
-            <Link to="/settings/credentials" className="sp-settings__link-row">
+            <Link to="/settings?tab=providers&sub=credentials" className="sp-settings__link-row">
               管理凭证 <RightOutlined aria-hidden="true" />
             </Link>
           </Card>

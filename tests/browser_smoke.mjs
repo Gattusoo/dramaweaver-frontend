@@ -51,7 +51,7 @@ try {
   }, USER)
   if (!token) throw new Error('Login failed: no access token')
   await page.evaluate((t) => {
-    localStorage.setItem('shortplay-auth', JSON.stringify({ state: { token: t, user: { id: 1, username: 'smoke_admin', role: 'admin' } }, version: 0 }))
+    localStorage.setItem('shortplay-auth', JSON.stringify({ state: { token: t, user: { id: 1, username: 'smoke_admin', role: 'admin', is_platform_admin: true } }, version: 0 }))
   }, token)
   record('login', true, `token len ${token.length}`)
 
@@ -113,7 +113,7 @@ try {
   record('publications-load', pubBody.includes('发布') || pubBody.includes('发布记录'), pubBody.slice(0, 60).replace(/\n/g, ' '))
 
   // ---- Channels ----
-  await page.goto(`${base}/distribution-channels`, { waitUntil: 'networkidle' })
+  await page.goto(`${base}/admin?tab=channels`, { waitUntil: 'networkidle' })
   await page.screenshot({ path: resolve(shotDir, 'channels.png'), fullPage: true })
   const chBody = await page.locator('main').innerText()
   record('channels-load', chBody.includes('渠道'), chBody.slice(0, 60).replace(/\n/g, ' '))

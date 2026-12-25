@@ -25,7 +25,7 @@ export function BillingFailureTag({ text, walletLink = true }: BillingFailureTag
         </Tag>
       </Tooltip>
       {walletLink && (
-        <a href="/wallet" onClick={(e) => e.stopPropagation()}>
+        <a href="/settings?tab=wallet" onClick={(e) => e.stopPropagation()}>
           查看钱包
         </a>
       )}

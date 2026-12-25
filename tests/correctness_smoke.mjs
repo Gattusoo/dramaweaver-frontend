@@ -40,7 +40,7 @@ try {
   // 页面加载后再写，authStore 里的 user 仍为 null（ChannelPage 会直接渲染「请先登录」）。
   await context.addInitScript(() => {
     localStorage.setItem('shortplay-auth', JSON.stringify({
-      state: { token: 'mock-access', refreshToken: 'mock-refresh', user: { id: 1, username: 'admin', email: 'a@b.c', role: 'admin' } },
+      state: { token: 'mock-access', refreshToken: 'mock-refresh', user: { id: 1, username: 'admin', email: 'a@b.c', role: 'admin', is_platform_admin: true } },
       version: 0,
     }))
     // 验收用：给 mock 提案注入受影响资产，验证 OUTLINE（不支持重做）的预览不渲染成本表

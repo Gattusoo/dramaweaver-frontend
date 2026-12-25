@@ -1,24 +1,44 @@
 import { CloudServerOutlined, CloudUploadOutlined, LineChartOutlined, WalletOutlined } from '@ant-design/icons'
-import { NavLink } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import './dashboard.css'
 
 const TABS = [
-  { to: '/dashboard/provider', label: '供应商健康', icon: <CloudServerOutlined /> },
-  { to: '/dashboard/cost', label: '费用分析', icon: <WalletOutlined /> },
-  { to: '/dashboard/production', label: '生产统计', icon: <LineChartOutlined /> },
-  { to: '/dashboard/publication', label: '发布汇总', icon: <CloudUploadOutlined /> },
-]
+  { view: 'provider', label: '供应商健康', icon: <CloudServerOutlined /> },
+  { view: 'cost', label: '费用分析', icon: <WalletOutlined /> },
+  { view: 'production', label: '生产统计', icon: <LineChartOutlined /> },
+  { view: 'publication', label: '发布汇总', icon: <CloudUploadOutlined /> },
+] as const
 
-/** 4 个数据看板之间的切换导航：下划线式页签，当前页 aria-current=page */
+const isView = (value: string | null): value is (typeof TABS)[number]['view'] =>
+  TABS.some((t) => t.view === value)
+
+/** 4 个数据看板之间的切换导航：管理 hub 内 `?tab=dashboard&view=` 的视图切换（保留未知 query） */
 export function DashboardTabs() {
+  const [searchParams] = useSearchParams()
+  const rawView = searchParams.get('view')
+  const activeView = isView(rawView) ? rawView : 'provider'
+  const linkOf = (view: (typeof TABS)[number]['view']) => {
+    const params = new URLSearchParams(searchParams)
+    params.set('tab', 'dashboard')
+    params.set('view', view)
+    return `/admin?${params.toString()}`
+  }
   return (
     <nav aria-label="看板切换" className="dw-tabs">
-      {TABS.map((t) => (
-        <NavLink key={t.to} to={t.to} className={({ isActive }) => (isActive ? 'is-active' : undefined)}>
-          <span aria-hidden="true">{t.icon}</span>
-          {t.label}
-        </NavLink>
-      ))}
+      {TABS.map((t) => {
+        const active = activeView === t.view
+        return (
+          <Link
+            key={t.view}
+            to={linkOf(t.view)}
+            className={active ? 'is-active' : undefined}
+            aria-current={active ? 'page' : undefined}
+          >
+            <span aria-hidden="true">{t.icon}</span>
+            {t.label}
+          </Link>
+        )
+      })}
     </nav>
   )
 }

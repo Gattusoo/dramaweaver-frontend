@@ -283,7 +283,7 @@ try {
   const errors = []
   ownerPage.on('pageerror', (e) => errors.push(e.message))
 
-  await ownerPage.goto(`${FRONTEND}/wallet`, { waitUntil: 'domcontentloaded' })
+  await ownerPage.goto(`${FRONTEND}/settings?tab=wallet`, { waitUntil: 'domcontentloaded' })
   await ownerPage.getByText('可用余额', { exact: true }).waitFor({ timeout: 15_000 })
   await ownerPage.getByText('¥0.00', { exact: true }).first().waitFor()
   const walletText = await ownerPage.locator('body').innerText()
@@ -326,7 +326,7 @@ try {
   const adminPage = await adminCtx.newPage()
   const adminErrors = []
   adminPage.on('pageerror', (e) => adminErrors.push(e.message))
-  await adminPage.goto(`${FRONTEND}/admin/wallets`, { waitUntil: 'domcontentloaded' })
+  await adminPage.goto(`${FRONTEND}/admin?tab=wallets`, { waitUntil: 'domcontentloaded' })
   await adminPage.getByText(/钱包（3）/).waitFor({ timeout: 15_000 })
   const adminText = await adminPage.locator('body').innerText()
   record('7.2 UI 管理员钱包列表展示真实用户', adminText.includes('smoke_billing') && adminText.includes('smoke_viewer'))
@@ -344,15 +344,14 @@ try {
       entriesOf(st9, OWNER_ID).some((e) => e.type === 'adjust' && e.amount === 1000 && e.note === 'UI 验收补发'),
     JSON.stringify(uiAudit[0]?.detail))
   record('7.2 管理员菜单含钱包管理', await (async () => {
-    await adminPage.locator('nav.sp-rail button[aria-haspopup="menu"]').click()
-    await adminPage.locator('.ant-dropdown:visible').waitFor({ timeout: 4000 })
-    return (await adminPage.locator('.ant-dropdown:visible').getByText('钱包管理', { exact: true }).count()) === 1
+    await adminPage.locator('nav.sp-rail button[aria-label="管理"]').click()
+    await adminPage.waitForURL(/\/admin(\?|$)/, { timeout: 5000 })
+    return (await adminPage.getByRole('tab', { name: '钱包管理' }).count()) === 1
   })())
-  await adminPage.keyboard.press('Escape')
 
   const ownerCtx2 = await contextWith(owner)
   const ownerPage2 = await ownerCtx2.newPage()
-  await ownerPage2.goto(`${FRONTEND}/wallet`, { waitUntil: 'domcontentloaded' })
+  await ownerPage2.goto(`${FRONTEND}/settings?tab=wallet`, { waitUntil: 'domcontentloaded' })
   await ownerPage2.getByText('¥10.00', { exact: true }).first().waitFor({ timeout: 10_000 })
   record('7.1 管理员发放后钱包页可见 ¥10.00（1,000 分）', await ownerPage2.getByText('1,000 分', { exact: false }).count() > 0)
   record('7.2 管理员页面无异常', adminErrors.length === 0, adminErrors.slice(0, 2).join(' | '))
@@ -362,12 +361,13 @@ try {
   // 普通用户：管理员页门禁与菜单隐藏
   const viewerCtx = await contextWith(viewer)
   const viewerPage = await viewerCtx.newPage()
-  await viewerPage.goto(`${FRONTEND}/admin/wallets`, { waitUntil: 'domcontentloaded' })
+  await viewerPage.goto(`${FRONTEND}/admin?tab=wallets`, { waitUntil: 'domcontentloaded' })
   await viewerPage.getByText('仅平台管理员可访问').waitFor({ timeout: 10_000 })
-  await viewerPage.locator('nav.sp-rail button[aria-haspopup="menu"]').click()
+  const viewerAdminNav = await viewerPage.locator('nav.sp-rail button[aria-label="管理"]').count()
+  await viewerPage.locator('button[aria-label^="用户菜单"]').click()
   await viewerPage.locator('.ant-dropdown:visible').waitFor({ timeout: 4000 })
   const viewerMenu = await viewerPage.locator('.ant-dropdown:visible').getByText('钱包管理', { exact: true }).count()
-  record('7.2 UI 普通用户管理员页无权限、菜单无钱包管理', viewerMenu === 0, `menu=${viewerMenu}`)
+  record('7.2 UI 普通用户管理员页无权限、菜单无钱包管理', viewerAdminNav === 0 && viewerMenu === 0, `nav=${viewerAdminNav} menu=${viewerMenu}`)
   await viewerCtx.close()
 } finally {
   await browser.close()

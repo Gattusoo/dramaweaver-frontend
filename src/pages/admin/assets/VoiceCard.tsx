@@ -17,6 +17,8 @@ export interface VoiceCardProps {
   voice: VoiceProfile
   providerName?: string | undefined
   bindings: VoiceBinding[]
+  /** 仅平台管理员可编辑/删除（后端声线写为 IsAdminOnly） */
+  canManage?: boolean
   onEdit: (v: VoiceProfile) => void
   onDelete: (v: VoiceProfile) => void
   onCopy: (text: string) => void
@@ -25,7 +27,7 @@ export interface VoiceCardProps {
 const PARAM_LABEL: Record<string, string> = { speed: '语速', pitch: '音调', volume: '音量', emotion: '情绪' }
 
 /** 声线卡片：头像（性别色）+ 名称 + 试听波形 + voice_id + 参数 + 绑定角色 */
-export function VoiceCard({ voice: v, providerName, bindings, onEdit, onDelete, onCopy }: VoiceCardProps) {
+export function VoiceCard({ voice: v, providerName, bindings, canManage = true, onEdit, onDelete, onCopy }: VoiceCardProps) {
   const params = Object.entries(v.parameters ?? {}).filter(([, val]) => val !== '' && val != null)
   const shown = bindings.slice(0, 2)
 
@@ -47,10 +49,14 @@ export function VoiceCard({ voice: v, providerName, bindings, onEdit, onDelete, 
           trigger={['click']}
           menu={{
             items: [
-              { key: 'edit', icon: <EditOutlined />, label: '编辑', onClick: () => onEdit(v) },
+              ...(canManage ? [{ key: 'edit', icon: <EditOutlined />, label: '编辑', onClick: () => onEdit(v) }] : []),
               { key: 'copy', icon: <CopyOutlined />, label: '复制 voice_id', onClick: () => onCopy(v.voice_id) },
-              { type: 'divider' },
-              { key: 'delete', icon: <DeleteOutlined />, label: '删除', danger: true, onClick: () => onDelete(v) },
+              ...(canManage
+                ? [
+                    { type: 'divider' as const },
+                    { key: 'delete', icon: <DeleteOutlined />, label: '删除', danger: true, onClick: () => onDelete(v) },
+                  ]
+                : []),
             ],
           }}
         >

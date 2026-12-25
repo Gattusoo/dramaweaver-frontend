@@ -83,7 +83,7 @@ function ProviderTile({ p }: { p: ProviderStatus }) {
   )
 }
 
-export default function ProviderDashboardPage() {
+export default function ProviderDashboardPage({ embedded = false }: { embedded?: boolean }) {
   const [updatedAt, setUpdatedAt] = useState<Date>()
   const [sort, setSort] = useState<SortKey>('state')
   const { data, loading, error, refresh } = useRequest(
@@ -103,25 +103,30 @@ export default function ProviderDashboardPage() {
   const nameOf = (id: number | null) =>
     id === null ? '无可用供应商' : (providers.find((p) => p.id === id)?.name ?? allProviders.find((p) => p.id === id)?.name ?? `#${id}`)
   const isLoading = loading && !data
+  const liveMeta = (
+    <span className="sp-dash-meta" aria-live="polite">
+      <span className="pv-live" aria-hidden="true" />
+      每 10 秒自动刷新 · 上次更新 {updatedAt ? dayjs(updatedAt).format('HH:mm:ss') : '--:--:--'}
+    </span>
+  )
+  const refreshButton = (
+    <Button icon={<ReloadOutlined />} onClick={() => { void refresh() }} loading={loading}>
+      刷新
+    </Button>
+  )
 
   return (
     <>
-      <PageHeader
-        title="AI 供应商健康状态"
-        subtitle={
-          <span className="sp-dash-meta" aria-live="polite">
-            <span className="pv-live" aria-hidden="true" />
-            每 10 秒自动刷新 · 上次更新 {updatedAt ? dayjs(updatedAt).format('HH:mm:ss') : '--:--:--'}
-          </span>
-        }
-        extra={
-          <Button icon={<ReloadOutlined />} onClick={() => { void refresh() }} loading={loading}>
-            刷新
-          </Button>
-        }
-      >
-        <DashboardTabs />
-      </PageHeader>
+      {embedded ? (
+        <div className="dw-embedded-bar">
+          <span className="dw-embedded-bar__meta">{liveMeta}</span>
+          {refreshButton}
+        </div>
+      ) : (
+        <PageHeader title="AI 供应商健康状态" subtitle={liveMeta} extra={refreshButton}>
+          <DashboardTabs />
+        </PageHeader>
+      )}
 
       {error !== undefined && !data && <Alert type="error" showIcon title="供应商状态加载失败" description="该接口仅管理员可访问" style={{ marginBottom: 16 }} />}
 

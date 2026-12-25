@@ -68,7 +68,7 @@ try {
   await page.goto(base, { waitUntil: 'domcontentloaded' })
 
   // ---- 1. 我的工具：列表与作者可见性 ----
-  await spa(page, '/assistant/tools')
+  await spa(page, '/settings?tab=tools&sub=mine')
   await page.getByRole('heading', { name: '我的工具' }).waitFor({ timeout: 10_000 })
   await page.getByText('my_prompt_helper', { exact: true }).waitFor({ timeout: 8000 })
   record('tools-list-own-and-official', (await page.getByText('format_script_text', { exact: true }).count()) >= 1)
@@ -214,7 +214,7 @@ try {
   await submitModal.locator('.ant-modal-footer').getByRole('button', { name: /提\s*交\s*送\s*审/ }).click()
   await page.getByText(/已送审；平台管理员可在审核工作台处理/).waitFor({ timeout: 8000 })
 
-  await spa(page, '/assistant/tools/reviews')
+  await spa(page, '/admin?tab=tool-reviews')
   await page.getByRole('heading', { name: '工具审核' }).waitFor({ timeout: 10_000 })
   const queueRow = page.locator('.ant-table-tbody tr').filter({ hasText: 'smoke_text_tool' }).first()
   await queueRow.waitFor({ timeout: 8000 })
@@ -255,12 +255,12 @@ try {
   record('review-reject-with-note', (await page.locator('.ant-tabs-content-active .ant-table-tbody tr').filter({ hasText: 'plot_twist_helper' }).count()) === 0)
 
   // 管理员视角回显最新驳回原因（作者/管理员可见）
-  await spa(page, '/assistant/tools')
+  await spa(page, '/settings?tab=tools&sub=mine')
   await page.getByText('plot_twist_helper', { exact: true }).waitFor({ timeout: 8000 })
   record('reject-note-visible-admin', (await page.getByText('不符合规范：描述不清', { exact: false }).count()) >= 1)
 
   // ---- 7. 工具市场：聚合、文档、搜索、分类、安装、评分 ----
-  await spa(page, '/assistant/tools/marketplace')
+  await spa(page, '/settings?tab=tools&sub=marketplace')
   await page.getByRole('heading', { name: '工具市场' }).waitFor({ timeout: 10_000 })
   const formatCard = page.locator('.ant-card').filter({ has: page.getByText('format_script_text', { exact: true }) }).first()
   await formatCard.waitFor({ timeout: 8000 })
@@ -306,7 +306,7 @@ try {
 
   // 重置页面状态（分类筛选清空）
   await spa(page, '/create')
-  await spa(page, '/assistant/tools/marketplace')
+  await spa(page, '/settings?tab=tools&sub=marketplace')
   const formatCard2 = page.locator('.ant-card').filter({ has: page.getByText('format_script_text', { exact: true }) }).first()
   await formatCard2.waitFor({ timeout: 8000 })
 
@@ -364,7 +364,7 @@ try {
   record('rate-self-400', selfRate?.status === 400, JSON.stringify(selfRate))
 
   // 下架 extract_keywords → 市场消失
-  await spa(page, '/assistant/tools/reviews')
+  await spa(page, '/admin?tab=tool-reviews')
   await page.getByRole('tab', { name: /已上架/ }).click()
   const keywordVerifiedRow = page.locator('.ant-table-tbody tr').filter({ hasText: 'extract_keywords' }).first()
   await keywordVerifiedRow.waitFor({ timeout: 8000 })
@@ -373,7 +373,7 @@ try {
   await revoke2.locator('textarea[aria-label="审核附注"]').fill('冒烟下架：市场可见性验证')
   await revoke2.locator('.ant-modal-footer').getByRole('button', { name: /下\s*架/ }).click()
   await page.getByText(/已下架：清除已验证标记并停用/).waitFor({ timeout: 8000 })
-  await spa(page, '/assistant/tools/marketplace')
+  await spa(page, '/settings?tab=tools&sub=marketplace')
   await page.getByText('format_script_text', { exact: true }).waitFor({ timeout: 8000 })
   record('revoke-removes-from-market', (await page.getByText('extract_keywords', { exact: true }).count()) === 0)
 
@@ -423,11 +423,11 @@ try {
     useAuthStore.setState({ user: u })
   }, USER2)
 
-  await spa(page, '/assistant/tools/reviews')
-  await page.getByText('仅平台管理员可访问审核工作台').waitFor({ timeout: 10_000 })
+  await spa(page, '/admin?tab=tool-reviews')
+  await page.getByText('仅平台管理员可访问', { exact: false }).first().waitFor({ timeout: 10_000 })
   record('review-page-non-admin-403', true)
 
-  await spa(page, '/assistant/tools')
+  await spa(page, '/settings?tab=tools&sub=mine')
   await page.getByText('plot_twist_helper', { exact: true }).waitFor({ timeout: 8000 })
   record(
     'tools-visibility-non-admin',
@@ -457,7 +457,7 @@ try {
   })
   record('rate-invisible-404-and-self-400', invisibleRate?.status === 404 && selfRate2?.status === 400, JSON.stringify({ invisibleRate, selfRate2 }))
 
-  await spa(page, '/assistant/tools/marketplace')
+  await spa(page, '/settings?tab=tools&sub=marketplace')
   const ownCard = page.locator('.ant-card').filter({ has: page.getByText('format_script_text', { exact: true }) }).first()
   await ownCard.waitFor({ timeout: 8000 })
   record(
@@ -472,14 +472,14 @@ try {
   // ---- 10. 开关关闭：工具与市场空态 ----
   await page.evaluate(() => localStorage.setItem('sp-mock-tool-registry', 'off'))
   await page.reload({ waitUntil: 'domcontentloaded' })
-  await spa(page, '/assistant/tools')
+  await spa(page, '/settings?tab=tools&sub=mine')
   await page.getByText('工具注册表未启用', { exact: true }).waitFor({ timeout: 10_000 })
   const flagList = await api(page, async () => {
     const { toolApi } = await import('/src/api/assistant.ts')
     return toolApi.list()
   })
   record('registry-disabled-empty-state', flagList.enabled === false && flagList.tools.length === 0)
-  await spa(page, '/assistant/tools/marketplace')
+  await spa(page, '/settings?tab=tools&sub=marketplace')
   await page.getByText('工具市场未启用', { exact: true }).waitFor({ timeout: 10_000 })
   record('market-disabled-empty-state', true)
   await page.evaluate(() => localStorage.removeItem('sp-mock-tool-registry'))

@@ -40,14 +40,14 @@
 
 ### Requirement: 创作参数透传与创建 payload
 
-「更多设置」SHALL 将当前创作参数（`model` / `createType` / `style` / `aspect` / `duration` / `count`）以 query 透传到 `/plays/new` 供完整表单预填。后端 `Play.gen_params` 字段就绪后，从创作首页创建短剧的 payload SHALL 携带 `gen_params`（`create_type` / `style` / `aspect_ratio` / `duration` / `count`），创建后 SHALL 可读回；未携带时后端缺省 `{}`，既有流程行为不变。
+新建短剧已合并到 `/create`（`/plays/new` 重定向 `/create`），不再保留独立完整表单页。从创作首页创建短剧的 payload SHALL 携带 `gen_params`（`create_type` / `style` / `aspect_ratio` / `duration` / `count` 及模型 schema 驱动的高级参数），创建后 SHALL 可读回；未携带时后端缺省 `{}`，既有流程行为不变。
 
-#### Scenario: 透传到完整表单
+#### Scenario: 创建 payload 携带 gen_params
 
-- **WHEN** 用户在创作首页选择参数后点击「更多设置」
-- **THEN** `/plays/new` 按 query 预填模型与各项创作参数
-
-#### Scenario: 创建 payload 携带 gen_params（后端就绪后）
-
-- **WHEN** 后端已支持 `Play.gen_params`，用户点击「开始生成」
+- **WHEN** 用户在 `/create` 选择模型与创作参数后点击「开始生成」
 - **THEN** 创建请求 payload 含 `gen_params`，详情页可读回一致值
+
+#### Scenario: 旧新建路由
+
+- **WHEN** 用户访问 `/plays/new`
+- **THEN** 重定向到 `/create`

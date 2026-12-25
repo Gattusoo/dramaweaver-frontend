@@ -197,17 +197,24 @@ const lazyModules = new Map(
   [...routerText.matchAll(/const\s+([A-Za-z_$][\w$]*)\s*=\s*lazy\(\(\)\s*=>\s*import\(['"]([^'"]+)['"]\)\)/g)]
     .map((match) => [match[1], resolveSource(match[2], routerPath)]),
 )
+const REDIRECT_COMPONENTS = new Map([
+  ['RootRedirect', '/create'],
+  ['PlayEditRedirect', '/plays/{id}'],
+  ['AIProvidersRedirect', '/settings?tab=providers'],
+  ['DashboardRedirect', '/admin?tab=dashboard&view={view}'],
+])
 const routes = []
 for (const match of routerText.matchAll(/\{\s*(path:\s*['"]([^'"]+)['"]|index:\s*true),\s*element:\s*<([A-Za-z_$][\w$]*)([\s\S]*?)\/>/g)) {
   const component = match[3]
   const redirect = /to=\{?["']([^"']+)["']\}?/.exec(match[4])?.[1]
-    ?? (component === 'RootRedirect' ? '/create' : component === 'PlayEditRedirect' ? '/plays/{id}' : null)
+    ?? REDIRECT_COMPONENTS.get(component)
+    ?? null
   routes.push({
     path: component === 'MainLayout' ? '/' : match[1].startsWith('index') ? '/' : match[2] === '*' ? '*' : `/${match[2]}`,
     index: match[1].startsWith('index'),
     role: component === 'MainLayout'
       ? 'layout'
-      : redirect || component === 'RootRedirect' || component === 'PlayEditRedirect'
+      : redirect
         ? 'redirect'
         : component === 'NotFound' ? 'not-found' : 'page',
     component,
@@ -271,6 +278,7 @@ function testManifest() {
   }
   const defaultVisual = visualRoutes('DEFAULT_ROUTES')
   const fullVisual = [...new Set([...defaultVisual, ...visualRoutes('FULL_ROUTES')])]
+  const fullVisualPaths = new Set(fullVisual.map((route) => route.split('?')[0]))
   const backendDrivers = walk(join(ROOT, 'tests'))
     .filter((file) => /smoke_[a-z_]+\.py$/.test(file))
     .map((file) => slash(relative(ROOT, file)))
@@ -286,8 +294,9 @@ function testManifest() {
       defaultRoutes: defaultVisual,
       fullRoutes: fullVisual,
       actualRoutesMissingFromFull: routes
+        .filter((route) => route.role !== 'redirect')
         .map((route) => route.path)
-        .filter((path) => path && !path.includes(':') && !['*', '/', '//'].includes(path) && !fullVisual.includes(path)),
+        .filter((path) => path && !path.includes(':') && !['*', '/', '//'].includes(path) && !fullVisualPaths.has(path)),
     },
   }
 }

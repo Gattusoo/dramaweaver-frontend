@@ -110,7 +110,7 @@ async function setView(page, view) {
 }
 
 async function openLibrary(page) {
-  await page.goto(`${base}/asset-library`, { waitUntil: 'domcontentloaded' })
+  await page.goto(`${base}/assets?tab=public`, { waitUntil: 'domcontentloaded' })
   await page.getByRole('heading', { name: '公共素材库' }).waitFor({ timeout: 20000 })
   await page.locator('.sp-lib-card').first().waitFor({ timeout: 15000 })
   await page.waitForTimeout(300)

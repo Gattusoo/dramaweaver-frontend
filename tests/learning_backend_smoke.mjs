@@ -402,7 +402,7 @@ try {
   const pageErrors = []
   page.on('pageerror', (e) => pageErrors.push(e.stack || e.message || String(e)))
 
-  await page.goto(`${FRONTEND}/assistant/skills`, { waitUntil: 'domcontentloaded' })
+  await page.goto(`${FRONTEND}/settings?tab=assistant&sub=skills`, { waitUntil: 'domcontentloaded' })
   await page.getByRole('heading', { name: '技能库' }).waitFor({ timeout: 20_000 })
   await page.getByText('先立反转再补情绪', { exact: true }).waitFor({ timeout: 15_000 })
   const skillsText = await page.locator('body').innerText()
@@ -411,14 +411,14 @@ try {
       !skillsText.includes('隐藏短剧技能'),
     '全局 + 本剧技能可见，非成员剧技能不可见')
 
-  await page.goto(`${FRONTEND}/assistant/experiments`, { waitUntil: 'domcontentloaded' })
+  await page.goto(`${FRONTEND}/settings?tab=assistant&sub=experiments`, { waitUntil: 'domcontentloaded' })
   await page.getByRole('heading', { name: '策略实验' }).waitFor({ timeout: 20_000 })
   await page.getByText('owner 私有实验', { exact: true }).waitFor({ timeout: 15_000 })
   const expText = await page.locator('body').innerText()
   record('ui-experiments-own-only', !expText.includes('提案生成策略 A/B'),
     '普通用户只看到自己创建的实验')
 
-  await page.goto(`${FRONTEND}/assistant/evaluation`, { waitUntil: 'domcontentloaded' })
+  await page.goto(`${FRONTEND}/settings?tab=assistant&sub=evaluation`, { waitUntil: 'domcontentloaded' })
   await page.getByRole('heading', { name: '评估指标' }).waitFor({ timeout: 20_000 })
   await page.getByText('任务完成率', { exact: true }).first().waitFor({ timeout: 15_000 })
   await page.getByText('90.00%', { exact: true }).first().waitFor({ timeout: 10_000 })

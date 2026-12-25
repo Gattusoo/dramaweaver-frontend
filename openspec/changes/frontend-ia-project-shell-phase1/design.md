@@ -19,6 +19,7 @@
 - `view=queue`：同一批 `playsApi.list()` 数据的状态视图，按待审核 / 生成中 / 草稿 / 已完成分组；顶部复用 `ConsoleIndexPage` 的统计卡；搜索与类型筛选继续生效，状态多选在队列视图下清空/停用；待拍板组仍排最前。
 - 队列保留 `ConsoleIndexPage` 的 15s 轮询（只在 `view=queue` 开启，`view=all` 不轮询）。
 - 队列卡片/行点击进入 `/plays/:id?stage=runs`；待审核卡仍带 `action=review`。`view=all` 仍按作品卡打开概览。
+- Phase 1 尚未实现项目壳层 `runs` 阶段：`PlayDetailPage` 对 `?stage=runs` 做兼容桥接到 `/console/:id`（保留 `action` 等其余 query；`action=review` 由控制台打开审核弹窗），保证队列卡片与待审核快捷操作在 Phase 1 可用；Phase 2 落地 `runs` 阶段后删除该桥接。
 - 明确取舍：旧 `ConsoleIndexPage` 的表格与迷你流水线视图不搬迁；流水线明细在项目 `runs` 阶段（Phase 2）。
 - `/console` 重定向到 `/plays?view=queue`；`ConsoleIndexPage` 不再作为独立目的地。
 

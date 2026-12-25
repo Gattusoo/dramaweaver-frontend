@@ -308,6 +308,8 @@ declare global {
   }
 }
 let approvalScenarioSeeded = false
+/** 验收钩子：localStorage `sp-mock-hold-sessions=1` 时把首屏会话列表挂起到新建会话后再释放，确定性复现会话自动选中竞态 */
+let holdSessionsResolvers: (() => void)[] = []
 
 function ensureApprovalScenario() {
   if (approvalScenarioSeeded || typeof window === 'undefined') return
@@ -1165,7 +1167,10 @@ export const assistantRoutes: Record<string, (ctx: Ctx) => unknown> = {
       level: score < 0.3 ? 'cautious' : score <= 0.7 ? 'standard' : 'trusted',
     }
   },
-  'GET /assistant/sessions/': ({ query }) => {
+  'GET /assistant/sessions/': async ({ query }) => {
+    if (typeof localStorage !== 'undefined' && localStorage.getItem('sp-mock-hold-sessions') === '1') {
+      await new Promise<void>((resolve) => { holdSessionsResolvers.push(resolve) })
+    }
     ensureApprovalScenario()
     return S.paginate(
       sessions.filter((s) => s.play === Number(query.play)).toReversed().map(sessionView),
@@ -1181,6 +1186,12 @@ export const assistantRoutes: Record<string, (ctx: Ctx) => unknown> = {
       last_cursor: null, max_cost: '0.050000', created_at: S.nowIso(), updated_at: S.nowIso(),
     }
     sessions.push(s)
+    const releaseHold = holdSessionsResolvers
+    holdSessionsResolvers = []
+    if (releaseHold.length) {
+      if (typeof localStorage !== 'undefined') localStorage.removeItem('sp-mock-hold-sessions')
+      window.setTimeout(() => { for (const resolve of releaseHold) resolve() }, 50)
+    }
     return sessionView(s)
   },
   'GET /assistant/sessions/(\\d+)/': ({ params }) => {
@@ -1189,7 +1200,14 @@ export const assistantRoutes: Record<string, (ctx: Ctx) => unknown> = {
     expireStale(s.id)
     return { ...sessionView(s), messages: messages.get(s.id) ?? [] }
   },
-  'POST /assistant/sessions/(\\d+)/messages/': ({ params, body }) => {
+  'POST /assistant/sessions/(\\d+)/messages/': async ({ params, body }) => {
+    // 验收钩子：一次性延迟首条发送响应，配合 sp-mock-hold-sessions 确定性复现首屏会话列表迟到竞态
+    const onceDelay = typeof localStorage !== 'undefined' ? localStorage.getItem('sp-mock-send-delay') : null
+    if (onceDelay != null) {
+      localStorage.removeItem('sp-mock-send-delay')
+      const ms = Number(onceDelay)
+      if (Number.isFinite(ms) && ms > 0) await new Promise((resolve) => window.setTimeout(resolve, ms))
+    }
     const s = findSession(Number(params[0]))
     const content = formatText(body.text ?? '', '').trim()
     if (!content) throw S.httpError(400, { text: ['消息不能为空'] })

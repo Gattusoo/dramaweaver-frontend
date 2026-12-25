@@ -89,6 +89,16 @@ export default function PlayDetailPage() {
     if (queryTab === 'flow' || queryTab === 'assets' || queryTab === 'episodes') return queryTab
     return importedState.openFlow ? 'flow' : 'episodes'
   })
+  // Phase 1 兼容：队列卡片/待审核快捷操作指向 Phase 2 的项目 runs 阶段；壳层落地前桥接到旧控制台，
+  // 保留 action 等其余 query（?action=review 由控制台直接打开审核弹窗）。Phase 2 接入 runs 阶段后移除。
+  const runsBridge = !invalidId && searchParams.get('stage') === 'runs'
+  useEffect(() => {
+    if (!runsBridge) return
+    const next = new URLSearchParams(searchParams)
+    next.delete('stage')
+    const qs = next.toString()
+    void navigate(`/console/${playId}${qs ? `?${qs}` : ''}`, { replace: true })
+  }, [runsBridge, playId, searchParams, navigate])
   const [saveResult, setSaveResult] = useState<SaveResult>()
   const [exportInfo, setExportInfo] = useState<{ filename: string; size: number; summary: ExportSummary }>()
   const [cacheResult, setCacheResult] = useState<ClearCacheResult>()
@@ -488,8 +498,8 @@ export default function PlayDetailPage() {
                 onOpenConsole={() => { void navigate(`/console/${play.id}`) }}
                 onOpenSettings={() => { if (canManage) setSettingsSection('production') }}
                 onOpenQuickConfig={() => setQuickConfigOpen(true)}
-                onOpenRecipes={() => { void navigate('/agent-configs') }}
-                onOpenCredentials={() => { void navigate('/settings/credentials') }}
+                onOpenRecipes={() => { void navigate('/settings?tab=assistant&sub=agent-configs') }}
+                onOpenCredentials={() => { void navigate('/settings?tab=providers&sub=credentials') }}
                 onOpenRedo={() => setRedoOpen(true)}
                 onChanged={() => void refresh(true)}
               />

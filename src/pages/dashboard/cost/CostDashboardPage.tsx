@@ -96,7 +96,7 @@ function useMonthStart() {
  * 后端无费用总览接口：总费用 = 按供应商汇总求和；本月费用 = start_date 取本月 1 日再查一次；
  * 按类型分组通过供应商名称关联 provider_type（名称重复时可能不准）。
  */
-export default function CostDashboardPage() {
+export default function CostDashboardPage({ embedded = false }: { embedded?: boolean }) {
   const [range, setRange] = useState<[Dayjs, Dayjs] | null>(null)
   const [activeTab, setActiveTab] = useState<'overview' | 'optimization'>('overview')
   const params: DateRange | undefined = range ? { start_date: toBackendDate(range[0]), end_date: toBackendDate(range[1]) } : undefined
@@ -165,15 +165,31 @@ export default function CostDashboardPage() {
     </>
   )
 
+  const rangePicker = activeTab === 'overview' ? (
+    <DatePicker.RangePicker
+      aria-label="时间范围"
+      value={range}
+      onChange={(v) => setRange(v && v[0] && v[1] ? [v[0], v[1]] : null)}
+      allowClear
+    />
+  ) : undefined
+
   return (
     <>
-      <PageHeader
-        title="费用分析"
-        subtitle="按供应商类型、供应商与模型维度汇总 AI 调用费用，并提供月度成本优化报告"
-        extra={activeTab === 'overview' ? <DatePicker.RangePicker aria-label="时间范围" value={range} onChange={(v) => setRange(v && v[0] && v[1] ? [v[0], v[1]] : null)} allowClear /> : undefined}
-      >
-        <DashboardTabs />
-      </PageHeader>
+      {embedded ? (
+        <div className="dw-embedded-bar">
+          <span className="dw-embedded-bar__meta">按供应商类型、供应商与模型维度汇总 AI 调用费用</span>
+          {rangePicker}
+        </div>
+      ) : (
+        <PageHeader
+          title="费用分析"
+          subtitle="按供应商类型、供应商与模型维度汇总 AI 调用费用，并提供月度成本优化报告"
+          extra={rangePicker}
+        >
+          <DashboardTabs />
+        </PageHeader>
+      )}
 
       <Tabs
         activeKey={activeTab}

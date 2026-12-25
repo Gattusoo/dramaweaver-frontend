@@ -90,11 +90,13 @@ try {
   await page.getByRole('button', { name: '刷新' }).click()
   await page.getByText('预扣冻结').first().waitFor({ timeout: 5000 })
 
-  // ---- 2. 管理员菜单 + 钱包管理 ----
-  await page.locator('nav.sp-rail button[aria-haspopup="menu"]').click()
-  await page.locator('.ant-dropdown:visible').waitFor({ timeout: 4000 })
-  record('admin-menu-wallet-entry', (await page.locator('.ant-dropdown:visible').getByText('钱包管理', { exact: true }).count()) === 1)
-  await page.keyboard.press('Escape')
+  // ---- 2. 管理员一级导航「管理」+ 管理 hub 钱包管理 ----
+  const adminNav = page.locator('nav.sp-rail button[aria-label="管理"]')
+  record('admin-nav-entry', (await adminNav.count()) === 1)
+  await adminNav.click()
+  await page.waitForURL(/\/admin(?:\?|$)/, { timeout: 5000 })
+  await page.getByRole('tab', { name: '钱包管理' }).waitFor({ timeout: 5000 })
+  record('admin-hub-wallet-entry', true, '管理 hub 钱包管理 tab')
 
   await page.goto(`${base}/admin/wallets`, { waitUntil: 'domcontentloaded' })
   await page.getByText('钱包（2）').waitFor({ timeout: 10_000 })
@@ -196,10 +198,15 @@ try {
   await userPage.goto(`${base}/admin/wallets`, { waitUntil: 'domcontentloaded' })
   await userPage.getByText('仅平台管理员可访问').waitFor({ timeout: 10_000 })
   record('admin-wallets-page-gate', true)
-  await userPage.locator('nav.sp-rail button[aria-haspopup="menu"]').click()
+  const userAdminNav = await userPage.locator('nav.sp-rail button[aria-label="管理"]').count()
+  await userPage.getByRole('button', { name: /用户菜单/ }).click()
   await userPage.locator('.ant-dropdown:visible').waitFor({ timeout: 4000 })
-  const userAdminWalletMenu = await userPage.locator('.ant-dropdown:visible').getByText('钱包管理', { exact: true }).count()
-  record('admin-wallets-menu-hidden', userAdminWalletMenu === 0, `items=${userAdminWalletMenu}`)
+  const userMenuText = await userPage.locator('.ant-dropdown:visible').innerText()
+  record(
+    'admin-wallets-menu-hidden',
+    userAdminNav === 0 && !userMenuText.includes('钱包管理') && userMenuText.includes('钱包') && userMenuText.includes('设置'),
+    `adminEntries=${userAdminNav} menu=${userMenuText.replace(/\s+/g, ' ')}`,
+  )
   await userPage.keyboard.press('Escape')
   await userPage.goto(`${base}/wallet`, { waitUntil: 'domcontentloaded' })
   await userPage.getByText('可用余额', { exact: true }).waitFor({ timeout: 10_000 })

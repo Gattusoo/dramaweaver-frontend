@@ -8,7 +8,7 @@ import { formatMoney } from '@/utils/labels'
 import { DashboardTabs } from '../DashboardTabs'
 import { KpiStrip, Panel, ShareBar, StageFlow } from '../widgets'
 
-export default function ProductionDashboardPage() {
+export default function ProductionDashboardPage({ embedded = false }: { embedded?: boolean }) {
   const { data, loading, error } = useRequest(() => analyticsApi.production(), [])
   const isLoading = loading && !data
   const total = data?.total_plays ?? 0
@@ -28,9 +28,11 @@ export default function ProductionDashboardPage() {
 
   return (
     <>
-      <PageHeader title="生产统计" subtitle="短剧在流水线上的分布、完成率与单部成本">
-        <DashboardTabs />
-      </PageHeader>
+      {!embedded && (
+        <PageHeader title="生产统计" subtitle="短剧在流水线上的分布、完成率与单部成本">
+          <DashboardTabs />
+        </PageHeader>
+      )}
 
       {error !== undefined && !data && <Alert type="error" showIcon title="生产统计加载失败" style={{ marginBottom: 16 }} />}
 

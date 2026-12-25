@@ -15,9 +15,10 @@
  *   node tests/visual_audit.mjs --routes "plays/7?tab=flow" --mock-scenario '{"noVoice":true}'  # 注入 mock 场景
  *   node tests/visual_audit.mjs --routes studio/1 --mock-approval-scenario '{"mode":"dialog"}'  # 执行审批场景种子（dialog/inbox/expired）
  *   node tests/visual_audit.mjs --serve         # 自动起 mock Vite
+ *   node tests/visual_audit.mjs --role user --routes create,plays --out test-results/visual-user  # 普通创作者身份截图
  *
  * 说明：
- * - 默认注入 mock 登录态（admin + platform admin），避免被 ProtectedRoute 重定向。
+ * - 默认注入 mock 登录态（admin + platform admin）；`--role user` 注入普通创作者身份，用于导航分层对照。
  * - 地址不可达且是默认地址时自动起 mock Vite；显式传入其它地址不可达则报错。
  * - 截图前等待动画 ≥500ms（默认 1000ms）；自动启动 mock 时启用确定性模式（冻结时间/随机值），
  *   并用 page.clock 固定浏览器 Date，保证两次截图可复现。
@@ -40,7 +41,7 @@ const valuesOf = (name) => {
 }
 const valueOf = (name, fallback = null) => valuesOf(name)[0] ?? fallback
 
-const flagValues = new Set(['--base', '--out', '--routes', '--wait', '--edge', '--timeout', '--click', '--mock-scenario', '--mock-approval-scenario'])
+const flagValues = new Set(['--base', '--out', '--routes', '--wait', '--edge', '--timeout', '--click', '--mock-scenario', '--mock-approval-scenario', '--role'])
 const positional = argv.filter((a, i) => !a.startsWith('--') && !flagValues.has(argv[i - 1]))
 
 const DEFAULT_BASE = 'http://127.0.0.1:5199'
@@ -49,6 +50,8 @@ const outDir = resolve(valueOf('--out') ?? positional[1] ?? 'test-results/visual
 const waitMs = Number(valueOf('--wait', '1000'))
 const timeoutMs = Number(valueOf('--timeout', '30000'))
 const failOnConsole = has('--fail-on-console')
+const role = valueOf('--role', 'admin')
+if (role !== 'admin' && role !== 'user') throw new Error(`--role 仅支持 admin | user，收到：${role}`)
 const fullPage = has('--full-page')
 // 截图前依次点击的 selector（用于展开折叠/切换页签）；前缀 ? 为可选（不存在则跳过并记录），其余未命中记为失败
 const clickSelectors = valuesOf('--click').flatMap((x) => x.split('|')).map((x) => x.trim()).filter(Boolean)
@@ -76,12 +79,28 @@ if (approvalScenarioRaw) {
 const DEFAULT_ROUTES = [
   '/create',
   '/plays',
-  '/console',
-  '/asset-library',
-  '/wallet',
-  '/settings',
-  '/ai-providers',
-  '/dashboard/cost',
+  '/plays?view=queue',
+  '/assets?tab=public',
+  '/assets?tab=voices',
+  '/settings?tab=account',
+  '/settings?tab=wallet',
+  '/settings?tab=providers&sub=custom',
+  '/settings?tab=providers&sub=credentials',
+  '/settings?tab=assistant&sub=agent-configs',
+  '/settings?tab=assistant&sub=skills',
+  '/settings?tab=assistant&sub=experiments',
+  '/settings?tab=assistant&sub=evaluation',
+  '/settings?tab=tools&sub=mine',
+  '/settings?tab=tools&sub=marketplace',
+  '/admin?tab=review',
+  '/admin?tab=wallets',
+  '/admin?tab=channels',
+  '/admin?tab=ai-providers',
+  '/admin?tab=tool-reviews',
+  '/admin?tab=dashboard&view=provider',
+  '/admin?tab=dashboard&view=cost',
+  '/admin?tab=dashboard&view=production',
+  '/admin?tab=dashboard&view=publication',
 ]
 
 const FULL_ROUTES = [
@@ -90,19 +109,8 @@ const FULL_ROUTES = [
   '/plays/1',
   '/studio/1',
   '/console/4',
-  '/settings/credentials',
+  '/agent-configs/new',
   '/publications',
-  '/distribution-channels',
-  '/voice-profiles',
-  '/agent-configs',
-  '/assistant/tools',
-  '/assistant/tools/marketplace',
-  '/assistant/tools/reviews',
-  '/dashboard/provider',
-  '/dashboard/production',
-  '/dashboard/publication',
-  '/admin/review',
-  '/admin/wallets',
   '/dev/components',
 ]
 
@@ -138,20 +146,35 @@ const EDGE_CANDIDATES = [
 ].filter(Boolean)
 const executablePath = valueOf('--edge') ?? EDGE_CANDIDATES.find((p) => existsSync(p))
 
-const AUTH_STATE = {
-  state: {
-    token: 'mock-access',
-    refreshToken: 'mock-refresh',
-    user: {
-      id: 1,
-      username: 'admin',
-      email: 'admin@example.com',
-      role: 'admin',
-      is_platform_admin: true,
-    },
-  },
-  version: 0,
-}
+const AUTH_STATE = role === 'user'
+  ? {
+      state: {
+        token: 'mock-access',
+        refreshToken: 'mock-refresh',
+        user: {
+          id: 1,
+          username: 'creator',
+          email: 'creator@example.com',
+          role: 'user',
+          is_platform_admin: false,
+        },
+      },
+      version: 0,
+    }
+  : {
+      state: {
+        token: 'mock-access',
+        refreshToken: 'mock-refresh',
+        user: {
+          id: 1,
+          username: 'admin',
+          email: 'admin@example.com',
+          role: 'admin',
+          is_platform_admin: true,
+        },
+      },
+      version: 0,
+    }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
@@ -342,6 +365,7 @@ async function main() {
     waitMs: Math.max(500, waitMs),
     fullPage,
     clickSelectors,
+    role,
     mockScenario,
     mockApprovalScenario,
     deterministicMock,

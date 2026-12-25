@@ -53,7 +53,7 @@ export default function CredentialsPage() {
           title="登录后管理凭证"
           description="凭证只属于你本人；其他用户（包括平台管理员）都看不到明文 Key。"
           actionText="登录"
-          onAction={() => openAuth('scan', '/settings/credentials')}
+          onAction={() => openAuth('scan', '/settings?tab=providers&sub=credentials')}
         />
       </>
     )
@@ -215,8 +215,8 @@ export default function CredentialsPage() {
             description={
               <span>
                 凭证只能绑定用户自建（custom）供应商。请先到{' '}
-                <Link to="/ai-providers">
-                  AI 供应商 <LinkOutlined />
+                <Link to="/settings?tab=providers&sub=custom">
+                  自定义供应商 <LinkOutlined />
                 </Link>{' '}
                 接入一个自定义供应商（仅支持公网 HTTPS，Key 走本页凭证）。
               </span>

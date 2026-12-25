@@ -170,7 +170,7 @@ export default function ToolReviewPage() {
         status="403"
         title="仅平台管理员可访问审核工作台"
         subTitle="审核动作会变更工具的市场可见性并写入不可修改的审计日志。"
-        extra={<Button onClick={() => { void navigate('/assistant/tools/marketplace') }}>返回工具市场</Button>}
+        extra={<Button onClick={() => { void navigate('/settings?tab=tools&sub=marketplace') }}>返回工具市场</Button>}
       />
     )
   }
@@ -182,7 +182,7 @@ export default function ToolReviewPage() {
         subtitle="审核队列 = 最新动作为送审的条目；验证/驳回/下架全部写入 append-only 审计，驳回与下架必须填写原因"
         extra={
           <Space wrap>
-            <Button icon={<AuditOutlined />} onClick={() => { void navigate('/assistant/tools/marketplace') }}>
+            <Button icon={<AuditOutlined />} onClick={() => { void navigate('/settings?tab=tools&sub=marketplace') }}>
               工具市场
             </Button>
             <Button

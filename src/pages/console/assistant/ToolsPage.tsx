@@ -303,7 +303,7 @@ export default function ToolsPage() {
         subtitle="数据库存储的纯函数助手工具：JSON 进 JSON 出，在隔离子进程执行；创建后默认停用，试运行通过后再启用"
         extra={
           <Space wrap>
-            <Button icon={<ShopOutlined />} onClick={() => { void navigate('/assistant/tools/marketplace') }}>
+            <Button icon={<ShopOutlined />} onClick={() => { void navigate('/settings?tab=tools&sub=marketplace') }}>
               工具市场
             </Button>
             <Button icon={<ReloadOutlined />} onClick={() => void tools.refresh(true)}>

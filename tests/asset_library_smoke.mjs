@@ -114,7 +114,7 @@ async function closeDrawer(page) {
 
 async function refreshLibrary(page) {
   await spa(page, '/create')
-  await spa(page, '/asset-library')
+  await spa(page, '/assets?tab=public')
   await page.getByRole('heading', { name: '公共素材库' }).waitFor({ timeout: 10_000 })
   // 固定 sleep 在并发/慢机器上会读到尚未渲染完成的空列表：等待首张卡片出现再断言
   await page.locator('.sp-lib-card').first().waitFor({ timeout: 10_000 })
@@ -139,7 +139,7 @@ try {
   const pageErrors = []
   page.on('pageerror', (e) => pageErrors.push(`pageerror: ${e.stack || e.message}`))
 
-  await page.goto(`${base}/asset-library`, { waitUntil: 'domcontentloaded' })
+  await page.goto(`${base}/assets?tab=public`, { waitUntil: 'domcontentloaded' })
   await page.getByRole('heading', { name: '公共素材库' }).waitFor({ timeout: 10_000 })
   await page.locator('.sp-lib-card').first().waitFor({ timeout: 10_000 })
 

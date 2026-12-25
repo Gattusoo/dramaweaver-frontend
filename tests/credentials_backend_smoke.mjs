@@ -441,7 +441,7 @@ try {
   })
   const rowWith = (text) => page.locator('tr').filter({ hasText: text })
 
-  await page.goto(`${FRONTEND}/settings/credentials`, { waitUntil: 'domcontentloaded' })
+  await page.goto(`${FRONTEND}/settings?tab=providers&sub=credentials`, { waitUntil: 'domcontentloaded' })
   await page.getByRole('heading', { name: '我的凭证' }).waitFor({ timeout: 15_000 })
   await rowWith('Owner Fake OK').waitFor({ timeout: 15_000 })
   record('UI 6.1 属主凭证列表显示末 4 位、无明文',
@@ -468,8 +468,8 @@ try {
   record('UI 6.1 verify 通过（真实后端请求 fake 200 端点）', true)
 
   // 供应商页：平台只读、自己的 custom 可管理、来源标签
-  await page.goto(`${FRONTEND}/ai-providers`, { waitUntil: 'domcontentloaded' })
-  await page.getByRole('heading', { name: 'AI 供应商' }).waitFor({ timeout: 15_000 })
+  await page.goto(`${FRONTEND}/settings?tab=providers`, { waitUntil: 'domcontentloaded' })
+  await page.getByRole('heading', { name: '自定义供应商' }).waitFor({ timeout: 15_000 })
   const platformCard = page.locator('article').filter({ hasText: 'Smoke Platform LLM' }).first()
   await platformCard.waitFor({ timeout: 15_000 })
   record('UI 6.2 platform 行只读：有「只读」、无「配置」',
@@ -502,7 +502,7 @@ try {
     (await uiCard.innerText()).includes('未配置凭证'))
 
   // 为新供应商加凭证 → 再回供应商页应变为「我的渠道」
-  await page.goto(`${FRONTEND}/settings/credentials`, { waitUntil: 'domcontentloaded' })
+  await page.goto(`${FRONTEND}/settings?tab=providers&sub=credentials`, { waitUntil: 'domcontentloaded' })
   await page.getByRole('heading', { name: '我的凭证' }).waitFor({ timeout: 15_000 })
   await page.getByRole('button', { name: '添加凭证' }).click()
   await credModal.waitFor()
@@ -512,8 +512,8 @@ try {
   await credModal.locator('input[placeholder="sk-..."]').fill('sk-ui-custom-4242')
   await credModal.getByRole('button', { name: /保\s*存/ }).click()
   await page.getByText('凭证已添加').waitFor({ timeout: 10_000 })
-  await page.goto(`${FRONTEND}/ai-providers`, { waitUntil: 'domcontentloaded' })
-  await page.getByRole('heading', { name: 'AI 供应商' }).waitFor({ timeout: 15_000 })
+  await page.goto(`${FRONTEND}/settings?tab=providers`, { waitUntil: 'domcontentloaded' })
+  await page.getByRole('heading', { name: '自定义供应商' }).waitFor({ timeout: 15_000 })
   const uiCard2 = page.locator('article').filter({ hasText: 'UI Visitor Custom' })
   await uiCard2.waitFor({ timeout: 10_000 })
   await page.waitForFunction(() => {
@@ -563,15 +563,15 @@ try {
   adminPage.on('request', (req) => {
     if (req.url().includes('/api/ai-gateway/status/')) adminStatusRequests.push(req.url())
   })
-  await adminPage.goto(`${FRONTEND}/ai-providers`, { waitUntil: 'domcontentloaded' })
-  await adminPage.getByRole('heading', { name: 'AI 供应商' }).waitFor({ timeout: 15_000 })
+  await adminPage.goto(`${FRONTEND}/admin?tab=ai-providers`, { waitUntil: 'domcontentloaded' })
+  await adminPage.getByRole('heading', { name: '平台供应商' }).waitFor({ timeout: 15_000 })
   const adminPlatformCard = adminPage.locator('article').filter({ hasText: 'Smoke Platform LLM' }).first()
   await adminPlatformCard.waitFor({ timeout: 15_000 })
   record('UI 6.2 管理员可管理 platform 行', (await adminPlatformCard.getByRole('button', { name: /配\s*置/ }).count()) === 1)
   record('UI 管理员视图会请求状态端点', adminStatusRequests.length > 0, `requests=${adminStatusRequests.length}`)
-  record('UI 管理员可见他人 custom', (await adminPage.getByText('Other Private LLM').count()) === 1)
+  record('UI 管理员平台视图不混入他人 custom', (await adminPage.getByText('Other Private LLM').count()) === 0)
 
-  await adminPage.goto(`${FRONTEND}/settings/credentials`, { waitUntil: 'domcontentloaded' })
+  await adminPage.goto(`${FRONTEND}/settings?tab=providers&sub=credentials`, { waitUntil: 'domcontentloaded' })
   await adminPage.getByRole('heading', { name: '我的凭证' }).waitFor({ timeout: 15_000 })
   record('UI 6.1 管理员凭证页不含他人凭证',
     (await adminPage.getByText('****9f3c').count()) === 0 && (await adminPage.getByText('Owner Fake OK').count()) === 0)

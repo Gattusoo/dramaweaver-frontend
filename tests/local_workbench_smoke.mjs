@@ -188,7 +188,7 @@ try {
   })
   // 首次健康检查失败时按 local 保留恢复入口（避免一次失败锁死恢复）
   await page.evaluate(() => localStorage.setItem('sp-mock-health-down', '1'))
-  await spa(page, '/console')
+  await spa(page, '/plays?view=queue')
   await spa(page, '/console/1')
   await page.getByText('健康检查不可用', { exact: true }).waitFor({ timeout: 8000 })
   await page.getByRole('button', { name: '仅看待恢复' }).click()
@@ -369,9 +369,9 @@ try {
 
   // ---- 9. 导入：坏包 400 → 预检 → 确认 DRAFT → 同 UUID 409 ----
   const zip = Buffer.from('PK\u0003\u0004mock project zip payload')
-  await spa(page, '/console')
-  await page.getByRole('button', { name: '导入项目' }).waitFor({ timeout: 10_000 })
-  record('import-entry-console', true)
+  await spa(page, '/plays?view=queue')
+  await page.getByRole('button', { name: /导入$/ }).waitFor({ timeout: 10_000 })
+  record('import-entry-queue', true)
   await spa(page, '/plays')
   await page.getByRole('button', { name: /导入$/ }).click()
   const importModal = page.locator('.ant-modal:visible')

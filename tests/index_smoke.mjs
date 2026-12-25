@@ -33,16 +33,33 @@ check('索引可解析，且源码导入无未解析项', () => {
   assert.ok(index.summary.sourceFiles > 150)
   assert.equal(index.summary.routeEntries, index.routes.length)
   assert.ok(index.routes.every((route) => !route.path.includes('//') || route.path === '/'))
-  assert.equal(index.routes.filter((route) => route.role === 'redirect').length, 4)
+  assert.equal(index.routes.filter((route) => route.role === 'redirect').length, 21)
 })
 
 check('路由入口来自真实懒加载，兼容 JSX 重定向写法', () => {
   const consoleRoute = query('--route', 'console/:playId').find((route) => route.path === '/console/:playId')
   assert.equal(consoleRoute.module, 'src/pages/console/generation/GenerationConsolePage.tsx')
-  for (const path of ['/plays/new', '/dashboard']) {
+  for (const path of ['/plays/new', '/dashboard', '/console', '/wallet', '/ai-providers']) {
     assert.ok(index.routes.find((route) => route.path === path)?.redirect, `${path} 缺 redirect`)
   }
-  assert.equal(query('--route', '/wallet').some((route) => route.path === '/wallet'), true)
+  assert.equal(index.routes.find((route) => route.path === '/console')?.redirect, '/plays?view=queue')
+  assert.equal(index.routes.find((route) => route.path === '/ai-providers')?.redirect, '/settings?tab=providers')
+  assert.equal(index.routes.find((route) => route.path === '/dashboard/:view')?.redirect, '/admin?tab=dashboard&view={view}')
+  assert.equal(index.routes.find((route) => route.path === '/wallet')?.redirect, '/settings?tab=wallet')
+  for (const route of [
+    '/plays?view=queue',
+    '/assets?tab=public',
+    '/assets?tab=voices',
+    '/settings?tab=account',
+    '/settings?tab=providers&sub=credentials',
+    '/settings?tab=assistant&sub=agent-configs',
+    '/settings?tab=tools&sub=marketplace',
+    '/admin?tab=review',
+    '/admin?tab=dashboard&view=cost',
+  ]) {
+    assert.ok(index.tests.visual.defaultRoutes.includes(route), `视觉审计缺路由 ${route}`)
+  }
+  assert.deepEqual(index.tests.visual.actualRoutesMissingFromFull, [])
 })
 
 check('API 查询保留方法、行号与真实消费者', () => {
@@ -63,9 +80,10 @@ check('反向依赖与入口可达性已记录', () => {
   assert.ok(index.unreachableSourceFiles.includes('src/pages/admin/plays/EpisodeTable.tsx'))
 })
 
-check('默认 8 / 扩展 22 套件保留 CORE 展开关系', () => {
-  assert.equal(index.tests.coreMockSuites.length, 8)
-  assert.equal(index.tests.allMockSuites.length, 22)
+check('默认 9 / 扩展 23 套件保留 CORE 展开关系', () => {
+  assert.equal(index.tests.coreMockSuites.length, 9)
+  assert.equal(index.tests.allMockSuites.length, 23)
+  assert.ok(index.tests.coreMockSuites.includes('tests/ia_shell_smoke.mjs'))
   assert.ok(index.tests.allMockSuites.includes('tests/approval_smoke.mjs'))
   assert.ok(index.tests.allMockSuites.includes('tests/asset_library_smoke.mjs'))
   assert.ok(index.tests.backendDrivers.includes('tests/smoke_approvals.py'))

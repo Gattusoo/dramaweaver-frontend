@@ -20,7 +20,7 @@ const PLATFORM_COLOR: Record<string, string> = {
  * 发布汇总（GET /api/analytics/publications/summary/）：
  * 后端 by_channel 只按平台返回记录总数，不区分状态，因此过审率只统计整体
  */
-export default function PublicationDashboardPage() {
+export default function PublicationDashboardPage({ embedded = false }: { embedded?: boolean }) {
   const { data, loading, error } = useRequest(() => analyticsApi.publications(), [])
   const isLoading = loading && !data
   const total = data?.total ?? 0
@@ -50,9 +50,11 @@ export default function PublicationDashboardPage() {
 
   return (
     <>
-      <PageHeader title="发布汇总" subtitle="各平台发布与审核情况（按分集计）">
-        <DashboardTabs />
-      </PageHeader>
+      {!embedded && (
+        <PageHeader title="发布汇总" subtitle="各平台发布与审核情况（按分集计）">
+          <DashboardTabs />
+        </PageHeader>
+      )}
 
       {error !== undefined && !data && <Alert type="error" showIcon title="发布数据加载失败" description="该接口仅管理员可访问" style={{ marginBottom: 16 }} />}
 

@@ -1,0 +1,57 @@
+/* hub 页签条（设置 / 管理 / 素材）：下划线式，选中态由 URL 驱动 */
+.sp-hub-tabs {
+  margin-bottom: var(--sp-space-4);
+  border-bottom: 1px solid var(--sp-color-border);
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+.sp-hub-tabs::-webkit-scrollbar { display: none; }
+.sp-hub-tabs__list { display: flex; gap: 4px; min-width: max-content; }
+.sp-hub-tabs__tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--sp-color-muted-fg);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 150ms var(--sp-ease);
+}
+.sp-hub-tabs__tab:hover { color: var(--sp-color-fg); }
+.sp-hub-tabs__tab.is-active { color: var(--sp-color-primary); font-weight: 600; }
+.sp-hub-tabs__tab.is-active::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--sp-color-primary);
+}
+.sp-hub-tabs--sub { margin-bottom: var(--sp-space-3); }
+.sp-hub-tabs--sub .sp-hub-tabs__tab { min-height: 36px; padding: 0 10px; font-size: 13px; }
+.sp-hub-tabs--sub .sp-hub-tabs__tab.is-active::after { left: 6px; right: 6px; }
+
+/* hub 嵌入的看板工具条：保留刷新 / 时间范围等操作 */
+.dw-embedded-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-space-4);
+}
+.dw-embedded-bar__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--sp-color-muted-fg);
+  font-size: 13px;
+}

@@ -20,7 +20,7 @@ export function BillingErrorContent({ err, fallback, walletLink = true }: Billin
     <span>
       {billingErrorMessage(info)}
       {walletLink && (
-        <a href="/wallet" style={{ marginLeft: 8, whiteSpace: 'nowrap' }}>
+        <a href="/settings?tab=wallet" style={{ marginLeft: 8, whiteSpace: 'nowrap' }}>
           查看钱包
         </a>
       )}

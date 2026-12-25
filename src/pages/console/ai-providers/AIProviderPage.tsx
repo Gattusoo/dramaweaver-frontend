@@ -23,10 +23,13 @@ import './providers.css'
  * 按类型分组，每组以「降级链」展示（priority 从小到大，首选在上，熔断/超时自动顺延到下一个），
  * 卡片上直接给出实时成功率、延迟、负载；右侧是近 24 小时的降级记录。
  */
-export default function AIProviderPage() {
+export default function AIProviderPage({ mode = 'all' }: { mode?: 'all' | 'custom' | 'platform' }) {
   const { message, modal } = App.useApp()
   const user = useAuthStore((s) => s.user)
   const isAdmin = Boolean(user?.is_platform_admin)
+  const isCustomMode = mode === 'custom'
+  const isPlatformMode = mode === 'platform'
+  const isAdminView = isAdmin && !isCustomMode
   const [tab, setTab] = useState<ProviderType>('LLM')
   const [editing, setEditing] = useState<AIProvider | 'new' | null>(null)
   const [managing, setManaging] = useState<AIProvider | null>(null)
@@ -34,31 +37,45 @@ export default function AIProviderPage() {
   const [togglingId, setTogglingId] = useState<number>()
   const { data: providers = [], loading, refresh } = useRequest(() => aiProviderApi.list())
   const credentialedProviderIds = useCredentialedProviderIds()
+  // 设置 hub 的 custom 模式：平台目录只读 + 本人自建；管理 hub 的 platform 模式只看平台供应商
+  const visibleProviders = providers.filter((p) =>
+    isPlatformMode
+      ? p.visibility !== 'custom'
+      : isCustomMode
+        ? p.visibility === 'platform' || (p.visibility === 'custom' && p.created_by === user?.id)
+        : true,
+  )
   // 状态看板是管理员端点：普通用户请求会 403，只在管理员视图轮询
   const { data: status } = useRequest(
-    () => (isAdmin ? gatewayApi.status() : Promise.resolve(undefined)),
-    [isAdmin],
-    isAdmin ? { pollInterval: 30_000 } : {},
+    () => (isAdminView ? gatewayApi.status() : Promise.resolve(undefined)),
+    [isAdminView],
+    isAdminView ? { pollInterval: 30_000 } : {},
   )
 
-  const list = providers.filter((p) => p.provider_type === tab).sort((a, b) => a.priority - b.priority)
+  const list = visibleProviders.filter((p) => p.provider_type === tab).sort((a, b) => a.priority - b.priority)
   // 管理弹窗持有 provider 快照；批量操作后 refresh 会换新对象，必须按 id 取最新引用（否则表格状态不更新）
-  const managingProvider = managing ? (providers.find((p) => p.id === managing.id) ?? managing) : null
+  const managingProvider = managing ? (visibleProviders.find((p) => p.id === managing.id) ?? managing) : null
   // 降级链只算启用的供应商；停用的排在最后
   const chain = [...list.filter((p) => p.is_active), ...list.filter((p) => !p.is_active)]
   const liveOf = (p: AIProvider) => status?.providers.find((s) => s.id === p.id)
   // 普通用户看不到健康状态：启用行不给健康徽标，停用行仍显示 INACTIVE
-  const circuitOf = (p: AIProvider) => (!p.is_active ? 'INACTIVE' : isAdmin ? (liveOf(p)?.state ?? 'CLOSED') : undefined)
-  // provider 配置/启停：admin 或 custom 属主；模型管理（发现/批量/测试）后端 IsAdminOnly——custom 属主按钮置灰（design D2 Q6）
-  const canManage = (p: AIProvider) => isAdmin || (p.visibility === 'custom' && p.created_by === user?.id)
+  const circuitOf = (p: AIProvider) => (!p.is_active ? 'INACTIVE' : isAdminView ? (liveOf(p)?.state ?? 'CLOSED') : undefined)
+  // provider 配置/启停：设置 hub 只管本人 custom 行（平台行只读）；管理 hub 平台视图由管理员维护；
+  // 模型管理（发现/批量/测试）后端 IsAdminOnly——custom 属主按钮置灰（design D2 Q6）
+  const canManage = (p: AIProvider) =>
+    isCustomMode
+      ? p.visibility === 'custom' && p.created_by === user?.id
+      : isPlatformMode
+        ? isAdmin
+        : isAdmin || (p.visibility === 'custom' && p.created_by === user?.id)
   const canUseModelAdmin = isAdmin
-  const nameOf = (id: number | null) => (id == null ? '无可用供应商' : (providers.find((p) => p.id === id)?.name ?? `#${id}`))
+  const nameOf = (id: number | null) => (id == null ? '无可用供应商' : (visibleProviders.find((p) => p.id === id)?.name ?? providers.find((p) => p.id === id)?.name ?? `#${id}`))
   const events = (status?.failover_events_24h ?? [])
-    .filter((e) => providers.find((p) => p.id === e.from)?.provider_type === tab)
+    .filter((e) => visibleProviders.find((p) => p.id === e.from)?.provider_type === tab)
     .sort((a, b) => b.time - a.time)
 
   const summary = (t: ProviderType) => {
-    const all = providers.filter((p) => p.provider_type === t)
+    const all = visibleProviders.filter((p) => p.provider_type === t)
     const active = all.filter((p) => p.is_active)
     const open = active.filter((p) => liveOf(p)?.state === 'OPEN').length
     return { total: all.length, active: active.length, open }
@@ -155,23 +172,44 @@ export default function AIProviderPage() {
     }
   }
 
+  const pageTitle = isCustomMode ? '自定义供应商' : isPlatformMode ? '平台供应商' : 'AI 供应商'
+  const pageSubtitle = isCustomMode
+    ? '接入自己的供应商（仅公网 HTTPS）；API Key 到「我的凭证」填写，仅本人可见'
+    : isPlatformMode
+      ? '网关按 priority 调度，熔断或超时时自动降级到下一个供应商'
+      : isAdmin
+        ? '网关按 priority 调度，熔断或超时时自动降级到下一个供应商'
+        : '平台目录只读；接入自定义供应商后，到「我的凭证」添加 API Key'
+  const addLabel = isCustomMode || !isAdminView ? '接入自定义供应商' : '新增供应商'
+
   return (
     <>
       <PageHeader
-        title="AI 供应商"
-        subtitle={
-          isAdmin
-            ? '网关按 priority 调度，熔断或超时时自动降级到下一个供应商'
-            : '平台目录只读；接入自定义供应商后，到「我的凭证」添加 API Key'
-        }
+        title={pageTitle}
+        subtitle={pageSubtitle}
         extra={
           <Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing('new')}>
-            {isAdmin ? '新增供应商' : '接入自定义供应商'}
+            {addLabel}
           </Button>
         }
       />
 
-      {!isAdmin && (
+      {isCustomMode && (
+        <Alert
+          type="info"
+          showIcon
+          style={{ marginBottom: 16 }}
+          title="API Key 在「我的凭证」配置"
+          description={
+            <span>
+              自定义供应商仅你本人可见可编辑。API Key 不在这里填写，请到{' '}
+              <Link to="/settings?tab=providers&sub=credentials">我的凭证</Link> 添加；每个供应商一条凭证。
+            </span>
+          }
+        />
+      )}
+
+      {!isCustomMode && !isAdmin && (
         <Alert
           type="info"
           showIcon
@@ -180,7 +218,7 @@ export default function AIProviderPage() {
           description={
             <span>
               你可以只读查看平台目录，或接入自己的 custom 供应商（仅公网 HTTPS）。API Key 不在这里填写，请到{' '}
-              <Link to="/settings/credentials">我的凭证</Link> 添加；每个供应商一条凭证。
+              <Link to="/settings?tab=providers&sub=credentials">我的凭证</Link> 添加；每个供应商一条凭证。
             </span>
           }
         />
@@ -209,7 +247,7 @@ export default function AIProviderPage() {
         })}
       </div>
 
-      <div className={`sp-prov-layout${isAdmin ? '' : ' is-single'}`}>
+      <div className={`sp-prov-layout${isAdminView ? '' : ' is-single'}`}>
         <section className="sp-panel" aria-label={`${tab} 降级链`}>
           <header className="sp-prov-section__head">
             <h2>降级链</h2>
@@ -218,7 +256,7 @@ export default function AIProviderPage() {
           {loading && providers.length === 0 ? (
             <Skeleton active paragraph={{ rows: 6 }} />
           ) : chain.length === 0 ? (
-            <EmptyState title={`还没有 ${PROVIDER_TYPE_LABEL[tab]} 供应商`} description="接入至少一个供应商后，流水线才能调用这类能力" actionText={isAdmin ? '新增供应商' : '接入自定义供应商'} onAction={() => setEditing('new')} />
+            <EmptyState title={`还没有 ${PROVIDER_TYPE_LABEL[tab]} 供应商`} description="接入至少一个供应商后，流水线才能调用这类能力" actionText={addLabel} onAction={() => setEditing('new')} />
           ) : (
             <ol className="sp-prov-chain">
               {chain.map((p, i) => (
@@ -251,11 +289,11 @@ export default function AIProviderPage() {
           )}
         </section>
 
-        {isAdmin && (
+        {isAdminView && (
           <aside className="sp-panel sp-prov-events" aria-label="近 24 小时降级记录">
             <header className="sp-prov-section__head">
               <h2>近 24 小时降级</h2>
-              <Link to="/dashboard/provider">健康看板</Link>
+              <Link to="/admin?tab=dashboard&view=provider">健康看板</Link>
             </header>
             {events.length === 0 ? (
               <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="没有发生降级，调度一切正常" />
@@ -285,6 +323,7 @@ export default function AIProviderPage() {
       <ProviderFormModal
         target={editing}
         defaultType={tab}
+        {...(isCustomMode ? { defaultVisibility: 'custom' } : isPlatformMode ? { defaultVisibility: 'platform' } : {})}
         onClose={() => setEditing(null)}
         onSaved={() => {
           setEditing(null)

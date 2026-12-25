@@ -1,0 +1,19 @@
+/* 队列视图：按状态分组的作品卡流 */
+.sp-queue-groups { display: flex; flex-direction: column; gap: var(--sp-space-5); }
+.sp-queue-group { min-width: 0; }
+.sp-queue-group__title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-space-2);
+  margin: 0 0 var(--sp-space-3);
+  font-size: 15px;
+  font-weight: 600;
+}
+.sp-queue-group__title .sp-num {
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--sp-color-muted);
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--sp-color-muted-fg);
+}

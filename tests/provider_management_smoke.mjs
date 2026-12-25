@@ -30,6 +30,14 @@ function record(name, ok, detail = '') {
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
+async function spa(page, path) {
+  await page.evaluate((p) => {
+    history.pushState({}, '', p)
+    window.dispatchEvent(new PopStateEvent('popstate'))
+  }, path)
+  await page.waitForTimeout(600)
+}
+
 const browser = await chromium.launch({ executablePath: EDGE, headless: true })
 
 /** 站内 admin 会话（mock 内存库随整页刷新重置，本套件只做一次初始导航） */
@@ -46,7 +54,8 @@ async function openAdminPage() {
   })
   const page = await context.newPage()
   page.on('pageerror', (e) => console.log('PAGEERROR', e.message.slice(0, 200)))
-  await page.goto(`${base}/ai-providers`, { waitUntil: 'networkidle' })
+  await page.goto(`${base}/admin?tab=ai-providers`, { waitUntil: 'networkidle' })
+  await page.getByRole('heading', { name: '平台供应商' }).waitFor({ timeout: 10_000 })
   await page.waitForTimeout(1500)
   return { context, page }
 }
@@ -422,6 +431,10 @@ try {
   const dsTestSelectText = await dsCard.locator('.sp-prov__test-combo .ant-select').evaluate((el) => el.textContent ?? '')
   record('test-model-select-resets-after-model-removed', dsTestSelectText.includes('自动（默认）'), dsTestSelectText.trim())
 
+  // SiliconFlow 是自定义供应商：切到设置 hub 的 providers tab 验证
+  await spa(page, '/settings?tab=providers')
+  await page.getByRole('heading', { name: '自定义供应商' }).waitFor({ timeout: 10_000 })
+  await typeTab('LLM')
   await cardOf('SiliconFlow').getByRole('button', { name: /测试连接/ }).click()
   await page.waitForTimeout(900)
   confirmTitle = await page.locator('.ant-modal:visible .ant-modal-confirm-title').last().innerText()
@@ -436,6 +449,11 @@ try {
   record('test-no-model-guide-opens-drawer',
     (await guideDrawer.count()) === 1 && (await guideDrawer.innerText()).includes('SiliconFlow'))
   await closeDrawer()
+
+  // 回到管理 hub 平台供应商继续平台行测试
+  await spa(page, '/admin?tab=ai-providers')
+  await page.getByRole('heading', { name: '平台供应商' }).waitFor({ timeout: 10_000 })
+  await page.waitForTimeout(600)
 
   // 4.3 requires_confirm：IMAGE 测试确认后带 confirm_cost 重发
   await typeTab('IMAGE')
@@ -559,7 +577,9 @@ try {
   await page.keyboard.press('Escape')
   await page.waitForTimeout(500)
 
-  // ---------- 5.3 protocol_config 仅 openai_compat ----------
+  // ---------- 5.3 protocol_config 仅 openai_compat（SiliconFlow 在设置 hub 自定义供应商） ----------
+  await spa(page, '/settings?tab=providers')
+  await page.getByRole('heading', { name: '自定义供应商' }).waitFor({ timeout: 10_000 })
   await typeTab('LLM')
   await cardOf('SiliconFlow').getByRole('button', { name: /配\s*置/ }).click()
   await page.waitForTimeout(800)
@@ -569,7 +589,10 @@ try {
   record('form-protocol-config-openai-compat', (await configBox.count()) === 1 && configValue.includes('chat_path'), configValue.slice(0, 80))
   await page.keyboard.press('Escape')
   await page.waitForTimeout(500)
-  // 非 openai_compat 协议（Kling VIDEO）不显示路径覆盖编辑器
+  // 非 openai_compat 协议（Kling VIDEO）不显示路径覆盖编辑器（回到管理 hub 平台供应商）
+  await spa(page, '/admin?tab=ai-providers')
+  await page.getByRole('heading', { name: '平台供应商' }).waitFor({ timeout: 10_000 })
+  await page.waitForTimeout(600)
   await typeTab('VIDEO')
   await cardOf('Kling').getByRole('button', { name: /配\s*置/ }).click()
   await page.waitForTimeout(800)
@@ -591,6 +614,8 @@ try {
   })
   const ownerPage = await ownerContext.newPage()
   await ownerPage.goto(`${base}/ai-providers`, { waitUntil: 'networkidle' })
+  await ownerPage.waitForURL(/\/settings\?tab=providers/, { timeout: 10_000 })
+  await ownerPage.getByRole('heading', { name: '自定义供应商' }).waitFor({ timeout: 10_000 })
   await ownerPage.waitForTimeout(1500)
   const ownerCard = ownerPage.locator('article.sp-prov').filter({ hasText: 'SiliconFlow' }).first()
   const manageDisabled = await ownerCard.getByRole('button', { name: '模型管理' }).isDisabled()

@@ -45,6 +45,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 // - needsFrontend: creator_flow 是纯 API 套件（无浏览器），不起 Vite
 const SUITES = [
   { name: 'membership_backend_smoke', seeder: 'smoke_membership.py', needsFrontend: true, args: (be, fe) => [be, fe] },
+  { name: 'ia_shell_backend_smoke', seeder: 'smoke_ia_shell.py', needsFrontend: true, args: (be, fe) => [be, fe] },
   { name: 'billing_backend_smoke', seeder: 'smoke_billing.py', needsFrontend: true, args: (be, fe) => [be, fe] },
   { name: 'creator_flow_backend_smoke', seeder: 'smoke_creator_flow.py', needsFrontend: false, args: (be) => [be] },
   { name: 'credentials_backend_smoke', seeder: 'smoke_credentials.py', needsFrontend: true, args: (be, fe) => [be, fe] },

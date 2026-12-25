@@ -222,7 +222,7 @@ export function QuickModelConfigModal({
           action={(
             <Button
               size="small"
-              onClick={() => { void navigate(user?.is_platform_admin ? '/ai-providers' : '/settings/credentials') }}
+              onClick={() => { void navigate(user?.is_platform_admin ? '/admin?tab=ai-providers' : '/settings?tab=providers&sub=credentials') }}
             >
               {user?.is_platform_admin ? '去 AI 供应商' : '去凭证配置'}
             </Button>

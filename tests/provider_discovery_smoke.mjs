@@ -44,7 +44,7 @@ try {
   })), [auth.access, auth.user ?? { id: 1, username: USER.username, role: 'admin' }])
   record('login', true)
 
-  await page.goto(`${base}/ai-providers`, { waitUntil: 'networkidle' })
+  await page.goto(`${base}/admin?tab=ai-providers`, { waitUntil: 'networkidle' })
   await page.waitForTimeout(1500)
 
   // ---------- 4.1 LLM：实时拉取 ----------
@@ -172,7 +172,7 @@ try {
   await page.waitForTimeout(800)
 
   // 4.3 后半：导入的模型出现在 ModelSelector（AgentConfig 编辑器的模型下拉）
-  await page.goto(`${base}/agent-configs`, { waitUntil: 'networkidle' })
+  await page.goto(`${base}/settings?tab=assistant&sub=agent-configs`, { waitUntil: 'networkidle' })
   await page.waitForTimeout(1200)
   // 配方卡片用「编辑」按钮进入编辑页（不是 <a> 链接）
   const cfgLink = page.getByRole('button', { name: /编\s*辑/ }).first()
@@ -198,7 +198,7 @@ try {
   } else {
     record('4.3 导入模型出现在 ModelSelector', false, '没有可打开的 AgentConfig')
   }
-  await page.goto(`${base}/ai-providers`, { waitUntil: 'networkidle' })
+  await page.goto(`${base}/admin?tab=ai-providers`, { waitUntil: 'networkidle' })
   await page.waitForTimeout(1000)
 
   // ---------- 4.5 表单提示 ----------

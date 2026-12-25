@@ -32,8 +32,8 @@ try {
   const page = await context.newPage()
   page.on('pageerror', (e) => console.log('PAGEERROR', e.message.slice(0, 200)))
 
-  await page.goto(`${base}/ai-providers`, { waitUntil: 'domcontentloaded' })
-  await page.getByRole('heading', { name: 'AI 供应商' }).waitFor({ timeout: 10_000 })
+  await page.goto(`${base}/settings?tab=providers`, { waitUntil: 'domcontentloaded' })
+  await page.getByRole('heading', { name: '自定义供应商' }).waitFor({ timeout: 10_000 })
   await page.waitForTimeout(800)
 
   // LLM 标签页：GPT-4o 多模态 + 128K；DeepSeek-V3 128K

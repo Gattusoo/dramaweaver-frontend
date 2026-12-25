@@ -32,14 +32,14 @@ const TYPE_COLOR: Record<WalletEntryType, string | undefined> = {
 function WalletGuest() {
   const openAuth = useAuthModalStore((s) => s.openModal)
   useEffect(() => {
-    openAuth('scan', '/wallet')
+    openAuth('scan', '/settings?tab=wallet')
   }, [openAuth])
   return (
     <>
       <PageHeader title="钱包" subtitle="登录后查看积分余额与流水" />
       <Card>
         <Empty description="登录后可查看积分余额与只追加流水">
-          <Button type="primary" icon={<WalletOutlined />} onClick={() => openAuth('scan', '/wallet')}>
+          <Button type="primary" icon={<WalletOutlined />} onClick={() => openAuth('scan', '/settings?tab=wallet')}>
             登录
           </Button>
         </Empty>
