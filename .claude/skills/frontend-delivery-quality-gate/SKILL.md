@@ -235,6 +235,7 @@ npm run contract:check         # 静态契约对照（不能替代真实后端�
 - 单日批量归档多个 change 是危险信号；先抽查每个 change 的证据。
 - 归档时按 change 是否含 spec delta 处理：有 delta 才让 OpenSpec 合并主 spec；纯消费 / 工具 / 文档 change 可用 `--skip-specs`，不要为了归档伪造 spec 变更。若实现已经删除（如公开区），先修正 spec 再归档相关变更。
 - 归档不等于已验证；真实后端未验收的 change 保持 open 或标 blocked。
+- **归档必须打 tag**：先提交归档 commit（含 `openspec/changes/archive/<日期>-<change>/`），再执行 `git tag <change-name>-archived <归档 commit>`（`change-name` 不含日期前缀，例：`frontend-ia-project-shell-phase1-archived`；轻量 tag）。`npm run gate` 机械检查 HEAD 已提交的每个归档 change：缺 tag = FAIL；tag 指向的 commit 不是该归档目录 `tasks.md` 的首次提交（归档 commit）= FAIL；浅克隆（拿不到 tag，CI 用 `fetch-depth: 0` 规避）跳过并提示。提交归档 commit 时的 pre-commit 只检查 HEAD 已有归档，不会死锁；提交后立即打 tag 并确认下一次 `npm run gate` 通过。**轻量 tag 普通 `git push` 不会带上**，须显式 `git push origin <change-name>-archived`。2026-12-26 前的 18 个存量缺口（第一代 13 个见 `docs/engineering/archive-acceptance-audit-2026-11.md` §4 第 5 条，2026-12 批次 5 个见 `-2026-12.md` §4.4）由 `scripts/quality_gate.mjs` 的 `LEGACY_ARCHIVE_TAG_MISSING` 白名单豁免（已补打或目录消失时 gate 告警提示移出白名单），不追溯补打；没有 tag 的归档视为未完成归档。
 
 ### 5.4 Gate 报告格式
 

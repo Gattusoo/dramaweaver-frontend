@@ -695,10 +695,11 @@ try {
     (a) => a.session === Number(new URL(page.url()).searchParams.get('session')),
   )
   await closeApproval(page)
-  // 等本轮收尾刷新（finalizeTurn → loadApprovals→run approvals / getSession）全部落地再回拨 expires_at，
-  // 否则在途请求会先触发惰性过期，使 approve 走到 approval_not_pending 而非「过期优先」分支
+  // 等本轮收尾刷新（finalizeTurn → loadApprovals→run approvals / getSession）落地后再回拨 expires_at；
+  // 确定性由 mock 的 manualExpiryIds 标记保证：回拨后迟到的 GET 惰性过期不会抢先翻转该审批
+  // （具体抢跑请求未从日志确证，见 changes/frontend-acceptance-guardrails/design.md）；标记由 decide 过期优先分支 / expireNow / expireAll / reset 清理
   await page.waitForFunction(() => window.__spApprovalMock.inflight() === 0, null, { timeout: 5_000 })
-  await page.evaluate((id) => { window.__spApprovalMock.markExpiryPassed(id) }, pastApproval.id)
+  const pastMarked = await page.evaluate((id) => window.__spApprovalMock.markExpiryPassed(id), pastApproval.id)
   const pastApprove = await apiCall(page, 'approve', {
     id: pastApproval.id,
     body: { expected_args_hash: pastApproval.args_hash, reason: '过期后批准' },
@@ -706,9 +707,9 @@ try {
   const pastRecord = await currentApproval(page, pastApproval.id)
   record(
     'approve-past-expiry-409-expired',
-    !pastApprove.ok && pastApprove.status === 409 && pastApprove.data?.reason === 'approval_expired' &&
+    pastMarked === true && !pastApprove.ok && pastApprove.status === 409 && pastApprove.data?.reason === 'approval_expired' &&
       pastRecord.status === 'EXPIRED' && pastRecord.decision_reason === '审批已过期',
-    `HTTP ${pastApprove.status} reason=${pastApprove.data?.reason} status=${pastRecord.status}`,
+    `marked=${pastMarked} HTTP ${pastApprove.status} reason=${pastApprove.data?.reason} status=${pastRecord.status}`,
   )
   await page.evaluate(() => localStorage.removeItem('sp-mock-approval-ttl'))
 

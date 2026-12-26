@@ -16,6 +16,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # 归档 tag 门禁需要读取 git tag；浅克隆拿不到 tag，gate 会跳过检查
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -36,6 +39,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # 归档 tag 门禁需要读取 git tag；浅克隆拿不到 tag，gate 会跳过检查
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24

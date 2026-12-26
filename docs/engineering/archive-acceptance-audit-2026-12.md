@@ -87,9 +87,9 @@
 
 ### 4.4 本次回溯发现（不追认、不掩盖）
 
-1. **归档流程偏差：5 个归档 change 无归档 tag**——`assistant-entry-consolidation`（feat `d970420`）、`backend-error-localization`（feat `1fc6cd2`）、`studio-home-card-redesign`（feat 见 git log，且归档目录缺 `.openspec.yaml`）、`canvas-runtime-consumption`（`ba08459`）、`observability-replay-consumption`。按「不改归档原文 / 不补造历史」原则**不补打 tag**，仅在本索引与各自附录记录偏差。
+1. **归档流程偏差：5 个归档 change 无归档 tag**——`assistant-entry-consolidation`（feat `d970420`）、`backend-error-localization`（feat `1fc6cd2`）、`studio-home-card-redesign`（feat 见 git log，且归档目录缺 `.openspec.yaml`）、`canvas-runtime-consumption`（`ba08459`）、`observability-replay-consumption`。按「不改归档原文 / 不补造历史」原则**不补打 tag**，仅在本索引与各自附录记录偏差。（2026-12-26 补记：第一代 13 个同类缺口登记在 `archive-acceptance-audit-2026-11.md` §4 第 5 条，与本节 5 个合计 18 个，白名单以 `scripts/quality_gate.mjs` 的 `LEGACY_ARCHIVE_TAG_MISSING` 为唯一事实源；新归档由 `frontend-acceptance-guardrails` 的 gate 机械检查。）
 2. **历史缺陷的当前状态**：`no-explicit-any-strict` 归档时 `membership_identities_smoke` 曾失败，本次 `smoke:all` 该项 **PASS（79.4s）**；失败原因是否已由后续 change 修复本次未定位，只记当前状态。
-3. **偶发失败留痕**：`approval_smoke` 首轮 65/66 → 复跑 84.3s PASS，未改测试；下次 `smoke:all` 若再出现 `approve-past-expiry-409-expired` 说明是复现性时序问题，需另起 change 定位。
+3. **偶发失败留痕**：`approval_smoke` 首轮 65/66 → 复跑 84.3s PASS，未改测试；下次 `smoke:all` 若再出现 `approve-past-expiry-409-expired` 说明是复现性时序问题，需另起 change 定位。（2026-12-26：已由 `frontend-acceptance-guardrails` change 修复 mock 时序并同步修 `approval_backend_smoke` §6 同源竞态。）
 4. **后端行为漂移**：D-037 导致 `approval_backend_smoke` 失效，已通过前端测试 seeder 修复；说明真实后端套件会随后端默认开关漂移，后端 D 决策变更时需回扫前端 backend smoke seeder。
 5. **归档时专属证据无法回溯重拍**：如 hover 专项截图、抽屉/分集编辑器/`/dev/components` 截图、真实登录 HTTP 截图、负向回归人工校验、commit-msg hook 样例、`gate_check.sh` 归档门禁命令——统一标「历史」，不作复跑✓。
 6. **路由迁移导致的旧断言对象变化**：phase1 把 `/settings/credentials`、`/ai-providers`、`/dashboard*`、`/assistant/tools*`、`/asset-library`、`/voice-profiles` 等重定向到新 tab 路由；`/studio/:playId`（router:94）、`/console/:playId`（router:93）、`/dev/components`（router:99）仍保留（`assistant-entry-consolidation` 附录初稿曾误写已移除，已按 router 现状更正）。

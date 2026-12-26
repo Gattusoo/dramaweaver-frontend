@@ -204,6 +204,11 @@ try {
   const page = await ctx.newPage()
   const pageErrors = []
   page.on('pageerror', (e) => pageErrors.push(`pageerror: ${e.stack || e.message}`))
+  // 页面在途请求计数：真实后端无法像 mock 那样注入过期标记，时间敏感操作前等它归零（见 §6 过期提交）
+  let requestInflight = 0
+  page.on('request', () => { requestInflight += 1 })
+  page.on('requestfinished', () => { requestInflight -= 1 })
+  page.on('requestfailed', () => { requestInflight -= 1 })
 
   await page.goto(`${base}/studio/${playId}`, { waitUntil: 'domcontentloaded' })
   await page.getByRole('heading', { name: '真假千金：豪门风云', exact: true }).waitFor({ timeout: 20000 })
@@ -882,6 +887,13 @@ try {
   const exp2Approval = (await pendingOf(page, exp2Session))[0]
   const exp2Id = exp2Approval.id
   await closeApproval(page)
+  // 与 mock 过期提交同源竞态：/__smoke__/expire 只改 DB expires_at，若页面等待态收尾刷新
+  // （finalizeTurn → reloadApprovals → run approvals / getSession）在其后、approve 前到达，
+  // 后端 expire_stale 会先把审批翻成 EXPIRED，approve 返回 approval_not_pending。
+  // 真实后端无法注入 mock 的过期标记，改为先切到「新会话」清空该会话视图（停止轮询/等待定时刷新），
+  // 再等页面在途请求归零后回拨，避免迟到的 GET 抢跑。
+  await newSession(page)
+  await waitFor(() => requestInflight === 0, { timeout: 5000, interval: 100, label: 'page requests idle before expire' })
   const exp2Ctl = await control('/__smoke__/expire', { approval_id: exp2Id })
   const submitExpired = await uiApi(page, 'approve', {
     id: exp2Id,
@@ -908,7 +920,8 @@ try {
     !secondAfterExpired.ok && secondAfterExpired.status === 409 && secondAfterExpired.data?.reason === 'approval_not_pending',
     `HTTP ${secondAfterExpired.status} reason=${secondAfterExpired.data?.reason}`,
   )
-  await page.reload({ waitUntil: 'domcontentloaded' })
+  // 前面已切到「新会话」清空 URL session 参数：显式带 ?session= 重新打开被过期会话，验证刷新重放
+  await page.goto(`${base}/studio/${playId}?session=${exp2Session}`, { waitUntil: 'domcontentloaded' })
   await page.getByRole('heading', { name: '真假千金：豪门风云', exact: true }).waitFor({ timeout: 20000 })
   await composer(page).waitFor({ timeout: 15000 })
   await page.waitForTimeout(700)

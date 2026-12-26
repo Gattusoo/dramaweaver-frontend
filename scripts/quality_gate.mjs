@@ -250,6 +250,96 @@ function checkCompleteNotArchived(changes, archivedCount) {
   return offenders
 }
 
+/** 2026-12-26 前归档但缺归档 tag 的存量缺口（不追溯补打；审计记录见 docs/engineering/archive-acceptance-audit-2026-11.md 与 -2026-12.md §4.4） */
+const LEGACY_ARCHIVE_TAG_MISSING = new Set([
+  '2026-11-01-frontend-public-landing',
+  '2026-11-14-frontend-admin-panel',
+  '2026-11-14-frontend-agent-console',
+  '2026-11-14-frontend-common-components',
+  '2026-11-14-frontend-correctness-fixes',
+  '2026-11-14-frontend-data-dashboard',
+  '2026-11-14-frontend-error-envelope-consumption',
+  '2026-11-14-frontend-foundation',
+  '2026-11-14-frontend-play-gen-params',
+  '2026-11-14-frontend-provider-model-discovery',
+  '2026-11-25-frontend-play-assistant',
+  '2026-12-01-frontend-billing-wallet-consumption',
+  '2026-12-01-frontend-play-membership-consumption',
+  '2026-12-11-frontend-assistant-entry-consolidation',
+  '2026-12-11-frontend-backend-error-localization',
+  '2026-12-11-frontend-studio-home-card-redesign',
+  '2026-12-18-frontend-canvas-runtime-consumption',
+  '2026-12-18-frontend-observability-replay-consumption',
+])
+
+const archiveTagOf = (name) => `${name.replace(/^\d{4}-\d{2}-\d{2}-/, '')}-archived`
+
+/** 归档 tag 门禁：HEAD 已跟踪的已归档 change 必须有 <change-name>-archived tag 且指向归档 commit（新增该归档 tasks.md 的 commit）。
+ *  - 只查 HEAD 已提交的归档目录：归档 commit 的 pre-commit 阶段目录还未进 HEAD → 不会要求「先在 commit 上打 tag 再 commit」；
+ *    提交后 gate（下一次 commit / CI）立即检查 tag，未打 tag 会阻断下一次提交；
+ *  - 2026-12-26 前缺 tag 的存量缺口按 LEGACY_ARCHIVE_TAG_MISSING 豁免（不追溯补打），白名单项失效/已补 tag 会告警；
+ *  - 浅克隆无法确认 tag 完整性 → 跳过并提示（CI 已在 checkout 设置 fetch-depth: 0）。 */
+function checkArchiveTags() {
+  const archived = listArchiveDirs().map((x) => x.name)
+  const archivedSet = new Set(archived)
+  const shallowRes = run('git rev-parse --is-shallow-repository', 10000)
+  if (shallowRes.status === 0 && shallowRes.stdout.trim() === 'true') {
+    addNote('归档 tag 检查跳过：浅克隆无法确认 tag 完整性（本地完整仓库 / CI fetch-depth: 0 会执行检查）')
+    return { expected: 0, missing: [], legacy: 0, skipped: true, uncommitted: 0 }
+  }
+  const headRes = run('git ls-tree -d --name-only HEAD openspec/changes/archive/', 15000)
+  if (headRes.status !== 0) {
+    addNote('归档 tag 检查跳过：无法读取 HEAD 的归档目录（非 git 仓库或尚无提交）')
+    return { expected: 0, missing: [], legacy: 0, skipped: true, uncommitted: 0 }
+  }
+  const headArchived = headRes.stdout
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((p) => p.replace(/\/$/, '').split('/').pop())
+  const tagsRes = run('git tag --list', 30000)
+  if (tagsRes.status !== 0) {
+    addNote('归档 tag 检查跳过：git tag --list 不可用')
+    return { expected: 0, missing: [], legacy: 0, skipped: true, uncommitted: 0 }
+  }
+  const tags = new Set(tagsRes.stdout.split(/\r?\n/).map((s) => s.trim()).filter(Boolean))
+  const legacyNames = headArchived.filter((n) => LEGACY_ARCHIVE_TAG_MISSING.has(n))
+  for (const name of LEGACY_ARCHIVE_TAG_MISSING) {
+    if (!archivedSet.has(name)) {
+      addWarning(`归档 tag 存量白名单项已不存在：${name}（可移出 LEGACY_ARCHIVE_TAG_MISSING）`)
+    } else if (tags.has(archiveTagOf(name))) {
+      addWarning(`归档 tag 存量白名单项已有 tag：${name}（可移出 LEGACY_ARCHIVE_TAG_MISSING）`)
+    }
+  }
+  const expected = headArchived.filter((n) => !LEGACY_ARCHIVE_TAG_MISSING.has(n))
+  const uncommitted = archived.filter((n) => !headArchived.includes(n))
+  const missing = []
+  for (const name of expected) {
+    const tag = archiveTagOf(name)
+    if (!tags.has(tag)) {
+      missing.push(`${name}（缺 tag ${tag}）`)
+      continue
+    }
+    const addRes = run(`git log --diff-filter=A --format=%H -- "openspec/changes/archive/${name}/tasks.md"`, 15000)
+    const addCommit = addRes.stdout.split(/\r?\n/).map((s) => s.trim()).filter(Boolean).pop() ?? ''
+    const tagCommitRes = run(`git rev-list -n 1 ${tag}`, 10000)
+    const tagCommit = tagCommitRes.status === 0 ? tagCommitRes.stdout.trim() : ''
+    if (addCommit && tagCommit !== addCommit) {
+      missing.push(`${name}（tag ${tag} 指向 ${tagCommit.slice(0, 7) || '?'}，应为归档 commit ${addCommit.slice(0, 7)}）`)
+    }
+  }
+  if (missing.length) {
+    addProblem(
+      `已归档 change 缺归档 tag 或 tag 未指向归档 commit（${missing.length}）：${missing.join('、')}。修复：git tag -f <change-name>-archived <归档 commit> 并 git push origin <change-name>-archived（轻量 tag 普通 push 不会带上）；存量缺口见 docs/engineering/archive-acceptance-audit-2026-11.md（第一代 13 个）与 -2026-12.md §4.4（5 个）`,
+    )
+  } else {
+    addNote(
+      `归档 tag：${expected.length} 个 HEAD 已归档 change 的 <change-name>-archived tag 均存在且指向归档 commit（存量豁免 ${legacyNames.length} 个不追溯${uncommitted.length ? `；未提交新归档 ${uncommitted.length} 个提交后检查` : ''}）`,
+    )
+  }
+  return { expected: expected.length, missing, legacy: legacyNames.length, skipped: false, uncommitted: uncommitted.length }
+}
+
 function checkGitignore() {
   const path = join(ROOT, '.gitignore')
   if (!existsSync(path)) {
@@ -1072,6 +1162,7 @@ function checkHarnessIntegrity() {
 function main() {
   const changes = collectChangeStatus()
   const archiveInfo = checkArchives()
+  const archiveTagInfo = checkArchiveTags()
   const completeNotArchived = checkCompleteNotArchived(changes, archiveInfo.archivedCount)
   checkGitignore()
   const colorInfo = checkRawColors()
@@ -1098,6 +1189,7 @@ function main() {
     process.stdout.write(color.bold('shortplayweb quality gate\n'))
     process.stdout.write(`  active changes: ${active.length}；tasks ${totalDone}/${totalAll}；真实联调未完成 ${integration}\n`)
     process.stdout.write(`  archived: ${archiveInfo.archivedCount}（未完成任务 ${archiveInfo.totalOpen}）\n`)
+    process.stdout.write(`  archive tags: ${archiveTagInfo.skipped ? 'skipped' : `${archiveTagInfo.expected} expected / ${archiveTagInfo.missing.length} missing（存量豁免 ${archiveTagInfo.legacy}；未提交新归档 ${archiveTagInfo.uncommitted}）`}\n`)
     process.stdout.write(`  raw colors: ${colorInfo.total} total / ${colorInfo.bypass} bypass / ${colorInfo.files} files\n`)
     process.stdout.write(`  raw rgba: ${colorInfo.rgbaTotal} total / ${colorInfo.rgbaBypass} bypass / ${colorInfo.rgbaFiles} files\n`)
     process.stdout.write(`  doc links: ${docInfo.links} checked / ${docInfo.missing.length} missing\n`)
@@ -1141,6 +1233,7 @@ function main() {
           notes,
           changes,
           archiveInfo,
+          archiveTags: archiveTagInfo,
           completeNotArchived: completeNotArchived.map((c) => c.name),
           colors: {
             total: colorInfo.total,

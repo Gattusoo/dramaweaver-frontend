@@ -77,6 +77,12 @@
 - antd 恢复按钮：`getByRole('button', {name:'恢复'})` 会先命中「查看待恢复任务」；应在
   `.ant-table-row` 内取第一个 button，或使用带空格容错的名称匹配。
 
+## 后端决策 / 默认开关漂移（D-xxx，2026-12-26 核实）
+
+- **规则**：后端 `docs/harness/decision-log.md` 新的 D-xxx 决策（尤其是默认开关 / 默认值 / fail-closed 行为变化）落地后，必须回扫前端 `tests/smoke_*.py` seeder 的显式 env 覆盖与 `tests/*_backend_smoke.mjs` / `tests/smoke_*.py` 断言，确认隔离后端仍能走到被测分支；回归方式是重跑对应 `npm run smoke:backend -- --test <suite>`。
+- **实例（D-037，后端 `803e933`，2026-12-20）**：最小助手 harness 把 `memory_save` 改为 `ENABLE_MEMORY_SYSTEM` 门控且默认 false，`ToolExecutor` 审批前 fail-closed；`tests/smoke_approvals.py` 的 seeder 环境仍写 `"ENABLE_MEMORY_SYSTEM": "false"`，导致「审批→恢复→写记忆」链无法产生待审批，2026-12-25 全量 `smoke:backend` 首跑 `approval_backend_smoke` 失败。修复：seeder 显式 `"ENABLE_MEMORY_SYSTEM": "true"` 并加注释说明 D-037 依据，单跑 79/79 通过。
+- 同类默认开关（D-037 范围）：`ENABLE_MULTI_AGENT`、`ENABLE_MULTI_PROPOSAL`、`ENABLE_CHANGE_SETS`、`ENABLE_STORY_ASSET_TOOLS`、`ENABLE_AGENT_REVIEW`、`ENABLE_INSPIRATION_LIBRARY`——涉及对应套件时先确认 seeder 是否显式设置。默认开关清单与影响面见 `backend-frontend-alignment.md` §1.1。
+
 ## 演示媒体
 
 放 `tests/fixtures`（`.gitignore` 忽略），**别放 `public/`**——`.ts` HLS 分片会被 oxlint 误当 TS 源码扫描报 UTF-8 错。

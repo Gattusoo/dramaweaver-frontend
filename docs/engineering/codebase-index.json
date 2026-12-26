@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-26T02:19:20.686Z",
+  "generatedAt": "2026-12-26T04:21:17.020Z",
   "root": ".",
   "scope": "前端源码结构；不是后端 API 契约或测试通过证明",
   "entry": "src/main.tsx",
@@ -6214,12 +6214,12 @@
       "endpoints": []
     },
     "src/mock/assistant.ts": {
-      "lines": 1608,
-      "sha256": "fedc4f047972c0247ffcab420b92cb8f8863840bb162d7b924c40abb784a72de",
+      "lines": 1618,
+      "sha256": "07122b5c722c5b557ca867642ea47d6596bbfd12228873fcfa380d84c1e4964f",
       "exports": [
         {
           "name": "assistantRoutes",
-          "line": 1156
+          "line": 1166
         }
       ],
       "imports": [

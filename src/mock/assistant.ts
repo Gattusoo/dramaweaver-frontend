@@ -67,6 +67,8 @@ if (typeof window !== 'undefined') {
  *  等待审批时 session.running_task_id 为 null，waiting_task_id 指向等待的轮次。 */
 const APPROVAL_STATUSES: ApprovalStatus[] = ['PENDING', 'APPROVED', 'REJECTED', 'EXPIRED', 'CONSUMED', 'CANCELLED']
 const approvals: AssistantApproval[] = []
+/** 测试钩子 markExpiryPassed 手动回拨过期的审批：decide 前不被惰性过期抢占，由 decide 的过期优先分支消费（不进序列化字段） */
+const manualExpiryIds = new Set<number>()
 type MockRun = { id: number; sessionId: number; playId: number; taskId: number }
 const runs = new Map<number, MockRun>()
 const taskRun = new Map<number, number>()
@@ -163,11 +165,12 @@ function failWaitingTurn(a: AssistantApproval) {
   emit(s, 'done', { outcome: 'failed' })
 }
 
-/** 惰性过期：GET session / run approvals / messages / cancel 等入口调用（与后端一致，GET 列表不调用） */
+/** 惰性过期：GET session / run approvals / messages / cancel 等入口调用（与后端一致，GET 列表不调用）。
+ *  markExpiryPassed 标记过的审批跳过——验收「decide 过期优先」分支时不被迟到的 GET 抢先翻成 EXPIRED。 */
 function expireStale(sessionId?: number) {
   const now = mockNow()
   const stale = approvals
-    .filter((a) => a.status === 'PENDING' && (sessionId == null || a.session === sessionId) && Date.parse(a.expires_at) <= now)
+    .filter((a) => a.status === 'PENDING' && !manualExpiryIds.has(a.id) && (sessionId == null || a.session === sessionId) && Date.parse(a.expires_at) <= now)
     .sort((a, b) => Date.parse(a.requested_at) - Date.parse(b.requested_at) || a.id - b.id)
   for (const a of stale) {
     if (a.status !== 'PENDING') continue
@@ -188,6 +191,7 @@ function cancelApprovalsForTask(taskId: number, reason: string): number {
   let count = 0
   for (const a of approvals) {
     if (a.run !== runId || (a.status !== 'PENDING' && a.status !== 'APPROVED')) continue
+    manualExpiryIds.delete(a.id)
     a.status = 'CANCELLED'
     a.decided_at = new Date(mockNow()).toISOString()
     a.decision_reason = reason
@@ -224,19 +228,23 @@ const approvalMock = {
   expireNow(approvalId: number) {
     const a = mockApprovalById(approvalId)
     if (!a) return false
+    manualExpiryIds.delete(approvalId)
     a.expires_at = new Date(mockNow() - 1000).toISOString()
     expireStale(a.session)
     return true
   },
-  /** 仅把 PENDING 审批的 expires_at 置为过去（不触发惰性过期），验收 decide 的「过期优先」分支 */
+  /** 仅把 PENDING 审批的 expires_at 置为过去（不触发惰性过期），验收 decide 的「过期优先」分支；
+   *  标记后该审批在 decide 前不会被任何 GET 入口的惰性过期抢占（见 manualExpiryIds） */
   markExpiryPassed(approvalId: number) {
     const a = mockApprovalById(approvalId)
     if (!a || a.status !== 'PENDING') return false
     a.expires_at = new Date(mockNow() - 1000).toISOString()
+    manualExpiryIds.add(a.id)
     return true
   },
   /** 把所有 PENDING 审批置为过期并触发惰性过期（视觉审计「过期只读」用） */
   expireAll() {
+    manualExpiryIds.clear()
     const sessionsToExpire = new Set<number>()
     for (const a of approvals) {
       if (a.status !== 'PENDING') continue
@@ -284,6 +292,7 @@ const approvalMock = {
   },
   reset() {
     approvals.length = 0
+    manualExpiryIds.clear()
     runs.clear()
     taskRun.clear()
     waitingTasks.clear()
@@ -1083,6 +1092,7 @@ function decideMockApproval(approvalId: number, decision: 'approved' | 'rejected
   const nowIso = new Date(now).toISOString()
   // 后端 decide 顺序：过期优先于付款方/状态校验（过期 → 409 approval_expired）
   if (a.status === 'PENDING' && Date.parse(a.expires_at) <= now) {
+    manualExpiryIds.delete(a.id)
     a.status = 'EXPIRED'
     a.decided_at = nowIso
     a.decision_reason = '审批已过期'

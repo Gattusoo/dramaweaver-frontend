@@ -1,8 +1,8 @@
 # 后端已归档 change ↔ 前端对齐台账（backend-frontend-alignment）
 
-> **核实日期**：2026-12-25。后端仓库只读基线：`D:\pythonproject\ShortPlayGenerating`（`openspec/changes/archive/` **75** 项、`openspec/changes/` **5** 项 active = 既有 3 项 + 2026-12-25 前端交接 2 项、HEAD `28e3f6c`（`master`），含 12-19 后新增归档：`2026-12-19-backend-minimal-assistant-harness`、`2026-11-11-agent-maturity-upgrade`（D-037 关闭剩余 56 项后归档）、`2026-12-23-backend-code-style-baseline`、`2026-12-23-backend-harness-stop-loss-wiring`、`2026-12-24-backend-remote-middleware-config`；`docs/harness/decision-log.md` D-036、D-037）。
-> 前端基线：`openspec/changes/` **10** 项 active（2026-12-25 拆分后）+ `openspec/changes/archive/` **43** 项 + 28 个主 specs；2026-12-25 归档 `frontend-ia-project-shell-phase1`（16/16，新增主 spec `frontend/project-shell`）；2026-12-25 规划拆分（仅文档/OpenSpec）：原 `frontend-assistant-feedback-inspiration-consumption` 收窄为协作/审查反馈（0/9，blocked 于 D-037），新建 `frontend-inspiration-library-consumption`（0/15，可开工）；最新真实后端全量仍为 2026-12-19 `npm run smoke:backend` **20/20 通过**（7.6min，日志 `test-results/smoke-backend-full-2026-12-19.log`，gitignored；21 套件全量未在 12-25 重跑，新增 `ia_shell_backend_smoke` 于 12-25 单独 30/30 通过）+ `npm run contract:check` **7/7 PASS**（仅静态，覆盖 7 个模型；12-25 未重跑）。
-> 维护规则：后端新增归档 / 前端 change 完成或归档 / D-036 与 D-037 后续处置变化时更新本表；本表是对齐台账，不替代各 change 的 `tasks.md` 与 `evidence.md`。
+> **核实日期**：2026-12-26。后端仓库只读基线：`D:\pythonproject\ShortPlayGenerating`（`openspec/changes/archive/` **76** 项、`openspec/changes/` **5** 项 active = 既有 3 项 + 2026-12-25 前端交接 2 项、HEAD `fea1fba`（`master`），含 12-19 后新增归档：`2026-12-19-backend-minimal-assistant-harness`、`2026-11-11-agent-maturity-upgrade`（D-037 关闭剩余 56 项后归档）、`2026-12-23-backend-code-style-baseline`、`2026-12-23-backend-harness-stop-loss-wiring`、`2026-12-24-backend-remote-middleware-config`、`2026-12-25-backend-acceptance-evidence-gate`（`skip_specs: true`，后端验收标准/证据回填门禁，无前端面，2026-12-26 盘点点入）；`docs/harness/decision-log.md` D-036、D-037、D-043）。
+> 前端基线：`openspec/changes/` **10** 项 active（2026-12-25 拆分后）+ `openspec/changes/archive/` **44** 项 + 28 个主 specs；2026-12-26 归档 `frontend-acceptance-guardrails`（12/12，`skip_specs: true`，验收可靠性加固：`approval_smoke` 过期分支去竞态 + `approval_backend_smoke` §6 同源去竞态 + 归档 tag 门禁 + seeder 漂移回扫规则，无业务/契约改动）；2026-12-25 归档 `frontend-ia-project-shell-phase1`（16/16，新增主 spec `frontend/project-shell`）；2026-12-25 规划拆分（仅文档/OpenSpec）：原 `frontend-assistant-feedback-inspiration-consumption` 收窄为协作/审查反馈（0/9，blocked 于 D-037），新建 `frontend-inspiration-library-consumption`（0/15，可开工）；最新真实后端全量：2026-12-25/26 `npm run smoke:backend` **23/23 套件通过**（首跑 22/23，唯一失败 `approval_backend_smoke` 修 D-037 seeder `ENABLE_MEMORY_SYSTEM` 后单跑 79/79；日志 `test-results/retro-smoke-backend-all.log`、`retro-approval-backend-rerun.log`，gitignored；2026-12-25 `ia_shell_backend_smoke` 30/30；2026-12-26 `guardrails` 改动后 `approval_backend_smoke` 再连续 2 次 79/79，`test-results/guardrails-approval-backend-run1.log`、`-run2.log`）+ `npm run contract:check` **7/7 PASS**（仅静态，覆盖 7 个模型；2026-12-19 为 7/7，2026-12-26 复跑 7/7）。
+> 维护规则：后端新增归档 / 前端 change 完成或归档 / D-036 与 D-037 后续处置变化 / 后端 D-xxx 决策或默认开关变更（须同时回扫前端 `tests/smoke_*.py` seeder 显式 env 与 backend smoke 断言，见 `isolated-backend-smoke.md`「后端决策 / 默认开关漂移」）时更新本表；本表是对齐台账，不替代各 change 的 `tasks.md` 与 `evidence.md`。
 
 ## 0. 状态与处置口径
 
@@ -99,9 +99,9 @@
 5. **仍开放** local-workbench 6.3（重复计费风险）：`retry_failed` 未拦截已恢复的原任务（owner 直接调 API 仍返回 200 新建付费执行，`known-gap-recovered-original-retry-api` 钉住）；owner：后端。2026-12-25 已写入后端交接 change `ShortPlayGenerating/openspec/changes/2026-12-25-backend-retry-failed-recovery-guard/`（仅规划文档，未改后端代码）；待后端会话实施并归档后，前端把 known-gap 断言改 400、复跑 `workbench_backend_smoke` 并收口 6.3。
 6. **仍开放** learning 5.4（409 无冲突明细）：`merge_to_new_version()` 抛出的 `VersionConflict` 只带数量文案，`ScriptVersionViewSet.merge` 只回 `{detail}`，前端无法逐冲突选择 `resolutions`；后端 `merge_versions()` 已产出 `conflicts: [{path, base, ours, theirs}]` 但被丢弃（与后端 spec「三方合并与冲突解决」Scenario「冲突需显式解决」已写“列出冲突路径”存在偏差）。owner：后端。2026-12-25 已写入后端交接 change `ShortPlayGenerating/openspec/changes/2026-12-25-backend-script-merge-conflict-details/`（仅规划文档，未改后端代码）；待后端会话实施并归档后，前端补逐冲突 UI、扩展 `learning_backend_smoke` 断言并复跑后收口 5.4。
 
-## 4. 后端归档 75 项全量索引
+## 4. 后端归档 76 项全量索引
 
-> 验证证据默认引用 2026-12-19 全量真实后端运行（20/20）中的对应 suite；2026-12-25 新增 `ia_shell_backend_smoke`（单独 30/30，21 套件全量未在 12-25 重跑）；标记“无专门 suite”的项前端页面存在但不在套件内，列于 §5 覆盖缺口。
+> 验证证据默认引用 2026-12-19 全量真实后端运行（20/20）中的对应 suite，以及 2026-12-25/26 扩展后 runner（23 套件）的单独复跑记录（`ia_shell_backend_smoke` 30/30、`envelope_smoke` 9/9、`gen_params_backend_smoke` 12/12、`approval_backend_smoke` 79/79，见 §5「全量运行口径」）；标记“无专门 suite”的项前端页面存在但不在套件内，列于 §5 覆盖缺口。
 
 | # | 后端已归档 change | 前端对应 | 状态 | 备注 |
 |---|---|---|---|---|
@@ -180,15 +180,16 @@
 | 73 | `2026-12-23-backend-code-style-baseline` | ruff 显式配置 + format 基线 + 门禁格式棘轮 | 无前端面 | 无前端契约变化 |
 | 74 | `2026-12-23-backend-harness-stop-loss-wiring` | 审阅止损现场化 + 指标字段 + watchdog 补口 + 月度复盘到期 | 无前端面 | 不改产品运行时/API；无前端变化 |
 | 75 | `2026-12-24-backend-remote-middleware-config` | PostgreSQL/Redis/MinIO 适配、docker compose、S3 下载；`GET /api/assets/{id}/download/` S3 受控 URL 推导 / 410 说明 | 已对齐（无必需前端变更） | 前端下载既有流程兼容（410 `remote_no_object` 已消费）；无必需前端变更 |
+| 76 | `2026-12-25-backend-acceptance-evidence-gate` | 后端 quality_gate 增 ACCEPT/EVID 检查（proposal `## Acceptance`、tasks 验证证据）、D-043 | 无前端面 | `skip_specs: true`；不改产品运行时/API，无前端变化 |
 
 ## 5. 验证覆盖缺口（不是已知契约漂移）
 
 - **无专门真实后端 suite 的前端模块**：字幕（subtitles）、发布记录（publications）、分发渠道（distribution-channels）、成片输出（outputs / derivatives）等早期模块不在真实后端 smoke 套件内；前端有实现但只能记为“存量覆盖缺口”。
 - **`envelope_smoke` / `gen_params_backend_smoke` 已纳入 runner（2026-12-25）**：`scripts/smoke_backend_runner.mjs` 的 `SUITES` 21 → 23 项（`args` 第三参新增 seeder 打印的 `<NAME>_SEED {json}` 原文）；`smoke_error_envelope.py` 补 owner `PlayMember` 行（成员体系后必需），`gen_params_backend_smoke.mjs` 同步当前创作页（内联参数条 + 项目设置折叠）。2026-12-25 单独复跑 `envelope_smoke` 9/9、`gen_params_backend_smoke` 12/12（合并 `PASS 2/2`，日志 `test-results/archive-audit-backend-registered.log`）。
-- **全量运行口径**：最新全量真实后端运行仍是 2026-12-19 `npm run smoke:backend` **20/20 通过**（7.6min，日志 `test-results/smoke-backend-full-2026-12-19.log`，gitignored）；2026-12-25 新增 `ia_shell_backend_smoke` 已登记 runner 并单独 **30/30 通过**；2026-12-25 再登记 `envelope_smoke`、`gen_params_backend_smoke`（共 23 套件）并单独复跑通过，但 23 套件全量未在 12-25 重跑。
-- `contract:check` 仅静态核对 7 个模型（Play / Asset / LibraryAsset / TaskRecord / CreationModel / AIProvider / AssistantMessage），不替代真实后端 smoke；2026-12-19 为 7/7 PASS，12-25 未重跑。
+- **全量运行口径**：最新一次完整 `npm run smoke:backend` 为 2026-12-25/26 的 **23 套件全量运行**（日志 `test-results/retro-smoke-backend-all.log`，gitignored）：首跑 22/23 通过，唯一失败 `approval_backend_smoke` 是 D-037 后 seeder 未显式开启 `ENABLE_MEMORY_SYSTEM`（见 `frontend-acceptance-guardrails`），修 seeder 后该套件单独复跑 **79/79 通过**（`test-results/retro-approval-backend-rerun.log`），即 23 个套件均有通过记录（此前 20/20 全量记录仍为 2026-12-19）；2026-12-25 新增 `ia_shell_backend_smoke` 30/30、`envelope_smoke` 9/9、`gen_params_backend_smoke` 12/12 均已登记 runner 并单独复跑通过。
+- `contract:check` 仅静态核对 7 个模型（Play / Asset / LibraryAsset / TaskRecord / CreationModel / AIProvider / AssistantMessage），不替代真实后端 smoke；2026-12-19 为 7/7 PASS，2026-12-26 复跑 **7/7 PASS**。
 
-## 6. 后端仍 active（未归档，不参与 75 项统计）
+## 6. 后端仍 active（未归档，不参与 76 项统计）
 
 | 后端 active change | 前端关联 |
 |---|---|

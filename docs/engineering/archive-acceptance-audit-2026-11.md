@@ -288,6 +288,7 @@
 2. **`tests/envelope_smoke.mjs`、`tests/gen_params_backend_smoke.mjs` 未注册进 `scripts/smoke_backend_runner.mjs` 的 `SUITES`——已修复（2026-12-25）**：runner 的 `args` 第三参新增 seeder 打印的 `<NAME>_SEED {json}` 原文，`SUITES` 21 → 23 项，登记 `envelope_smoke`（seeder `smoke_error_envelope.py`，args `[fe, seed]`）与 `gen_params_backend_smoke`（seeder `smoke_gen_params.py`，args `[fe, user, password]`）。配套修复：① `tests/smoke_error_envelope.py` 补 owner 的 active `PlayMember` 行（2026-11-16 成员体系后必需，否则 `GET /plays/{id}/` 404）；② `tests/gen_params_backend_smoke.mjs` 同步当前创作页（内联参数条 + 项目设置折叠；旧 `.cr-composer`/`#cr-idea`/「更多设置」/`/plays/new` 已失效），新增「首页创建的 gen_params 采用所选模型参数」断言；③ `tests/envelope_smoke.mjs` 补 pageerror / HTTP≥400 诊断输出与失败时页面摘要。复跑结果：`envelope_smoke` 9/9、`gen_params_backend_smoke` 12/12（合并 `PASS 2/2`，0.6min，日志 `test-results/archive-audit-backend-registered.log`，`smoke-backend.jsonl` 已落盘）。
 3. **11-14 回填注记引用的“shortplayweb 前端记忆”已失效**：2026-12-06 按“仓库是唯一事实来源”清空 memory，`2026-11-03/11-11 联调（信封解封、start 链路 6/6）` 无仓库内记录。
 4. **第一代 14 个 change 全部没有 `evidence.md`**，`test-results/` 无 2026-11 日志；本审计不补造证据，只登记现状。
+5. **归档 tag 缺口（2026-12-26 登记）**：第一代 14 个归档中 13 个没有 `<change-name>-archived` tag（仅 `2026-12-05-frontend-creator-mvp-flow-consumption` 有）：`2026-11-01-frontend-public-landing`、`2026-11-14-frontend-admin-panel`、`2026-11-14-frontend-agent-console`、`2026-11-14-frontend-common-components`、`2026-11-14-frontend-correctness-fixes`、`2026-11-14-frontend-data-dashboard`、`2026-11-14-frontend-error-envelope-consumption`、`2026-11-14-frontend-foundation`、`2026-11-14-frontend-play-gen-params`、`2026-11-14-frontend-provider-model-discovery`、`2026-11-25-frontend-play-assistant`、`2026-12-01-frontend-billing-wallet-consumption`、`2026-12-01-frontend-play-membership-consumption`。与 `archive-acceptance-audit-2026-12.md` §4.4 的 5 个合计 **18 个存量缺口**；白名单以 `scripts/quality_gate.mjs` 的 `LEGACY_ARCHIVE_TAG_MISSING` 为唯一事实源，不追溯补打；2026-12-26 起新归档由 `npm run gate` 检查「tag 存在且指向归档 commit」（见 `frontend-acceptance-guardrails`）。
 
 ## 5. 三态与未做事项
 
@@ -296,3 +297,4 @@
 - **视觉**：2026-12-25 未重跑；历史截图路径见 creator-mvp-flow 的 `test-results/visual-creator-flow*`、`test-results/visual-tts-*`。
 - **归档 `tasks.md`**：未修改（原勾选与描述保持历史原样）。
 - **C 档**：只做历史债登记与关键任务标准，未逐条补验收行。
+- **归档 tag**：第一代 13 个无 tag 归档未补打（登记见 §4 第 5 条）。
