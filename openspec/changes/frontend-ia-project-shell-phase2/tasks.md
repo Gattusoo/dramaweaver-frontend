@@ -1,17 +1,22 @@
 # Tasks: Phase 2 — 项目壳层骨架
 
+> 验收口径（2026-12-25 补）：每条顶层任务至少一条可判定的 `验收：`（命令/断言/截图/真实后端记录）；三态口径为 mock 验证 / 真实后端验证 / 未验证；blocked 写明原因 + owner + 下次验收条件；`[x]` 必须有仓库内证据。
 > 状态：规划阶段；实现按任务组小步 commit；未完成前不归档。
 > 依赖：`frontend-ia-project-shell-phase1`（规划已完成，实现未完成：4/16）；`frontend-assistant-entry-consolidation`（已完成）；`frontend-creative-workbench-expansion`（画布/小说/导演台/剪辑台阶段槽位）。原 `frontend-canvas-runtime-consumption` 与 `frontend-observability-replay-consumption` 已 superseded（2026-12-18 归档，D-036 后置），不再作为依赖。
 
 ## 1. 规划与契约
 
 - [x] 1.1 读取路由、布局、四个项目工作面与设置/管理页，形成页面清单与现状诊断
+  - 验收：页面清单与现状诊断写入母变更 proposal/design，并引用 `src/router/index.tsx`、`PlayDetailPage`、`GenerationConsolePage`、`EpisodeEditorPage` 核对结果。
   - 证据：母变更 `frontend-ia-project-shell` proposal/design；核对 `src/router/index.tsx`、`PlayDetailPage`、`GenerationConsolePage`、`EpisodeEditorPage`
 - [x] 1.2 核实同品类参考并记录 URL/截图，标注未覆盖边界
+  - 验收：同品类参考记录 URL/截图（母变更 design D1：即梦官方手册 + 可灵公开 app 截图），并标注未覆盖边界。
   - 证据：母变更 design D1；即梦官方手册 + 可灵公开 app 截图
 - [x] 1.3 定义项目壳层阶段模型、重定向表、权限边界
+  - 验收：阶段模型、重定向表、权限边界写入本 change design P2-D1 ~ P2-D9 与母变更 D4、D5、D8、D9、D10、D11、D12。
   - 证据：本 change design P2-D1 ~ P2-D9；母变更 D4、D5、D8、D9、D10、D11、D12
 - [x] 1.4 四件套通过 `openspec validate --all`
+  - 验收：`openspec validate frontend-ia-project-shell-phase2 --strict` 与 `openspec validate --all` 通过（当前以最新 validate 日志为准）。
   - 证据：`openspec validate frontend-ia-project-shell-phase2 --strict` 通过；`openspec validate --all` → `Totals: 44 passed, 0 failed (44 items)`
 
 ## 2. Phase 2：项目壳层骨架
