@@ -55,7 +55,9 @@ const absoluteSources = walk(SRC).filter((file) => SOURCE_EXTENSIONS.has(extname
 const sources = new Map(
   absoluteSources.map((full) => {
     const path = slash(relative(ROOT, full))
-    const text = readFileSync(full, 'utf8')
+    // 仓库约定全仓 LF；Windows 本地工作区可能出现 CRLF 检出（attr eol=lf 只在 add 时规范化），
+    // 按 LF 规范化后再算行数与 sha256，避免索引随检出环境漂移、Linux CI 误判过期（2026-12-26 run 27 实测）。
+    const text = readFileSync(full, 'utf8').replace(/\r\n?/g, '\n')
     return [path, {
       path,
       full,

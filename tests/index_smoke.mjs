@@ -147,6 +147,22 @@ check('源码变化会让已提交索引过期', () => {
   }
 })
 
+check('索引哈希按 LF 规范化：CRLF 检出不应判过期', () => {
+  const source = join(ROOT, 'src', 'utils', 'assets.ts')
+  const saved = readFileSync(source)
+  try {
+    writeFileSync(source, saved.toString('utf8').replace(/\r?\n/g, '\r\n'), 'utf8')
+    const result = spawnSync(process.execPath, ['scripts/index_codebase.mjs', '--check'], {
+      cwd: ROOT,
+      encoding: 'utf8',
+      env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' },
+    })
+    assert.equal(result.status, 0, result.stderr)
+  } finally {
+    writeFileSync(source, saved)
+  }
+})
+
 check('重建后索引恢复一致', () => {
   const regenerated = spawnSync(process.execPath, ['scripts/index_codebase.mjs'], { cwd: ROOT, encoding: 'utf8' })
   assert.equal(regenerated.status, 0, regenerated.stderr)

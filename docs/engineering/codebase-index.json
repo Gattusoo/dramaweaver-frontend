@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-26T08:49:52.591Z",
+  "generatedAt": "2026-12-26T09:09:56.157Z",
   "root": ".",
   "scope": "前端源码结构；不是后端 API 契约或测试通过证明",
   "entry": "src/main.tsx",
@@ -6993,7 +6993,7 @@
     },
     "src/pages/admin/AdminHubPage.tsx": {
       "lines": 90,
-      "sha256": "b99b7c2ceb8f588163fb19241fc81c2b5579c781dedac89f81ecb4987e119a44",
+      "sha256": "3c2cf7852d77638bdc99a54202a39a42237e0d0b3904812d0181962c31654e59",
       "exports": [
         {
           "name": "AdminHubPage",
@@ -7247,7 +7247,7 @@
     },
     "src/pages/admin/assets/AssetsHubPage.tsx": {
       "lines": 42,
-      "sha256": "9862e493bdb6182c1f3e9afa61eeda100cce0288026926280405ca451a3d906f",
+      "sha256": "c1827d21cb2112bf2bfe1263d2783cf9c8b173ecc21392ab5a8fd414d60b2acf",
       "exports": [
         {
           "name": "AssetsHubPage",
@@ -9272,7 +9272,7 @@
     },
     "src/pages/admin/plays/PlayQueueView.tsx": {
       "lines": 105,
-      "sha256": "c73820c848fbff64a4d5f9b4766bd93dfd2676489b16e19bfde125bc3ca4871e",
+      "sha256": "f07ce78047ba4b0add9cfbb5d0408afed59fd9ec7354a8dbb5bb51dba97173b7",
       "exports": [
         {
           "name": "PlayQueueViewProps",
@@ -9824,7 +9824,7 @@
     },
     "src/pages/console/ai-providers/AIProviderPage.tsx": {
       "lines": 343,
-      "sha256": "8114194ee34750a35aef8347432326a222aae9e8e38cfa8ea9e0478132f930bb",
+      "sha256": "c27653fb2ec729dc6a88a16cb99d1e80a81546d04c194f34f085ff7db049a03c",
       "exports": [
         {
           "name": "AIProviderPage",
@@ -11973,7 +11973,7 @@
     },
     "src/pages/dashboard/DashboardTabs.tsx": {
       "lines": 61,
-      "sha256": "42191c4ba17bf8454d372e0b4789a9763583a2cc9755ad78e742eb14ec29206e",
+      "sha256": "cbd45b9754b4b74bf5b84b3ae288754e1a1abb35c3cda498ffaa23c09de7d635",
       "exports": [
         {
           "name": "DashboardTabs",
@@ -13754,7 +13754,7 @@
     },
     "src/pages/settings/SettingsHubPage.tsx": {
       "lines": 100,
-      "sha256": "42ae43ce01fb6966f161b66eb57a509a460feec51a18f9a13ec9cea4f04f5e6d",
+      "sha256": "46ffa7430196cb74b1b4e989b50fc6ed953d9acfef1df247239d9e1ff9165844",
       "exports": [
         {
           "name": "SettingsHubPage",
