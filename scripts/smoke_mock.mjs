@@ -60,6 +60,7 @@ const ALL_MOCK_TESTS = [
   'approval_smoke.mjs',
   'asset_library_smoke.mjs',
   'creator_flow_smoke.mjs',
+  'inspiration_smoke.mjs',
 ]
 
 const colors = process.stdout.isTTY

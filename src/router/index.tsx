@@ -43,6 +43,7 @@ const Publications = lazy(() => import('@/pages/distribution/PublicationPage'))
 const AgentConfigEditor = lazy(() => import('@/pages/console/agent-configs/AgentConfigEditorPage'))
 const GenerationConsole = lazy(() => import('@/pages/console/generation/GenerationConsolePage'))
 const Studio = lazy(() => import('@/pages/studio/StudioPage'))
+const Inspirations = lazy(() => import('@/pages/inspirations/InspirationsPage'))
 const SettingsHub = lazy(() => import('@/pages/settings/SettingsHubPage'))
 const AdminHub = lazy(() => import('@/pages/admin/AdminHubPage'))
 const AssetsHub = lazy(() => import('@/pages/admin/assets/AssetsHubPage'))
@@ -92,6 +93,7 @@ const router = createBrowserRouter([
           { path: 'console', element: <Navigate to="/plays?view=queue" replace /> },
           { path: 'console/:playId', element: <GenerationConsole /> },
           { path: 'studio/:playId', element: <Studio /> },
+          { path: 'inspirations', element: <Inspirations /> },
 
           { path: 'dashboard', element: <Navigate to="/admin?tab=dashboard&view=provider" replace /> },
           { path: 'dashboard/:view', element: <DashboardRedirect /> },

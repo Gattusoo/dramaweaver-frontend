@@ -76,8 +76,9 @@ const BACKEND_MESSAGE_ZH: Array<[RegExp, BackendMessageTranslation]> = [
   [/^This field is required\.?$/i, '此项必填'],
   [/^This field may not be (blank|null)\.?$/i, '此项不能为空'],
   [/^Ensure this value is not (blank|null)\.?$/i, '此项不能为空'],
-  [/^Ensure this value is greater than or equal to (.+)\.?$/i, (m) => `不能小于 ${m[1]}`],
-  [/^Ensure this value is less than or equal to (.+)\.?$/i, (m) => `不能大于 ${m[1]}`],
+  // 非贪婪捕获数值，避免 DRF 句末句点被吞进 ${m[1]}（"0." → "不能小于 0."）
+  [/^Ensure this value is greater than or equal to (.+?)\.?$/i, (m) => `不能小于 ${m[1]}`],
+  [/^Ensure this value is less than or equal to (.+?)\.?$/i, (m) => `不能大于 ${m[1]}`],
   [/^Ensure this (field|value) has (no more than|at most) (\d+) characters?\.?$/i, (m) => `长度不能超过 ${m[3]} 个字符`],
   [/^Ensure this (field|value) has at least (\d+) characters?\.?$/i, (m) => `长度不能少于 ${m[2]} 个字符`],
   [/^Request was throttled\.?.*$/i, '请求过于频繁，请稍后重试'],

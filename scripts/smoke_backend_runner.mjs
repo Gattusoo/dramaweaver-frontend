@@ -71,6 +71,7 @@ const SUITES = [
   { name: 'cost_optimization_backend_smoke', seeder: 'smoke_cost_optimization.py', needsFrontend: true, args: (be, fe) => [fe, be] },
   { name: 'approval_backend_smoke', seeder: 'smoke_approvals.py', needsFrontend: true, args: (be, fe) => [fe, be] },
   { name: 'bgm_library_backend_smoke', seeder: 'smoke_bgm_library.py', needsFrontend: true, args: (be, fe) => [fe, be] },
+  { name: 'inspiration_backend_smoke', seeder: 'smoke_inspiration.py', needsFrontend: true, args: (be, fe) => [be, fe] },
 ]
 
 if (has('--list') || SUITES.length === 0) {

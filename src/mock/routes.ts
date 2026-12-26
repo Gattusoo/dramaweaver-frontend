@@ -10,6 +10,7 @@ import { assistantRoutes } from './assistant'
 import { billingMock, billingReject, billingRoutes, sessionUser } from './billing'
 import { credentialRoutes } from './credentials'
 import { distributionRoutes } from './distribution'
+import { inspirationRoutes } from './inspiration'
 import { learningRoutes } from './learning'
 import { toolRoutes } from './tools'
 import { clearFlowForPlay, flowRoutes } from './creatorFlow'
@@ -1618,6 +1619,8 @@ export const routes: Record<string, (ctx: Ctx) => unknown> = {
   ...distributionRoutes,
   // ---- 学习 / 评估 / 剧本版本 ----
   ...learningRoutes,
+  // ---- 灵感库（GLOBAL + 短剧级，权限与错误文案同后端 InspirationViewSet）----
+  ...inspirationRoutes,
   // ---- 积分钱包（余额/只追加流水/管理员调整） ----
   ...billingRoutes,
   ...credentialRoutes,

@@ -1,5 +1,6 @@
-import { FileTextOutlined, MessageOutlined, PlusOutlined, TeamOutlined, UnorderedListOutlined } from '@ant-design/icons'
+import { BulbOutlined, FileTextOutlined, MessageOutlined, PlusOutlined, TeamOutlined, UnorderedListOutlined } from '@ant-design/icons'
 import { Button, Tag, Tooltip } from 'antd'
+import { Link } from 'react-router-dom'
 import type { AssistantSession, TrustLevelInfo } from '@/types/assistant'
 import type { Play } from '@/types/models'
 import { getStatusMeta } from '@/utils/statusMap'
@@ -89,6 +90,21 @@ export function StudioNavigator(props: StudioNavigatorProps) {
           </ul>
         </section>
       )}
+
+      <section className="sp-nav__section">
+        <h2 className="sp-nav__heading">灵感</h2>
+        <ul className="sp-nav__list">
+          <li className="sp-nav__row">
+            {/* 带 play 深链：灵感库「全部」范围下并入本剧灵感 */}
+            <Link to={`/inspirations?play=${play.id}&scope=all`} className="sp-nav__main sp-nav__link" aria-label="灵感库">
+              <span className="sp-nav__icon" aria-hidden="true">
+                <BulbOutlined />
+              </span>
+              <span className="sp-nav__label">灵感库</span>
+            </Link>
+          </li>
+        </ul>
+      </section>
 
       <section className="sp-nav__section sp-nav__section--grow">
         <div className="sp-nav__heading-row">

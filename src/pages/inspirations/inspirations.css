@@ -1,0 +1,30 @@
+/* 灵感库页（/inspirations）：评分星标、时间列与搜索框宽度 */
+.sp-insp-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.sp-insp-rating .ant-rate {
+  color: var(--sp-color-primary);
+  font-size: 12px;
+}
+
+.sp-insp-time {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.sp-insp-search {
+  width: 240px;
+}
+
+@media (max-width: 640px) {
+  .sp-insp-search {
+    width: 100%;
+  }
+}

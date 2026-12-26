@@ -31,6 +31,16 @@ function getGraphemeSegmenter(): Intl.Segmenter | null {
   return graphemeSegmenter
 }
 
+/** 按 Unicode code point 计数（与后端 Python `len` 一致；JS `.length` 按 UTF-16 单元会把 emoji 算成 2）。 */
+export function countChars(text: string): number {
+  let count = 0
+  // 规则要求不展开字符串拆字符；for...of 与展开同为 code point 语义
+  for (const ch of text) {
+    if (ch !== '') count += 1
+  }
+  return count
+}
+
 /** 取首个用户可见字符（字素），组合 emoji / ZWJ 序列不会被拆散；不支持 Segmenter 时回退首个 code point。 */
 export function firstGrapheme(text: string): string {
   if (!text) return ''

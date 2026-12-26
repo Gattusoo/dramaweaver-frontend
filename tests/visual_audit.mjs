@@ -78,6 +78,8 @@ if (approvalScenarioRaw) {
 
 const DEFAULT_ROUTES = [
   '/create',
+  '/inspirations',
+  '/inspirations?scope=global',
   '/plays',
   '/plays?view=queue',
   '/assets?tab=public',

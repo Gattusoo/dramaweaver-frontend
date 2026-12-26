@@ -1,4 +1,5 @@
 import {
+  BulbOutlined,
   DownOutlined,
   FieldTimeOutlined,
   ThunderboltOutlined,
@@ -7,7 +8,7 @@ import {
 } from '@ant-design/icons'
 import { App, AutoComplete, Button, Input, InputNumber, Popover, Select, Slider } from 'antd'
 import { useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { ensureDefaultRecipeForNewPlay } from '@/api/agentConfigDefaults'
 import { getErrorMessage } from '@/api/client'
 import { ensureEpisodes, PLAY_DEFAULTS, playsApi, type PlayPayload } from '@/api/plays'
@@ -471,16 +472,24 @@ export default function CreateHomePage() {
 
       {/* ---- 内容区 ---- */}
       <div className="cr-feed">
-        <nav className="cr-filters" aria-label="筛选内容">
-          {([
-            ['ideas', '灵感'],
-            ...(token ? [['works', '我的作品'] as const] : []),
-          ] as const).map(([key, label]) => (
-            <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}>
-              {label}
-            </button>
-          ))}
-        </nav>
+        <div className="cr-feed__head">
+          <nav className="cr-filters" aria-label="筛选内容">
+            {([
+              ['ideas', '灵感'],
+              ...(token ? [['works', '我的作品'] as const] : []),
+            ] as const).map(([key, label]) => (
+              <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}>
+                {label}
+              </button>
+            ))}
+          </nav>
+          {/* 灵感库入口：全局与短剧灵感条目的查看/维护在独立路由 /inspirations */}
+          <Link to="/inspirations?scope=all" className="cr-insp-link" aria-label="灵感库">
+            <BulbOutlined aria-hidden="true" />
+            <span>灵感库</span>
+            <span className="cr-insp-link__hint">全局与短剧灵感</span>
+          </Link>
+        </div>
 
         <section className="cr-archive" aria-live="polite">
           {plays.loading && !plays.data && filter === 'works' ? (

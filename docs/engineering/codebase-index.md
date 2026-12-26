@@ -32,16 +32,16 @@ npm run index:check
 
 ## 2. 当前结构快照
 
-静态扫描结果（2026-12-24；以重新生成的 JSON 为准）：
+静态扫描结果（2026-12-26；以重新生成的 JSON 为准）：
 
 | 项目 | 数量 |
 |---|---:|
-| `src` 下 TS / TSX / CSS 文件 | 221 |
-| 从 `main.tsx` 导入图可达 | 218 |
-| 路由配置，包括外层布局 / 重定向 / 通配 | 38 |
-| 页面路由，排除布局 / 重定向 / 通配 | 15 |
+| `src` 下 TS / TSX / CSS 文件 | 228 |
+| 从 `main.tsx` 导入图可达 | 225 |
+| 路由配置，包括外层布局 / 重定向 / 通配 | 39 |
+| 页面路由，排除布局 / 重定向 / 通配 | 16 |
 | 重定向路由 | 21 |
-| API 调用点，含 REST / 下载 / WebSocket | 177 |
+| API 调用点，含 REST / 下载 / WebSocket | 181 |
 | 未解析的项目内导入 | 0 |
 
 `src/api/` 是接口门面，`src/types/` 是前端类型，`src/mock/` 是开发替身；三者都不是后端存在性或正确性的证明。
@@ -93,6 +93,7 @@ index.html
 | `/plays/:id/access` | `src/pages/admin/plays/PlayAccessPage.tsx` | 成员 / 邀请 / 转让；`permissions.ts` |
 | `/console/:playId` | `src/pages/console/generation/GenerationConsolePage.tsx` | `ConsoleSections.tsx`、`ReviewModal.tsx`、`RedoModal.tsx`、`HealthCard.tsx`、`TaskRecoveryModal.tsx`（旧 `/console` 重定向 `/plays?view=queue`） |
 | `/studio/:playId` | `src/pages/studio/StudioPage.tsx` → `StudioWorkspace.tsx` | `StudioNavigator.tsx`、`StudioCanvas.tsx`、`useAssistantSession.ts`、`useAssistantRealtime.ts`、`components/assistant/**` |
+| `/inspirations` | `src/pages/inspirations/InspirationsPage.tsx` | `?play=<id>&scope=all|play|global` 深链；`meta.ts`、`InspirationFormModal.tsx`、`inspirations.css`；`inspirationApi`；入口在 `/create` 与剧内左栏（`StudioNavigator.tsx`） |
 
 旧自动流程控制台与五步 creator flow 并存：修改创建或生产流程时，先读 `CreateHomePage.tsx`、`PlayDetailPage.tsx`、`GenerationConsolePage.tsx` 与 `components/creator-flow/CreatorFlowPanel.tsx` 的实际分支，不能假设只有一条链。旧 `ConsoleIndexPage` 已删除，队列复用 `PlayQueueView` 与同一份 `playsApi.list()`。
 
@@ -149,6 +150,7 @@ index.html
 | 助手会话 / 提案 / 记忆 / 工具 | `api/assistant.ts` | `types/assistant.ts` | `mock/assistant.ts`、`mock/tools.ts` |
 | 技能 / 实验 / 评估 / 剧本版本 | `api/learning.ts` | `types/learning.ts` | `mock/learning.ts` |
 | 创作者五步流程 | `api/flow.ts`、`hooks/useCreatorFlow.ts` | `types/creatorFlow.ts` | `mock/creatorFlow.ts` |
+| 灵感库 | `api/inspiration.ts` | `types/inspiration.ts` | `mock/inspiration.ts` |
 | 健康 / 取消 / 重试 / 恢复 / 保存 / 导入导出 / 缓存 / 下载 | `api/workbench.ts` | `types/workbench.ts` | `mock/routes.ts` |
 
 公共入口：`api/client.ts` 负责 dvadmin 信封解包、错误规整、401 刷新与重试、4003 / 4001 / 4029、英文错误本地化、二进制下载；`api/list.ts` 负责 `fetchAll` 与分页列表解包。新增接口先找已有 facade，不要让页面绕过它们直接请求。
@@ -160,9 +162,9 @@ index.html
 | 目的 | 入口 | 静态范围 / 注意事项 |
 |---|---|---|
 | 核心 mock 回归 | `npm run smoke` → `scripts/smoke_mock.mjs` | 9 个核心套件（含 `ia_shell_smoke.mjs`） |
-| 扩展 mock 回归 | `npm run smoke:all` | 24 个套件，串行（含 `creator_flow_smoke.mjs`） |
-| 桌面 / 移动截图 | `npm run visual` / `npm run visual:full` | 默认 24 路由；full 静态清单 31 个具体地址（含默认 24） |
-| 隔离真实后端 | `tests/smoke_*.py` + 对应 `*_backend_smoke.mjs` | 按脚本说明启动；临时 sqlite，stub Celery，不碰真实 DB；IA 权限矩阵见 `ia_shell_backend_smoke.mjs` + `smoke_ia_shell.py` |
+| 扩展 mock 回归 | `npm run smoke:all` | 25 个套件，串行（含 `creator_flow_smoke.mjs`、`inspiration_smoke.mjs`） |
+| 桌面 / 移动截图 | `npm run visual` / `npm run visual:full` | 默认 26 路由；full 静态清单 33 个具体地址（含默认 26） |
+| 隔离真实后端 | `tests/smoke_*.py` + 对应 `*_backend_smoke.mjs` | 按脚本说明启动；临时 sqlite，stub Celery，不碰真实 DB；IA 权限矩阵见 `ia_shell_backend_smoke.mjs` + `smoke_ia_shell.py`，灵感库见 `inspiration_backend_smoke.mjs` + `smoke_inspiration.py` |
 | 静态 / 全量门禁 | `npm run gate` / `npm run gate:full` | 索引一致性已纳入静态 gate；full 另执行索引回归 |
 
 领域到回归入口：
@@ -180,11 +182,12 @@ index.html
 | 资产优化 | `asset_optimization_smoke.mjs` |
 | 本地工作台 | `local_workbench_smoke.mjs` |
 | 工具注册表 | `tool_registry_smoke.mjs` |
+| 灵感库 | `inspiration_smoke.mjs`；真实契约另用 `smoke_inspiration.py` + `inspiration_backend_smoke.mjs` |
 | 409 / 错误本地化 / 模型标签 | `mock_409_smoke.mjs`、`error_message_smoke.mjs`、`model_badges_smoke.mjs` |
 
 `creator_flow_smoke.mjs` 有对应真实后端脚本，但当前**未列入** `smoke_mock.mjs` 的 `--all` 清单；需要时通过 `--test creator_flow_smoke.mjs` 显式执行，不要声称 `smoke:all` 已覆盖它。`provider_discovery_smoke.mjs` 虽以 `_smoke.mjs` 命名，实际要求隔离 Django。
 
-`visual:full` 使用 `DEFAULT_ROUTES`（24 条：一级导航、设置/管理/素材 hub 各 tab、队列、四看板）+ 7 条详情/保留地址（`/`、`/plays/1`、`/studio/1`、`/console/4`、`/agent-configs/new`、`/publications`、`/dev/components`）；纯重定向路由不按旧页面截图，由 `ia_shell_smoke.mjs` 逐条断言最终地址。`unreachableSourceFiles` 中两个 TSX 是 `ShotTable.tsx` 与 `EpisodeTable.tsx`，另一个是入口不可达的 `pages/public/public.css`；先核实用途，再决定复用或删除，不要把它们误当现行编辑器。
+`visual:full` 使用 `DEFAULT_ROUTES`（26 条：一级导航、设置/管理/素材 hub 各 tab、队列、四看板、`/inspirations` 本剧与全局视图）+ 7 条详情/保留地址（`/`、`/plays/1`、`/studio/1`、`/console/4`、`/agent-configs/new`、`/publications`、`/dev/components`）；纯重定向路由不按旧页面截图，由 `ia_shell_smoke.mjs` 逐条断言最终地址。`unreachableSourceFiles` 中两个 TSX 是 `ShotTable.tsx` 与 `EpisodeTable.tsx`，另一个是入口不可达的 `pages/public/public.css`；先核实用途，再决定复用或删除，不要把它们误当现行编辑器。
 
 ## 6. 修改时的最短核对路径
 

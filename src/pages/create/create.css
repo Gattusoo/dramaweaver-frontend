@@ -248,6 +248,22 @@
 
 /* ---- 筛选 Tabs（对齐 shadcn TabsList + TabsTrigger）---- */
 .cr-feed { max-width: 1200px; margin: 0 auto; padding: 0 24px 64px; }
+/* ---- 筛选行 + 灵感库入口 ---- */
+.cr-feed__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.cr-insp-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 34px; margin-bottom: 20px; padding: 0 12px;
+  border: 1px solid var(--sp-color-border); border-radius: 10px;
+  background: var(--sp-color-card); color: var(--sp-color-fg);
+  font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap;
+  transition: border-color 150ms var(--sp-ease), color 150ms var(--sp-ease);
+}
+.cr-insp-link:hover { border-color: var(--sp-color-primary); color: var(--sp-color-primary); }
+.cr-insp-link:focus-visible {
+  outline: none; border-color: var(--sp-color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sp-color-primary) 40%, transparent);
+}
+.cr-insp-link__hint { font-size: 12px; font-weight: 400; color: var(--sp-color-muted-fg); }
 .cr-filters {
   display: inline-flex; align-items: center; gap: 0; margin-bottom: 20px;
   padding: 3px; border-radius: 10px;
@@ -391,6 +407,7 @@
   .cr-feed { padding: 0 16px 96px; }
   .cr-grid { columns: 2 0; column-gap: 8px; }
   .cr-media { margin-bottom: 8px; border-radius: 10px; }
+  .cr-insp-link__hint { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cr-media__info, .cr-reference__prompt, .cr-reference__use { transition: none; }

@@ -25,7 +25,7 @@ paths:
 写新页面前先知道这些后端行为，不要假设“标准 Django 后端”该有的都有。
 **核实日期惯例**：本节每条行为断言都注明“何时核实 + 依据（文件/端点）”；改动使断言过时时同 change 更新日期与内容——过时文档比没有文档更危险，宁可删，不可烂。
 
-- **列表端点无 filter backend**：后端不提供 `?search=` / `?status=` 之类服务端过滤；`PAGE_SIZE=20`，前端用 `fetchAll` 全量拉取后**在客户端自过滤**（`src/api/list.ts`）。不要给列表端点加后端不存在的 query 参数。
+- **列表端点无 filter backend**：后端不提供 `?search=` / `?status=` 之类 DRF filter backend 过滤；`PAGE_SIZE=20`，前端用 `fetchAll` 全量拉取后**在客户端自过滤**（`src/api/list.ts`）。不要给列表端点加后端不存在的 query 参数。**例外（2026-12-26 核实 `apps/creation/assistant/views.py:2533-2603`）**：`/api/inspirations/` 的 `get_queryset` 自己支持 `play`（非数字→空集）/ `category`（精确）/ `q`（icontains 匹配 `content` 或 `category` 原始值）过滤，但**没有 `play=null` 过滤**；灵感库页仍 `fetchAll` 全量后在客户端组合 scope/play/category/q（`src/pages/inspirations/meta.ts`）。
 - **后端不自动创建分集**：新建短剧无默认 episode，由前端 `ensureEpisodes` 补齐（`src/api/plays.ts`）。
 - **启动流水线走 `POST /plays/{id}/start/`**（自定义 action），不是 PATCH status；**没有暂停/恢复端点**，不要在 UI 里做暂停按钮接假端点。
 - **PlayViewSet 分三层**（2026-12-08 核实 `apps/creation/views/play.py:57` + `permissions.py`）：`manage_actions = update/partial_update/destroy/invite/members/remove_member/transfer_ownership/start/publish/clear_cache` 仅 owner；`approve/reject/redo/batch-generate` 等按 edit 层（owner/editor）；SAFE_METHOD 按 view 层。前端所有会走 manage 层的入口（启动生成、发布、删除、改集数/新增一集、剧设置保存、配方绑定、清缓存、成员管理）必须按 `canManage` 禁用，edit 层按 `canWrite`；平台管理员不绕过成员表。
