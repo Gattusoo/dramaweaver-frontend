@@ -97,6 +97,32 @@ function countTaskMarks(text) {
   return { total, done, open: total - done }
 }
 
+/** 顶层任务块缺少可判定验收标准（`验收：` 或旧写法 `验证：`）的 id 列表；缩进子行计入所属任务块。 */
+function tasksMissingAcceptance(text) {
+  const missing = []
+  const lines = text.split(/\r?\n/)
+  let id = null
+  let block = ''
+  const flush = () => {
+    if (id !== null && !/验收：|验证：/.test(block)) missing.push(id)
+    id = null
+    block = ''
+  }
+  for (const line of lines) {
+    if (/^- \[[ xX]\]/.test(line)) {
+      flush()
+      id = /^- \[[ xX]\]\s*(\S+)/.exec(line)?.[1] ?? line.slice(0, 20)
+      block = line
+    } else if (id !== null && (/^\s+/.test(line) || line.trim() === '')) {
+      block += `\n${line}`
+    } else {
+      flush()
+    }
+  }
+  flush()
+  return missing
+}
+
 function readTasks(path) {
   if (!existsSync(path)) return null
   const text = readFileSync(path, 'utf8')
@@ -639,6 +665,19 @@ function checkChange(name) {
   addNote(`change ${name}: ${tasks.done}/${tasks.total}（未完成 ${tasks.open}）`)
   if (opts.requireComplete && tasks.open > 0) {
     addProblem(`change ${name} 仍有 ${tasks.open} 个未完成任务，禁止归档/标记完成`)
+  }
+  // 只约束活跃 change：归档历史不追溯改写（见 docs/engineering/archive-acceptance-audit-2026-11.md）
+  if (opts.requireComplete && existsSync(active)) {
+    const missingAcceptance = tasksMissingAcceptance(tasks.text)
+    if (missingAcceptance.length) {
+      addProblem(
+        `change ${name} 有 ${missingAcceptance.length} 条任务缺少验收标准（每条顶层任务需含 \`验收：\` 或 \`验证：\`）：` +
+          missingAcceptance.slice(0, 8).join('、') +
+          (missingAcceptance.length > 8 ? ' 等' : ''),
+      )
+    } else {
+      addNote(`change ${name}: 验收标准 ${tasks.total}/${tasks.total} 条`)
+    }
   }
   if (opts.requireEvidence && !existsSync(join(dir, 'evidence.md')) && !existsSync(join(dir, 'verification.md'))) {
     addProblem(`change ${name} 缺少 evidence.md / verification.md（任务勾选需可追溯证据）`)

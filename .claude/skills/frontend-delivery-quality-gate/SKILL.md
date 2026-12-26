@@ -206,6 +206,7 @@ npm run contract:check         # 静态契约对照（不能替代真实后端�
 # UI：node tests/visual_audit.mjs ... + npm run visual:diff
 # 契约：隔离真实后端 smoke
 # --require-evidence：机械检查 evidence.md 存在（证据落盘，见 5.2）
+# --require-complete（活跃 change）：除 open=0 外，还机械检查每条顶层任务块含 `验收：` 或 `验证：`（缩进子行计入；归档历史不追溯）
 ```
 
 **三层终止校验（递进，上层未过不进下层；完成 = 三层都过，不是"代码写完了"）**：
