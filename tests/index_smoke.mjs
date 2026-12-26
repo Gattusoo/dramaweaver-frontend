@@ -80,12 +80,13 @@ check('反向依赖与入口可达性已记录', () => {
   assert.ok(index.unreachableSourceFiles.includes('src/pages/admin/plays/EpisodeTable.tsx'))
 })
 
-check('默认 9 / 扩展 23 套件保留 CORE 展开关系', () => {
+check('默认 9 / 扩展 24 套件保留 CORE 展开关系', () => {
   assert.equal(index.tests.coreMockSuites.length, 9)
-  assert.equal(index.tests.allMockSuites.length, 23)
+  assert.equal(index.tests.allMockSuites.length, 24)
   assert.ok(index.tests.coreMockSuites.includes('tests/ia_shell_smoke.mjs'))
   assert.ok(index.tests.allMockSuites.includes('tests/approval_smoke.mjs'))
   assert.ok(index.tests.allMockSuites.includes('tests/asset_library_smoke.mjs'))
+  assert.ok(index.tests.allMockSuites.includes('tests/creator_flow_smoke.mjs'))
   assert.ok(index.tests.backendDrivers.includes('tests/smoke_approvals.py'))
   assert.ok(index.tests.backendDrivers.includes('tests/smoke_bgm_library.py'))
   for (const suite of index.tests.coreMockSuites) assert.ok(index.tests.allMockSuites.includes(suite))

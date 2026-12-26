@@ -41,7 +41,8 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 // suite: seeder（tests/smoke_*.py，独立 DB/种子）+ browser suite（tests/*_backend_smoke.mjs）
 // - args: 该套件 mjs 的 argv 签名（各套件顺序不同！membership/billing/credentials 是 (backend, frontend)，
-//   assistant/harness 是 (frontend, backend)；以各套件头部注释为准）
+//   assistant/harness 是 (frontend, backend)；以各套件头部注释为准）；第三参 seed 为 seeder 打印的
+//   `<NAME>_SEED {json}` 原文（无打印时为 null），需要 seed 的套件自行取用
 // - needsFrontend: creator_flow 是纯 API 套件（无浏览器），不起 Vite
 const SUITES = [
   { name: 'membership_backend_smoke', seeder: 'smoke_membership.py', needsFrontend: true, args: (be, fe) => [be, fe] },
@@ -60,6 +61,10 @@ const SUITES = [
   { name: 'shot_status_backend_smoke', seeder: 'smoke_shot_status.py', needsFrontend: true, args: (be, fe) => [fe, be] },
   // 独立的 live/static 发现套件：seeder 固定创建 smoke_admin + 两个 provider（LLM id=1、VIDEO id=2）
   { name: 'provider_discovery_smoke', seeder: 'smoke_provider_discovery.py', needsFrontend: true, args: (be, fe) => [fe, 'smoke_admin', 'Local-Smoke-2026!', '1', '2'] },
+  // 信封 409 附加字段套件：browser 脚本需要 seeder 打印的 ENVELOPE_SEED JSON
+  { name: 'envelope_smoke', seeder: 'smoke_error_envelope.py', needsFrontend: true, args: (be, fe, seed) => [fe, seed] },
+  // 创作参数真实后端套件：seeder 固定创建 smoke_owner
+  { name: 'gen_params_backend_smoke', seeder: 'smoke_gen_params.py', needsFrontend: true, args: (be, fe) => [fe, 'smoke_owner', 'Local-Smoke-2026!'] },
   { name: 'assistant_backend_smoke', seeder: 'smoke_assistant.py', needsFrontend: true, args: (be, fe) => [fe, be] },
   { name: 'harness_backend_smoke', seeder: 'smoke_harness.py', needsFrontend: true, args: (be, fe) => [fe, be] },
   { name: 'asset_optimization_backend_smoke', seeder: 'smoke_asset_optimization.py', needsFrontend: true, args: (be, fe) => [fe, be] },
@@ -146,7 +151,8 @@ async function startDjango(seeder, port, timeoutMs = 60000) {
     }
     // 各 seeder 的就绪标志不统一：老脚本打印 "Isolated Django API ready"，新脚本打印 "<NAME>_SEED {json}"
     if (/Isolated Django API ready|[A-Z_]+_SEED \{/.test(logs)) {
-      return { proc, url: `http://127.0.0.1:${port}`, seeder, logs: () => logs, stop: () => stopTree(proc) }
+      const seedMatch = /\b[A-Z][A-Z0-9_]*_SEED (\{[^\n]*\})/.exec(logs)
+      return { proc, url: `http://127.0.0.1:${port}`, seeder, seed: seedMatch?.[1] ?? null, logs: () => logs, stop: () => stopTree(proc) }
     }
     await sleep(350)
   }
@@ -228,7 +234,7 @@ for (let i = 0; i < selected.length; i += 1) {
       suiteArgs.push(vite.base)
     }
     const res = await new Promise((resolve) => {
-      const child = spawn(process.execPath, [join(ROOT, 'tests', `${suite.name}.mjs`), ...suite.args(...suiteArgs)], {
+      const child = spawn(process.execPath, [join(ROOT, 'tests', `${suite.name}.mjs`), ...suite.args(...suiteArgs, django.seed)], {
         cwd: ROOT,
         stdio: ['ignore', 'pipe', 'pipe'],
         windowsHide: true,

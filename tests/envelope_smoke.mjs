@@ -24,9 +24,14 @@ function record(name, ok, detail = '') {
 }
 
 const browser = await chromium.launch({ executablePath: EDGE, headless: true })
+let page
 try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
-  const page = await context.newPage()
+  page = await context.newPage()
+  page.on('pageerror', (e) => console.log('PAGEERROR', e.message.slice(0, 300)))
+  page.on('response', (res) => {
+    if (res.status() >= 400) console.log('HTTP', res.status(), res.url().replace(base, ''))
+  })
 
   // ---- 请求/响应计数：只统计本脚本关心的路径 ----
   const counts = { proposalList: 0, memoryGet: 0 }
@@ -123,7 +128,8 @@ try {
   record('budget: 提示费用上限而非上一轮进行中',
     bodyText.includes('本会话已达费用上限') && !bodyText.includes('上一轮还在进行'))
 } catch (err) {
-  record('fatal', false, err.message)
+  const bodyText = page ? await page.locator('body').innerText().catch(() => '') : ''
+  record('fatal', false, `${err.message} @ ${page?.url() ?? ''} :: ${bodyText.replace(/\s+/g, ' ').slice(0, 300)}`)
 } finally {
   await browser.close()
 }

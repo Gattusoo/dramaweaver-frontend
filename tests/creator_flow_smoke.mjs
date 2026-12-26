@@ -1125,7 +1125,7 @@ try {
   await page.locator('.ps-drawer .ant-drawer-body').waitFor({ state: 'hidden', timeout: 8000 }).catch(() => undefined)
 
   await modelBlocker.getByRole('button', { name: '管理配方' }).click()
-  await page.waitForURL(/\/agent-configs/, { timeout: 8000 })
+  await page.waitForURL((url) => url.pathname === '/settings' && url.searchParams.get('tab') === 'assistant' && url.searchParams.get('sub') === 'agent-configs', { timeout: 8000 })
   record('ui-model-blocker-manage-recipes-navigates', true, page.url())
 
   // TTS 仅 warning（后端 _LOCKING_CODES 之外）：assets 步骤同样给出一键配置入口（且真的能打开）

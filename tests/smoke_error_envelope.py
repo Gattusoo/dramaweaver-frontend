@@ -50,7 +50,7 @@ with tempfile.TemporaryDirectory(prefix="shortplay-envelope-") as temp:
 
     from django.contrib.auth import get_user_model
     from apps.creation.models import (
-        AgentConfig, Asset, AssetStatus, AssetType, Episode, Play, PlayStatus,
+        AgentConfig, Asset, AssetStatus, AssetType, Episode, MemberRole, MemberStatus, Play, PlayMember, PlayStatus,
         TaskRecord, TaskStatus, TaskType,
     )
     from apps.creation.assistant.models import (
@@ -74,6 +74,8 @@ with tempfile.TemporaryDirectory(prefix="shortplay-envelope-") as temp:
         title="错误信封冒烟作品", synopsis="仅用于 409 附加字段验证", total_episodes=1,
         status=PlayStatus.COMPLETED, created_by=owner, agent_config=cfg,
     )
+    # 成员体系（2026-11-16 起）：owner 必须同时有 active PlayMember 行，否则 GET /plays/{id}/ 404
+    PlayMember.objects.create(play=play, user=owner, role=MemberRole.OWNER, status=MemberStatus.ACTIVE)
     episode = Episode.objects.create(play=play, episode_number=1, title="第一集", status="COMPLETED")
     # 当前剧本 v2；提案基于 v1 → 应用时判定过期
     script = Asset(

@@ -160,7 +160,7 @@ index.html
 | 目的 | 入口 | 静态范围 / 注意事项 |
 |---|---|---|
 | 核心 mock 回归 | `npm run smoke` → `scripts/smoke_mock.mjs` | 9 个核心套件（含 `ia_shell_smoke.mjs`） |
-| 扩展 mock 回归 | `npm run smoke:all` | 23 个套件，串行 |
+| 扩展 mock 回归 | `npm run smoke:all` | 24 个套件，串行（含 `creator_flow_smoke.mjs`） |
 | 桌面 / 移动截图 | `npm run visual` / `npm run visual:full` | 默认 24 路由；full 静态清单 31 个具体地址（含默认 24） |
 | 隔离真实后端 | `tests/smoke_*.py` + 对应 `*_backend_smoke.mjs` | 按脚本说明启动；临时 sqlite，stub Celery，不碰真实 DB；IA 权限矩阵见 `ia_shell_backend_smoke.mjs` + `smoke_ia_shell.py` |
 | 静态 / 全量门禁 | `npm run gate` / `npm run gate:full` | 索引一致性已纳入静态 gate；full 另执行索引回归 |
