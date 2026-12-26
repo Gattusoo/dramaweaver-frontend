@@ -71,7 +71,9 @@ with tempfile.TemporaryDirectory(prefix="shortplay-approvals-") as temp:
         "ENABLE_REFLEXION": "false",
         "ENABLE_AGENT_COLLABORATION": "false",
         "ENABLE_CONTEXT_COMPACTION": "false",
-        "ENABLE_MEMORY_SYSTEM": "false",
+        # D-037（后端 803e933，2026-12-20）起 memory_save 由 ENABLE_MEMORY_SYSTEM 门控且默认 false；
+        # 本套件用真实 memory_save 走「审批→恢复→写记忆」链，需显式开启（ToolExecutor 审批前 fail-closed）
+        "ENABLE_MEMORY_SYSTEM": "true",
         "ENABLE_EVALUATION": "false",
         "ENABLE_REALTIME_EVENTS": "false",
         "ENABLE_TOOL_REGISTRY": "false",
